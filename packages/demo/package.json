@@ -9,6 +9,8 @@
     "dependencies": {
         "@zenesis/generate": "^0.1.0",
         "@zenesis/schema": "^0.1.0",
-        "lazies": "^0.6.6"
+        "doddle": "^7.3.1",
+        "lazies": "^0.6.6",
+        "typescript": "^7.1.0-dev.20261015.1"
     }
 }

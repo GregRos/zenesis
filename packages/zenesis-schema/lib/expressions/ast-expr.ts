@@ -1,4 +1,4 @@
-import { TypeNode } from "typescript"
+import { TypeNode } from "typescript/ast"
 import { ZodAny, ZodTypeDef } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"

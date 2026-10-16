@@ -1,8 +1,8 @@
 import {
-    MethodSignature,
-    PropertySignature,
-    TypeReferenceNode
-} from "typescript"
+    TypeReferenceNode,
+    type MethodSignatureDeclaration,
+    type PropertySignatureDeclaration
+} from "typescript/ast"
 
 import { ZodRawShape } from "zod"
 
@@ -41,7 +41,10 @@ export class TypeExprContext extends BaseContext {
     convertZodShape(shape: ZodRawShape) {
         const memberContext = this.createMemberContext()
         return Object.entries(shape).flatMap(
-            ([name, schema]): (MethodSignature | PropertySignature)[] => {
+            ([name, schema]): (
+                | MethodSignatureDeclaration
+                | PropertySignatureDeclaration
+            )[] => {
                 const member = ZsProperty.create(name, schema)
                 return memberContext.convert(member)
             }

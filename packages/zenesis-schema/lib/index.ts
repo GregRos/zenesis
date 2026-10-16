@@ -15,7 +15,11 @@ export {
     ZsShapedRef
 } from "./core/types"
 export { ZsTypeAlias, ZsTypeAliasDef } from "./declarations/alias"
-export { ZsClass, ZsClassDef } from "./declarations/classlike/class"
+export {
+    ZsClass,
+    ZsClassDef,
+    ZsClassItem
+} from "./declarations/classlike/class"
 export { ZsInterface, ZsInterfaceDef } from "./declarations/classlike/interface"
 export { ZsEnum, ZsEnumDef } from "./declarations/enum"
 export { ZsValue, ZsValueDef } from "./declarations/value"
@@ -49,7 +53,7 @@ export {
     ZsModuleScope
 } from "./containers/module-builder"
 
-export { ZsModuleBody } from "./containers/module-body"
+export { ExportsRecord, ZsModuleBody } from "./containers/module-body"
 export { ZsImportDef, ZsImported } from "./containers/zenesis-import"
 export { ZsZenesisModule } from "./containers/zenesis-module"
 export { ZsModuleDeclKind } from "./core/declaration-kind"

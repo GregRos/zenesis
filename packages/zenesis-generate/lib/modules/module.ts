@@ -15,18 +15,18 @@ import {
     zenesisError
 } from "@zenesis/schema"
 
-import { Lazy, lazy } from "doddle"
+import { Doddle, doddle } from "doddle"
 import { Map, Set } from "immutable"
 import {
     ClassDeclaration,
     EnumDeclaration,
     FunctionDeclaration,
     InterfaceDeclaration,
-    SyntaxKind,
     TypeAliasDeclaration,
     TypeReferenceNode,
-    VariableStatement
-} from "typescript"
+    VariableStatement,
+    type ExportDeclaration
+} from "typescript/ast"
 import { TypeDeclContext } from "../declarations/type-decl-context"
 import { NodeMap } from "../utils/node-map"
 import { tf } from "../utils/tf"
@@ -50,6 +50,7 @@ export type MixedDeclarations =
     | FunctionDeclaration
     | EnumDeclaration
     | VariableStatement
+    | ExportDeclaration
 
 export interface FileBlueprint {
     imports: Map<string, Set<string>>
@@ -66,10 +67,10 @@ export class ImportContext {
     generateModule(body: ZsModuleBody): FileBlueprint {
         let schemaToReference = Map<
             ZsReferableTypeLike,
-            TypeReferenceNode | Lazy<TypeReferenceNode>
+            TypeReferenceNode | Doddle<TypeReferenceNode>
         >()
         let namespace = Set<string>()
-        let delayedDeclarations = Map<string, Lazy<MixedDeclarations>>()
+        let delayedDeclarations = Map<string, Doddle<MixedDeclarations>>()
         let imports = Map<string, Set<string>>()
 
         const registerReferable = (node: ZsReferableTypeLike) => {
@@ -91,7 +92,9 @@ export class ImportContext {
                     message: `Module body already has a declaration with the name: ${node.name}`
                 })
             }
-            const typeReferenceNode = tf.createTypeReferenceNode(node.name)
+            const typeReferenceNode = tf.createTypeReferenceNode(
+                tf.createIdentifier(node.name)
+            )
             const newSchemaToReference = schemaToReference.set(
                 node,
                 typeReferenceNode
@@ -127,15 +130,12 @@ export class ImportContext {
             if (schemaToReference.has(schema)) {
                 throw new NameCollisionError(schema.name)
             }
-            const declaration = lazy(() => {
+            const declaration = doddle(() => {
                 const ctx = new TypeDeclContext(
                     new NodeMap(schemaToReference, x => registerReferable(x))
                 )
-                const modifiers = exported
-                    ? [tf.createModifier(SyntaxKind.ExportKeyword)]
-                    : []
 
-                return ctx.convert(modifiers, schema)
+                return tf.createExportDeclaration(ctx.convert([], schema))
             })
             delayedDeclarations = delayedDeclarations.set(
                 schema.name,

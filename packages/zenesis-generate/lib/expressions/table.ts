@@ -14,9 +14,8 @@ import {
     TypeNode,
     TypeOperatorNode,
     TypeReferenceNode,
-    TypeReferenceType,
     UnionTypeNode
-} from "typescript"
+} from "typescript/ast"
 
 import { AnyTypeKind, ZodKindedAny } from "@zenesis/schema"
 export type JsDocHandler = (node: JSDoc) => void
@@ -29,7 +28,7 @@ export abstract class ZsTsTable {
     [AnyTypeKind.ZodPipeline]!: never;
     [AnyTypeKind.ZodNativeEnum]!: UnionTypeNode;
     [AnyTypeKind.ZodEnum]!: UnionTypeNode;
-    [AnyTypeKind.ZsEnum]!: TypeReferenceType;
+    [AnyTypeKind.ZsEnum]!: TypeReferenceNode;
     [AnyTypeKind.ZsClass]!: TypeReferenceNode;
     [AnyTypeKind.ZsInterface]!: TypeReferenceNode;
     [AnyTypeKind.ZsTypeArg]!: TypeReferenceNode;

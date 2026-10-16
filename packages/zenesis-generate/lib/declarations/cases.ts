@@ -9,7 +9,7 @@ import {
     SyntaxKind,
     TypeParameterDeclaration,
     isHeritageClause
-} from "typescript"
+} from "typescript/ast"
 import { tf } from "../utils/tf"
 import { ZsToTsDeclTable } from "./table"
 import { TypeDeclContext } from "./type-decl-context"
@@ -30,36 +30,48 @@ export const cases: {
         return scoped.convert(modifiers, generic._def.innerType, typeVars)
     },
     [ZsModuleDeclKind.ZsClass](modifiers, clss, typeVars) {
-        modifiers.push(tf.createModifier(SyntaxKind.DeclareKeyword))
+        modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
 
         if (clss._def.abstract) {
-            modifiers.push(tf.createModifier(SyntaxKind.AbstractKeyword))
+            modifiers.push(tf.createToken(SyntaxKind.AbstractKeyword))
         }
         let body = clss._def.body
         if (clss._def.parent) {
             body = body.add(ZsImplements.create(clss._def.parent, "extend"))
         }
         let all = this.convertClassBody(clss._def.body)
-        const heritages = all.filterAs(isHeritageClause).toArray().pull()
+        const heritages = all
+            .filter(x => isHeritageClause(x))
+            .toArray()
+            .pull()
 
-        const others = all.excludeAs(isHeritageClause).toArray().pull()
+        const others = all
+            .filter(x => !isHeritageClause(x))
+            .toArray()
+            .pull()
         return tf.createClassDeclaration(
             modifiers,
-            clss.name,
+            tf.createIdentifier(clss.name),
             typeVars,
             heritages,
             others
         )
     },
     [ZsModuleDeclKind.ZsInterface](modifiers, iface, typeVars) {
-        modifiers.push(tf.createModifier(SyntaxKind.DeclareKeyword))
+        modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const parts = this.convertClassBody(iface._def.body)
-        const heritages = parts.filterAs(isHeritageClause).toArray().pull()
+        const heritages = parts
+            .filter(x => isHeritageClause(x))
+            .toArray()
+            .pull()
 
-        const others = parts.excludeAs(isHeritageClause).toArray().pull()
+        const others = parts
+            .filter(x => !isHeritageClause(x))
+            .toArray()
+            .pull()
         return tf.createInterfaceDeclaration(
             modifiers,
-            iface.name,
+            tf.createIdentifier(iface.name),
             typeVars,
             heritages,
             others as any
@@ -72,12 +84,12 @@ export const cases: {
         })
     },
     [ZsModuleDeclKind.ZsTypeAlias](modifiers, alias, typeVars) {
-        modifiers.push(tf.createModifier(SyntaxKind.DeclareKeyword))
+        modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const ctx = this.createExpressionContext()
         const type = ctx.recurse(alias._def.definition())
         return tf.createTypeAliasDeclaration(
             modifiers,
-            alias.name,
+            tf.createIdentifier(alias.name),
             typeVars,
             type
         )

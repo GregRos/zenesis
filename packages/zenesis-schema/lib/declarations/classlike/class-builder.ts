@@ -8,7 +8,7 @@ import { ZsConstructor } from "../../members/constructor"
 import { ZsImplements } from "../../members/implements"
 import { ZsIndexer } from "../../members/indexer"
 import { ZsProperty } from "../../members/property"
-import { ZsClassTypeLike } from "../../utils/unions"
+import { ZsClassTypeLike, type ZsDeclarableTypeLike } from "../../utils/unions"
 
 export class ClasslikeContext<Self extends ZsClassTypeLike> {
     constructor(readonly self: Self) {}
@@ -43,6 +43,10 @@ export class ClasslikeContext<Self extends ZsClassTypeLike> {
     >(keyType: Key, valueType: Value): ZsIndexer<Key, Value> {
         return ZsIndexer.create(keyType, valueType)
     }
+}
+
+export class TypeAliasContext<Self extends ZsDeclarableTypeLike> {
+    constructor(readonly self: Self) {}
 }
 
 export class ClassContext<

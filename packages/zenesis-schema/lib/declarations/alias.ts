@@ -1,4 +1,4 @@
-import { memoize } from "doddle"
+import { doddle } from "doddle"
 import { TypeOf, ZodTypeAny, ZodTypeDef } from "zod"
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
@@ -30,7 +30,7 @@ export class ZsTypeAlias<
             declName: ZsModuleDeclKind.ZsTypeAlias,
             typeName: ZsTypeKind.ZsTypeAlias,
             name,
-            definition: memoize(definition) as () => T
+            definition: doddle(definition).pull as () => T
         })
     }
 }

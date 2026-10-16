@@ -7,7 +7,7 @@ const f1 = W.File("hello", function* () {
         yield this.Property("value2", zs.string())
     })
 
-    const cl1 = this.Class("Hello", function* (this) {
+    const cl1 = this.Class("Hello", function* () {
         yield this.Property("a", zs.string())
         yield this.Property("self", this.self)
         yield this.Property("thisType", this.this)
@@ -47,7 +47,6 @@ const f2 = W.File("hello2", function* () {
         yield this.Property("value2", f1.Hello)
     })
 })
-
 W.emitSync({
     outDir: "out"
 })

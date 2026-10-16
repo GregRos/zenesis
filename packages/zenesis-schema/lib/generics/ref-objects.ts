@@ -3,7 +3,7 @@ import { ZsTypeVars } from "./type-var"
 export function getTypeArgObject<Vars extends ZsTypeVars>(
     vars: Vars
 ): TypeVarRefsByName<Vars> {
-    return Object.fromEntries(vars.map(v => [v.name, v])) as any
+    return Object.fromEntries(vars.map(v => [v.name, v.arg])) as any
 }
 export function getTypeArgArray<Vars extends ZsTypeVars>(
     vars: Vars

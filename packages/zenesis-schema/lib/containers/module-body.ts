@@ -30,7 +30,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
     }
 
     constructor(exports: Iterable<Exports>) {
-        this._seq = seq(exports).pull()
+        this._seq = seq(exports).cache()
     }
 
     /**

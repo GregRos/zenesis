@@ -1,5 +1,5 @@
 import { ZodKindedAny } from "@zenesis/schema"
-import { QuestionToken, ReadonlyKeyword } from "typescript"
+import { QuestionToken, ReadonlyKeyword } from "typescript/ast"
 import { getOptional, getReadonly } from "./tokens"
 
 export interface ExtractedType {

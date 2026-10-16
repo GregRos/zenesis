@@ -1,5 +1,6 @@
 import {
     ZsClassBody,
+    ZsClassItem,
     ZsDeclarationNodeTable,
     ZsImplements,
     ZsIndexer,
@@ -12,9 +13,9 @@ import {
     SyntaxKind,
     TypeParameterDeclaration,
     isHeritageClause,
-    isMethodSignature,
-    isPropertySignature
-} from "typescript"
+    isMethodSignatureDeclaration,
+    isPropertySignatureDeclaration
+} from "typescript/ast"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"
 import { MemberContext } from "../members/member-context"
@@ -62,7 +63,7 @@ export class TypeDeclContext extends BaseContext {
         const self = this
         const memberCtx = this.createMemberContext()
         const names = wrapped
-            .filterAs(isProperty)
+            .filter(isProperty)
             .map(x => x.name)
             .toSet()
             .pull()
@@ -88,9 +89,12 @@ export class TypeDeclContext extends BaseContext {
                 }
             })
             .map(x => memberCtx.convert(x))
-            .concatMap(x => (Array.isArray(x) ? x : [x]))
+            .concatMap(x => (Array.isArray(x) ? x : [x]) as any[])
             .map(x => {
-                if (isMethodSignature(x) || isPropertySignature(x)) {
+                if (
+                    isMethodSignatureDeclaration(x) ||
+                    isPropertySignatureDeclaration(x)
+                ) {
                     return memberCtx.convertSignatureToEmptyDeclaration(x)
                 }
                 return x
@@ -101,6 +105,6 @@ export class TypeDeclContext extends BaseContext {
                 }
                 return 2
             })
-        return converted.pull()
+        return converted.cache()
     }
 }

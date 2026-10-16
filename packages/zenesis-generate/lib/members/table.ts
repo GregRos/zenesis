@@ -5,12 +5,15 @@ import {
     ConstructorDeclaration,
     HeritageClause,
     IndexSignatureDeclaration,
-    MethodSignature,
-    PropertySignature
-} from "typescript"
+    MethodSignatureDeclaration,
+    PropertySignatureDeclaration
+} from "typescript/ast"
 export abstract class ZsToTsMemberTable {
     [ZsMemberKind.ZsCallSignature]!: CallSignatureDeclaration[];
-    [ZsMemberKind.ZsProperty]!: (PropertySignature | MethodSignature)[];
+    [ZsMemberKind.ZsProperty]!: (
+        | PropertySignatureDeclaration
+        | MethodSignatureDeclaration
+    )[];
     [ZsMemberKind.ZsIndexer]!: IndexSignatureDeclaration;
     [ZsMemberKind.ZsConstructor]!: ConstructorDeclaration;
     [ZsMemberKind.ZsConstruct]!: ConstructSignatureDeclaration[];

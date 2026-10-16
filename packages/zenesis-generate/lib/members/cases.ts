@@ -5,7 +5,7 @@ import {
     ZsTypeNodeTable,
     zenesisError
 } from "@zenesis/schema"
-import { CallSignatureDeclaration, Modifier, SyntaxKind } from "typescript"
+import { CallSignatureDeclaration, Modifier, SyntaxKind } from "typescript/ast"
 import { ZodTuple } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers"
 import { tf } from "../utils/tf"
@@ -24,7 +24,11 @@ export const cases: {
         return this.convertOverloadsToSomethings(
             node._def.overloads,
             (typeVars, args, returns) => {
-                return tf.createCallSignature(typeVars, args, returns)
+                return tf.createCallSignatureDeclaration(
+                    typeVars,
+                    args,
+                    returns
+                )
             }
         )
     },
@@ -47,9 +51,9 @@ export const cases: {
                 .recurse(memberType)
                 .members.map(x => x as CallSignatureDeclaration)
                 .map(sig => {
-                    return tf.createMethodSignature(
+                    return tf.createMethodSignatureDeclaration(
                         modifiers,
-                        name,
+                        tf.createIdentifier(name),
                         optional,
                         sig.typeParameters,
                         sig.parameters,
@@ -60,11 +64,12 @@ export const cases: {
         }
 
         return [
-            tf.createPropertySignature(
+            tf.createPropertySignatureDeclaration(
                 modifiers,
-                name,
+                tf.createIdentifier(name),
                 optional,
-                ctx.recurse(innerType)
+                ctx.recurse(innerType),
+                tf.createOmittedExpression()
             )
         ]
     },
@@ -74,17 +79,21 @@ export const cases: {
             ZodTuple.create([indexer._def.keyType])
         )
         const valueType = ctx.recurse(indexer._def.valueType)
-        return tf.createIndexSignature(undefined, keyParams, valueType)
+        return tf.createIndexSignatureDeclaration(
+            undefined,
+            keyParams,
+            valueType
+        )
     },
     [ZsMemberKind.ZsConstructor](node) {
         const params = this.convertParamsToDeclarations(node._def.args)
-        return tf.createConstructorDeclaration(undefined, params, undefined)
+        return tf.createConstructorDeclaration(undefined, undefined, params)
     },
     [ZsMemberKind.ZsConstruct](node) {
         const expr = this.createExpressionContext()
         const types = expr.recurse(node._def.overloads).members.map(member => {
             const sig = member as CallSignatureDeclaration
-            return tf.createConstructSignature(
+            return tf.createConstructSignatureDeclaration(
                 sig.typeParameters,
                 sig.parameters,
                 sig.type

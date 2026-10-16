@@ -4,9 +4,9 @@ import {
     isDeclarableType,
     isImport
 } from "@zenesis/schema"
-import { Lazy, isLazyLike } from "doddle"
+import { Doddle, doddle } from "doddle"
 import { Map } from "immutable"
-import { Declaration, TypeReferenceNode } from "typescript"
+import { Declaration, TypeReferenceNode } from "typescript/ast"
 
 export interface TypeDeclRef {
     declaration: Declaration
@@ -16,7 +16,7 @@ export class NodeMap {
     constructor(
         private readonly _map: Map<
             ZsReferableTypeLike,
-            TypeReferenceNode | Lazy<TypeReferenceNode>
+            TypeReferenceNode | Doddle<TypeReferenceNode>
         >,
         private readonly _missingNode: (
             node: ZsReferableTypeLike
@@ -34,7 +34,7 @@ export class NodeMap {
     get(node: ZsReferableTypeLike): TypeReferenceNode {
         const ref = this._map.get(node)
         if (ref) {
-            if (isLazyLike(ref)) {
+            if (doddle.is(ref)) {
                 return ref.pull()
             }
             return ref
@@ -51,7 +51,7 @@ export class NodeMap {
 
     set(
         node: ZsReferableTypeLike,
-        ref: TypeReferenceNode | Lazy<TypeReferenceNode>
+        ref: TypeReferenceNode | Doddle<TypeReferenceNode>
     ) {
         return new NodeMap(this._map.set(node, ref), this._missingNode)
     }

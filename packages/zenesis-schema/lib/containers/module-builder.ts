@@ -4,7 +4,8 @@ import { ZsClass, ZsClassItem } from "../declarations/classlike/class"
 import { ZsClassBody } from "../declarations/classlike/class-body"
 import {
     ClassContext,
-    InterfaceContext
+    InterfaceContext,
+    TypeAliasContext
 } from "../declarations/classlike/class-builder"
 import {
     ZsInterface,
@@ -25,7 +26,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
     constructor(readonly _vars: Vars) {}
 
     private get _typeArgsByName() {
-        return getTypeArgObject(this._vars.map(x => x.arg) as any)
+        return getTypeArgObject(this._vars)
     }
 
     where<Name extends Vars[number]["name"], NewVar extends ZsTypeVar<Name>>(
@@ -154,14 +155,15 @@ export class ModuleScopedFactory {
             name: name,
             text: name
         }) as ZsTypeSelfref<ZsClass>
-        const body = ZsClassBody.create(declarations, selfref)
+        const ctx = new ClassContext(selfref)
+        const body = ZsClassBody.create(declarations.bind(ctx), selfref)
         const result = ZsClass.create(name, body)
         return result
     }
 
     TypeAlias<Name extends string, T extends ZodTypeAny>(
         name: Name,
-        type: T | ((this: { self: ZsTypeSelfref<ZsTypeAlias> }) => T)
+        type: T | ((this: TypeAliasContext<ZsTypeSelfref<ZsTypeAlias>>) => T)
     ) {
         const result = typeof type === "function" ? type : () => type
         const selfref = createSelfref({
@@ -169,12 +171,8 @@ export class ModuleScopedFactory {
             name: name,
             text: name
         }) as ZsTypeSelfref<ZsTypeAlias>
-        const alias = ZsTypeAlias.create(
-            name,
-            result.bind({
-                self: selfref
-            })
-        )
+        const ctx = new TypeAliasContext(selfref)
+        const alias = ZsTypeAlias.create(name, result.bind(ctx))
         return alias
     }
 

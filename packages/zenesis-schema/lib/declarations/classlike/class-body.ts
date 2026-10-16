@@ -1,4 +1,4 @@
-import { memoize, seq } from "doddle"
+import { doddle, seq } from "doddle"
 import { ZodTypeAny, z } from "zod"
 import { foreignShape } from "../../containers/foreign-import"
 import { ZsShape } from "../../core/types"
@@ -44,15 +44,15 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
     }
 
     static create<Decl extends ZsClassItem, Self extends ZsClassTypeLike>(
-        decl: () => Iterable<Decl>,
+        decl: (this: Self, selfRef: Self) => Iterable<Decl>,
         futureSelf: Self
     ) {
-        const decls = seq(decl).cache()
+        const decls = seq(decl.call(futureSelf, futureSelf)).cache()
         return new ZsClassBody<Decl>({
-            definition: memoize(() => {
+            definition: doddle(() => {
                 const shape: getFullShape<any> = {} as any
 
-                for (const decl of decls.ofTypes(ZsProperty)) {
+                for (const decl of decls.filter(x => x instanceof ZsProperty)) {
                     if (decl.name in shape) {
                         throw new Error(
                             `Duplicate field name ${decl.name} in class`
@@ -61,7 +61,7 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
                     shape[decl.name] = decl.valueType
                 }
                 const parents = decls
-                    .filterAs(isImplements)
+                    .filter(x => isImplements(x))
                     .map(x => x._def.implemented as ZsImplementable)
                     .toArray()
                     .pull()
@@ -85,7 +85,7 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
                         schema: z.object(unpackMemberSchemas(shape))
                     }
                 }
-            }),
+            }).pull,
             decls
         })
     }

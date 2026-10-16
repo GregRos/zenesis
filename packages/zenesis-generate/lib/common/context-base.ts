@@ -12,7 +12,7 @@ export abstract class BaseContext {
         for (const typeVar of typeVars) {
             refs = refs.set(
                 typeVar.arg,
-                tf.createTypeReferenceNode(typeVar.name)
+                tf.createTypeReferenceNode(tf.createIdentifier(typeVar.name))
             )
         }
         return this.create(refs)

@@ -6,15 +6,18 @@ import {
     ZsModuleScope,
     ZsZenesisModule,
     describeZenesisNode,
-    zenesisError
+    zenesisError,
+    ExportsRecord
 } from "@zenesis/schema"
 
 import { existsSync, mkdirSync, writeFileSync } from "fs"
 import { Map, Set } from "immutable"
 import { join } from "path"
-import { SourceFile, createPrinter } from "typescript"
+import { SourceFile } from "typescript/ast"
+
 import { fromBlueprint } from "./generate"
 import { ImportContext } from "./module"
+import { createMetaProperty } from "typescript/ast/factory"
 export interface ZsWorldDef {
     ctor: string
     name: string
@@ -24,9 +27,13 @@ export interface ZsWorldEmitConfig {
     outDir: string
 }
 
+import { API } from "typescript/sync"
+import { tf } from "../utils/tf"
+
 export class ZsWorld implements ZsWorldDef {
     readonly ctor: string
     readonly name: string
+    private readonly _api: API
     private _files: ZsFile[] = []
     private _imports: ZsForeignModule[] = []
     static create(name: string) {
@@ -38,6 +45,7 @@ export class ZsWorld implements ZsWorldDef {
     constructor(def: ZsWorldDef) {
         this.ctor = def.ctor
         this.name = def.name
+        this._api = new API({})
     }
     Import<As>(path: string) {
         const imp = ZsForeignModule.create(path)
@@ -47,7 +55,7 @@ export class ZsWorld implements ZsWorldDef {
     File<Exports extends ZsExportable>(
         name: string,
         body: ZsModuleScope<Exports>
-    ) {
+    ): ExportsRecord<Exports> {
         const file = ZsFile.create(name, body)
         this._files.push(file as any)
         return file.proxy
@@ -83,7 +91,7 @@ export class ZsWorld implements ZsWorldDef {
     emitSync(config: ZsWorldEmitConfig) {
         const outDir = config.outDir
         console.log("emitting world", this.name)
-        const printer = createPrinter()
+
         if (!existsSync(outDir)) {
             mkdirSync(outDir)
         }
@@ -92,7 +100,7 @@ export class ZsWorld implements ZsWorldDef {
             console.log(`writing ${fileName}.ts`)
             writeFileSync(
                 join(outDir, `${fileName}.ts`),
-                printer.printFile(sourceFile)
+                this._api.printer.printFile(sourceFile)
             )
         }
     }

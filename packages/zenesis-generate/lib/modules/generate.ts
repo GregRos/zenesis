@@ -3,11 +3,12 @@ import {
     ImportDeclaration,
     ImportSpecifier,
     SourceFile,
-    SyntaxKind
-} from "typescript"
+    SyntaxKind,
+    TokenFlags
+} from "typescript/ast"
 import { tf } from "../utils/tf"
 import { FileBlueprint } from "./module"
-
+import { resolve } from "path"
 function generateImportDeclaration(from: string, names: Set<string>) {
     let specifiers = Stack<ImportSpecifier>()
     for (const name of names) {
@@ -20,11 +21,11 @@ function generateImportDeclaration(from: string, names: Set<string>) {
         )
     }
     const named = tf.createNamedImports(specifiers.toArray())
-    const clause = tf.createImportClause(false, undefined, named)
+    const clause = tf.createImportClause(undefined, undefined, named)
     const declaration = tf.createImportDeclaration(
         undefined,
         clause,
-        tf.createStringLiteral(from)
+        tf.createStringLiteral(from, TokenFlags.None)
     )
     return declaration
 }
@@ -36,12 +37,17 @@ function generateImportDeclarations(imports: Map<string, Set<string>>) {
     }
     return declarations.toArray()
 }
-
 export function fromBlueprint(blueprint: FileBlueprint): SourceFile {
     const imports = generateImportDeclarations(blueprint.imports)
     const declarations = blueprint.declarations.valueSeq().toArray()
     const declStatements = [...imports, ...declarations]
-    const eof = tf.createToken(SyntaxKind.EndOfFileToken)
-    const sf = tf.createSourceFile(declStatements, eof, 0)
+    const eof = tf.createToken(SyntaxKind.EndOfFile)
+    const sf = tf.createSourceFile(
+        declStatements,
+        eof,
+        "",
+        "" as any,
+        "" as any
+    )
     return sf
 }

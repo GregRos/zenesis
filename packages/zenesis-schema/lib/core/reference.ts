@@ -1,4 +1,4 @@
-import { lazy } from "doddle"
+import { doddle } from "doddle"
 import { zenesisError } from "../errors"
 import { ZsRefKind } from "./ref-kind"
 
@@ -22,7 +22,7 @@ export function createReference<Ref extends ZsReferenceDef<{}>>(
     kind: ZsRefKind,
     referenceInput: ZsReferenceInput<Ref>
 ): Ref & ReturnType<Ref["deref"]> {
-    const refTarget = lazy(referenceInput.deref)
+    const refTarget = doddle(referenceInput.deref)
     const reference = {
         ...referenceInput,
         [symVia]: kind,
@@ -30,7 +30,7 @@ export function createReference<Ref extends ZsReferenceDef<{}>>(
         via: kind,
         equals: undefined,
         get isResolved() {
-            return refTarget.stage === "ready"
+            return refTarget.info.isReady
         }
     }
     function raiseIllegal(action: string): () => never {

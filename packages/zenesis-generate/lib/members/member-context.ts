@@ -12,16 +12,16 @@ import {
 import {
     Identifier,
     MethodDeclaration,
-    MethodSignature,
     Modifier,
     ParameterDeclaration,
     PropertyDeclaration,
-    PropertySignature,
     SyntaxKind,
     TypeNode,
     TypeParameterDeclaration,
-    TypeReferenceNode
-} from "typescript"
+    TypeReferenceNode,
+    type MethodSignatureDeclaration,
+    type PropertySignatureDeclaration
+} from "typescript/ast"
 import { AnyZodTuple, ZodFunctionDef, ZodTypeAny, ZodUnknown } from "zod"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"
@@ -90,7 +90,7 @@ export class MemberContext extends BaseContext {
         }
         const typeParameter = tf.createTypeParameterDeclaration(
             modifiers,
-            typeVarx._def.name,
+            tf.createIdentifier(typeVarx._def.name),
             constraint,
             defaultType
         )
@@ -100,7 +100,9 @@ export class MemberContext extends BaseContext {
     convertTypeVarsToDeclarations(typeVars: ZsTypeVar[]) {
         const typeVarDeclarations = [] as TypeParameterDeclaration[]
         for (const typeVar of typeVars) {
-            typeVarDeclarations.push(this.convertTypeVarToDeclaration(typeVar))
+            typeVarDeclarations.push(
+                this.convertTypeVarToDeclaration(typeVar.arg)
+            )
         }
         return typeVarDeclarations
     }
@@ -152,7 +154,7 @@ export class MemberContext extends BaseContext {
             const decl = tf.createParameterDeclaration(
                 undefined,
                 undefined,
-                info.name,
+                tf.createIdentifier(info.name),
                 optional,
                 paramType,
                 undefined
@@ -166,7 +168,7 @@ export class MemberContext extends BaseContext {
             const restDecl = tf.createParameterDeclaration(
                 undefined,
                 tf.createToken(SyntaxKind.DotDotDotToken),
-                info.name,
+                tf.createIdentifier(info.name),
                 undefined,
                 arrType
             )
@@ -176,14 +178,14 @@ export class MemberContext extends BaseContext {
     }
 
     convertSignatureToEmptyDeclaration(
-        sig: PropertySignature | MethodSignature
+        sig: PropertySignatureDeclaration | MethodSignatureDeclaration
     ): PropertyDeclaration | MethodDeclaration {
         if (sig.kind === SyntaxKind.MethodSignature) {
             return tf.createMethodDeclaration(
                 sig.modifiers,
                 undefined,
                 sig.name,
-                sig.questionToken,
+                sig.postfixToken,
                 sig.typeParameters,
                 sig.parameters,
                 sig.type,
@@ -193,7 +195,7 @@ export class MemberContext extends BaseContext {
         return tf.createPropertyDeclaration(
             sig.modifiers,
             sig.name,
-            sig.questionToken,
+            sig.postfixToken,
             sig.type,
             undefined
         )
