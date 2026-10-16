@@ -9,7 +9,7 @@ import {
     ZsOverloads,
     ZsTypeVar
 } from "@zenesis/schema"
-import { AnyZodTuple } from "@zenesis/schema"
+import { AnyZodTuple, ZodKindedAny } from "@zenesis/schema"
 import {
     Identifier,
     MethodDeclaration,
@@ -23,7 +23,7 @@ import {
     type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
 } from "typescript/ast"
-import { core, ZodTypeAny, ZodUnknown } from "zod"
+import { core, ZodUnknown } from "zod"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"
 import { extractModifiers } from "../utils/extract-modifiers"
@@ -36,7 +36,7 @@ import { ZsToTsMemberTable } from "./table"
 
 export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(
-        zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodTypeAny>
+        zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodKindedAny>
     ): ZsFunction {
         const zsFunction = new ZsFunction({
             type: AnyTypeKind.ZsFunction,
@@ -50,13 +50,13 @@ export class MemberContext extends BaseContext {
     }
     convert<Node extends ZsMemberNodeTable[keyof ZsMemberNodeTable]>(
         member: Node
-    ): ZsToTsMemberTable[Node["_def"]["member"]] {
-        return (cases as any)[member._def.member].call(this, member)
+    ): ZsToTsMemberTable[Node["def"]["member"]] {
+        return (cases as any)[member.def.member].call(this, member)
     }
     getTypeExprForHeritageClause(subject: ZsImplements) {
         const ctx = this.createExpressionContext()
         const typeRefNode = ctx.recurse(
-            subject._def.implemented as ZsInterface | ZsClass
+            subject.def.implemented as ZsInterface | ZsClass
         )
         return this.convertTypeRefToExpr(typeRefNode)
     }
@@ -73,23 +73,23 @@ export class MemberContext extends BaseContext {
     convertTypeVarToDeclaration(typeVarx: ZsTypeVar) {
         const ctx = this.createExpressionContext()
         const constraint =
-            typeVarx._def.extends &&
-            !(typeVarx._def.extends instanceof ZodUnknown)
-                ? ctx.recurse(typeVarx._def.extends)
+            typeVarx.def.extends &&
+            !(typeVarx.def.extends instanceof ZodUnknown)
+                ? ctx.recurse(typeVarx.def.extends)
                 : undefined
-        const defaultType = typeVarx._def.default
-            ? ctx.recurse(typeVarx._def.default)
+        const defaultType = typeVarx.def.default
+            ? ctx.recurse(typeVarx.def.default)
             : undefined
         const modifiers = [] as Modifier[]
-        if (typeVarx._def.const) {
+        if (typeVarx.def.const) {
             modifiers.push(tf.createToken(SyntaxKind.ConstKeyword))
         }
-        if (typeVarx._def.variance) {
-            modifiers.push(...toVarianceToken(typeVarx._def.variance))
+        if (typeVarx.def.variance) {
+            modifiers.push(...toVarianceToken(typeVarx.def.variance))
         }
         const typeParameter = tf.createTypeParameterDeclaration(
             modifiers,
-            tf.createIdentifier(typeVarx._def.name),
+            tf.createIdentifier(typeVarx.def.name),
             constraint,
             undefined,
             defaultType
@@ -112,7 +112,7 @@ export class MemberContext extends BaseContext {
             returns: TypeNode
         ) => T
     ) {
-        return overloads._def.overloads.map(overload => {
+        return overloads.def.overloads.map(overload => {
             return this.convertZsFunctionToSomething(overload, mapper)
         })
     }
@@ -127,22 +127,22 @@ export class MemberContext extends BaseContext {
         let typeVars: ZsTypeVar[]
         let f: ZsFunction
         if (signature instanceof ZsGenericFunction) {
-            typeVars = signature._def.vars
-            f = signature._def.innerType
+            typeVars = signature.def.vars
+            f = signature.def.innerType
         } else {
             typeVars = []
             f = signature
         }
         const nested = this.withTypeVars(typeVars)
         const typeArgs = nested.convertTypeVarsToDeclarations(typeVars)
-        const args = nested.convertParamsToDeclarations(f._def.args)
-        const returns = nested.createExpressionContext().recurse(f._def.returns)
+        const args = nested.convertParamsToDeclarations(f.def.args)
+        const returns = nested.createExpressionContext().recurse(f.def.returns)
         return mapper(typeArgs, args, returns)
     }
 
     convertParamsToDeclarations(tuple: AnyZodTuple) {
         const exprContext = this.createExpressionContext()
-        const params = tuple._def.items.map((param: ZodTypeAny, i: number) => {
+        const params = tuple.def.items.map((param: ZodKindedAny, i: number) => {
             const { optional, innerType } = extractModifiers(
                 param,
                 "ZodOptional"
@@ -159,10 +159,10 @@ export class MemberContext extends BaseContext {
             )
             return decl
         })
-        if (tuple._def.rest) {
-            const rest = tuple._def.rest
+        if (tuple.def.rest) {
+            const rest = tuple.def.rest
             const info = getParamInfo(params.length, rest.description)
-            const arrType = exprContext.recurse(tuple._def.rest.array())
+            const arrType = exprContext.recurse(tuple.def.rest.array())
             const restDecl = tf.createParameterDeclaration(
                 undefined,
                 tf.createToken(SyntaxKind.DotDotDotToken),

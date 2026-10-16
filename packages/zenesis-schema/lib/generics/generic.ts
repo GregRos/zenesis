@@ -19,16 +19,16 @@ export class ZsGeneric<
     Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsStructural<ZsGenericDef<Vars, Instance>> {
     readonly _Instance!: Instance
-    readonly name = this._def.innerType.name
-    readonly vars = this._def.vars
+    readonly name = this.def.innerType.name
+    readonly vars = this.def.vars
     make(
         ...args: {
-            [I in keyof Vars]: SchemaSubtypeOf<Vars[I]["_def"]["extends"]>
+            [I in keyof Vars]: SchemaSubtypeOf<Vars[I]["def"]["extends"]>
         }
     ): ZsInstantiated<Instance> {
         return createInstantiation({
-            deref: () => this._def.innerType,
-            text: this._def.innerType.name,
+            deref: () => this.def.innerType,
+            text: this.def.innerType.name,
             typeArgs: args,
             name: this.name
         })

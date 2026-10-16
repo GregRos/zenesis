@@ -33,21 +33,21 @@ export class ZsClass<
     >,
     ZsClassDef<Name, Parent, Body>
 > {
-    readonly name = this._def.name
+    readonly name = this.def.name
     readonly declaration = "class"
 
     get actsLike() {
-        return this._def.body.schema
+        return this.def.body.schema
     }
 
-    readonly body = this._def.body
+    readonly body = this.def.body
     get shape() {
-        return this._def.body.shape
+        return this.def.body.shape
     }
 
     abstract(yes = true) {
         return new ZsClass({
-            ...this._def,
+            ...this.def,
             abstract: yes
         })
     }

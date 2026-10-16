@@ -1,9 +1,11 @@
 import { z } from "zod"
 import { ZodKindedAny as ZodTypeAny, ZsShape } from "./types"
 
-export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodTypeAny & {
-    readonly _input: Sub["_input"]
-}
+export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodTypeAny<
+    string,
+    any,
+    z.input<Sub>
+>
 
 export type combineClassShape<
     OwnShape extends ZsShape,

@@ -31,7 +31,7 @@ export class TypeDeclContext extends BaseContext {
         decl: ZsDeclarationNodeTable[keyof ZsDeclarationNodeTable],
         typeVars?: TypeParameterDeclaration[] | undefined
     ) {
-        return (cases as any)[decl._def.declName].call(
+        return (cases as any)[decl.def.declName].call(
             this,
             modifiers,
             decl,
@@ -49,7 +49,7 @@ export class TypeDeclContext extends BaseContext {
         body: ZsImplements,
         depth = 0
     ): Iterable<ZsProperty | ZsIndexer> {
-        for (const decl of body._def.implemented.body.declarations) {
+        for (const decl of body.def.implemented.body.declarations) {
             if (decl instanceof ZsProperty || decl instanceof ZsIndexer) {
                 yield decl
             }
@@ -59,7 +59,7 @@ export class TypeDeclContext extends BaseContext {
         }
     }
     convertClassBody<T extends ZsClassItem>(body: ZsClassBody<T>) {
-        const wrapped = seq(body._def.decls).cache()
+        const wrapped = seq(body.def.decls).cache()
         const self = this
         const memberCtx = this.createMemberContext()
         const names = wrapped
@@ -72,7 +72,7 @@ export class TypeDeclContext extends BaseContext {
                 yield x
                 if (
                     !(x instanceof ZsImplements) ||
-                    x._def.kind !== "auto implement"
+                    x.def.kind !== "auto implement"
                 ) {
                     return
                 }

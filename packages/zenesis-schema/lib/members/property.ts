@@ -2,12 +2,10 @@ import { ZodOptional } from "zod"
 import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
-import { Access } from "./common"
-export interface ZsClassMemberDef<
-    Name extends string,
-    Type extends ZodTypeAny
-> {
-    memberName: ZsMemberKind.ZsProperty
+import { Access, ZsMemberDef } from "./common"
+export interface ZsClassMemberDef<Name extends string, Type extends ZodTypeAny>
+    extends ZsMemberDef {
+    member: ZsMemberKind.ZsProperty
     access?: Access
     name: Name
     innerType: Type
@@ -20,11 +18,11 @@ export class ZsProperty<
     readonly scope = "class"
 
     get name() {
-        return this._def.name
+        return this.def.name
     }
 
     get valueType() {
-        return this._def.innerType
+        return this.def.innerType
     }
 
     static create<Name extends string, Type extends ZodTypeAny>(
@@ -32,7 +30,7 @@ export class ZsProperty<
         type: Type
     ) {
         return new ZsProperty({
-            memberName: ZsMemberKind.ZsProperty,
+            member: ZsMemberKind.ZsProperty,
             access: "public",
             name,
             innerType: type
@@ -41,22 +39,27 @@ export class ZsProperty<
 
     optional(): ZsProperty<Name, ZodOptional<Type>> {
         return new ZsProperty({
-            ...this._def,
-            innerType: this._def.innerType.optional()
+            ...this.def,
+            innerType: this.def.innerType.optional()
         })
     }
 
+    /**
+     * ⚠️ Access modifiers only work for class properties
+     * @param access
+     * @returns
+     */
     access<V extends Access>(access: V) {
         return new ZsProperty({
-            ...this._def,
+            ...this.def,
             access: access
         })
     }
 
     readonly() {
         return new ZsProperty({
-            ...this._def,
-            innerType: this._def.innerType.readonly()
+            ...this.def,
+            innerType: this.def.innerType.readonly()
         })
     }
 }

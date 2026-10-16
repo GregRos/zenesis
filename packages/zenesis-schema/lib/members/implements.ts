@@ -1,11 +1,12 @@
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { ZsShape, ZsShapedRef } from "../core/types"
+import { ZsMemberDef } from "./common"
 
 export type ZsImplementsKind = "auto implement" | "extend"
 
-export interface ZsImplementsDef<Shape extends ZsShape> {
-    memberName: ZsMemberKind.ZsImplements
+export interface ZsImplementsDef<Shape extends ZsShape> extends ZsMemberDef {
+    member: ZsMemberKind.ZsImplements
     kind: ZsImplementsKind
     implemented: ZsShapedRef<Shape>
 }
@@ -17,7 +18,7 @@ export class ZsImplements<Shape extends ZsShape = ZsShape> extends ZsStructural<
     ZsImplementsDef<Shape>
 > {
     get shape(): Shape {
-        return this._def.implemented.shape as any
+        return this.def.implemented.shape as any
     }
 
     static create<Shape extends ZsShape>(
@@ -25,7 +26,7 @@ export class ZsImplements<Shape extends ZsShape = ZsShape> extends ZsStructural<
         kind: ZsImplementsKind = "auto implement"
     ) {
         return new ZsImplements({
-            memberName: ZsMemberKind.ZsImplements,
+            member: ZsMemberKind.ZsImplements,
             implemented: shaped,
             kind
         })

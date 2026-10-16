@@ -7,7 +7,7 @@ import { ZsTypeAlias } from "@lib/declarations/alias"
 import { ZsValue, ZsValueKind } from "@lib/declarations/value"
 import { ZsStructural } from "@lib/core/misc-node"
 import { ZsCallSignature } from "@lib/members/call-signature"
-import { ZsConstruct } from "@lib/members/construct-signature"
+import { ZsNewSignature } from "@lib/members/construct-signature"
 import { ZsConstructor } from "@lib/members/constructor"
 import { ZsImplements } from "@lib/members/implements"
 import { ZsIndexer } from "@lib/members/indexer"
@@ -15,12 +15,54 @@ import { ZsProperty } from "@lib/members/property"
 import { z } from "zod"
 import { ZsFunction } from "@lib/expressions/function"
 import { ZsOverloads } from "@lib/expressions/overloads"
+import { ZsMemberKind, ZsTypeVar } from "@lib"
+
+it("uses member consistently for every member definition", () => {
+    const fn = ZsFunction.create(z.string()).returns(z.number())
+    const overloads = ZsOverloads.create(() => [fn])
+    const contract = new ModuleScopedFactory().Interface(
+        "Contract",
+        function* () {
+            yield this.Property("name", z.string())
+        }
+    )
+    const cases = [
+        [ZsProperty.create("name", z.string()), ZsMemberKind.ZsProperty],
+        [ZsIndexer.create(z.string(), z.number()), ZsMemberKind.ZsIndexer],
+        [ZsImplements.create(contract), ZsMemberKind.ZsImplements],
+        [ZsConstructor.create(z.tuple([])), ZsMemberKind.ZsConstructor],
+        [ZsCallSignature.create(overloads), ZsMemberKind.ZsCallSignature],
+        [ZsNewSignature.create(overloads), ZsMemberKind.ZsNewSignature],
+        [ZsTypeVar.create("T"), ZsMemberKind.ZsTypeVar]
+    ] as const
+
+    for (const [node, kind] of cases) {
+        expect(node.def.member).toBe(kind)
+        expect(node.def).not.toHaveProperty("memberName")
+    }
+    expect(new Set(cases.map(([node]) => node.def.member))).toEqual(
+        new Set(Object.values(ZsMemberKind))
+    )
+})
 
 it("stores structural definitions", () => {
     const definition = { name: "field" }
     const node = new ZsStructural(definition)
 
-    expect(node._def).toBe(definition)
+    expect(node.def).toBe(definition)
+})
+
+it("exposes class body definitions without changing object validation", () => {
+    const declaration = new ModuleScopedFactory().Class("Named", function* () {
+        yield this.Property("name", z.string())
+    })
+    const body = declaration.body
+
+    expect(body.def.definition().schema).toBe(body.schema)
+    expect(body.schema.parse({ name: "Ada", external: true })).toEqual({
+        name: "Ada"
+    })
+    expect(body.schema.safeParse({ external: true }).success).toBe(false)
 })
 
 it("creates aliases, values, and enums", () => {
@@ -42,11 +84,11 @@ it("modifies properties immutably", () => {
     const property = ZsProperty.create("age", z.number())
     const optional = property.optional().access("protected").readonly()
 
-    expect(property._def.innerType).toBeInstanceOf(z.ZodNumber)
-    expect(property._def.access).toBe("public")
+    expect(property.def.innerType).toBeInstanceOf(z.ZodNumber)
+    expect(property.def.access).toBe("public")
     expect(optional.name).toBe("age")
     expect(optional.scope).toBe("class")
-    expect(optional._def.access).toBe("protected")
+    expect(optional.def.access).toBe("protected")
     expect(optional.valueType).toBeInstanceOf(z.ZodReadonly)
     expect(optional.valueType.safeParse(undefined).success).toBe(true)
 })
@@ -77,8 +119,8 @@ it("builds class bodies and combines inherited shapes", () => {
         name: "Ada"
     })
     expect(() => child.actsLike.parse({ enabled: true })).toThrow()
-    expect(child.abstract()._def.abstract).toBe(true)
-    expect(child.abstract(false)._def.abstract).toBe(false)
+    expect(child.abstract().def.abstract).toBe(true)
+    expect(child.abstract(false).def.abstract).toBe(false)
     expect([...body.declarations]).toHaveLength(2)
     expect(body.implements).toEqual([contract])
     expect(extendedBody.shape).toHaveProperty("active")
@@ -94,13 +136,13 @@ it("creates member definitions and overload signatures", () => {
     const constructor = ZsConstructor.create(args)
     const indexer = ZsIndexer.create(z.string().optional(), z.number())
     const call = ZsCallSignature.create(overloads)
-    const construct = ZsConstruct.create(overloads)
+    const construct = ZsNewSignature.create(overloads)
 
-    expect(constructor._def.args).toBe(args)
-    expect(indexer._def.keyType).toBeInstanceOf(z.ZodOptional)
-    expect(indexer._def.valueType).toBeInstanceOf(z.ZodNumber)
-    expect(call._def.overloads).toBe(overloads)
-    expect(construct._def.overloads).toBe(overloads)
+    expect(constructor.def.args).toBe(args)
+    expect(indexer.def.keyType).toBeInstanceOf(z.ZodOptional)
+    expect(indexer.def.valueType).toBeInstanceOf(z.ZodNumber)
+    expect(call.def.overloads).toBe(overloads)
+    expect(construct.def.overloads).toBe(overloads)
     expect(combinedOverloads.actsLike).toBeInstanceOf(z.ZodIntersection)
     const implemented = new ModuleScopedFactory().Interface(
         "HasId",

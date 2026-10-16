@@ -101,13 +101,13 @@ it("stores the custom kind in type across schema definitions and clones", () => 
 
     for (const [schema, kind] of cases) {
         expect(getTypeKind(schema)).toBe(kind)
-        expect(schema._def.type).toBe(kind)
+        expect(schema.def.type).toBe(kind)
         expect(schema.type).toBe(kind)
-        expect(schema.def).toBe(schema._def)
-        expect(schema._zod.def).toBe(schema._def)
-        expect(schema._def).not.toHaveProperty("typeName")
-        expect(schema.clone()._def.type).toBe(kind)
+        expect(schema._zod.def).toBe(schema.def)
+        expect(schema.def).not.toHaveProperty("typeName")
+        expect(schema.clone().def.type).toBe(kind)
     }
 
     expect(getTypeKind(z.string())).toBe("string")
+    expect(getTypeKind({ def: { type: "zs-lookup" } })).toBe("zs-lookup")
 })

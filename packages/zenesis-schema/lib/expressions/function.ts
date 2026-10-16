@@ -32,35 +32,35 @@ export class ZsFunction<
     ZsFunctionDef<ZTuple, ZReturns>
 > {
     readonly actsLike = z.function({
-        input: this._def.args,
-        output: this._def.returns
+        input: this.def.args,
+        output: this.def.returns
     })
 
     private get _rest() {
-        return this._def.args._def.rest
+        return this.def.args.def.rest
     }
 
     args<Args extends [ZodTypeAny, ...ZodTypeAny[]] | []>(
         ...params: Args
     ): ZsFunction<
-        ZodTuple<Args, this["_def"]["args"]["_def"]["rest"]>,
+        ZodTuple<Args, this["def"]["args"]["def"]["rest"]>,
         ZReturns
     > {
         return new ZsFunction({
-            ...this._def,
-            args: createTuple<Args, ZTuple["_def"]["rest"]>(params, this._rest)
+            ...this.def,
+            args: createTuple<Args, ZTuple["def"]["rest"]>(params, this._rest)
         })
     }
 
     rest<Rest extends ZodTypeAny>(
         rest: Rest
     ): ZsFunction<
-        ZodTuple<this["_def"]["args"]["_def"]["items"], Rest>,
+        ZodTuple<this["def"]["args"]["def"]["items"], Rest>,
         ZReturns
     > {
         return new ZsFunction({
-            ...this._def,
-            args: this._def.args.rest(rest)
+            ...this.def,
+            args: this.def.args.rest(rest)
         })
     }
 
@@ -68,7 +68,7 @@ export class ZsFunction<
         returns: Return2
     ): ZsFunction<ZTuple, Return2> {
         return new ZsFunction({
-            ...this._def,
+            ...this.def,
             returns
         })
     }
@@ -87,11 +87,11 @@ export class ZsFunction<
 export interface ZsRestBuilder<Tuple extends AnyZodTuple> {
     args<Args extends [ZodTypeAny, ...ZodTypeAny[]] | []>(
         ...params: Args
-    ): ZsRestBuilder<ZodTuple<Args, Tuple["_def"]["rest"]>>
+    ): ZsRestBuilder<ZodTuple<Args, Tuple["def"]["rest"]>>
 
     rest<Rest extends ZodTypeAny>(
         rest: Rest
-    ): ZsRestBuilder<ZodTuple<Tuple["_def"]["items"], Rest>>
+    ): ZsRestBuilder<ZodTuple<Tuple["def"]["items"], Rest>>
 
     returns<Return extends ZodTypeAny>(
         returns: Return

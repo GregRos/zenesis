@@ -3,13 +3,14 @@ import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { ZsMonoLike } from "../core/mono-type"
+import { ZsMemberDef } from "./common"
 
 export interface ZsIndexerDef<
     Key extends ZsMonoLike<PropertyKey> | ZodOptional<ZsMonoLike<PropertyKey>>,
     Value extends ZodTypeAny,
     Optional extends boolean
-> {
-    memberName: ZsMemberKind.ZsIndexer
+> extends ZsMemberDef {
+    member: ZsMemberKind.ZsIndexer
     keyType: Key
     valueType: Value
 }
@@ -27,7 +28,7 @@ export class ZsIndexer<
         valueType: Value
     ) {
         return new ZsIndexer({
-            memberName: ZsMemberKind.ZsIndexer,
+            member: ZsMemberKind.ZsIndexer,
             keyType,
             valueType
         })

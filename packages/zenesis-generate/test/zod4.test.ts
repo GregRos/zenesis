@@ -1,4 +1,5 @@
 import { TypeExprContext } from "@lib/expressions/type-expr-context"
+import { MemberContext } from "@lib/members/member-context"
 import { NodeMap } from "@lib/utils/node-map"
 import {
     SyntaxKind,
@@ -6,7 +7,15 @@ import {
     isPropertySignatureDeclaration
 } from "typescript/ast"
 import { z } from "zod"
-import { ZsFunction, ZsGenericFunction, ZsTypeVar } from "@zenesis/schema"
+import {
+    ZsConstructor,
+    ZsFunction,
+    ZsGenericFunction,
+    ZsIndexer,
+    ZsMemberKind,
+    ZsOverloads,
+    ZsTypeVar
+} from "@zenesis/schema"
 
 const context = new TypeExprContext(
     NodeMap.create(() => {
@@ -149,6 +158,37 @@ it("emits generic function constraints and defaults", () => {
     )
     expect(generated.parameters[0].type?.kind).toBe(SyntaxKind.TypeReference)
     expect(generated.type?.kind).toBe(SyntaxKind.TypeReference)
+})
+
+it("dispatches structural members through their public definitions", () => {
+    const members = new MemberContext(
+        NodeMap.create(() => {
+            throw new Error("Unexpected declaration reference")
+        })
+    )
+    const constructor = ZsConstructor.create(z.tuple([z.string()]))
+    const generatedConstructor = members.convert(constructor)
+    expect(generatedConstructor.kind).toBe(SyntaxKind.Constructor)
+    expect(generatedConstructor.parameters[0].type?.kind).toBe(
+        SyntaxKind.StringKeyword
+    )
+
+    const indexer = ZsIndexer.create(z.string(), z.number())
+    const generatedIndexer = members.convert(indexer)
+    expect(generatedIndexer.kind).toBe(SyntaxKind.IndexSignature)
+    expect(generatedIndexer.type?.kind).toBe(SyntaxKind.NumberKeyword)
+
+    const fn = ZsFunction.create(z.string()).returns(z.number())
+    const overloads = ZsOverloads.create(() => [fn])
+    const call = members.convert({
+        def: { member: ZsMemberKind.ZsCallSignature, overloads }
+    })
+    expect(call[0].kind).toBe(SyntaxKind.CallSignature)
+
+    const construct = members.convert({
+        def: { member: ZsMemberKind.ZsConstruct, overloads }
+    })
+    expect(construct[0].kind).toBe(SyntaxKind.ConstructSignature)
 })
 
 it("rejects transforms and pipelines explicitly", () => {

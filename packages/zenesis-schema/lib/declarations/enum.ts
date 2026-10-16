@@ -16,8 +16,8 @@ export class ZsEnum<
     Name extends string = string,
     Enum extends EnumLike = any
 > extends ZsMonoType<Enum[keyof Enum], ZsEnumDef<Name, Enum>> {
-    readonly name = this._def.name
-    readonly actsLike = z.enum(this._def.definition)
+    readonly name = this.def.name
+    readonly actsLike = z.enum(this.def.definition)
     readonly declaration = "enum"
     static create<Name extends string, Enum extends EnumLike>(
         name: Name,

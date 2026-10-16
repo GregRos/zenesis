@@ -22,6 +22,13 @@ objects, arrays, unions, and refinements.
   used for schema definitions.
 - `AnyTypeKind` retains named constants such as `ZodString`, whose values now
   match native Zod 4 kinds (`"string"`). Removed Zod 3-only kinds are not exposed.
+- Read schema and structural-node definitions through `.def`.
+  `getTypeKind`, `ZodDefOf`, and `ZodKindOf` use `.def` as well.
+  Use `z.input<Schema>` and `z.output<Schema>` for input/output
+  types instead of deprecated fields or `TypeOf`.
+- Member definitions extend `ZsMemberDef` and use `.def.member` as their
+  discriminator, including type variables. The former `memberName` field has
+  been replaced by `member`.
 
 ## Tests
 

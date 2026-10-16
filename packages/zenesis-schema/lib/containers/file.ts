@@ -14,7 +14,7 @@ export class ZsFile<
     Exports extends ZsExportable = ZsExportable
 > extends ZsZenesisModule<ZsFileDef<Exports>> {
     get body() {
-        return this._def.body
+        return this.def.body
     }
 
     static create<Exports extends ZsExportable>(
@@ -30,6 +30,6 @@ export class ZsFile<
     }
 
     get proxy() {
-        return this._def.body.proxy(this)
+        return this.def.body.proxy(this)
     }
 }

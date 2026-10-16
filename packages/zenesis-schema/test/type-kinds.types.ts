@@ -3,6 +3,7 @@ import {
     ZsTypeAlias,
     ZsTypeKind,
     ZodKindedAny,
+    ZodDefOf,
     ZodKindOf,
     getTypeKind
 } from "@lib"
@@ -11,9 +12,9 @@ import { z } from "zod"
 
 declare.it("retains exact type discriminators and decoded outputs", expect => {
     const alias = ZsTypeAlias.create("Text", () => z.string())
-    expect(type<typeof alias._def.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
-    expect(type<typeof alias.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
     expect(type<typeof alias.def.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
+    expect(type<ZodDefOf<typeof alias>>).to_equal(type<typeof alias.def>)
+    expect(type<typeof alias.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
     expect(type<ZodKindOf<typeof alias>>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
     expect(type<ZodKindOf<ZodKindedAny<ZsTypeKind.ZsTypeAlias>>>).to_equal(
         type<ZsTypeKind.ZsTypeAlias>
@@ -27,14 +28,22 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     const nativeKind = getTypeKind(native)
     expect(type<typeof nativeKind>).to_equal(type<"string">)
     expect(type<ZodKindOf<typeof native>>).to_equal(type<"string">)
+    expect(type<ZodDefOf<typeof native>>).to_equal(type<typeof native.def>)
 
     const builder = ZsFunction.create(alias)
     const fn = builder.returns(z.number())
-    expect(type<typeof fn._def.type>).to_equal(type<ZsTypeKind.ZsFunction>)
+    expect(type<typeof fn.def.type>).to_equal(type<ZsTypeKind.ZsFunction>)
     expect(type<z.infer<typeof fn>>).to_equal(type<(text: string) => number>)
 
     const composed = z.object({ text: alias.optional(), fn })
     expect(type<z.infer<typeof composed>>).to_equal(
         type<{ text?: string | undefined; fn: (text: string) => number }>
     )
+})
+
+declare.it("reads kinds from definitions without a legacy accessor", expect => {
+    const schema = { def: { type: "zs-lookup" as const } }
+    const kind = getTypeKind(schema)
+    expect(type<typeof kind>).to_equal(type<"zs-lookup">)
+    expect(type<ZodDefOf<typeof schema>>).to_equal(type<{ type: "zs-lookup" }>)
 })

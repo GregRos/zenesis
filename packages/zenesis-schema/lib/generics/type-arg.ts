@@ -1,4 +1,4 @@
-import { TypeOf, z } from "zod"
+import { output, z } from "zod"
 import { ZodKindedAny as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -12,10 +12,10 @@ export interface ZsTypeArgDef<Name extends string, Extends extends ZodTypeAny>
 export class ZsTypeArg<
     Name extends string = string,
     Extends extends ZodTypeAny = ZodTypeAny
-> extends ZsMonoType<TypeOf<Extends>, ZsTypeArgDef<Name, Extends>> {
-    readonly declaration = this._def.declaration
+> extends ZsMonoType<output<Extends>, ZsTypeArgDef<Name, Extends>> {
+    readonly declaration = this.def.declaration
     readonly actsLike = z.any()
-    readonly name = this._def.declaration.name
+    readonly name = this.def.declaration.name
     static create<Name extends string, Extends extends ZodTypeAny>(
         typeVar: ZsTypeVar<Name, Extends>
     ) {

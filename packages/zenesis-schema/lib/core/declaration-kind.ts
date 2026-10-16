@@ -1,8 +1,8 @@
 export enum ZsModuleDeclKind {
-    ZsClass = "ZsClass",
-    ZsInterface = "ZsInterface",
-    ZsEnum = "ZsEnum",
-    ZsTypeAlias = "ZsTypeAlias",
-    ZsGeneric = "ZsGeneric",
-    ZsValue = "ZsValue"
+    ZsClass = "zs-class",
+    ZsInterface = "zs-interface",
+    ZsEnum = "zs-enum",
+    ZsTypeAlias = "zs-type-alias",
+    ZsGeneric = "zs-generic",
+    ZsValue = "zs-value"
 }

@@ -22,8 +22,8 @@ export class ZsForeignImport<As extends object = any> extends ZsMonoType<
     ZsForeignDef<As>
 > {
     readonly actsLike = z.any()
-    readonly name = this._def.name
-    readonly origin = this._def.origin
+    readonly name = this.def.name
+    readonly origin = this.def.origin
 
     get shape(): any {
         return {
@@ -43,7 +43,7 @@ export class ZsForeignImport<As extends object = any> extends ZsMonoType<
         }
         return createInstantiation({
             deref: () => this,
-            text: `ZsForeignImport ${this._def.name}`,
+            text: `ZsForeignImport ${this.def.name}`,
             typeArgs: typeArgs,
             name: this.name
         })

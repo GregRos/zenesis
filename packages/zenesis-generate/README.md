@@ -12,6 +12,8 @@ handles unified enums/discriminated unions, multi-value literals, partial
 records, native
 function input/output schemas, and the new object/array definition shapes.
 Tuple rest types are emitted as arrays.
+Definition inspection uses Zod 4's `.def` API, including when traversing
+Zenesis declarations and members.
 
 Transforms and pipelines remain explicitly unsupported: their output types
 cannot generally be recovered from runtime schemas. Nonoptional wrappers

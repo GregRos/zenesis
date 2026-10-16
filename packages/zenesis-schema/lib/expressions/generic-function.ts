@@ -1,4 +1,4 @@
-import { TypeOf } from "zod"
+import { output } from "zod"
 import { ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -17,8 +17,8 @@ export interface ZsGenericFunctionDef<
 export class ZsGenericFunction<
     Vars extends ZsTypeVars = ZsTypeVars,
     Func extends ZsFunction = ZsFunction
-> extends ZsMonoType<TypeOf<Func>, ZsGenericFunctionDef<Vars, Func>> {
-    readonly actsLike = this._def.innerType
+> extends ZsMonoType<output<Func>, ZsGenericFunctionDef<Vars, Func>> {
+    readonly actsLike = this.def.innerType
 
     static create<Vars extends ZsTypeVars, Func extends ZsFunction>(
         vars: Vars,

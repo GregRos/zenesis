@@ -18,26 +18,26 @@ export interface ZsClassBodyDef<Shape extends ZsShape> {
 }
 
 export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
-    constructor(readonly _def: ZsClassBodyDef<getFullShape<Decl>>) {}
+    constructor(readonly def: ZsClassBodyDef<getFullShape<Decl>>) {}
 
     get schema(): ZodTypeAny {
-        return this._def.definition().schema
+        return this.def.definition().schema
     }
 
     add(decl: ZsClassItem) {
-        return ZsClassBody._fromDeclarations([...this._def.decls, decl])
+        return ZsClassBody._fromDeclarations([...this.def.decls, decl])
     }
 
     get shape(): getFullShape<Decl> {
-        return this._def.definition().shape
+        return this.def.definition().shape
     }
 
     get implements(): ZsImplementable[] {
-        return this._def.definition().implements
+        return this.def.definition().implements
     }
 
     get declarations() {
-        return this._def.decls
+        return this.def.decls
     }
 
     static create<Decl extends ZsClassItem, Self extends ZsClassTypeLike>(
@@ -65,7 +65,7 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
                 }
                 const parents = decls
                     .filter(x => isImplements(x))
-                    .map(x => x._def.implemented as ZsImplementable)
+                    .map(x => x.def.implemented as ZsImplementable)
                     .toArray()
                     .pull()
                 for (const p of parents) {
@@ -78,9 +78,7 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
                 if (foreignShape in shape) {
                     return {
                         ...partial,
-                        schema: z
-                            .object(unpackMemberSchemas(shape))
-                            .passthrough()
+                        schema: z.object(unpackMemberSchemas(shape)).loose()
                     }
                 } else {
                     return {
@@ -98,7 +96,7 @@ export type getParentShape<Decls extends ZsClassItem> = {
     [Decl in Extract<
         Decls,
         ZsImplements
-    > as ""]: Decl["_def"]["implemented"]["shape"]
+    > as ""]: Decl["def"]["implemented"]["shape"]
 }
 
 export type getOwnShape<Decls extends ZsClassItem> = {

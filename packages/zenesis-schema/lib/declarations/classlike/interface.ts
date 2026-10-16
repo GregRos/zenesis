@@ -25,14 +25,14 @@ export class ZsInterface<
     ZsInterfaceDef<Name, Body>
 > {
     readonly declaration = "interface"
-    readonly name = this._def.name
-    readonly body = this._def.body
+    readonly name = this.def.name
+    readonly body = this.def.body
     get actsLike() {
-        return this._def.body.schema
+        return this.def.body.schema
     }
 
     get shape() {
-        return this._def.body.shape
+        return this.def.body.shape
     }
 
     static create<Name extends string, Memberable extends ZsInterfaceItem>(

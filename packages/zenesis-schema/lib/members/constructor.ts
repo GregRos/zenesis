@@ -2,9 +2,11 @@ import { ZodTuple } from "zod"
 import { AnyZodTuple } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
+import { ZsMemberDef } from "./common"
 
-export interface ZsConstructorDef<ZArgs extends AnyZodTuple> {
-    memberName: ZsMemberKind.ZsConstructor
+export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
+    extends ZsMemberDef {
+    member: ZsMemberKind.ZsConstructor
     args: ZArgs
 }
 
@@ -13,7 +15,7 @@ export class ZsConstructor<
 > extends ZsStructural<ZsConstructorDef<ZArgs>> {
     static create<ZTuple extends AnyZodTuple>(params: ZTuple) {
         return new ZsConstructor({
-            memberName: ZsMemberKind.ZsConstructor,
+            member: ZsMemberKind.ZsConstructor,
             args: params
         })
     }

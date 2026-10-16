@@ -1,4 +1,4 @@
-import { TypeOf, z } from "zod"
+import { output, z } from "zod"
 import {
     ZodKindedAny,
     ZodKindedAny as ZodTypeAny,
@@ -12,16 +12,16 @@ export class ZsIf<
     Then extends ZodTypeAny = ZodKindedAny,
     Else extends ZodTypeAny = ZodKindedAny
 > extends ZsMonoType<
-    TypeOf<Then> | TypeOf<Else>,
+    output<Then> | output<Else>,
     ZsIfDef<ZSubject, ZExtends, Then, Else>
 > {
-    readonly actsLike = this._def.then.or(this._def.else)
+    readonly actsLike = this.def.then.or(this.def.else)
 
     extends<ZExtends extends ZodTypeAny>(
         extends_: () => ZExtends
     ): ZsIf<ZSubject, ZExtends, Then, Else> {
         return new ZsIf({
-            ...this._def,
+            ...this.def,
             extends: extends_()
         })
     }
@@ -30,7 +30,7 @@ export class ZsIf<
         then: () => ZThen
     ): ZsIf<ZSubject, ZExtends, ZThen, Else> {
         return new ZsIf({
-            ...this._def,
+            ...this.def,
             then: then()
         })
     }
@@ -39,7 +39,7 @@ export class ZsIf<
         else_: ZElse
     ): ZsIf<ZSubject, ZExtends, Then, ZElse> {
         return new ZsIf({
-            ...this._def,
+            ...this.def,
             else: else_
         })
     }

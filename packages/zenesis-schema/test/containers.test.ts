@@ -15,6 +15,7 @@ it("creates files from module scopes", () => {
 
     expect(file).toBeInstanceOf(ZsFile)
     expect(file.name).toBe("models")
+    expect(file.def.name).toBe("models")
     expect(file.isZenesis).toBe(true)
     expect(file.body).toBeInstanceOf(ZsModuleBody)
     expect([...file.body]).toHaveLength(1)
@@ -60,10 +61,8 @@ it("constructs module factories", () => {
 
     expect(type).toBeInstanceOf(ZsTypeAlias)
     expect(type.parse("ok")).toBe("ok")
-    expect([
-        constant._def.style,
-        variable._def.style,
-        mutable._def.style
-    ]).toEqual(["const", "var", "let"])
-    expect(callable._def.style).toBe("function")
+    expect([constant.def.style, variable.def.style, mutable.def.style]).toEqual(
+        ["const", "var", "let"]
+    )
+    expect(callable.def.style).toBe("function")
 })

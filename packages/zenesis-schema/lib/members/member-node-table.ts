@@ -1,6 +1,6 @@
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsCallSignature } from "./call-signature"
-import { ZsConstruct } from "./construct-signature"
+import { ZsNewSignature } from "./construct-signature"
 import { ZsConstructor } from "./constructor"
 import { ZsImplements } from "./implements"
 import { ZsIndexer } from "./indexer"
@@ -12,5 +12,5 @@ export abstract class ZsMemberNodeTable {
     [ZsMemberKind.ZsIndexer]!: ZsIndexer;
     [ZsMemberKind.ZsImplements]!: ZsImplements;
     [ZsMemberKind.ZsCallSignature]!: ZsCallSignature;
-    [ZsMemberKind.ZsConstruct]!: ZsConstruct
+    [ZsMemberKind.ZsNewSignature]!: ZsNewSignature
 }

@@ -14,7 +14,7 @@ export type ZodKindedTypeDef<Kind extends string = string> = {
 }
 
 export type KindedAny<Kind extends string = string> = {
-    _def: ZodKindedTypeDef<Kind>
+    def: ZodKindedTypeDef<Kind>
 }
 
 // Zod's internals close the kind union to native schemas; widen only that boundary.
@@ -27,18 +27,17 @@ export interface ZodKindedAny<
         Input,
         z.core.$ZodTypeInternals<Output, Input> & { def: any }
     > {
-    readonly _def: ZodKindedTypeDef<Kind>
     readonly def: ZodKindedTypeDef<Kind>
     readonly type: Kind
 }
 
-export type ZodDefOf<ZSchema extends KindedAny> = ZSchema["_def"]
-export type ZodKindOf<ZSchema extends KindedAny> = ZSchema["_def"]["type"]
+export type ZodDefOf<ZSchema extends KindedAny> = ZSchema["def"]
+export type ZodKindOf<ZSchema extends KindedAny> = ZSchema["def"]["type"]
 
 export function getTypeKind<Schema extends KindedAny>(
     schema: Schema
 ): ZodKindOf<Schema> {
-    return schema._def.type
+    return schema.def.type
 }
 
 export type ZsShapedRef<Shape extends ZsShape = ZsShape> = ZodKindedAny & {

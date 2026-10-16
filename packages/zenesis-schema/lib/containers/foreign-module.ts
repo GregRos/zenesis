@@ -17,7 +17,7 @@ export class ZsForeignModule extends ZsModule<ZsForeignModuleDef> {
     }
 
     get name() {
-        return this._def.name
+        return this.def.name
     }
 
     import<As extends object = any>(name: string): ZsForeignImport<As> {

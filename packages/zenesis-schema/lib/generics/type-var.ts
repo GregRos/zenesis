@@ -3,6 +3,7 @@ import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
+import { ZsMemberDef } from "../members/common"
 import { ZsTypeArg } from "./type-arg"
 
 export interface ZsTypeVarDef<
@@ -10,8 +11,8 @@ export interface ZsTypeVarDef<
     Extends extends ZodTypeAny = ZodTypeAny,
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
-> {
-    readonly memberName: ZsMemberKind.ZsTypeVar
+> extends ZsMemberDef {
+    readonly member: ZsMemberKind.ZsTypeVar
     readonly name: Name
     readonly extends: Extends
     readonly default: Default
@@ -28,13 +29,13 @@ export class ZsTypeVar<
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
 > extends ZsStructural<ZsTypeVarDef<Name, Extends, Default>> {
-    readonly name = this._def.name
+    readonly name = this.def.name
     readonly arg = ZsTypeArg.create(this)
     default<NewDefault extends SchemaSubtypeOf<Extends> | null>(
         newDefault: NewDefault
     ) {
         return new ZsTypeVar({
-            ...this._def,
+            ...this.def,
             default: newDefault
         })
     }
@@ -42,15 +43,22 @@ export class ZsTypeVar<
         NewExtends extends Default extends NewExtends | null
             ? ZodTypeAny
             : never
-    >(extends_: NewExtends) {
+    >(
+        extends_: NewExtends
+    ): ZsTypeVar<
+        Name,
+        NewExtends,
+        Default & (SchemaSubtypeOf<NewExtends> | null)
+    >
+    extends(extends_: ZodTypeAny) {
         return new ZsTypeVar({
-            ...this._def,
+            ...this.def,
             extends: extends_
         })
     }
     static create<Name extends string>(name: Name) {
         return new ZsTypeVar({
-            memberName: ZsMemberKind.ZsTypeVar,
+            member: ZsMemberKind.ZsTypeVar,
             name,
             const: false,
             extends: z.unknown(),
@@ -61,14 +69,14 @@ export class ZsTypeVar<
 
     const(flag: boolean) {
         return new ZsTypeVar({
-            ...this._def,
+            ...this.def,
             const: flag
         })
     }
 
     variance(variance: ZsTypeVarVariance) {
         return new ZsTypeVar({
-            ...this._def,
+            ...this.def,
             variance
         })
     }

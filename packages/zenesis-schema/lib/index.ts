@@ -83,7 +83,7 @@ export {
     ZsTypeVarVariance,
     ZsTypeVars
 } from "./generics/type-var"
-export { Access } from "./members/common"
+export { Access, ZsMemberDef } from "./members/common"
 export { ZsMemberNodeTable } from "./members/member-node-table"
 export * from "./utils/check/is-member"
 export * from "./utils/check/is-reference"

@@ -1,5 +1,5 @@
 import { doddle } from "doddle"
-import { TypeOf } from "zod"
+import { output } from "zod"
 import { ZodKindedAny as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
@@ -16,10 +16,10 @@ export interface ZsTypeAliasDef<Name extends string, Type extends ZodTypeAny>
 export class ZsTypeAlias<
     Name extends string = string,
     Instance extends ZodTypeAny = ZodTypeAny
-> extends ZsMonoType<TypeOf<Instance>, ZsTypeAliasDef<Name, Instance>> {
-    readonly name = this._def.name
+> extends ZsMonoType<output<Instance>, ZsTypeAliasDef<Name, Instance>> {
+    readonly name = this.def.name
     get actsLike() {
-        return this._def.definition()
+        return this.def.definition()
     }
 
     readonly declaration = "alias"

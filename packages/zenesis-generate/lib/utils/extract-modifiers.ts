@@ -20,7 +20,7 @@ export function extractModifiers(
     for (
         let node = typeWithModifiers;
         node;
-        node = "innerType" in node._def && (node._def.innerType as any)
+        node = "innerType" in node.def && (node.def.innerType as any)
     ) {
         nodes.push(node)
     }

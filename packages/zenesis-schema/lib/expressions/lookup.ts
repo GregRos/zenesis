@@ -1,4 +1,4 @@
-import { TypeOf, z } from "zod"
+import { output, z } from "zod"
 import {
     ZodKindedAny,
     ZodKindedAny as ZodTypeAny,
@@ -9,7 +9,7 @@ import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsLookupDef<
     ZTarget extends ZodTypeAny,
-    TKey extends keyof TypeOf<ZTarget>
+    TKey extends keyof output<ZTarget>
 > extends ZsTypeDef {
     type: ZsTypeKind.ZsLookup
     target: ZTarget
@@ -18,12 +18,12 @@ export interface ZsLookupDef<
 
 export class ZsLookup<
     ZSubject extends ZodTypeAny = ZodKindedAny,
-    TKey extends keyof TypeOf<ZSubject> = keyof TypeOf<ZSubject>
-> extends ZsMonoType<TypeOf<ZSubject>[TKey], ZsLookupDef<ZSubject, TKey>> {
+    TKey extends keyof output<ZSubject> = keyof output<ZSubject>
+> extends ZsMonoType<output<ZSubject>[TKey], ZsLookupDef<ZSubject, TKey>> {
     readonly actsLike = z.any()
     static create<
         ZTarget extends ZodTypeAny,
-        TKey extends keyof TypeOf<ZTarget>
+        TKey extends keyof output<ZTarget>
     >(what: ZTarget, key: ZsMonoLike<TKey>) {
         return new ZsLookup<ZTarget, TKey>({
             type: ZsTypeKind.ZsLookup,

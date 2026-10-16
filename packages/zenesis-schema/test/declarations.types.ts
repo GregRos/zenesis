@@ -1,6 +1,27 @@
 import { ZsEnum, ZsTypeAlias, ZsTypeVar, ZsProperty } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
+import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
+
+declare.it("requires member discriminators on member definitions", expect => {
+    type MemberDef = ZsMemberNodeTable[keyof ZsMemberNodeTable]["def"]
+    expect(type<MemberDef extends ZsMemberDef ? true : false>).to_equal(
+        type<true>
+    )
+    expect(type<Extract<"memberName", keyof MemberDef>>).to_equal(type<never>)
+
+    const property = ZsProperty.create("name", z.string())
+    expect(type<typeof property.def.member>).to_equal(
+        type<ZsMemberKind.ZsProperty>
+    )
+    const variable = ZsTypeVar.create("T")
+    expect(type<typeof variable.def.member>).to_equal(
+        type<ZsMemberKind.ZsTypeVar>
+    )
+    expect(
+        type<typeof variable.def extends ZsMemberDef ? true : false>
+    ).to_equal(type<true>)
+})
 
 declare.it(
     "decodes aliases without losing literals or optional fields",
@@ -73,3 +94,25 @@ declare.it("decodes type arguments after each variable modifier", expect => {
     const covariantArg = covariant.arg
     expect(type<z.infer<typeof covariantArg>>).to_equal(type<string>)
 })
+
+declare.it(
+    "constrains defaults using schema input rather than output",
+    expect => {
+        const variable = ZsTypeVar.create("T")
+        const constrained = variable.extends(z.string())
+        expect(type<typeof constrained.def.default>).to_equal(type<null>)
+        const parsedLength = z.string().transform(value => value.length)
+        const defaulted = constrained.default(parsedLength)
+        const defaultSchema = defaulted.def.default
+        expect(type<z.input<typeof defaultSchema>>).to_equal(type<string>)
+        expect(type<z.infer<typeof defaultSchema>>).to_equal(type<number>)
+
+        const alias = ZsTypeAlias.create("Default", () => z.literal("text"))
+        const aliasDefault = constrained.default(alias)
+        const aliasSchema = aliasDefault.def.default
+        expect(type<z.infer<typeof aliasSchema>>).to_equal(type<"text">)
+
+        // @ts-expect-error A number input does not satisfy the string constraint.
+        constrained.default(z.number())
+    }
+)

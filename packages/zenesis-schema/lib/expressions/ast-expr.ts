@@ -11,8 +11,8 @@ export interface ZsAstExprDef<As> extends ZsTypeDef {
 }
 
 export class ZsAstExpr<As = any> extends ZsMonoType<As, ZsAstExprDef<As>> {
-    readonly actsLike = this._def.actsLike
-    readonly ast = this._def.astNode
+    readonly actsLike = this.def.actsLike
+    readonly ast = this.def.astNode
 
     static create<As>(typeNode: TypeNode, actsLike: ZsMonoLike<As> = z.any()) {
         return new ZsAstExpr<As>({

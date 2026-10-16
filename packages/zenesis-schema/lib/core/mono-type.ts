@@ -12,7 +12,6 @@ export abstract class ZsMonoType<
     Monotype = any,
     Def extends ZsTypeDef = ZsTypeDef
 > extends MonoBase<Monotype, Def> {
-    declare readonly _def: Def
     declare readonly def: Def
     declare readonly type: Def["type"]
     // Zod containers require native internals; public definitions retain our kind.

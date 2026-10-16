@@ -3,7 +3,7 @@ import {
     ZodKindedAny as ZodTypeAny,
     ZsTypeDef
 } from "../core/types"
-import { TypeOf, z } from "zod"
+import { output, z } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZsMappedKeyRef } from "./map-arg"
@@ -26,7 +26,7 @@ export class ZsMapped<
         ZMapping extends ZodTypeAny = ZodKindedAny
     >
     extends ZsMonoType<
-        Record<TypeOf<ZAs>, TypeOf<ZMapping>>,
+        Record<output<ZAs>, output<ZMapping>>,
         ZsMappedDef<ZIn, ZAs, ZMapping>
     >
     implements ZsMappedBuilderValue<ZIn, ZAs>
@@ -34,9 +34,9 @@ export class ZsMapped<
     as<As extends ZsMonoLike<PropertyKey>>(
         mapping: (var_: ZsMappedKeyRef<ZIn>) => As
     ) {
-        const result = mapping(this._def.var)
+        const result = mapping(this.def.var)
         return new ZsMapped<ZIn, As, ZMapping>({
-            ...this._def,
+            ...this.def,
             keyType: result
         })
     }
@@ -44,9 +44,9 @@ export class ZsMapped<
     to<Mapping extends ZodTypeAny>(
         mapping: (var_: ZsMappedKeyRef<ZIn>) => Mapping
     ) {
-        const mappingResult = mapping(this._def.var)
+        const mappingResult = mapping(this.def.var)
         return new ZsMapped<ZIn, ZAs, Mapping>({
-            ...this._def,
+            ...this.def,
             value: mappingResult
         })
     }
@@ -56,9 +56,9 @@ export class ZsMapped<
         state: ZsMappedTypeModifiers[M]
     ) {
         return new ZsMapped<ZIn, ZAs, ZMapping>({
-            ...this._def,
+            ...this.def,
             modifiers: {
-                ...this._def.modifiers,
+                ...this.def.modifiers,
                 [modifier]: state
             }
         })
@@ -68,7 +68,7 @@ export class ZsMapped<
         return {
             in<In extends ZodTypeAny>(
                 in_: In
-            ): TypeOf<In> extends PropertyKey
+            ): output<In> extends PropertyKey
                 ? ZsMappedBuilderValue<In, In & ZsMonoLike<PropertyKey>>
                 : ZsMappedBuilderRequireAs<In> {
                 const var_ = ZsMappedKeyRef.create(name, in_)
@@ -86,7 +86,7 @@ export class ZsMapped<
         }
     }
 
-    readonly actsLike = z.record(this._def.keyType, this._def.value)
+    readonly actsLike = z.record(this.def.keyType, this.def.value)
 }
 
 export interface ZsMappedBuilderValue<

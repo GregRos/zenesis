@@ -6,9 +6,9 @@ export interface ZsModuleDef {
 }
 
 export abstract class ZsModule<ZDef extends ZsModuleDef> {
-    constructor(readonly _def: ZDef) {}
+    constructor(readonly def: ZDef) {}
 
     get name() {
-        return this._def.name
+        return this.def.name
     }
 }

@@ -23,23 +23,23 @@ export const cases: {
     ) => ZsToTsDeclTable[Kind]
 } = {
     [ZsModuleDeclKind.ZsGeneric](modifiers, generic) {
-        const scoped = this.withTypeVars(generic._def.vars)
+        const scoped = this.withTypeVars(generic.def.vars)
         const typeVars = scoped
             .createMemberContext()
-            .convertTypeVarsToDeclarations(generic._def.vars)
-        return scoped.convert(modifiers, generic._def.innerType, typeVars)
+            .convertTypeVarsToDeclarations(generic.def.vars)
+        return scoped.convert(modifiers, generic.def.innerType, typeVars)
     },
     [ZsModuleDeclKind.ZsClass](modifiers, clss, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
 
-        if (clss._def.abstract) {
+        if (clss.def.abstract) {
             modifiers.push(tf.createToken(SyntaxKind.AbstractKeyword))
         }
-        let body = clss._def.body
-        if (clss._def.parent) {
-            body = body.add(ZsImplements.create(clss._def.parent, "extend"))
+        let body = clss.def.body
+        if (clss.def.parent) {
+            body = body.add(ZsImplements.create(clss.def.parent, "extend"))
         }
-        let all = this.convertClassBody(clss._def.body)
+        let all = this.convertClassBody(clss.def.body)
         const heritages = all
             .filter(x => isHeritageClause(x))
             .toArray()
@@ -59,7 +59,7 @@ export const cases: {
     },
     [ZsModuleDeclKind.ZsInterface](modifiers, iface, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
-        const parts = this.convertClassBody(iface._def.body)
+        const parts = this.convertClassBody(iface.def.body)
         const heritages = parts
             .filter(x => isHeritageClause(x))
             .toArray()
@@ -86,7 +86,7 @@ export const cases: {
     [ZsModuleDeclKind.ZsTypeAlias](modifiers, alias, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const ctx = this.createExpressionContext()
-        const type = ctx.recurse(alias._def.definition())
+        const type = ctx.recurse(alias.def.definition())
         return tf.createTypeAliasDeclaration(
             modifiers,
             tf.createIdentifier(alias.name),

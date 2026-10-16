@@ -1,5 +1,5 @@
 import { ZsTypeDef } from "../core/types"
-import { TypeOf } from "zod"
+import { output } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZsFunctionLike } from "../utils/unions"
@@ -18,10 +18,10 @@ export type UnionToIntersection<U> = (
 export class ZsOverloads<
     ZOverloads extends ZsFunctionLike = ZsFunctionLike
 > extends ZsMonoType<
-    UnionToIntersection<TypeOf<ZOverloads>>,
+    UnionToIntersection<output<ZOverloads>>,
     ZsOverloadsDef<ZOverloads>
 > {
-    readonly actsLike: ZsMonoLike<UnionToIntersection<TypeOf<ZOverloads>>>
+    readonly actsLike: ZsMonoLike<UnionToIntersection<output<ZOverloads>>>
 
     constructor(def: ZsOverloadsDef<ZOverloads>) {
         super(def)

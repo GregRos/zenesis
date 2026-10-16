@@ -35,9 +35,9 @@ export class ForallFunctionBuilder<
     ): ForallFunctionBuilder<{
         [I in keyof Vars]: Vars[I]["name"] extends Name ? NewVar : Vars[I]
     }> {
-        const refs = getTypeArgObject(this._def.vars)
+        const refs = getTypeArgObject(this.def.vars)
         return new ForallFunctionBuilder({
-            vars: this._def.vars.map(v =>
+            vars: this.def.vars.map(v =>
                 v.name === name ? declarator(v as any, refs) : v
             ) as any
         })
@@ -45,7 +45,7 @@ export class ForallFunctionBuilder<
 
     private _wrapOne(input: ZsGeneralizable) {
         if (input instanceof ZsFunction) {
-            return ZsGenericFunction.create(this._def.vars, input)
+            return ZsGenericFunction.create(this.def.vars, input)
         } else {
             throw new Error("Invalid forallable")
         }
@@ -55,7 +55,7 @@ export class ForallFunctionBuilder<
         builder: (args: TypeVarRefsByName<Vars>) => Result
     ): ZsGenericFunction<Vars, Result>
     define(builder: Function): any {
-        const refs = getTypeArgObject(this._def.vars)
+        const refs = getTypeArgObject(this.def.vars)
         let result = builder(refs)
         return [...result].map(x => this._wrapOne(x))
     }

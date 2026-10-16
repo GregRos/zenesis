@@ -19,9 +19,9 @@ export interface ZsValueDef<Annotation extends ZodTypeAny> {
 export class ZsValue<
     Annotation extends ZodTypeAny = ZodTypeAny
 > extends ZsStructural<ZsValueDef<Annotation>> {
-    readonly annotation = this._def.annotation
+    readonly annotation = this.def.annotation
 
-    readonly name = this._def.name
+    readonly name = this.def.name
 
     static create<Annotation extends ZodTypeAny = ZodTypeAny>(
         name: string,
