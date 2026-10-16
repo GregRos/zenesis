@@ -12,7 +12,24 @@ declare.it(
         const withArgs = empty.args(z.string(), z.number().optional())
         const argsSchema = withArgs.returns(z.unknown())
         expect(type<z.infer<typeof argsSchema>>).to_equal(
-            type<(text: string, count: number | undefined) => unknown>
+            type<(text: string, count?: number | undefined) => unknown>
+        )
+
+        declare.it(
+            "decodes function return transformations using their output type",
+            expect => {
+                const created = ZsFunction.create(z.string())
+                const returningText = created.returns(z.string())
+                expect(type<z.infer<typeof returningText>>).to_equal(
+                    type<(text: string) => string>
+                )
+
+                const transformed = z.string().transform(value => value.length)
+                const returningLength = returningText.returns(transformed)
+                expect(type<z.infer<typeof returningLength>>).to_equal(
+                    type<(text: string) => number>
+                )
+            }
         )
 
         const withRest = withArgs.rest(z.boolean())
@@ -21,7 +38,7 @@ declare.it(
             type<
                 (
                     text: string,
-                    count: number | undefined,
+                    count?: number | undefined,
                     ...flags: boolean[]
                 ) => unknown
             >
@@ -32,7 +49,7 @@ declare.it(
             type<
                 (
                     text: string,
-                    count: number | undefined,
+                    count?: number | undefined,
                     ...flags: boolean[]
                 ) => "done"
             >
@@ -57,7 +74,7 @@ declare.it(
             type<
                 (
                     text: string,
-                    count: number | undefined,
+                    count?: number | undefined,
                     ...flags: boolean[]
                 ) => "done"
             >

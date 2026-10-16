@@ -4,6 +4,7 @@ import {
     ZsKeyof,
     ZsLookup,
     ZsMappedKeyRef,
+    ZsMapped,
     ZsThis
 } from "@lib"
 import { declare, type } from "declare-it"
@@ -70,3 +71,20 @@ declare.it("retains the unrestricted decoded this type", expect => {
     const self = ZsThis.create()
     expect(type<z.infer<typeof self>>).to_equal(type<any>)
 })
+
+declare.it(
+    "decodes mapped values as values rather than Zod schema instances",
+    expect => {
+        const builder = ZsMapped.create("K")
+        const keys = builder.in(z.enum(["a", "b"]))
+        const mapped = keys.to(() => z.number())
+        expect(type<z.infer<typeof mapped>>).to_equal(
+            type<Record<"a" | "b", number>>
+        )
+
+        const remapped = mapped.as(() => z.literal("result"))
+        expect(type<z.infer<typeof remapped>>).to_equal(
+            type<Record<"result", number>>
+        )
+    }
+)

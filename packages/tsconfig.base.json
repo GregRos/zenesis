@@ -4,6 +4,7 @@
         "module": "nodenext",
         "target": "ESNext",
         "lib": ["ESNext"],
+        "types": ["node"],
         "allowSyntheticDefaultImports": true,
         "esModuleInterop": true,
         "moduleResolution": "NodeNext",

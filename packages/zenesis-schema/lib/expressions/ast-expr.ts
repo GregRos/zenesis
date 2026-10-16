@@ -1,9 +1,10 @@
 import { TypeNode } from "typescript/ast"
-import { ZodAny, ZodTypeDef } from "zod"
+import { z } from "zod"
+import { ZsTypeDef } from "../core/types"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
-export interface ZsAstExprDef<As> extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsAstExpr
+export interface ZsAstExprDef<As> extends ZsTypeDef {
+    type: ZsTypeKind.ZsAstExpr
     actsLike: ZsMonoLike<As>
     astNode: TypeNode
     staticType: () => As
@@ -13,12 +14,9 @@ export class ZsAstExpr<As = any> extends ZsMonoType<As, ZsAstExprDef<As>> {
     readonly actsLike = this._def.actsLike
     readonly ast = this._def.astNode
 
-    static create<As>(
-        typeNode: TypeNode,
-        actsLike: ZsMonoLike<As> = ZodAny.create()
-    ) {
+    static create<As>(typeNode: TypeNode, actsLike: ZsMonoLike<As> = z.any()) {
         return new ZsAstExpr<As>({
-            typeName: ZsTypeKind.ZsAstExpr,
+            type: ZsTypeKind.ZsAstExpr,
             astNode: typeNode,
             actsLike,
             staticType() {

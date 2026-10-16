@@ -1,12 +1,13 @@
-import { TypeOf, ZodTypeDef } from "zod"
+import { ZsTypeDef } from "../core/types"
+import { TypeOf } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZsFunctionLike } from "../utils/unions"
 import { ZsFunction } from "./function"
 
 export interface ZsOverloadsDef<ZOverloads extends ZsFunctionLike>
-    extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsOverloads
+    extends ZsTypeDef {
+    type: ZsTypeKind.ZsOverloads
     overloads: ZOverloads[]
 }
 export type UnionToIntersection<U> = (
@@ -22,9 +23,12 @@ export class ZsOverloads<
 > {
     readonly actsLike: ZsMonoLike<UnionToIntersection<TypeOf<ZOverloads>>>
 
-    constructor(readonly _def: ZsOverloadsDef<ZOverloads>) {
-        super(_def)
-        const arr = _def.overloads
+    constructor(def: ZsOverloadsDef<ZOverloads>) {
+        super(def)
+        const arr = def.overloads
+        if (arr.length === 0) {
+            throw new Error("At least one overload is required.")
+        }
         this.actsLike =
             arr.length === 1
                 ? arr[0]
@@ -35,7 +39,7 @@ export class ZsOverloads<
         overloads: () => Iterable<ZOverloads>
     ) {
         return new ZsOverloads<ZOverloads>({
-            typeName: ZsTypeKind.ZsOverloads,
+            type: ZsTypeKind.ZsOverloads,
             overloads: [...overloads()]
         })
     }

@@ -1,13 +1,17 @@
-import { TypeOf, z, ZodTypeAny, ZodTypeDef } from "zod"
+import { TypeOf, z } from "zod"
+import {
+    ZodKindedAny,
+    ZodKindedAny as ZodTypeAny,
+    ZsTypeDef
+} from "../core/types"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
-import { ZodKindedAny } from "../core/types"
 
 export interface ZsLookupDef<
     ZTarget extends ZodTypeAny,
     TKey extends keyof TypeOf<ZTarget>
-> extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsLookup
+> extends ZsTypeDef {
+    type: ZsTypeKind.ZsLookup
     target: ZTarget
     index: ZsMonoLike<TKey>
 }
@@ -22,7 +26,7 @@ export class ZsLookup<
         TKey extends keyof TypeOf<ZTarget>
     >(what: ZTarget, key: ZsMonoLike<TKey>) {
         return new ZsLookup<ZTarget, TKey>({
-            typeName: ZsTypeKind.ZsLookup,
+            type: ZsTypeKind.ZsLookup,
             target: what,
             index: key
         })

@@ -1,4 +1,5 @@
-import { AnyZodTuple, ZodTuple } from "zod"
+import { ZodTuple } from "zod"
+import { AnyZodTuple } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 

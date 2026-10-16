@@ -1,5 +1,3 @@
-import { ZodTypeDef } from "zod"
-
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
@@ -10,7 +8,7 @@ import { ZsTypeVars } from "./type-var"
 export interface ZsGenericDef<
     Vars extends ZsTypeVars,
     Instance extends ZsGeneralizableType
-> extends ZodTypeDef {
+> {
     declName: ZsModuleDeclKind.ZsGeneric
     vars: Vars
     innerType: Instance

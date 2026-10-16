@@ -4,9 +4,13 @@ import {
     type PropertySignatureDeclaration
 } from "typescript/ast"
 
-import { ZodRawShape } from "zod"
-
-import { ZodKindedAny, ZsProperty, ZsReferableTypeLike } from "@zenesis/schema"
+import {
+    getTypeKind,
+    ZodKindOf,
+    ZodKindedAny,
+    ZsProperty,
+    ZsReferableTypeLike
+} from "@zenesis/schema"
 
 import { BaseContext } from "../common/context-base"
 import { MemberContext } from "../members/member-context"
@@ -25,20 +29,21 @@ export class TypeExprContext extends BaseContext {
 
     recurse<Node extends ZodKindedAny>(
         node: Node
-    ): Node["_def"]["typeName"] extends keyof ZsTsTable
-        ? ZsTsTable[Node["_def"]["typeName"]]
+    ): ZodKindOf<Node> extends keyof ZsTsTable
+        ? ZsTsTable[ZodKindOf<Node>]
         : ZsTsTable[keyof ZsTsTable] {
-        if (node._def.typeName in cases) {
-            return (cases as any)[node._def.typeName].call(this, node) as any
+        const kind = getTypeKind(node)
+        if (kind in cases) {
+            return (cases as any)[kind].call(this, node) as any
         }
-        throw new Error(`Node type not handled: ${node._def.typeName}`)
+        throw new Error(`Node type not handled: ${kind}`)
     }
 
     createMemberContext() {
         return new MemberContext(this._refs)
     }
 
-    convertZodShape(shape: ZodRawShape) {
+    convertZodShape(shape: Record<string, ZodKindedAny>) {
         const memberContext = this.createMemberContext()
         return Object.entries(shape).flatMap(
             ([name, schema]): (

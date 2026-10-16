@@ -6,7 +6,7 @@ import {
     zenesisError
 } from "@zenesis/schema"
 import { CallSignatureDeclaration, Modifier, SyntaxKind } from "typescript/ast"
-import { ZodTuple } from "zod"
+import { z } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers"
 import { tf } from "../utils/tf"
 import { getAccess } from "../utils/tokens"
@@ -42,7 +42,11 @@ export const cases: {
         const name = member.name
         const memberType = member._def
             .innerType as ZsTypeNodeTable[keyof ZsTypeNodeTable]
-        const { optional, readonly, innerType } = extractModifiers(memberType)
+        const { optional, readonly, innerType } = extractModifiers(
+            memberType,
+            "ZodOptional",
+            "ZodReadonly"
+        )
         if (readonly) {
             modifiers.push(readonly)
         }
@@ -76,7 +80,7 @@ export const cases: {
     [ZsMemberKind.ZsIndexer](indexer) {
         const ctx = this.createExpressionContext()
         const keyParams = this.convertParamsToDeclarations(
-            ZodTuple.create([indexer._def.keyType])
+            z.tuple([indexer._def.keyType])
         )
         const valueType = ctx.recurse(indexer._def.valueType)
         return tf.createIndexSignatureDeclaration(

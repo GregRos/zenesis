@@ -24,9 +24,8 @@ export type MissingDeclHandler = (node: ZodKindedAny) => TypeReferenceNode
 export abstract class ZsTsTable {
     [AnyTypeKind.ZsGenericFunction]!: FunctionTypeNode;
     [AnyTypeKind.ZsThis]!: ThisTypeNode;
-    [AnyTypeKind.ZodEffects]!: never;
+    [AnyTypeKind.ZodTransform]!: never;
     [AnyTypeKind.ZodPipeline]!: never;
-    [AnyTypeKind.ZodNativeEnum]!: UnionTypeNode;
     [AnyTypeKind.ZodEnum]!: UnionTypeNode;
     [AnyTypeKind.ZsEnum]!: TypeReferenceNode;
     [AnyTypeKind.ZsClass]!: TypeReferenceNode;
@@ -41,7 +40,7 @@ export abstract class ZsTsTable {
     [AnyTypeKind.ZodMap]!: TypeReferenceNode;
     [AnyTypeKind.ZodSet]!: TypeReferenceNode;
     [AnyTypeKind.ZodRecord]!: TypeReferenceNode;
-    [AnyTypeKind.ZodLiteral]!: LiteralTypeNode;
+    [AnyTypeKind.ZodLiteral]!: TypeNode;
     [AnyTypeKind.ZodNull]!: LiteralTypeNode;
     [AnyTypeKind.ZodNaN]!: LiteralTypeNode;
     [AnyTypeKind.ZodUndefined]!: KeywordTypeNode;
@@ -55,12 +54,13 @@ export abstract class ZsTsTable {
     [AnyTypeKind.ZodVoid]!: KeywordTypeNode;
     [AnyTypeKind.ZodSymbol]!: KeywordTypeNode;
     [AnyTypeKind.ZodLazy]!: TypeNode;
-    [AnyTypeKind.ZodBranded]!: TypeNode;
     [AnyTypeKind.ZodCatch]!: TypeNode;
     [AnyTypeKind.ZodDefault]!: TypeNode;
+    [AnyTypeKind.ZodPrefault]!: TypeNode;
+    [AnyTypeKind.ZodNonOptional]!: TypeNode;
+    [AnyTypeKind.ZodExactOptional]!: UnionTypeNode;
     [AnyTypeKind.ZodOptional]!: UnionTypeNode;
     [AnyTypeKind.ZodUnion]!: UnionTypeNode;
-    [AnyTypeKind.ZodDiscriminatedUnion]!: UnionTypeNode;
     [AnyTypeKind.ZodNullable]!: UnionTypeNode;
     [AnyTypeKind.ZsFunction]!: FunctionTypeNode;
     [AnyTypeKind.ZodFunction]!: FunctionTypeNode;

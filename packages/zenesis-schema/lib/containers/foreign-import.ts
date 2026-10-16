@@ -1,11 +1,12 @@
-import { ZodAny, ZodTypeAny, ZodTypeDef } from "zod"
+import { z } from "zod"
+import { ZodKindedAny as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { createInstantiation } from "../generics/made"
 import { ZsForeignModule } from "./foreign-module"
 
-export interface ZsForeignDef<As extends any> extends ZodTypeDef {
-    readonly typeName: ZsTypeKind.ZsForeignImport
+export interface ZsForeignDef<As extends any> extends ZsTypeDef {
+    readonly type: ZsTypeKind.ZsForeignImport
     readonly name: string
     readonly origin: ZsForeignModule
     staticType(): As
@@ -20,7 +21,7 @@ export class ZsForeignImport<As extends object = any> extends ZsMonoType<
     As,
     ZsForeignDef<As>
 > {
-    readonly actsLike = ZodAny.create()
+    readonly actsLike = z.any()
     readonly name = this._def.name
     readonly origin = this._def.origin
 
@@ -52,7 +53,7 @@ export class ZsForeignImport<As extends object = any> extends ZsMonoType<
         name: string
     ): ZsForeignImport<As> {
         return new ZsForeignImport<As>({
-            typeName: ZsTypeKind.ZsForeignImport,
+            type: ZsTypeKind.ZsForeignImport,
             origin: exporter,
             name,
             staticType() {

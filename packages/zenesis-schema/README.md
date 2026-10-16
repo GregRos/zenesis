@@ -5,6 +5,24 @@
 
 zenesis
 
+## Zod 4
+
+This package uses native Zod 4 schemas (not `zod/v3`). Custom nodes delegate
+validation through Zod 4's parsing internals and remain usable inside native
+objects, arrays, unions, and refinements.
+
+- Native functions use `z.function({ input, output })`; Zenesis functions retain
+  their `.args()`, `.rest()`, and `.returns()` builder API.
+- Optional tuple elements now infer optional function parameters.
+- Enum-keyed mapped records require every enum key, matching Zod 4's exhaustive
+  record behavior. Use `z.partialRecord` directly when partial records are needed.
+- Custom and native definitions both use `type`. Custom kinds use `zs-`-prefixed
+  kebab-case values, such as `"zs-lookup"`, `"zs-overloads"`, and `"zs-type-alias"`.
+  `getTypeKind(schema)` reads this shared discriminator; `typeName` is no longer
+  used for schema definitions.
+- `AnyTypeKind` retains named constants such as `ZodString`, whose values now
+  match native Zod 4 kinds (`"string"`). Removed Zod 3-only kinds are not exposed.
+
 ## Tests
 
 From the repository root, run `yarn test:schema` to execute the runtime tests,

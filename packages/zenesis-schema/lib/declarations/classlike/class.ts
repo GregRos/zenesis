@@ -1,4 +1,4 @@
-import { ZodTypeDef } from "zod"
+import { ZsTypeDef } from "../../core/types"
 import { ZsModuleDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -12,10 +12,10 @@ export interface ZsClassDef<
     Name extends string,
     Parent extends ZsShapedRef | null,
     Body extends ZsClassBody
-> extends ZodTypeDef {
+> extends ZsTypeDef {
     name: Name
     declName: ZsModuleDeclKind.ZsClass
-    typeName: ZsTypeKind.ZsClass
+    type: ZsTypeKind.ZsClass
     body: Body
     parent: Parent
     abstract: boolean
@@ -59,7 +59,7 @@ export class ZsClass<
         return new ZsClass({
             name: name,
             declName: ZsModuleDeclKind.ZsClass,
-            typeName: ZsTypeKind.ZsClass,
+            type: ZsTypeKind.ZsClass,
             abstract: false,
             body: body,
             parent: this
@@ -73,7 +73,7 @@ export class ZsClass<
         const result = new ZsClass({
             name,
             declName: ZsModuleDeclKind.ZsClass,
-            typeName: ZsTypeKind.ZsClass,
+            type: ZsTypeKind.ZsClass,
             abstract: false,
             body,
             parent: null

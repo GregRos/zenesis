@@ -24,7 +24,7 @@
         "immutable": "^5.0.0-beta.4",
         "lazies": "^0.6.6",
         "typescript": "^7.1.0-dev.20261015.1",
-        "zod": "^3.22.2"
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@types/node": "^26.6.5"

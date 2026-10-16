@@ -1,45 +1,4 @@
-import {
-    AnyZodTuple,
-    EnumLike,
-    ZodAny,
-    ZodArray,
-    ZodBigInt,
-    ZodBoolean,
-    ZodBranded,
-    ZodCatch,
-    ZodDate,
-    ZodDefault,
-    ZodDiscriminatedUnion,
-    ZodDiscriminatedUnionOption,
-    ZodEffects,
-    ZodEnum,
-    ZodFirstPartyTypeKind,
-    ZodFunction,
-    ZodIntersection,
-    ZodLazy,
-    ZodLiteral,
-    ZodMap,
-    ZodNaN,
-    ZodNativeEnum,
-    ZodNever,
-    ZodNull,
-    ZodNullable,
-    ZodNumber,
-    ZodObject,
-    ZodOptional,
-    ZodPipeline,
-    ZodPromise,
-    ZodRawShape,
-    ZodReadonly,
-    ZodRecord,
-    ZodSet,
-    ZodString,
-    ZodSymbol,
-    ZodUndefined,
-    ZodUnion,
-    ZodUnknown,
-    ZodVoid
-} from "zod"
+import { z } from "zod"
 import { ZsForeignImport } from "../containers/foreign-import"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZodKindedAny } from "../core/types"
@@ -66,56 +25,45 @@ import { ZsThis } from "./this"
  * You will never need to make instances of this class.
  */
 export abstract class ZodTypeNodeTable {
-    [ZodFirstPartyTypeKind.ZodEffects]!: ZodEffects<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodPipeline]!: ZodPipeline<
-        ZodKindedAny,
-        ZodKindedAny
-    >;
-    [ZodFirstPartyTypeKind.ZodNativeEnum]!: ZodNativeEnum<EnumLike>;
-    [ZodFirstPartyTypeKind.ZodEnum]!: ZodEnum<[string, ...string[]]>;
-    [ZodFirstPartyTypeKind.ZodDate]!: ZodDate;
-    [ZodFirstPartyTypeKind.ZodPromise]!: ZodPromise<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodReadonly]!: ZodReadonly<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodMap]!: ZodMap;
-    [ZodFirstPartyTypeKind.ZodSet]!: ZodSet;
-    [ZodFirstPartyTypeKind.ZodRecord]!: ZodRecord;
-    [ZodFirstPartyTypeKind.ZodLiteral]!: ZodLiteral<any>;
-    [ZodFirstPartyTypeKind.ZodNull]!: ZodNull;
-    [ZodFirstPartyTypeKind.ZodNaN]!: ZodNaN;
-    [ZodFirstPartyTypeKind.ZodUndefined]!: ZodUndefined;
-    [ZodFirstPartyTypeKind.ZodBoolean]!: ZodBoolean;
-    [ZodFirstPartyTypeKind.ZodString]!: ZodString;
-    [ZodFirstPartyTypeKind.ZodNumber]!: ZodNumber;
-    [ZodFirstPartyTypeKind.ZodBigInt]!: ZodBigInt;
-    [ZodFirstPartyTypeKind.ZodAny]!: ZodAny;
-    [ZodFirstPartyTypeKind.ZodUnknown]!: ZodUnknown;
-    [ZodFirstPartyTypeKind.ZodNever]!: ZodNever;
-    [ZodFirstPartyTypeKind.ZodVoid]!: ZodVoid;
-    [ZodFirstPartyTypeKind.ZodSymbol]!: ZodSymbol;
-    [ZodFirstPartyTypeKind.ZodLazy]!: ZodLazy<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodBranded]!: ZodBranded<ZodKindedAny, any>;
-    [ZodFirstPartyTypeKind.ZodCatch]!: ZodCatch<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodDefault]!: ZodDefault<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodOptional]!: ZodOptional<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodUnion]!: ZodUnion<
-        [ZodKindedAny, ...ZodKindedAny[]]
-    >;
-    [ZodFirstPartyTypeKind.ZodDiscriminatedUnion]!: ZodDiscriminatedUnion<
-        string,
-        ZodDiscriminatedUnionOption<string>[]
-    >;
-    [ZodFirstPartyTypeKind.ZodNullable]!: ZodNullable<ZodKindedAny>;
-    [ZodFirstPartyTypeKind.ZodFunction]!: ZodFunction<
-        AnyZodTuple,
-        ZodKindedAny
-    >;
-    [ZodFirstPartyTypeKind.ZodObject]!: ZodObject<ZodRawShape>;
-    [ZodFirstPartyTypeKind.ZodTuple]!: AnyZodTuple;
-    [ZodFirstPartyTypeKind.ZodIntersection]!: ZodIntersection<
-        ZodKindedAny,
-        ZodKindedAny
-    >;
-    [ZodFirstPartyTypeKind.ZodArray]!: ZodArray<ZodKindedAny>
+    transform!: z.ZodTransform
+    pipe!: z.ZodPipe<z.ZodType, z.ZodType>
+    enum!: z.ZodEnum
+    date!: z.ZodDate
+    promise!: z.ZodPromise<ZodKindedAny>
+    readonly!: z.ZodReadonly<ZodKindedAny>
+    map!: z.ZodMap<ZodKindedAny, ZodKindedAny>
+    set!: z.ZodSet<ZodKindedAny>
+    record!: z.ZodRecord<z.ZodType<PropertyKey>, ZodKindedAny>
+    literal!: z.ZodLiteral
+    null!: z.ZodNull
+    nan!: z.ZodNaN
+    undefined!: z.ZodUndefined
+    boolean!: z.ZodBoolean
+    string!: z.ZodString
+    number!: z.ZodNumber
+    bigint!: z.ZodBigInt
+    any!: z.ZodAny
+    unknown!: z.ZodUnknown
+    never!: z.ZodNever
+    void!: z.ZodVoid
+    symbol!: z.ZodSymbol
+    lazy!: z.ZodLazy<ZodKindedAny>
+    catch!: z.ZodCatch<ZodKindedAny>
+    default!: z.ZodDefault<ZodKindedAny>
+    prefault!: z.ZodPrefault<ZodKindedAny>
+    nonoptional!: z.ZodNonOptional<ZodKindedAny>
+    exact_optional!: z.ZodExactOptional<ZodKindedAny>
+    optional!: z.ZodOptional<ZodKindedAny>
+    union!: z.ZodUnion<ZodKindedAny[]>
+    nullable!: z.ZodNullable<ZodKindedAny>
+    function!: z.ZodFunction<
+        z.ZodTuple<z.ZodType[], z.ZodType | null>,
+        z.ZodType
+    >
+    object!: z.ZodObject<Record<string, ZodKindedAny>>
+    tuple!: z.ZodTuple<z.ZodType[], z.ZodType | null>
+    intersection!: z.ZodIntersection<ZodKindedAny, ZodKindedAny>
+    array!: z.ZodArray<ZodKindedAny>
 }
 
 export abstract class ZsTypeNodeTable extends ZodTypeNodeTable {

@@ -1,5 +1,5 @@
-import { TypeOf, ZodTypeAny, baseObjectOutputType } from "zod"
-import { ZsShape } from "./types"
+import { z } from "zod"
+import { ZodKindedAny as ZodTypeAny, ZsShape } from "./types"
 
 export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodTypeAny & {
     readonly _input: Sub["_input"]
@@ -14,6 +14,6 @@ export type getCombinedType<
     OwnShape extends ZsShape = ZsShape,
     InheritedShape extends ZsShape = ZsShape,
     RequiredShape extends ZsShape = ZsShape
-> = baseObjectOutputType<
-    combineClassShape<OwnShape, InheritedShape, RequiredShape>
+> = z.output<
+    z.ZodObject<combineClassShape<OwnShape, InheritedShape, RequiredShape>>
 >

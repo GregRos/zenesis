@@ -1,13 +1,14 @@
-import { EnumLike, ZodFirstPartyTypeKind, ZodNativeEnum, ZodTypeDef } from "zod"
+import { EnumLike, ZsTypeDef } from "../core/types"
+import { z } from "zod"
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsEnumDef<Name extends string, Type extends EnumLike>
-    extends ZodTypeDef {
+    extends ZsTypeDef {
     declName: ZsModuleDeclKind.ZsEnum
     name: Name
-    typeName: ZsTypeKind.ZsEnum
+    type: ZsTypeKind.ZsEnum
     definition: Type
 }
 
@@ -16,10 +17,7 @@ export class ZsEnum<
     Enum extends EnumLike = any
 > extends ZsMonoType<Enum[keyof Enum], ZsEnumDef<Name, Enum>> {
     readonly name = this._def.name
-    readonly actsLike = new ZodNativeEnum({
-        typeName: ZodFirstPartyTypeKind.ZodNativeEnum,
-        values: this._def.definition
-    })
+    readonly actsLike = z.enum(this._def.definition)
     readonly declaration = "enum"
     static create<Name extends string, Enum extends EnumLike>(
         name: Name,
@@ -27,7 +25,7 @@ export class ZsEnum<
     ) {
         return new ZsEnum({
             declName: ZsModuleDeclKind.ZsEnum,
-            typeName: ZsTypeKind.ZsEnum,
+            type: ZsTypeKind.ZsEnum,
             name,
             definition
         })

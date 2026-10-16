@@ -1,6 +1,10 @@
-import { AnyZodTuple, ZodOptional, ZodTypeAny } from "zod"
+import { ZodOptional } from "zod"
+import {
+    AnyZodTuple,
+    ZodKindedAny as ZodTypeAny,
+    ZsShapedRef
+} from "../../core/types"
 import { ZsMonoLike } from "../../core/mono-type"
-import { ZsShapedRef } from "../../core/types"
 import { ZsFunction } from "../../expressions/function"
 import { ZsOverloads } from "../../expressions/overloads"
 import { ZsThis } from "../../expressions/this"

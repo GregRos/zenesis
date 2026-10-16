@@ -7,6 +7,10 @@ export { ZsConstructor, ZsConstructorDef } from "./members/constructor"
 export { ZsMonoLike, ZsMonoType } from "./core/mono-type"
 export { AnyTypeKind, ZsTypeKind } from "./core/type-kind"
 export {
+    getTypeKind,
+    ZsTypeDef,
+    AnyZodTuple,
+    ZodTupleItems,
     KindedAny,
     ZodDefOf,
     ZodKindOf,

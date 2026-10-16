@@ -1,14 +1,15 @@
 import { doddle } from "doddle"
-import { TypeOf, ZodTypeAny, ZodTypeDef } from "zod"
+import { TypeOf } from "zod"
+import { ZodKindedAny as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsTypeAliasDef<Name extends string, Type extends ZodTypeAny>
-    extends ZodTypeDef {
+    extends ZsTypeDef {
     name: Name
     declName: ZsModuleDeclKind.ZsTypeAlias
-    typeName: ZsTypeKind.ZsTypeAlias
+    type: ZsTypeKind.ZsTypeAlias
     definition: () => Type
 }
 
@@ -28,7 +29,7 @@ export class ZsTypeAlias<
     ) {
         return new ZsTypeAlias({
             declName: ZsModuleDeclKind.ZsTypeAlias,
-            typeName: ZsTypeKind.ZsTypeAlias,
+            type: ZsTypeKind.ZsTypeAlias,
             name,
             definition: doddle(definition).pull as () => T
         })

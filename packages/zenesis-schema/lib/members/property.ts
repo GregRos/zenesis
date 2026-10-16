@@ -1,4 +1,5 @@
-import { ZodOptional, ZodTypeAny } from "zod"
+import { ZodOptional } from "zod"
+import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { Access } from "./common"

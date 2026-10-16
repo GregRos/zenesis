@@ -1,15 +1,19 @@
-import { RecordType, TypeOf, z, ZodTypeAny, ZodTypeDef } from "zod"
+import {
+    ZodKindedAny,
+    ZodKindedAny as ZodTypeAny,
+    ZsTypeDef
+} from "../core/types"
+import { TypeOf, z } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
-import { ZodKindedAny } from "../core/types"
 import { ZsMappedKeyRef } from "./map-arg"
 
 export interface ZsMappedDef<
     In extends ZodTypeAny,
     As extends ZsMonoLike<PropertyKey>,
     Mapping extends ZodTypeAny
-> extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsMapped
+> extends ZsTypeDef {
+    type: ZsTypeKind.ZsMapped
     var: ZsMappedKeyRef<In>
     keyType: As
     value: Mapping
@@ -22,7 +26,7 @@ export class ZsMapped<
         ZMapping extends ZodTypeAny = ZodKindedAny
     >
     extends ZsMonoType<
-        RecordType<TypeOf<ZAs>, ZMapping>,
+        Record<TypeOf<ZAs>, TypeOf<ZMapping>>,
         ZsMappedDef<ZIn, ZAs, ZMapping>
     >
     implements ZsMappedBuilderValue<ZIn, ZAs>
@@ -33,7 +37,7 @@ export class ZsMapped<
         const result = mapping(this._def.var)
         return new ZsMapped<ZIn, As, ZMapping>({
             ...this._def,
-            keyType: mapping(this._def.var)
+            keyType: result
         })
     }
 
@@ -65,11 +69,11 @@ export class ZsMapped<
             in<In extends ZodTypeAny>(
                 in_: In
             ): TypeOf<In> extends PropertyKey
-                ? ZsMappedBuilderValue<In, In>
+                ? ZsMappedBuilderValue<In, In & ZsMonoLike<PropertyKey>>
                 : ZsMappedBuilderRequireAs<In> {
                 const var_ = ZsMappedKeyRef.create(name, in_)
-                return new ZsMapped<In, In, In>({
-                    typeName: ZsTypeKind.ZsMapped,
+                return new ZsMapped<In, In & ZsMonoLike<PropertyKey>, In>({
+                    type: ZsTypeKind.ZsMapped,
                     var: var_,
                     keyType: var_ as any,
                     value: z.never() as any,

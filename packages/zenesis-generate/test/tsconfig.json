@@ -7,11 +7,15 @@
     ],
     "compilerOptions": {
         "noEmit": true,
-        "baseUrl": ".",
+        "composite": false,
+        "declarationMap": false,
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "types": ["jest", "node"],
         "paths": {
             "@lib": ["../lib"],
             "@lib/*": ["../lib/*"]
         }
     },
-    "include": ["**/*.ts", "**/*.js"]
+    "include": ["**/*.test.ts"]
 }

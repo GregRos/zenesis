@@ -9,6 +9,7 @@ import {
     ZsOverloads,
     ZsTypeVar
 } from "@zenesis/schema"
+import { AnyZodTuple } from "@zenesis/schema"
 import {
     Identifier,
     MethodDeclaration,
@@ -22,7 +23,7 @@ import {
     type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
 } from "typescript/ast"
-import { AnyZodTuple, ZodFunctionDef, ZodTypeAny, ZodUnknown } from "zod"
+import { core, ZodTypeAny, ZodUnknown } from "zod"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"
 import { extractModifiers } from "../utils/extract-modifiers"
@@ -35,14 +36,12 @@ import { ZsToTsMemberTable } from "./table"
 
 export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(
-        zodFunction: ZodFunctionDef<AnyZodTuple, ZodTypeAny>
+        zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodTypeAny>
     ): ZsFunction {
         const zsFunction = new ZsFunction({
-            typeName: AnyTypeKind.ZsFunction,
-            args: zodFunction.args,
-            returns: zodFunction.returns,
-            description: zodFunction.description,
-            errorMap: zodFunction.errorMap
+            type: AnyTypeKind.ZsFunction,
+            args: zodFunction.input,
+            returns: zodFunction.output
         })
         return zsFunction
     }
@@ -51,8 +50,8 @@ export class MemberContext extends BaseContext {
     }
     convert<Node extends ZsMemberNodeTable[keyof ZsMemberNodeTable]>(
         member: Node
-    ): ZsToTsMemberTable[Node["_def"]["memberName"]] {
-        return (cases as any)[member._def.memberName].call(this, member)
+    ): ZsToTsMemberTable[Node["_def"]["member"]] {
+        return (cases as any)[member._def.member].call(this, member)
     }
     getTypeExprForHeritageClause(subject: ZsImplements) {
         const ctx = this.createExpressionContext()
@@ -92,6 +91,7 @@ export class MemberContext extends BaseContext {
             modifiers,
             tf.createIdentifier(typeVarx._def.name),
             constraint,
+            undefined,
             defaultType
         )
         return typeParameter
@@ -100,9 +100,7 @@ export class MemberContext extends BaseContext {
     convertTypeVarsToDeclarations(typeVars: ZsTypeVar[]) {
         const typeVarDeclarations = [] as TypeParameterDeclaration[]
         for (const typeVar of typeVars) {
-            typeVarDeclarations.push(
-                this.convertTypeVarToDeclaration(typeVar.arg)
-            )
+            typeVarDeclarations.push(this.convertTypeVarToDeclaration(typeVar))
         }
         return typeVarDeclarations
     }
@@ -144,7 +142,7 @@ export class MemberContext extends BaseContext {
 
     convertParamsToDeclarations(tuple: AnyZodTuple) {
         const exprContext = this.createExpressionContext()
-        const params = tuple.items.map((param, i) => {
+        const params = tuple._def.items.map((param: ZodTypeAny, i: number) => {
             const { optional, innerType } = extractModifiers(
                 param,
                 "ZodOptional"

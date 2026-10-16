@@ -1,0 +1,40 @@
+import {
+    ZsFunction,
+    ZsTypeAlias,
+    ZsTypeKind,
+    ZodKindedAny,
+    ZodKindOf,
+    getTypeKind
+} from "@lib"
+import { declare, type } from "declare-it"
+import { z } from "zod"
+
+declare.it("retains exact type discriminators and decoded outputs", expect => {
+    const alias = ZsTypeAlias.create("Text", () => z.string())
+    expect(type<typeof alias._def.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
+    expect(type<typeof alias.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
+    expect(type<typeof alias.def.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
+    expect(type<ZodKindOf<typeof alias>>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
+    expect(type<ZodKindOf<ZodKindedAny<ZsTypeKind.ZsTypeAlias>>>).to_equal(
+        type<ZsTypeKind.ZsTypeAlias>
+    )
+    expect(type<z.infer<typeof alias>>).to_equal(type<string>)
+
+    const aliasKind = getTypeKind(alias)
+    expect(type<typeof aliasKind>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
+
+    const native = z.string()
+    const nativeKind = getTypeKind(native)
+    expect(type<typeof nativeKind>).to_equal(type<"string">)
+    expect(type<ZodKindOf<typeof native>>).to_equal(type<"string">)
+
+    const builder = ZsFunction.create(alias)
+    const fn = builder.returns(z.number())
+    expect(type<typeof fn._def.type>).to_equal(type<ZsTypeKind.ZsFunction>)
+    expect(type<z.infer<typeof fn>>).to_equal(type<(text: string) => number>)
+
+    const composed = z.object({ text: alias.optional(), fn })
+    expect(type<z.infer<typeof composed>>).to_equal(
+        type<{ text?: string | undefined; fn: (text: string) => number }>
+    )
+})

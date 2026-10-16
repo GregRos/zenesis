@@ -7,7 +7,6 @@ import {
 
 import {
     AnyTypeKind,
-    ZenesisError,
     ZsFunction,
     ZsTypeKind,
     ZsTypeNodeTable
@@ -31,11 +30,28 @@ function getLiteralNode(value: any) {
         case "string":
             return tf.createStringLiteral(value, TokenFlags.None)
         case "number":
-            return tf.createNumericLiteral(`${value}`, TokenFlags.None)
+            return value < 0
+                ? tf.createPrefixUnaryExpression(
+                      SyntaxKind.MinusToken,
+                      tf.createNumericLiteral(`${-value}`, TokenFlags.None)
+                  )
+                : tf.createNumericLiteral(`${value}`, TokenFlags.None)
+        case "bigint":
+            return value < 0n
+                ? tf.createPrefixUnaryExpression(
+                      SyntaxKind.MinusToken,
+                      tf.createBigIntLiteral(`${-value}n`, TokenFlags.None)
+                  )
+                : tf.createBigIntLiteral(`${value}n`, TokenFlags.None)
         case "boolean":
             return getBoolean(value)
+        case "object":
+            if (value === null) {
+                return tf.createKeywordExpression(SyntaxKind.NullKeyword)
+            }
+            throw new Error("Unsupported literal value")
         default:
-            throw ZenesisError
+            throw new Error(`Unsupported literal value: ${String(value)}`)
     }
 }
 
@@ -54,12 +70,9 @@ export const cases: {
     [ZsTypeKind.ZsForeignImport](node) {
         return this.get(node)
     },
-    ZodNativeEnum(node) {
-        throw new Error("Native enums are not supported")
-    },
-    ZodEnum(node) {
+    [AnyTypeKind.ZodEnum](node) {
         // Turn this node into a union of literal types
-        const members = node._def.values.map(value => {
+        const members = node.options.map(value => {
             const literalNode = getLiteralNode(value)
             return tf.createLiteralTypeNode(literalNode)
         })
@@ -68,12 +81,18 @@ export const cases: {
     [AnyTypeKind.ZodPipeline](node) {
         throw new Error("Pipelines are not supported")
     },
-    [AnyTypeKind.ZodEffects](node) {
-        throw new Error("Effects are not supported")
+    [AnyTypeKind.ZodTransform](node) {
+        throw new Error("Transforms are not supported")
     },
     [AnyTypeKind.ZodLiteral](node) {
-        const literalNode = getLiteralNode(node._def.value)
-        return tf.createLiteralTypeNode(literalNode)
+        const members = node._def.values.map(value =>
+            value === undefined
+                ? tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
+                : tf.createLiteralTypeNode(getLiteralNode(value))
+        )
+        return members.length === 1
+            ? members[0]
+            : tf.createUnionTypeNode(members)
     },
     [AnyTypeKind.ZodNull](node) {
         return tf.createLiteralTypeNode(
@@ -122,7 +141,7 @@ export const cases: {
         return tf.createKeywordTypeNode(SyntaxKind.SymbolKeyword)
     },
     [AnyTypeKind.ZodArray](node) {
-        return tf.createArrayTypeNode(this.recurse(node._def.type))
+        return tf.createArrayTypeNode(this.recurse(node.element))
     },
     [AnyTypeKind.ZodMap](node) {
         return tf.createTypeReferenceNode(tf.createIdentifier("Map"), [
@@ -136,10 +155,15 @@ export const cases: {
         ])
     },
     [AnyTypeKind.ZodRecord](node) {
-        return tf.createTypeReferenceNode(tf.createIdentifier("Record"), [
-            this.recurse(node._def.keyType),
-            this.recurse(node._def.valueType)
-        ])
+        const record = tf.createTypeReferenceNode(
+            tf.createIdentifier("Record"),
+            [this.recurse(node._def.keyType), this.recurse(node._def.valueType)]
+        )
+        return node._def.partial
+            ? tf.createTypeReferenceNode(tf.createIdentifier("Partial"), [
+                  record
+              ])
+            : record
     },
     [AnyTypeKind.ZodTuple](node) {
         const members = node._def.items.map((item): TypeNode => {
@@ -151,7 +175,11 @@ export const cases: {
             return optional ? tf.createOptionalTypeNode(recursed) : recursed
         })
         if (node._def.rest) {
-            members.push(tf.createRestTypeNode(this.recurse(node._def.rest)))
+            members.push(
+                tf.createRestTypeNode(
+                    tf.createArrayTypeNode(this.recurse(node._def.rest))
+                )
+            )
         }
         return tf.createTupleTypeNode(members)
     },
@@ -177,9 +205,23 @@ export const cases: {
     [AnyTypeKind.ZodDefault](node) {
         return this.recurse(node._def.innerType)
     },
+    [AnyTypeKind.ZodPrefault](node) {
+        return this.recurse(node._def.innerType)
+    },
+    [AnyTypeKind.ZodNonOptional](node) {
+        throw new Error(
+            "Nonoptional wrappers are not supported in type generation"
+        )
+    },
+    [AnyTypeKind.ZodExactOptional](node) {
+        return tf.createUnionTypeNode([
+            this.recurse(node._def.innerType),
+            tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
+        ])
+    },
     [AnyTypeKind.ZodPromise](node) {
         return tf.createTypeReferenceNode(tf.createIdentifier("Promise"), [
-            this.recurse(node._def.type)
+            this.recurse(node.unwrap())
         ])
     },
     [AnyTypeKind.ZodCatch](node) {
@@ -208,15 +250,6 @@ export const cases: {
         )
     },
 
-    [AnyTypeKind.ZodDiscriminatedUnion](node) {
-        return tf.createUnionTypeNode(
-            node._def.options.map(x => this.recurse(x))
-        )
-    },
-    [AnyTypeKind.ZodBranded](node) {
-        return this.recurse(node._def.type)
-    },
-
     [AnyTypeKind.ZodLazy](node) {
         return this.recurse(node._def.getter())
     },
@@ -229,11 +262,9 @@ export const cases: {
     [AnyTypeKind.ZodFunction](zodFunctionNode) {
         const zodFunction = zodFunctionNode._def
         const zsFunction = new ZsFunction({
-            typeName: AnyTypeKind.ZsFunction,
-            args: zodFunction.args,
-            returns: zodFunction.returns,
-            description: zodFunction.description,
-            errorMap: zodFunction.errorMap
+            type: AnyTypeKind.ZsFunction,
+            args: zodFunction.input,
+            returns: zodFunction.output
         })
         return this.recurse(zsFunction)
     },
@@ -257,7 +288,7 @@ export const cases: {
         return func
     },
     [AnyTypeKind.ZodObject](node) {
-        const members = node._def.shape()
+        const members = node.shape
         const properties = this.convertZodShape(members)
         return tf.createTypeLiteralNode(properties)
     },

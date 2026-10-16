@@ -1,4 +1,5 @@
-import { ZodTypeAny, ZodUnknown } from "zod"
+import { z } from "zod"
+import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
@@ -52,7 +53,7 @@ export class ZsTypeVar<
             memberName: ZsMemberKind.ZsTypeVar,
             name,
             const: false,
-            extends: ZodUnknown.create(),
+            extends: z.unknown(),
             default: null,
             variance: ""
         })

@@ -1,0 +1,161 @@
+import { TypeExprContext } from "@lib/expressions/type-expr-context"
+import { NodeMap } from "@lib/utils/node-map"
+import {
+    SyntaxKind,
+    isRestTypeNode,
+    isPropertySignatureDeclaration
+} from "typescript/ast"
+import { z } from "zod"
+import { ZsFunction, ZsGenericFunction, ZsTypeVar } from "@zenesis/schema"
+
+const context = new TypeExprContext(
+    NodeMap.create(() => {
+        throw new Error("Unexpected declaration reference")
+    })
+)
+
+it("dispatches native Zod 4 primitives and containers", () => {
+    expect(context.recurse(z.string()).kind).toBe(SyntaxKind.StringKeyword)
+    expect(context.recurse(z.array(z.number())).kind).toBe(SyntaxKind.ArrayType)
+    expect(context.recurse(z.object({ name: z.string() })).kind).toBe(
+        SyntaxKind.TypeLiteral
+    )
+    expect(context.recurse(z.enum(["a", "b"])).kind).toBe(SyntaxKind.UnionType)
+    expect(context.recurse(z.literal(["a", "b"])).kind).toBe(
+        SyntaxKind.UnionType
+    )
+    expect(
+        context.recurse(
+            z.discriminatedUnion("kind", [
+                z.object({ kind: z.literal("a") }),
+                z.object({ kind: z.literal("b") })
+            ])
+        ).kind
+    ).toBe(SyntaxKind.UnionType)
+})
+
+it("converts both native and Zenesis functions", () => {
+    const native = z.function({
+        input: z.tuple([z.string()]),
+        output: z.number()
+    })
+    const custom = ZsFunction.create(z.string()).returns(z.number())
+
+    for (const schema of [native, custom]) {
+        const generated = context.recurse(schema)
+        expect(generated.kind).toBe(SyntaxKind.FunctionType)
+        expect(generated.parameters).toHaveLength(1)
+        expect(generated.parameters[0].type?.kind).toBe(
+            SyntaxKind.StringKeyword
+        )
+        expect(generated.type?.kind).toBe(SyntaxKind.NumberKeyword)
+    }
+})
+
+it("emits arrays for tuple rest types", () => {
+    const tuple = context.recurse(z.tuple([z.string()]).rest(z.number()))
+    expect(tuple.elements[1].kind).toBe(SyntaxKind.RestType)
+    const rest = tuple.elements[1]
+    if (isRestTypeNode(rest)) {
+        expect(rest.type.kind).toBe(SyntaxKind.ArrayType)
+    }
+})
+
+it("handles wrapped schemas, collections, and all literal value kinds", () => {
+    const schemas = [
+        z.promise(z.string()),
+        z.map(z.string(), z.number()),
+        z.set(z.string()),
+        z.record(z.string(), z.number()),
+        z.string().readonly(),
+        z.string().default("text"),
+        z.string().prefault("text"),
+        z.string().catch("text"),
+        z.string().exactOptional(),
+        z.literal(null),
+        z.literal(undefined),
+        z.literal(-1),
+        z.literal(42n),
+        z.literal(-42n)
+    ]
+    for (const schema of schemas) {
+        expect(context.recurse(schema)).toBeDefined()
+    }
+})
+
+it("distinguishes exhaustive and partial enum-keyed records", () => {
+    const keys = z.enum(["a", "b"])
+    const exhaustive = context.recurse(z.record(keys, z.number()))
+    const partial = context.recurse(z.partialRecord(keys, z.number()))
+
+    expect(exhaustive.typeName).toMatchObject({ text: "Record" })
+    expect(partial.typeName).toMatchObject({ text: "Partial" })
+    expect(partial.typeArguments).toHaveLength(1)
+})
+
+it("emits numeric enum values without reverse mapping names", () => {
+    enum Direction {
+        Up,
+        Down
+    }
+    const generated = context.recurse(z.enum(Direction))
+
+    expect(generated.types).toHaveLength(2)
+    for (const member of generated.types) {
+        expect(member).toMatchObject({
+            kind: SyntaxKind.LiteralType,
+            literal: { kind: SyntaxKind.NumericLiteral }
+        })
+    }
+})
+
+it("preserves optional and readonly object property modifiers", () => {
+    const generated = context.recurse(
+        z.object({
+            required: z.string(),
+            maybe: z.number().optional().readonly()
+        })
+    )
+    expect(generated.members).toHaveLength(2)
+    expect(generated.members[0]).toMatchObject({
+        kind: SyntaxKind.PropertySignature,
+        type: { kind: SyntaxKind.StringKeyword }
+    })
+    const property = generated.members[1]
+    expect(isPropertySignatureDeclaration(property)).toBe(true)
+    if (isPropertySignatureDeclaration(property)) {
+        expect(property.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
+        expect(property.modifiers?.map(modifier => modifier.kind)).toEqual([
+            SyntaxKind.ReadonlyKeyword
+        ])
+        expect(property.type?.kind).toBe(SyntaxKind.NumberKeyword)
+    }
+})
+
+it("emits generic function constraints and defaults", () => {
+    const variable = ZsTypeVar.create("T")
+        .extends(z.string())
+        .default(z.literal("text"))
+    const fn = ZsFunction.create(variable.arg).returns(variable.arg)
+    const generic = ZsGenericFunction.create([variable], fn)
+    const generated = context.recurse(generic)
+
+    expect(generated.typeParameters).toHaveLength(1)
+    expect(generated.typeParameters?.[0].constraint?.kind).toBe(
+        SyntaxKind.StringKeyword
+    )
+    expect(generated.typeParameters?.[0].defaultType?.kind).toBe(
+        SyntaxKind.LiteralType
+    )
+    expect(generated.parameters[0].type?.kind).toBe(SyntaxKind.TypeReference)
+    expect(generated.type?.kind).toBe(SyntaxKind.TypeReference)
+})
+
+it("rejects transforms and pipelines explicitly", () => {
+    expect(() => context.recurse(z.transform(value => value))).toThrow(
+        "Transforms are not supported"
+    )
+    expect(() =>
+        context.recurse(z.string().transform(value => value.length))
+    ).toThrow("Pipelines are not supported")
+})

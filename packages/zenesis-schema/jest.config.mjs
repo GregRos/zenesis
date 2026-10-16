@@ -12,7 +12,9 @@ export default {
             {
                 babelrc: false,
                 configFile: false,
-                presets: ["@babel/preset-typescript"],
+                presets: [
+                    ["@babel/preset-typescript", { allowDeclareFields: true }]
+                ],
                 plugins: ["@babel/plugin-transform-modules-commonjs"]
             }
         ]

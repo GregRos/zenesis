@@ -3,7 +3,7 @@ import { ZsStructural } from "../core/misc-node"
 import { ZsOverloads } from "../expressions/overloads"
 
 export interface ZsConstructSignatureDef<Overloads extends ZsOverloads> {
-    memberName: ZsMemberKind.ZsConstruct
+    member: ZsMemberKind.ZsConstruct
     overloads: Overloads
 }
 
@@ -13,7 +13,7 @@ export class ZsConstruct<
     static create<ZOverloads extends ZsOverloads>(params: ZOverloads) {
         return new ZsConstruct({
             overloads: params,
-            memberName: ZsMemberKind.ZsConstruct
+            member: ZsMemberKind.ZsConstruct
         })
     }
 }

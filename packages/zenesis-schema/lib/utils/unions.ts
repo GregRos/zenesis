@@ -1,4 +1,5 @@
-import { ZodFunction, ZodTypeAny } from "zod"
+import { ZodFunction } from "zod"
+import { AnyZodTuple, ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsForeignImport } from "../containers/foreign-import"
 import { ZsImported } from "../containers/zenesis-import"
 import { ZsTypeAlias } from "../declarations/alias"
@@ -25,7 +26,11 @@ export type ZsOrZodFunction = ZsFunction | ZodFunction<any, any>
 
 export type NormalizeFunctions<F extends ZsOrZodFunction> =
     F extends ZodFunction<infer Args, infer Return>
-        ? ZsFunction<Args, Return>
+        ? Args extends AnyZodTuple
+            ? Return extends ZodTypeAny
+                ? ZsFunction<Args, Return>
+                : never
+            : never
         : F
 /**
  * A `zod` or `zenesis` function node, or a `zenesis` generic function node.

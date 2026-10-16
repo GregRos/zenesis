@@ -1,4 +1,4 @@
-import { ZodTypeAny } from "zod"
+import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsStructural } from "../core/misc-node"
 

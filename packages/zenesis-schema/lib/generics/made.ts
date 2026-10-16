@@ -1,4 +1,4 @@
-import { ZodTypeAny } from "zod"
+import { ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsRefKind } from "../core/ref-kind"
 import {
     ZsReferenceDef,

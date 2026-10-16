@@ -1,20 +1,25 @@
 import {
     AnyZodTuple,
-    InnerTypeOfFunction,
-    z,
-    ZodTuple,
+    ZodKindedAny as ZodTypeAny,
     ZodTupleItems,
-    ZodTypeAny,
-    ZodTypeDef
-} from "zod"
+    ZsTypeDef
+} from "../core/types"
+import { z, ZodTuple } from "zod"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
+
+function createTuple<
+    Items extends ZodTypeAny[],
+    Rest extends ZodTypeAny | null
+>(items: Items, rest: Rest): ZodTuple<Items, Rest> {
+    return new ZodTuple({ type: "tuple", items, rest }) as ZodTuple<Items, Rest>
+}
 
 export interface ZsFunctionDef<
     ZParams extends AnyZodTuple,
     ZReturns extends ZodTypeAny
-> extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsFunction
+> extends ZsTypeDef {
+    type: ZsTypeKind.ZsFunction
     args: ZParams
     returns: ZReturns
 }
@@ -23,10 +28,13 @@ export class ZsFunction<
     ZTuple extends AnyZodTuple = ZodTuple<any, any>,
     ZReturns extends ZodTypeAny = ZodTypeAny
 > extends ZsMonoType<
-    InnerTypeOfFunction<ZTuple, ZReturns>,
+    z.output<z.ZodFunction<ZTuple, ZReturns>>,
     ZsFunctionDef<ZTuple, ZReturns>
 > {
-    readonly actsLike = z.function(this._def.args, this._def.returns)
+    readonly actsLike = z.function({
+        input: this._def.args,
+        output: this._def.returns
+    })
 
     private get _rest() {
         return this._def.args._def.rest
@@ -38,10 +46,9 @@ export class ZsFunction<
         ZodTuple<Args, this["_def"]["args"]["_def"]["rest"]>,
         ZReturns
     > {
-        const args = z.tuple(params)
         return new ZsFunction({
             ...this._def,
-            args: this._rest ? args.rest(this._rest) : args
+            args: createTuple<Args, ZTuple["_def"]["rest"]>(params, this._rest)
         })
     }
 
@@ -70,8 +77,8 @@ export class ZsFunction<
         ...args: Args
     ): ZsRestBuilder<ZodTuple<Args, null>> {
         return new ZsFunction({
-            typeName: ZsTypeKind.ZsFunction,
-            args: z.tuple(args),
+            type: ZsTypeKind.ZsFunction,
+            args: createTuple(args, null),
             returns: z.unknown()
         })
     }

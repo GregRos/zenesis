@@ -1,4 +1,5 @@
-import { TypeOf, ZodTypeDef } from "zod"
+import { TypeOf } from "zod"
+import { ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZsTypeVars } from "../generics/type-var"
@@ -7,8 +8,8 @@ import { ZsFunction } from "./function"
 export interface ZsGenericFunctionDef<
     Vars extends ZsTypeVars,
     Func extends ZsFunction
-> extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsGenericFunction
+> extends ZsTypeDef {
+    type: ZsTypeKind.ZsGenericFunction
     vars: Vars
     innerType: Func
 }
@@ -24,7 +25,7 @@ export class ZsGenericFunction<
         func: Func
     ): ZsGenericFunction<Vars, Func> {
         return new ZsGenericFunction({
-            typeName: ZsTypeKind.ZsGenericFunction,
+            type: ZsTypeKind.ZsGenericFunction,
             vars,
             innerType: func
         })

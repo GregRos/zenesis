@@ -1,4 +1,4 @@
-import { ZodKindedAny } from "@zenesis/schema"
+import { ZodKindedAny, getTypeKind } from "@zenesis/schema"
 import { QuestionToken, ReadonlyKeyword } from "typescript/ast"
 import { getOptional, getReadonly } from "./tokens"
 
@@ -13,7 +13,7 @@ export function extractModifiers(
     typeWithModifiers: ZodKindedAny,
     ...modifierTypes: ExtractableType[]
 ) {
-    const onlyTypes = new Set<string>(modifierTypes)
+    const onlyTypes = new Set(modifierTypes)
     const extracted: ExtractedType = {} as any
 
     const nodes: ZodKindedAny[] = []
@@ -25,12 +25,16 @@ export function extractModifiers(
         nodes.push(node)
     }
     for (const node of nodes) {
-        if (node._def.typeName === "ZodOptional") {
+        if (getTypeKind(node) === "optional" && onlyTypes.has("ZodOptional")) {
             extracted.optional = getOptional("normal")
-        } else if (node._def.typeName === "ZodReadonly") {
+        } else if (
+            getTypeKind(node) === "readonly" &&
+            onlyTypes.has("ZodReadonly")
+        ) {
             extracted.readonly = getReadonly("normal")
         } else {
             extracted.innerType = node
+            break
         }
     }
     return extracted

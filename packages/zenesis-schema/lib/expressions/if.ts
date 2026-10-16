@@ -1,7 +1,11 @@
-import { TypeOf, ZodTypeAny, ZodTypeDef, z } from "zod"
+import { TypeOf, z } from "zod"
+import {
+    ZodKindedAny,
+    ZodKindedAny as ZodTypeAny,
+    ZsTypeDef
+} from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
-import { ZodKindedAny } from "../core/types"
 export class ZsIf<
     ZSubject extends ZodTypeAny = ZodKindedAny,
     ZExtends extends ZodTypeAny = ZodKindedAny,
@@ -44,7 +48,7 @@ export class ZsIf<
         subject: ZSubject
     ): ZsConditionalExtends<ZSubject> {
         return new ZsIf({
-            typeName: ZsTypeKind.ZsIf,
+            type: ZsTypeKind.ZsIf,
             subject: subject,
             extends: z.unknown(),
             then: z.never(),
@@ -58,8 +62,8 @@ export interface ZsIfDef<
     ZExtends extends ZodTypeAny,
     ZThen extends ZodTypeAny,
     ZElse extends ZodTypeAny
-> extends ZodTypeDef {
-    typeName: ZsTypeKind.ZsIf
+> extends ZsTypeDef {
+    type: ZsTypeKind.ZsIf
     subject: ZSubject
     extends: ZExtends
     then: ZThen

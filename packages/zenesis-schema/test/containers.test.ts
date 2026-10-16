@@ -56,7 +56,7 @@ it("constructs module factories", () => {
     const constant = factory.Const("VERSION", z.literal("1"))
     const variable = factory.Var("state", z.number())
     const mutable = factory.Let("ready", z.boolean())
-    const callable = factory.Function("run", z.function().returns(z.void()))
+    const callable = factory.Function("run", z.function({ output: z.void() }))
 
     expect(type).toBeInstanceOf(ZsTypeAlias)
     expect(type.parse("ok")).toBe("ok")

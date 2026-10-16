@@ -1,4 +1,4 @@
-import { ZodTypeDef } from "zod"
+import { ZsTypeDef } from "../../core/types"
 import { ZsModuleDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -9,10 +9,10 @@ import { ZsProperty } from "../../members/property"
 import { ZsClassBody } from "./class-body"
 
 export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
-    extends ZodTypeDef {
+    extends ZsTypeDef {
     name: Name
     declName: ZsModuleDeclKind.ZsInterface
-    typeName: ZsTypeKind.ZsInterface
+    type: ZsTypeKind.ZsInterface
     body: Body
 }
 export type ZsInterfaceItem = ZsImplements | ZsProperty | ZsIndexer
@@ -42,7 +42,7 @@ export class ZsInterface<
         const result = new ZsInterface({
             name,
             declName: ZsModuleDeclKind.ZsInterface,
-            typeName: ZsTypeKind.ZsInterface,
+            type: ZsTypeKind.ZsInterface,
             body
         })
         return result
