@@ -4,3 +4,14 @@
 [![npm](https://img.shields.io/npm/v/zenesis-schema)](https://www.npmjs.com/package/zenesis-schema)
 
 zenesis
+
+## Tests
+
+From the repository root, run `yarn test:schema` to execute the runtime tests,
+or `yarn test:schema:watch` for watch mode. Jest discovers `test/**/*.test.ts`
+and transforms TypeScript with Babel; it does not type-check tests.
+
+Run `yarn test:schema:types` to compile the tests, including the `declare.it`
+declaration tests. These check decoded schema types with
+`expect(type<z.infer<typeof schema>>).to_equal(type<ExpectedType>)` and are not
+executed by Jest.

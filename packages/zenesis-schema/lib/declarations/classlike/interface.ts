@@ -26,7 +26,6 @@ export class ZsInterface<
 > {
     readonly declaration = "interface"
     readonly name = this._def.name
-    readonly refAs = this
     readonly body = this._def.body
     get actsLike() {
         return this._def.body.schema

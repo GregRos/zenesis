@@ -6,7 +6,7 @@ import { ZsOverloads } from "../../expressions/overloads"
 import { ZsThis } from "../../expressions/this"
 import { ZsConstructor } from "../../members/constructor"
 import { ZsImplements } from "../../members/implements"
-import { ZsIndexer } from "../../members/indexer"
+import { ZsIndexer, type ZsIndexerKeyType } from "../../members/indexer"
 import { ZsProperty } from "../../members/property"
 import { ZsClassTypeLike, type ZsDeclarableTypeLike } from "../../utils/unions"
 
@@ -35,12 +35,10 @@ export class ClasslikeContext<Self extends ZsClassTypeLike> {
         return ZsProperty.create(name, overloads)
     }
 
-    Indexer<
-        Key extends
-            | ZsMonoLike<PropertyKey>
-            | ZodOptional<ZsMonoLike<PropertyKey>>,
-        Value extends ZodTypeAny
-    >(keyType: Key, valueType: Value): ZsIndexer<Key, Value> {
+    Indexer<Key extends ZsIndexerKeyType, Value extends ZodTypeAny>(
+        keyType: Key,
+        valueType: Value
+    ): ZsIndexer<Key, Value> {
         return ZsIndexer.create(keyType, valueType)
     }
 }

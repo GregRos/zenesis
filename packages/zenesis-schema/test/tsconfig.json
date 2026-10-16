@@ -7,6 +7,12 @@
     ],
     "compilerOptions": {
         "noEmit": true,
+        "composite": false,
+        "declarationMap": false,
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "skipLibCheck": true,
+        "types": ["jest", "node"],
         "paths": {
             "@lib/*": ["../lib/*"],
             "@lib": ["../lib"]

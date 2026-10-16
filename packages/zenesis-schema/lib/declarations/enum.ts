@@ -21,7 +21,6 @@ export class ZsEnum<
         values: this._def.definition
     })
     readonly declaration = "enum"
-    readonly refAs = this
     static create<Name extends string, Enum extends EnumLike>(
         name: Name,
         definition: Enum

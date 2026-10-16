@@ -40,7 +40,6 @@ export class ZsClass<
         return this._def.body.schema
     }
 
-    readonly refAs = this
     readonly body = this._def.body
     get shape() {
         return this._def.body.shape
@@ -67,11 +66,10 @@ export class ZsClass<
         })
     }
 
-    static create<
-        Name extends string,
-        Parent extends ZsShapedRef | null,
-        Memberable extends ZsClassItem
-    >(name: Name, body: ZsClassBody<Memberable>) {
+    static create<Name extends string, Memberable extends ZsClassItem>(
+        name: Name,
+        body: ZsClassBody<Memberable>
+    ) {
         const result = new ZsClass({
             name,
             declName: ZsModuleDeclKind.ZsClass,

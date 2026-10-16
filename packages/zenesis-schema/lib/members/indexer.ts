@@ -13,21 +13,18 @@ export interface ZsIndexerDef<
     valueType: Value
 }
 
+export type ZsIndexerKeyType =
+    | ZsMonoLike<PropertyKey>
+    | ZodOptional<ZsMonoLike<PropertyKey>>
 export class ZsIndexer<
-    Key extends
-        | ZsMonoLike<PropertyKey>
-        | ZodOptional<ZsMonoLike<PropertyKey>> =
-        | ZsMonoLike<PropertyKey>
-        | ZodOptional<ZsMonoLike<PropertyKey>>,
+    Key extends ZsIndexerKeyType = ZsIndexerKeyType,
     Value extends ZodTypeAny = ZodTypeAny,
     Optional extends boolean = false
 > extends ZsStructural<ZsIndexerDef<Key, Value, Optional>> {
-    static create<
-        Key extends
-            | ZsMonoLike<PropertyKey>
-            | ZodOptional<ZsMonoLike<PropertyKey>>,
-        Value extends ZodTypeAny
-    >(keyType: Key, valueType: Value) {
+    static create<Key extends ZsIndexerKeyType, Value extends ZodTypeAny>(
+        keyType: Key,
+        valueType: Value
+    ) {
         return new ZsIndexer({
             memberName: ZsMemberKind.ZsIndexer,
             keyType,

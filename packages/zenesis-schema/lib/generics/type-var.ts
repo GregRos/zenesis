@@ -27,8 +27,8 @@ export class ZsTypeVar<
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
 > extends ZsStructural<ZsTypeVarDef<Name, Extends, Default>> {
-    readonly arg = ZsTypeArg.create(this)
     readonly name = this._def.name
+    readonly arg = ZsTypeArg.create(this)
     default<NewDefault extends SchemaSubtypeOf<Extends> | null>(
         newDefault: NewDefault
     ) {

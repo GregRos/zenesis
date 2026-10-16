@@ -25,10 +25,7 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
     }
 
     add(decl: ZsClassItem) {
-        return new ZsClassBody({
-            ...this._def,
-            decls: [...this._def.decls, decl]
-        })
+        return ZsClassBody._fromDeclarations([...this._def.decls, decl])
     }
 
     get shape(): getFullShape<Decl> {
@@ -47,7 +44,13 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
         decl: (this: Self, selfRef: Self) => Iterable<Decl>,
         futureSelf: Self
     ) {
-        const decls = seq(decl.call(futureSelf, futureSelf)).cache()
+        return ZsClassBody._fromDeclarations(decl.call(futureSelf, futureSelf))
+    }
+
+    private static _fromDeclarations<Decl extends ZsClassItem>(
+        declarations: Iterable<Decl>
+    ) {
+        const decls = seq(declarations).cache()
         return new ZsClassBody<Decl>({
             definition: doddle(() => {
                 const shape: getFullShape<any> = {} as any

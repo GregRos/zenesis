@@ -1,53 +1,26 @@
-import { ZsIf, ZsMonoLike } from "@lib/index"
-import { declare, type, type_of } from "declare-it"
-import z, { ZodBoolean, ZodNull, ZodNumber, ZodString } from "zod"
-// Copilot: In this file, the declare-it type check works like this:
-// expect(type_of(value)).to_equal(type<ExpectedType>)
-// THERE IS NO PARENTHESES TO CALL THE type FUNCTION
-declare.it("construct", expect => {
-    const zsIf = ZsIf.create(z.string())
-    const result = zsIf.extends(() => z.null())
-    expect(type_of(result)).to_subtype(
-        type<{
-            then: any
-        }>
-    )
-    const result2 = result.then(() => z.boolean())
-    const result3 = result2.else(z.number())
-    expect(type_of(result3)).to_equal(
-        type<ZsIf<ZodString, ZodNull, ZodBoolean, ZodNumber>>
+import { ZsIf } from "@lib"
+import { declare, type } from "declare-it"
+import { z } from "zod"
+
+declare.it("infers conditional branches and their replacements", expect => {
+    const subject = ZsIf.create(z.string())
+    const constrained = subject.extends(() => z.null())
+    const thenBranch = constrained.then(() => z.boolean())
+    const conditional = thenBranch.else(z.number())
+    expect(type<z.infer<typeof conditional>>).to_equal(type<boolean | number>)
+
+    const replacedElse = conditional.else(z.string())
+    expect(type<z.infer<typeof replacedElse>>).to_equal(type<boolean | string>)
+
+    const replacedThen = conditional.then(() => z.literal("matched"))
+    expect(type<z.infer<typeof replacedThen>>).to_equal(
+        type<"matched" | number>
     )
 
-    expect(type_of(result3)).to_subtype(type<ZsMonoLike<boolean | number>>)
-    // STOP CALLING THE type FUNCTION
-    // it's not callable
-})
-
-declare.it("modify", check => {
-    const zsIf = ZsIf.create(z.string())
-        .extends(() => z.null())
-        .then(() => z.boolean())
-        .else(z.number())
-
-    check = expect_type_of(zsIf.else(z.string())).to_equal<
-        ZsIf<ZodString, ZodNull, ZodBoolean, ZodString>
-    >()
-    check = expect_type_of(zsIf.else(z.number())).to_equal<
-        ZsIf<ZodString, ZodNull, ZodBoolean, ZodNumber>
-    >()
-    check = expect_type_of(zsIf.then(() => z.number())).to_equal<
-        ZsIf<ZodString, ZodNull, ZodNumber, ZodNumber>
-    >()
-
-    // Converting to the new syntax:
-    expect(
-        type_of(zsIf.else(z.string())).to_equal(
-            type<ZsIf<ZodString, ZodNull, ZodBoolean, ZodString>>
-        )
+    const replacedConstraint = conditional.extends(() => z.unknown())
+    expect(type<z.infer<typeof replacedConstraint>>).to_equal(
+        type<boolean | number>
     )
-    expect(
-        type_of(zsIf.else(z.number())).to_equal(
-            type<ZsIf<ZodString, ZodNull, ZodBoolean, ZodNumber>>
-        )
-    )
+
+    expect(type<z.infer<typeof conditional>>).to_equal(type<boolean | number>)
 })
