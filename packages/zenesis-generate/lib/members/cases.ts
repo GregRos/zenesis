@@ -93,7 +93,7 @@ export const cases: {
         const params = this.convertParamsToDeclarations(node.def.args)
         return tf.createConstructorDeclaration(undefined, undefined, params)
     },
-    [ZsMemberKind.ZsNewSignature](node) {
+    [ZsMemberKind.ZsConstructSignature](node) {
         const expr = this.createExpressionContext()
         const types = expr.recurse(node.def.overloads).members.map(member => {
             const sig = member as CallSignatureDeclaration

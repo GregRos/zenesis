@@ -3,19 +3,19 @@ import { ZsStructural } from "../core/misc-node"
 import { ZsOverloads } from "../expressions/overloads"
 import { ZsMemberDef } from "./common"
 
-export interface ZsConstructSignatureDef<Overloads extends ZsOverloads>
+export interface ZsNewSignatureDef<Overloads extends ZsOverloads>
     extends ZsMemberDef {
-    member: ZsMemberKind.ZsNewSignature
+    member: ZsMemberKind.ZsConstructSignature
     overloads: Overloads
 }
 
-export class ZsNewSignature<
+export class ZsConstructSignature<
     Overloads extends ZsOverloads = ZsOverloads
-> extends ZsStructural<ZsConstructSignatureDef<Overloads>> {
+> extends ZsStructural<ZsNewSignatureDef<Overloads>> {
     static create<ZOverloads extends ZsOverloads>(params: ZOverloads) {
-        return new ZsNewSignature({
+        return new ZsConstructSignature({
             overloads: params,
-            member: ZsMemberKind.ZsNewSignature
+            member: ZsMemberKind.ZsConstructSignature
         })
     }
 }

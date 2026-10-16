@@ -4,6 +4,6 @@ export enum ZsMemberKind {
     ZsIndexer = "zs-indexer",
     ZsConstructor = "zs-constructor",
     ZsCallSignature = "zs-call-signature",
-    ZsNewSignature = "zs-new-signature",
+    ZsConstructSignature = "zs-construct-signature",
     ZsTypeVar = "zs-type-var"
 }

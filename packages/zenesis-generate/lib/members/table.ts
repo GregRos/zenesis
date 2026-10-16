@@ -16,6 +16,6 @@ export abstract class ZsToTsMemberTable {
     )[];
     [ZsMemberKind.ZsIndexer]!: IndexSignatureDeclaration;
     [ZsMemberKind.ZsConstructor]!: ConstructorDeclaration;
-    [ZsMemberKind.ZsNewSignature]!: ConstructSignatureDeclaration[];
+    [ZsMemberKind.ZsConstructSignature]!: ConstructSignatureDeclaration[];
     [ZsMemberKind.ZsImplements]!: HeritageClause
 }

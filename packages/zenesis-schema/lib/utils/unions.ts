@@ -13,7 +13,7 @@ import { ZsMappedKeyRef } from "../expressions/map-arg"
 import { ZsGeneric } from "../generics/generic"
 import { ZsTypeArg } from "../generics/type-arg"
 import { ZsCallSignature } from "../members/call-signature"
-import { ZsNewSignature } from "../members/construct-signature"
+import { ZsConstructSignature } from "../members/construct-signature"
 import { ZsConstructor } from "../members/constructor"
 import { ZsImplements } from "../members/implements"
 import { ZsIndexer } from "../members/indexer"
@@ -131,7 +131,7 @@ export type ClassMember = InterfaceMember | ZsConstructor
 export type ObjectTypeLiteralMember =
     | ZsProperty
     | ZsIndexer
-    | ZsNewSignature
+    | ZsConstructSignature
     | ZsCallSignature
 
 export type ZsMember = ObjectTypeLiteralMember | ClassMember
