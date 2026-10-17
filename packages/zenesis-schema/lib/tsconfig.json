@@ -2,6 +2,7 @@
     "extends": "../../tsconfig.base.json",
     "compilerOptions": {
         "outDir": "../dist/lib",
+        "tsBuildInfoFile": "../dist/src.tsbuildinfo",
         "rootDir": ".",
         "noEmit": false,
         "experimentalDecorators": true

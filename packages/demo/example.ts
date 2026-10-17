@@ -1,7 +1,6 @@
 import z from "zod"
 import { zs } from "@zenesis/generate"
 const W = zs.World("hello-world")
-const a = z.
 const f1 = W.File("hello", function* () {
     const iface1 = this.Interface("Iface1", function* () {
         yield this.Property("value", zs.string())

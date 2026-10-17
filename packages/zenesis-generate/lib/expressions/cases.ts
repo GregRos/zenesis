@@ -268,17 +268,6 @@ export const cases: {
         })
         return this.recurse(zsFunction)
     },
-    [AnyTypeKind.ZsOverloads](node) {
-        const memberCtx = this.createMemberContext()
-
-        // We're going to convert this into a callable with multiple signatures
-        // Parents will unpack it and do with the contents whatever they want.
-        const sigs = memberCtx.convertOverloadsToSomethings(
-            node,
-            tf.createCallSignatureDeclaration
-        )
-        return tf.createTypeLiteralNode(sigs)
-    },
     [AnyTypeKind.ZsFunction](node) {
         const memberCtx = this.createMemberContext()
         const func = memberCtx.convertZsFunctionToSomething(

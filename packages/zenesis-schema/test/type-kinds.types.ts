@@ -1,4 +1,7 @@
 import {
+    ZsDeclCallSignatures,
+    ZsMemberKind,
+    ZsDeclProperty,
     ZsFunction,
     ZsTypeAlias,
     ZsTypeKind,
@@ -34,6 +37,16 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     const fn = builder.returns(z.number())
     expect(type<typeof fn.def.type>).to_equal(type<ZsTypeKind.ZsFunction>)
     expect(type<z.infer<typeof fn>>).to_equal(type<(text: string) => number>)
+
+    const signatures = ZsDeclCallSignatures.create(() => [fn])
+    expect(type<typeof signatures.def.member>).to_equal(
+        type<ZsMemberKind.ZsCallSignatures>
+    )
+    expect(type<Extract<"type", keyof typeof signatures.def>>).to_equal(
+        type<never>
+    )
+    // @ts-expect-error Call signatures are members, not property schemas.
+    ZsDeclProperty.create("callback", signatures)
 
     const composed = z.object({ text: alias.optional(), fn })
     expect(type<z.infer<typeof composed>>).to_equal(

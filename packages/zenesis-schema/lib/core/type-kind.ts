@@ -2,7 +2,6 @@ import { core } from "zod"
 
 export enum ZsTypeKind {
     ZsLookup = "zs-lookup",
-    ZsOverloads = "zs-overloads",
     ZsClass = "zs-class",
     ZsInterface = "zs-interface",
     ZsTypeAlias = "zs-type-alias",
@@ -20,7 +19,6 @@ export enum ZsTypeKind {
     ZsInferredTypeRef = "zs-inferred-type-ref"
 }
 
-export type AnyTypeKind = ZsTypeKind | core.$ZodTypeDef["type"]
 export const AnyTypeKind = {
     ZodTransform: "transform",
     ZodPipeline: "pipe",
@@ -64,10 +62,12 @@ export const AnyTypeKind = {
     ZodSuccess: "success",
     ...ZsTypeKind
 } as const
-
+export type AnyTypeKind = (typeof AnyTypeKind)[keyof typeof AnyTypeKind]
 export enum ZsModuleKind {
     ZsFile = "ZsFile",
     ZsNamespace = "ZsNamespace",
     ZsImportAny = "ZsImportAny",
     ZsForeign = "ZsImport"
 }
+
+let x: ZsModuleKind.ZsFile

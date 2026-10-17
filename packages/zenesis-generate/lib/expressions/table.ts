@@ -68,7 +68,6 @@ export abstract class ZsTsTable {
     [AnyTypeKind.ZsKeyof]!: TypeOperatorNode;
     [AnyTypeKind.ZsIf]!: ConditionalTypeNode;
     [AnyTypeKind.ZsLookup]!: IndexedAccessTypeNode;
-    [AnyTypeKind.ZsOverloads]!: TypeLiteralNode;
     [AnyTypeKind.ZodObject]!: TypeLiteralNode;
     [AnyTypeKind.ZodTuple]!: TupleTypeNode;
     [AnyTypeKind.ZodIntersection]!: IntersectionTypeNode;

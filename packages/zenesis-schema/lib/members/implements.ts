@@ -12,7 +12,7 @@ export interface ZsImplementsDef<Shape extends ZsShape> extends ZsMemberDef {
 }
 
 /**
- * Says that a classlike Type node implements the given interface.
+ * An implements declaration in a class or an extends declaration in an interface.
  */
 export class ZsImplements<Shape extends ZsShape = ZsShape> extends ZsStructural<
     ZsImplementsDef<Shape>

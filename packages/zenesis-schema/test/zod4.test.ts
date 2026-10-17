@@ -2,7 +2,7 @@ import {
     ZsFunction,
     ZsGenericFunction,
     ZsMapped,
-    ZsOverloads,
+    ZsDeclCallSignatures,
     ZsTypeAlias,
     getTypeKind
 } from "@lib"
@@ -97,8 +97,8 @@ it("distinguishes custom schema classes from native schemas and each other", () 
     expect(alias).not.toBeInstanceOf(ZsFunction)
     expect(fn).toBeInstanceOf(ZsFunction)
     expect(fn).not.toBeInstanceOf(ZsGenericFunction)
-    expect(fn).not.toBeInstanceOf(ZsOverloads)
-    expect(z.string()).not.toBeInstanceOf(ZsOverloads)
+    expect(fn).not.toBeInstanceOf(ZsDeclCallSignatures)
+    expect(z.string()).not.toBeInstanceOf(ZsDeclCallSignatures)
     expect(z.string()).not.toBeInstanceOf(ZsTypeAlias)
 })
 

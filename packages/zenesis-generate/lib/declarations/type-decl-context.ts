@@ -4,8 +4,10 @@ import {
     ZsDeclarationNodeTable,
     ZsImplements,
     ZsIndexer,
-    ZsProperty,
-    isProperty
+    ZsDeclProperty,
+    ZsDeclMethod,
+    isProperty,
+    isMethod
 } from "@zenesis/schema"
 import { seq } from "doddle"
 import {
@@ -48,9 +50,13 @@ export class TypeDeclContext extends BaseContext {
     *getAutoProperties(
         body: ZsImplements,
         depth = 0
-    ): Iterable<ZsProperty | ZsIndexer> {
+    ): Iterable<ZsDeclProperty | ZsDeclMethod | ZsIndexer> {
         for (const decl of body.def.implemented.body.declarations) {
-            if (decl instanceof ZsProperty || decl instanceof ZsIndexer) {
+            if (
+                decl instanceof ZsDeclProperty ||
+                decl instanceof ZsDeclMethod ||
+                decl instanceof ZsIndexer
+            ) {
                 yield decl
             }
             if (decl instanceof ZsImplements) {
@@ -58,12 +64,15 @@ export class TypeDeclContext extends BaseContext {
             }
         }
     }
-    convertClassBody<T extends ZsClassItem>(body: ZsClassBody<T>) {
+    convertClassBody<T extends ZsClassItem>(
+        body: ZsClassBody<T>,
+        kind: "class" | "interface" = "class"
+    ) {
         const wrapped = seq(body.def.decls).cache()
         const self = this
         const memberCtx = this.createMemberContext()
         const names = wrapped
-            .filter(isProperty)
+            .filter(x => isProperty(x) || isMethod(x))
             .map(x => x.name)
             .toSet()
             .pull()
@@ -78,7 +87,12 @@ export class TypeDeclContext extends BaseContext {
                 }
 
                 for (const prop of self.getAutoProperties(x)) {
-                    if (!(prop instanceof ZsProperty)) {
+                    if (
+                        !(
+                            prop instanceof ZsDeclProperty ||
+                            prop instanceof ZsDeclMethod
+                        )
+                    ) {
                         yield prop
                         continue
                     }
@@ -86,14 +100,16 @@ export class TypeDeclContext extends BaseContext {
                         continue
                     }
                     names.add(prop.name)
+                    yield prop
                 }
             })
             .map(x => memberCtx.convert(x))
             .concatMap(x => (Array.isArray(x) ? x : [x]) as any[])
             .map(x => {
                 if (
-                    isMethodSignatureDeclaration(x) ||
-                    isPropertySignatureDeclaration(x)
+                    kind === "class" &&
+                    (isMethodSignatureDeclaration(x) ||
+                        isPropertySignatureDeclaration(x))
                 ) {
                     return memberCtx.convertSignatureToEmptyDeclaration(x)
                 }

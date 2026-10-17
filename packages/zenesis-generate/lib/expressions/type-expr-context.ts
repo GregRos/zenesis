@@ -1,6 +1,5 @@
 import {
     TypeReferenceNode,
-    type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
 } from "typescript/ast"
 
@@ -8,7 +7,7 @@ import {
     getTypeKind,
     ZodKindOf,
     ZodKindedAny,
-    ZsProperty,
+    ZsDeclProperty,
     ZsReferableTypeLike
 } from "@zenesis/schema"
 
@@ -46,11 +45,8 @@ export class TypeExprContext extends BaseContext {
     convertZodShape(shape: Record<string, ZodKindedAny>) {
         const memberContext = this.createMemberContext()
         return Object.entries(shape).flatMap(
-            ([name, schema]): (
-                | MethodSignatureDeclaration
-                | PropertySignatureDeclaration
-            )[] => {
-                const member = ZsProperty.create(name, schema)
+            ([name, schema]): PropertySignatureDeclaration[] => {
+                const member = ZsDeclProperty.create(name, schema)
                 return memberContext.convert(member)
             }
         )

@@ -10,11 +10,14 @@ export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
     args: ZArgs
 }
 
-export class ZsConstructor<
+/**
+ * Represents a class constructor declaration.
+ */
+export class ZsDeclConstructor<
     ZArgs extends AnyZodTuple = ZodTuple<any, any>
 > extends ZsStructural<ZsConstructorDef<ZArgs>> {
     static create<ZTuple extends AnyZodTuple>(params: ZTuple) {
-        return new ZsConstructor({
+        return new ZsDeclConstructor({
             member: ZsMemberKind.ZsConstructor,
             args: params
         })

@@ -5,7 +5,8 @@ import { getCombinedType } from "../../core/operators"
 import { ZsTypeKind } from "../../core/type-kind"
 import { ZsImplements } from "../../members/implements"
 import { ZsIndexer } from "../../members/indexer"
-import { ZsProperty } from "../../members/property"
+import { ZsDeclProperty } from "../../members/property"
+import { ZsDeclMethod } from "../../members/method"
 import { ZsClassBody } from "./class-body"
 
 export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
@@ -15,8 +16,12 @@ export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
     type: ZsTypeKind.ZsInterface
     body: Body
 }
-export type ZsInterfaceItem = ZsImplements | ZsProperty | ZsIndexer
-
+export type ZsClasslikeItem =
+    | ZsImplements
+    | ZsDeclProperty
+    | ZsDeclMethod
+    | ZsIndexer
+export type ZsInterfaceItem = ZsClasslikeItem
 export class ZsInterface<
     Name extends string = string,
     Body extends ZsClassBody<ZsInterfaceItem> = ZsClassBody<ZsInterfaceItem>

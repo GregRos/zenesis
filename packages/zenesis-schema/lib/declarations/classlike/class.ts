@@ -4,7 +4,7 @@ import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
 import { ZsTypeKind } from "../../core/type-kind"
 import { ZsShapedRef } from "../../core/types"
-import { ZsConstructor } from "../../members/constructor"
+import { ZsDeclConstructor } from "../../members/constructor"
 import { ZsClassBody } from "./class-body"
 import { ZsInterfaceItem } from "./interface"
 
@@ -20,7 +20,7 @@ export interface ZsClassDef<
     parent: Parent
     abstract: boolean
 }
-export type ZsClassItem = ZsInterfaceItem | ZsConstructor
+export type ZsClassItem = ZsInterfaceItem | ZsDeclConstructor
 
 export class ZsClass<
     Name extends string = string,

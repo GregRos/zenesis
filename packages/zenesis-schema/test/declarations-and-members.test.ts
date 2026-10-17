@@ -6,20 +6,19 @@ import { ZsEnum } from "@lib/declarations/enum"
 import { ZsTypeAlias } from "@lib/declarations/alias"
 import { ZsValue, ZsValueKind } from "@lib/declarations/value"
 import { ZsStructural } from "@lib/core/misc-node"
-import { ZsCallSignature } from "@lib/members/call-signature"
-import { ZsNewSignature } from "@lib/members/construct-signature"
-import { ZsConstructor } from "@lib/members/constructor"
+import { ZsDeclConstructSignature } from "@lib/members/construct-signature"
+import { ZsDeclConstructor } from "@lib/members/constructor"
 import { ZsImplements } from "@lib/members/implements"
 import { ZsIndexer } from "@lib/members/indexer"
-import { ZsProperty } from "@lib/members/property"
+import { ZsDeclProperty } from "@lib/members/property"
 import { z } from "zod"
 import { ZsFunction } from "@lib/expressions/function"
-import { ZsOverloads } from "@lib/expressions/overloads"
-import { ZsMemberKind, ZsTypeVar } from "@lib"
+import { ZsDeclCallSignatures } from "@lib/members/call-signatures"
+import { ZsMemberKind, ZsDeclMethod, ZsTypeVar } from "@lib"
 
 it("uses member consistently for every member definition", () => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
-    const overloads = ZsOverloads.create(() => [fn])
+    const overloads = ZsDeclCallSignatures.create(() => [fn])
     const contract = new ModuleScopedFactory().Interface(
         "Contract",
         function* () {
@@ -27,18 +26,21 @@ it("uses member consistently for every member definition", () => {
         }
     )
     const cases = [
-        [ZsProperty.create("name", z.string()), ZsMemberKind.ZsProperty],
+        [overloads, ZsMemberKind.ZsCallSignatures],
+        [ZsDeclProperty.create("name", z.string()), ZsMemberKind.ZsProperty],
+        [ZsDeclMethod.create("run", overloads), ZsMemberKind.ZsMethod],
         [ZsIndexer.create(z.string(), z.number()), ZsMemberKind.ZsIndexer],
         [ZsImplements.create(contract), ZsMemberKind.ZsImplements],
-        [ZsConstructor.create(z.tuple([])), ZsMemberKind.ZsConstructor],
-        [ZsCallSignature.create(overloads), ZsMemberKind.ZsCallSignature],
-        [ZsNewSignature.create(overloads), ZsMemberKind.ZsNewSignature],
+        [ZsDeclConstructor.create(z.tuple([])), ZsMemberKind.ZsConstructor],
+        [
+            ZsDeclConstructSignature.create(overloads),
+            ZsMemberKind.ZsConstructSignature
+        ],
         [ZsTypeVar.create("T"), ZsMemberKind.ZsTypeVar]
     ] as const
 
     for (const [node, kind] of cases) {
         expect(node.def.member).toBe(kind)
-        expect(node.def).not.toHaveProperty("memberName")
     }
     expect(new Set(cases.map(([node]) => node.def.member))).toEqual(
         new Set(Object.values(ZsMemberKind))
@@ -81,7 +83,7 @@ it("creates aliases, values, and enums", () => {
 })
 
 it("modifies properties immutably", () => {
-    const property = ZsProperty.create("age", z.number())
+    const property = ZsDeclProperty.create("age", z.number())
     const optional = property.optional().access("protected").readonly()
 
     expect(property.def.innerType).toBeInstanceOf(z.ZodNumber)
@@ -102,11 +104,11 @@ it("builds class bodies and combines inherited shapes", () => {
         yield this.Property("id", z.number())
     })
     const body = ZsClassBody.create(function* () {
-        yield ZsProperty.create("enabled", z.boolean())
+        yield ZsDeclProperty.create("enabled", z.boolean())
         yield ZsImplements.create(contract)
     }, parent)
     const child = parent.child("Child", body)
-    const extendedBody = body.add(ZsProperty.create("active", z.boolean()))
+    const extendedBody = body.add(ZsDeclProperty.create("active", z.boolean()))
 
     expect(contract).toBeInstanceOf(ZsInterface)
     expect(child).toBeInstanceOf(ZsClass)
@@ -131,19 +133,20 @@ it("builds class bodies and combines inherited shapes", () => {
 it("creates member definitions and overload signatures", () => {
     const args = z.tuple([z.string()])
     const overload = ZsFunction.create(z.string()).returns(z.number())
-    const overloads = ZsOverloads.create(() => [overload])
-    const combinedOverloads = ZsOverloads.create(() => [overload, overload])
-    const constructor = ZsConstructor.create(args)
+    const overloads = ZsDeclCallSignatures.create(() => [overload])
+    const combinedOverloads = ZsDeclCallSignatures.create(() => [
+        overload,
+        overload
+    ])
+    const constructor = ZsDeclConstructor.create(args)
     const indexer = ZsIndexer.create(z.string().optional(), z.number())
-    const call = ZsCallSignature.create(overloads)
-    const construct = ZsNewSignature.create(overloads)
+    const construct = ZsDeclConstructSignature.create(overloads)
 
     expect(constructor.def.args).toBe(args)
     expect(indexer.def.keyType).toBeInstanceOf(z.ZodOptional)
     expect(indexer.def.valueType).toBeInstanceOf(z.ZodNumber)
-    expect(call.def.overloads).toBe(overloads)
     expect(construct.def.overloads).toBe(overloads)
-    expect(combinedOverloads.actsLike).toBeInstanceOf(z.ZodIntersection)
+    expect(combinedOverloads.def.overloads).toEqual([overload, overload])
     const implemented = new ModuleScopedFactory().Interface(
         "HasId",
         function* () {
@@ -161,7 +164,7 @@ it("recomputes added properties after the original body has been evaluated", () 
     }).body
     const originalSchema = original.schema
     const originalShape = original.shape
-    const extended = original.add(ZsProperty.create("active", z.boolean()))
+    const extended = original.add(ZsDeclProperty.create("active", z.boolean()))
 
     expect(extended.shape.active).toBeInstanceOf(z.ZodBoolean)
     expect(extended.schema.parse({ name: "Ada", active: true })).toEqual({
@@ -183,7 +186,7 @@ it("recomputes implemented shapes and rejects duplicate added properties", () =>
         yield this.Property("id", z.number())
     })
     const extended = original.add(ZsImplements.create(contract))
-    const duplicate = original.add(ZsProperty.create("name", z.number()))
+    const duplicate = original.add(ZsDeclProperty.create("name", z.number()))
 
     expect(extended.implements).toEqual([contract])
     expect(extended.schema.parse({ name: "Ada", id: 1 })).toEqual({

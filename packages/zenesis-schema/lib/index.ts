@@ -2,7 +2,7 @@ export {
     ZsClassBody,
     ZsClassBodyDef
 } from "./declarations/classlike/class-body"
-export { ZsConstructor, ZsConstructorDef } from "./members/constructor"
+export { ZsDeclConstructor, ZsConstructorDef } from "./members/constructor"
 
 export { ZsMonoLike, ZsMonoType } from "./core/mono-type"
 export { AnyTypeKind, ZsTypeKind } from "./core/type-kind"
@@ -38,12 +38,16 @@ export { ZsKeyof, ZsKeyofDef } from "./expressions/keyof"
 export { ZsLookup, ZsLookupDef } from "./expressions/lookup"
 export { ZsMappedKeyRef, ZsMappedKeyRefDef } from "./expressions/map-arg"
 export { ZsMapped, ZsMappedDef } from "./expressions/mapped"
-export { ZsOverloads, ZsOverloadsDef } from "./expressions/overloads"
+export {
+    ZsDeclCallSignatures,
+    ZsCallSignaturesDef
+} from "./members/call-signatures"
 export { ZsGeneric, ZsGenericDef } from "./generics/generic"
 export { ZsInstantiated, ZsInstantiatedDef } from "./generics/made"
 export { ZsImplements, ZsImplementsDef } from "./members/implements"
 export { ZsIndexer, ZsIndexerDef } from "./members/indexer"
-export { ZsClassMemberDef, ZsProperty } from "./members/property"
+export { ZsClassMemberDef, ZsDeclProperty } from "./members/property"
+export { ZsDeclMethod, ZsMethodDef } from "./members/method"
 
 export { ZsFile, ZsFileDef } from "./containers/file"
 export { ZsForeignDef, ZsForeignImport } from "./containers/foreign-import"

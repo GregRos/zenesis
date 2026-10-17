@@ -1,16 +1,18 @@
 import { ZsMemberKind } from "../core/member-kind"
-import { ZsCallSignature } from "./call-signature"
-import { ZsConstructSignature } from "./construct-signature"
-import { ZsConstructor } from "./constructor"
+import { ZsDeclCallSignatures } from "./call-signatures"
+import { ZsDeclConstructSignature } from "./construct-signature"
+import { ZsDeclConstructor } from "./constructor"
 import { ZsImplements } from "./implements"
 import { ZsIndexer } from "./indexer"
-import { ZsProperty } from "./property"
+import { ZsDeclProperty } from "./property"
+import { ZsDeclMethod } from "./method"
 
 export abstract class ZsMemberNodeTable {
-    [ZsMemberKind.ZsConstructor]!: ZsConstructor;
-    [ZsMemberKind.ZsProperty]!: ZsProperty;
+    [ZsMemberKind.ZsCallSignatures]!: ZsDeclCallSignatures;
+    [ZsMemberKind.ZsConstructor]!: ZsDeclConstructor;
+    [ZsMemberKind.ZsProperty]!: ZsDeclProperty;
+    [ZsMemberKind.ZsMethod]!: ZsDeclMethod;
     [ZsMemberKind.ZsIndexer]!: ZsIndexer;
     [ZsMemberKind.ZsImplements]!: ZsImplements;
-    [ZsMemberKind.ZsCallSignature]!: ZsCallSignature;
-    [ZsMemberKind.ZsConstructSignature]!: ZsConstructSignature
+    [ZsMemberKind.ZsConstructSignature]!: ZsDeclConstructSignature
 }

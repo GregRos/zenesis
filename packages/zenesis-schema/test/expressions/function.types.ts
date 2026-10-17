@@ -1,4 +1,10 @@
-import { ZsFunction, ZsGenericFunction, ZsOverloads, ZsTypeVar } from "@lib"
+import {
+    ZsFunction,
+    ZsGenericFunction,
+    ZsDeclCallSignatures,
+    ZsDeclMethod,
+    ZsTypeVar
+} from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 
@@ -118,7 +124,10 @@ declare.it(
             type<(text: string) => number>
         )
 
-        const single = ZsOverloads.create(() => [completed])
+        const single = ZsDeclMethod.create(
+            "run",
+            ZsDeclCallSignatures.create(() => [completed])
+        ).valueType
         expect(type<z.infer<typeof single>>).to_equal(
             type<(text: string) => number>
         )
@@ -134,7 +143,10 @@ declare.it(
             type<(count: number) => string>
         )
 
-        const multiple = ZsOverloads.create(() => [completed, otherCompleted])
+        const multiple = ZsDeclMethod.create(
+            "run",
+            ZsDeclCallSignatures.create(() => [completed, otherCompleted])
+        ).valueType
         expect(type<z.infer<typeof multiple>>).to_equal(
             type<((text: string) => number) & ((count: number) => string)>
         )

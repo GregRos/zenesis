@@ -5,14 +5,18 @@ import {
     ZsShapedRef
 } from "../../core/types"
 import { ZsMonoLike } from "../../core/mono-type"
-import { ZsFunction } from "../../expressions/function"
-import { ZsOverloads } from "../../expressions/overloads"
+import { ZsDeclCallSignatures } from "../../members/call-signatures"
 import { ZsThis } from "../../expressions/this"
-import { ZsConstructor } from "../../members/constructor"
+import { ZsDeclConstructor } from "../../members/constructor"
 import { ZsImplements } from "../../members/implements"
 import { ZsIndexer, type ZsIndexerKeyType } from "../../members/indexer"
-import { ZsProperty } from "../../members/property"
-import { ZsClassTypeLike, type ZsDeclarableTypeLike } from "../../utils/unions"
+import { ZsDeclProperty } from "../../members/property"
+import { ZsDeclMethod } from "../../members/method"
+import {
+    ZsClassTypeLike,
+    type ZsDeclarableTypeLike,
+    type ZsFunctionLike
+} from "../../utils/unions"
 
 export class ClasslikeContext<Self extends ZsClassTypeLike> {
     constructor(readonly self: Self) {}
@@ -23,20 +27,18 @@ export class ClasslikeContext<Self extends ZsClassTypeLike> {
     Property<Name extends string, Type extends ZodTypeAny>(
         name: Name,
         type: Type
-    ): ZsProperty<Name, Type> {
-        return ZsProperty.create(name, type)
+    ): ZsDeclProperty<Name, Type> {
+        return ZsDeclProperty.create(name, type)
     }
 
-    Method<Name extends string, Func extends ZsFunction>(
+    Method<Name extends string, Func extends ZsFunctionLike>(
         name: Name,
         func: Func | Func[]
     ) {
-        if (Array.isArray(func)) {
-            var overloads = ZsOverloads.create(() => func)
-        } else {
-            overloads = ZsOverloads.create(() => [func])
-        }
-        return ZsProperty.create(name, overloads)
+        const overloads = ZsDeclCallSignatures.create(() =>
+            Array.isArray(func) ? func : [func]
+        )
+        return ZsDeclMethod.create(name, overloads)
     }
 
     Indexer<Key extends ZsIndexerKeyType, Value extends ZodTypeAny>(
@@ -61,7 +63,7 @@ export class ClassContext<
     }
 
     Constructor<ZTuple extends AnyZodTuple>(params: ZTuple) {
-        return ZsConstructor.create(params)
+        return ZsDeclConstructor.create(params)
     }
 }
 

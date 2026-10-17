@@ -8,12 +8,14 @@ import { ZsKeyof } from "@lib/expressions/keyof"
 import { ZsLookup } from "@lib/expressions/lookup"
 import { ZsMappedKeyRef } from "@lib/expressions/map-arg"
 import { ZsMapped } from "@lib/expressions/mapped"
-import { ZsOverloads } from "@lib/expressions/overloads"
+import { ZsDeclCallSignatures } from "@lib/members/call-signatures"
 import { ZsThis } from "@lib/expressions/this"
 import { ZsTypeAlias } from "@lib/declarations/alias"
 import { ZsGeneric } from "@lib/generics/generic"
 import { ZsTypeArg } from "@lib/generics/type-arg"
 import { ZsTypeVar } from "@lib/generics/type-var"
+import { isCallSignatures } from "@lib/utils/check/is-member"
+import { ZsMemberKind } from "@lib"
 
 it("builds function schemas", () => {
     const fn = ZsFunction.create(z.string())
@@ -30,15 +32,24 @@ it("builds function schemas", () => {
     expect(parsed("")).toBe(false)
 })
 
-it("creates generic functions and overloads", () => {
+it("creates generic functions and structural call signatures", () => {
     const variable = ZsTypeVar.create("T")
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const generic = ZsGenericFunction.create([variable], fn)
-    const overloads = ZsOverloads.create(() => [fn])
+    const overloads = ZsDeclCallSignatures.create(() => [fn])
 
     expect(generic.actsLike).toBe(fn)
     expect(generic.def.vars).toEqual([variable])
-    expect(overloads.actsLike).toBe(fn)
+    expect(overloads.def.overloads).toEqual([fn])
+    expect(isCallSignatures(overloads)).toBe(true)
+    expect(isCallSignatures(fn)).toBe(false)
+    expect(overloads.def.member).toBe(ZsMemberKind.ZsCallSignatures)
+    expect(overloads).not.toBeInstanceOf(z.ZodType)
+    expect(overloads).not.toHaveProperty("parse")
+    expect(overloads.def).not.toHaveProperty("type")
+    expect(() => ZsDeclCallSignatures.create(() => [])).toThrow(
+        "At least one overload is required."
+    )
 })
 
 it("creates and instantiates generic declarations", () => {

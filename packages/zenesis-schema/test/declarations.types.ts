@@ -1,7 +1,9 @@
-import { ZsEnum, ZsTypeAlias, ZsTypeVar, ZsProperty } from "@lib"
+import { ZsEnum, ZsTypeAlias, ZsTypeVar, ZsDeclProperty } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
+import { ZsFunction, ZsDeclMethod, ZsDeclCallSignatures } from "@lib"
+import { getOwnShape } from "@lib/declarations/classlike/class-body"
 
 declare.it("requires member discriminators on member definitions", expect => {
     type MemberDef = ZsMemberNodeTable[keyof ZsMemberNodeTable]["def"]
@@ -10,7 +12,7 @@ declare.it("requires member discriminators on member definitions", expect => {
     )
     expect(type<Extract<"memberName", keyof MemberDef>>).to_equal(type<never>)
 
-    const property = ZsProperty.create("name", z.string())
+    const property = ZsDeclProperty.create("name", z.string())
     expect(type<typeof property.def.member>).to_equal(
         type<ZsMemberKind.ZsProperty>
     )
@@ -50,7 +52,10 @@ declare.it("decodes string and numeric enum declarations", expect => {
 })
 
 declare.it("preserves property types through each modifier", expect => {
-    const property = ZsProperty.create("value", z.object({ id: z.number() }))
+    const property = ZsDeclProperty.create(
+        "value",
+        z.object({ id: z.number() })
+    )
     const initialType = property.valueType
     expect(type<z.infer<typeof initialType>>).to_equal(type<{ id: number }>)
 
@@ -70,6 +75,34 @@ declare.it("preserves property types through each modifier", expect => {
     const readonlyType = readonlyProperty.valueType
     expect(type<z.infer<typeof readonlyType>>).to_equal(
         type<{ readonly id: number } | undefined>
+    )
+})
+
+declare.it("preserves method signatures and optional shape entries", expect => {
+    const fn = ZsFunction.create(z.string()).returns(z.number())
+    const overloads = ZsDeclCallSignatures.create(() => [fn])
+    const method = ZsDeclMethod.create("run", overloads)
+    expect(type<typeof method.def.member>).to_equal(type<ZsMemberKind.ZsMethod>)
+    expect(type<typeof method.def.optional>).to_equal(type<false>)
+    expect(type<typeof method.name>).to_equal(type<"run">)
+    const value = method.valueType
+    expect(type<z.infer<typeof value>>).to_equal(type<(arg: string) => number>)
+
+    const optional = method.optional().access("private")
+    const optionalValue = optional.valueType
+    expect(type<z.infer<typeof optionalValue>>).to_equal(
+        type<((arg: string) => number) | undefined>
+    )
+
+    const maybe = ZsDeclMethod.create("maybe", overloads).optional()
+    const property = ZsDeclProperty.create("callback", fn)
+    type Shape = getOwnShape<typeof method | typeof maybe | typeof property>
+    expect(type<z.infer<z.ZodObject<Shape>>>).to_equal(
+        type<{
+            run: (arg: string) => number
+            maybe?: ((arg: string) => number) | undefined
+            callback: (arg: string) => number
+        }>
     )
 })
 

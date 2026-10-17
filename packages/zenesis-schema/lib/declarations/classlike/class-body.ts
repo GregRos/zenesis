@@ -3,7 +3,8 @@ import { z } from "zod"
 import { ZodKindedAny as ZodTypeAny, ZsShape } from "../../core/types"
 import { foreignShape } from "../../containers/foreign-import"
 import { ZsImplements } from "../../members/implements"
-import { ZsProperty } from "../../members/property"
+import { ZsDeclProperty } from "../../members/property"
+import { ZsDeclMethod } from "../../members/method"
 import { isImplements } from "../../utils/check/is-member"
 import { ZsClassTypeLike, ZsImplementable } from "../../utils/unions"
 import { ZsClassItem } from "./class"
@@ -55,7 +56,10 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
             definition: doddle(() => {
                 const shape: getFullShape<any> = {} as any
 
-                for (const decl of decls.filter(x => x instanceof ZsProperty)) {
+                for (const decl of decls.filter(
+                    x =>
+                        x instanceof ZsDeclProperty || x instanceof ZsDeclMethod
+                )) {
                     if (decl.name in shape) {
                         throw new Error(
                             `Duplicate field name ${decl.name} in class`
@@ -104,7 +108,9 @@ export type getOwnShape<Decls extends ZsClassItem> = {
         name: infer Name extends string
     }
         ? Name
-        : never]: Decl extends ZsProperty<any, infer F> ? F : never
+        : never]: Decl extends ZsDeclProperty | ZsDeclMethod
+        ? Decl["valueType"]
+        : never
 }
 
 // TODO: Implement indexer static typing

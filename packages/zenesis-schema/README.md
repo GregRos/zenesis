@@ -17,7 +17,7 @@ objects, arrays, unions, and refinements.
 - Enum-keyed mapped records require every enum key, matching Zod 4's exhaustive
   record behavior. Use `z.partialRecord` directly when partial records are needed.
 - Custom and native definitions both use `type`. Custom kinds use `zs-`-prefixed
-  kebab-case values, such as `"zs-lookup"`, `"zs-overloads"`, and `"zs-type-alias"`.
+  kebab-case values, such as `"zs-lookup"`, `"zs-function"`, and `"zs-type-alias"`.
   `getTypeKind(schema)` reads this shared discriminator; `typeName` is no longer
   used for schema definitions.
 - `AnyTypeKind` retains named constants such as `ZodString`, whose values now
@@ -29,6 +29,26 @@ objects, arrays, unions, and refinements.
 - Member definitions extend `ZsMemberDef` and use `.def.member` as their
   discriminator, including type variables. The former `memberName` field has
   been replaced by `member`.
+
+## Methods and callable properties
+
+`ZsCallSignatures.create(() => [fn, otherFn])` is a structural member containing
+one or more call signatures, with `.def.member === "zs-call-signatures"`.
+It is not a Zod schema and has no parsing or schema-modifier APIs.
+
+Call signatures are converted as members, not as standalone type expressions.
+They cannot be passed directly as a property's schema.
+
+`ZsMethod.create(name, overloads)` represents a method. Class and interface
+builders return this node from `this.Method(name, fn)` or
+`this.Method(name, [fn, otherFn])`. Methods support `.optional()` and
+`.access("protected")`, and remain part of the inferred and runtime object shape.
+Access modifiers only apply to class methods.
+
+`ZsProperty.create(name, type)` always represents a property, even when `type`
+is a function schema or an intersection of function schemas. To emit method
+declarations, use `ZsMethod` instead. Callable properties still support
+property modifiers such as `.readonly()`.
 
 ## Tests
 

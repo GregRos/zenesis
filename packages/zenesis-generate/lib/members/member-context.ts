@@ -6,7 +6,7 @@ import {
     ZsImplements,
     ZsInterface,
     ZsMemberNodeTable,
-    ZsOverloads,
+    ZsDeclCallSignatures,
     ZsTypeVar
 } from "@zenesis/schema"
 import { AnyZodTuple, ZodKindedAny } from "@zenesis/schema"
@@ -104,8 +104,8 @@ export class MemberContext extends BaseContext {
         }
         return typeVarDeclarations
     }
-    convertOverloadsToSomethings<T>(
-        overloads: ZsOverloads,
+    convertCallSignaturesToSomethings<T>(
+        overloads: ZsDeclCallSignatures,
         mapper: (
             typeVars: TypeParameterDeclaration[] | undefined,
             args: ParameterDeclaration[],

@@ -18,6 +18,9 @@ export interface ZsIndexerDef<
 export type ZsIndexerKeyType =
     | ZsMonoLike<PropertyKey>
     | ZodOptional<ZsMonoLike<PropertyKey>>
+/**
+ * An indexer declaration.
+ */
 export class ZsIndexer<
     Key extends ZsIndexerKeyType = ZsIndexerKeyType,
     Value extends ZodTypeAny = ZodTypeAny,

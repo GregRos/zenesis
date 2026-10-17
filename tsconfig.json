@@ -1,26 +1,28 @@
 {
-    "references": [ {
-        "path": "./packages/zenesis-schema/lib/tsconfig.json"
-    }, {
-        "path": "./packages/zenesis-generate/lib/tsconfig.json"
-    },{
-        "path": "./packages/demo/tsconfig.json"
-    }],
+    "references": [
+        {
+            "path": "./packages/zenesis-schema/tsconfig.json"
+        },
+        {
+            "path": "./packages/zenesis-generate/tsconfig.json"
+        },
+        {
+            "path": "./packages/demo/tsconfig.json"
+        }
+    ],
     "compilerOptions": {
         "composite": true,
         "module": "CommonJS",
         "target": "ES2022",
-        "lib": [
-            "ES2022"
-        ],
+        "lib": ["ES2022"],
         "allowSyntheticDefaultImports": true,
         "esModuleInterop": true,
-        "moduleResolution": "node",
+        "moduleResolution": "node16",
         "resolveJsonModule": true,
         "declarationMap": true,
         "sourceMap": true,
         "noEmit": true,
-        "strict": true,
+        "strict": true
     },
     "files": [],
     "exclude": ["node_modules", "**/node_modules/*"]

@@ -8,7 +8,6 @@ import {
     ZsLookup,
     ZsMapped,
     ZsMappedKeyRef,
-    ZsOverloads,
     ZsThis,
     ZsTypeAlias,
     ZsTypeKind,
@@ -23,7 +22,6 @@ import { z } from "zod"
 it("uses zs-prefixed kebab-case values for every custom type kind", () => {
     expect(ZsTypeKind).toEqual({
         ZsLookup: "zs-lookup",
-        ZsOverloads: "zs-overloads",
         ZsClass: "zs-class",
         ZsInterface: "zs-interface",
         ZsTypeAlias: "zs-type-alias",
@@ -70,7 +68,6 @@ it("stores the custom kind in type across schema definitions and clones", () => 
             ZsGenericFunction.create([variable], fn),
             ZsTypeKind.ZsGenericFunction
         ],
-        [ZsOverloads.create(() => [fn]), ZsTypeKind.ZsOverloads],
         [
             ZsIf.create(z.string())
                 .extends(() => z.string())

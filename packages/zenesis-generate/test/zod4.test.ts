@@ -8,12 +8,12 @@ import {
 } from "typescript/ast"
 import { z } from "zod"
 import {
-    ZsConstructor,
+    ZsDeclConstructor,
     ZsFunction,
     ZsGenericFunction,
     ZsIndexer,
     ZsMemberKind,
-    ZsOverloads,
+    ZsDeclCallSignatures,
     ZsTypeVar
 } from "@zenesis/schema"
 
@@ -166,7 +166,7 @@ it("dispatches structural members through their public definitions", () => {
             throw new Error("Unexpected declaration reference")
         })
     )
-    const constructor = ZsConstructor.create(z.tuple([z.string()]))
+    const constructor = ZsDeclConstructor.create(z.tuple([z.string()]))
     const generatedConstructor = members.convert(constructor)
     expect(generatedConstructor.kind).toBe(SyntaxKind.Constructor)
     expect(generatedConstructor.parameters[0].type?.kind).toBe(
@@ -179,14 +179,13 @@ it("dispatches structural members through their public definitions", () => {
     expect(generatedIndexer.type?.kind).toBe(SyntaxKind.NumberKeyword)
 
     const fn = ZsFunction.create(z.string()).returns(z.number())
-    const overloads = ZsOverloads.create(() => [fn])
-    const call = members.convert({
-        def: { member: ZsMemberKind.ZsCallSignature, overloads }
-    })
+    const overloads = ZsDeclCallSignatures.create(() => [fn])
+    const call = members.convert(overloads)
+    expect(call).toHaveLength(1)
     expect(call[0].kind).toBe(SyntaxKind.CallSignature)
 
     const construct = members.convert({
-        def: { member: ZsMemberKind.ZsConstruct, overloads }
+        def: { member: ZsMemberKind.ZsConstructSignature, overloads }
     })
     expect(construct[0].kind).toBe(SyntaxKind.ConstructSignature)
 })

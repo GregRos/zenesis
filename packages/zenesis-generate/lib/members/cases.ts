@@ -1,15 +1,14 @@
 import {
     ZsMemberKind,
     ZsMemberNodeTable,
-    ZsOverloads,
     ZsTypeNodeTable,
     zenesisError
 } from "@zenesis/schema"
-import { CallSignatureDeclaration, Modifier, SyntaxKind } from "typescript/ast"
+import { Modifier, SyntaxKind } from "typescript/ast"
 import { z } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers"
 import { tf } from "../utils/tf"
-import { getAccess } from "../utils/tokens"
+import { getAccess, getOptional } from "../utils/tokens"
 import { MemberContext } from "./member-context"
 import { ZsToTsMemberTable } from "./table"
 
@@ -19,17 +18,10 @@ export const cases: {
         node: ZsMemberNodeTable[Kind]
     ) => ZsToTsMemberTable[Kind]
 } = {
-    [ZsMemberKind.ZsCallSignature](node) {
-        const ctx = this.createExpressionContext()
-        return this.convertOverloadsToSomethings(
-            node.def.overloads,
-            (typeVars, args, returns) => {
-                return tf.createCallSignatureDeclaration(
-                    typeVars,
-                    args,
-                    returns
-                )
-            }
+    [ZsMemberKind.ZsCallSignatures](node) {
+        return this.convertCallSignaturesToSomethings(
+            node,
+            tf.createCallSignatureDeclaration
         )
     },
     [ZsMemberKind.ZsProperty](member) {
@@ -50,23 +42,6 @@ export const cases: {
         if (readonly) {
             modifiers.push(readonly)
         }
-        if (memberType instanceof ZsOverloads) {
-            const callSignatures = ctx
-                .recurse(memberType)
-                .members.map(x => x as CallSignatureDeclaration)
-                .map(sig => {
-                    return tf.createMethodSignatureDeclaration(
-                        modifiers,
-                        tf.createIdentifier(name),
-                        optional,
-                        sig.typeParameters,
-                        sig.parameters,
-                        sig.type
-                    )
-                })
-            return callSignatures
-        }
-
         return [
             tf.createPropertySignatureDeclaration(
                 modifiers,
@@ -76,6 +51,24 @@ export const cases: {
                 tf.createOmittedExpression()
             )
         ]
+    },
+    [ZsMemberKind.ZsMethod](member) {
+        const modifiers: Modifier[] = []
+        if (member.def.access !== "public") {
+            modifiers.push(getAccess(member.def.access ?? "public"))
+        }
+        return this.convertCallSignaturesToSomethings(
+            member.def.overloads,
+            (typeVars, args, returns) =>
+                tf.createMethodSignatureDeclaration(
+                    modifiers,
+                    tf.createIdentifier(member.name),
+                    member.def.optional ? getOptional("normal") : undefined,
+                    typeVars,
+                    args,
+                    returns
+                )
+        )
     },
     [ZsMemberKind.ZsIndexer](indexer) {
         const ctx = this.createExpressionContext()
@@ -94,16 +87,10 @@ export const cases: {
         return tf.createConstructorDeclaration(undefined, undefined, params)
     },
     [ZsMemberKind.ZsConstructSignature](node) {
-        const expr = this.createExpressionContext()
-        const types = expr.recurse(node.def.overloads).members.map(member => {
-            const sig = member as CallSignatureDeclaration
-            return tf.createConstructSignatureDeclaration(
-                sig.typeParameters,
-                sig.parameters,
-                sig.type
-            )
-        })
-        return types
+        return this.convertCallSignaturesToSomethings(
+            node.def.overloads,
+            tf.createConstructSignatureDeclaration
+        )
     },
     [ZsMemberKind.ZsImplements](node) {
         const typeExpr = this.getTypeExprForHeritageClause(node)

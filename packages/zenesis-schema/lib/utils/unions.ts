@@ -1,4 +1,5 @@
 import { ZodFunction } from "zod"
+import { ZsDeclCallSignatures } from "../members/call-signatures"
 import { AnyZodTuple, ZodKindedAny as ZodTypeAny } from "../core/types"
 import { ZsForeignImport } from "../containers/foreign-import"
 import { ZsImported } from "../containers/zenesis-import"
@@ -12,12 +13,12 @@ import { ZsGenericFunction } from "../expressions/generic-function"
 import { ZsMappedKeyRef } from "../expressions/map-arg"
 import { ZsGeneric } from "../generics/generic"
 import { ZsTypeArg } from "../generics/type-arg"
-import { ZsCallSignature } from "../members/call-signature"
-import { ZsConstructSignature } from "../members/construct-signature"
-import { ZsConstructor } from "../members/constructor"
+import { ZsDeclConstructSignature } from "../members/construct-signature"
+import { ZsDeclConstructor } from "../members/constructor"
 import { ZsImplements } from "../members/implements"
 import { ZsIndexer } from "../members/indexer"
-import { ZsProperty } from "../members/property"
+import { ZsDeclProperty } from "../members/property"
+import { ZsDeclMethod } from "../members/method"
 
 /**
  * A non-generic function expression, represented using a `zod` or `zenesis` function node.
@@ -124,15 +125,20 @@ export type ZsImplementable = ZsClassLike | ZsForeignImport
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGeneric
 
-export type InterfaceMember = ZsProperty | ZsImplements | ZsIndexer
+export type InterfaceMember =
+    | ZsDeclProperty
+    | ZsDeclMethod
+    | ZsImplements
+    | ZsIndexer
 
-export type ClassMember = InterfaceMember | ZsConstructor
+export type ClassMember = InterfaceMember | ZsDeclConstructor
 
 export type ObjectTypeLiteralMember =
-    | ZsProperty
+    | ZsDeclCallSignatures
+    | ZsDeclProperty
+    | ZsDeclMethod
     | ZsIndexer
-    | ZsConstructSignature
-    | ZsCallSignature
+    | ZsDeclConstructSignature
 
 export type ZsMember = ObjectTypeLiteralMember | ClassMember
 export type Ctor<Schema extends ZodTypeAny> = {

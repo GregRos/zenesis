@@ -59,7 +59,7 @@ export const cases: {
     },
     [ZsModuleDeclKind.ZsInterface](modifiers, iface, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
-        const parts = this.convertClassBody(iface.def.body)
+        const parts = this.convertClassBody(iface.def.body, "interface")
         const heritages = parts
             .filter(x => isHeritageClause(x))
             .toArray()

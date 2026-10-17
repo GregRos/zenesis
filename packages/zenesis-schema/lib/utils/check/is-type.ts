@@ -10,7 +10,6 @@ import { ZsValue } from "../../declarations/value"
 import { ZsFunction } from "../../expressions/function"
 import { ZsGenericFunction } from "../../expressions/generic-function"
 import { ZsMappedKeyRef } from "../../expressions/map-arg"
-import { ZsOverloads } from "../../expressions/overloads"
 import { ZsThis } from "../../expressions/this"
 import { ZsGeneric } from "../../generics/generic"
 import { ZsTypeArg } from "../../generics/type-arg"
@@ -126,8 +125,4 @@ export function isReferableType(obj: any): obj is ZsReferableType {
 
 export function isReferableTypeLike(obj: any): obj is ZsReferableTypeLike {
     return isReferableType(obj) || obj instanceof ZsGeneric
-}
-
-export function isOverloads(obj: any): obj is ZsOverloads {
-    return obj instanceof ZsOverloads
 }

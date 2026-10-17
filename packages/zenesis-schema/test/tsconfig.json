@@ -7,11 +7,13 @@
     ],
     "compilerOptions": {
         "noEmit": true,
-        "composite": false,
+        "composite": true,
         "declarationMap": false,
         "module": "ESNext",
         "moduleResolution": "Bundler",
         "skipLibCheck": true,
+        "tsBuildInfoFile": "../dist/test.tsbuildinfo",
+
         "types": ["jest", "node"],
         "paths": {
             "@lib/*": ["../lib/*"],

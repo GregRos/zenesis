@@ -7,6 +7,7 @@
     ],
     "compilerOptions": {
         "noEmit": true,
+        "tsBuildInfoFile": "../dist/test.tsbuildinfo",
         "baseUrl": ".",
         "paths": {
             "@lib": ["../lib"],

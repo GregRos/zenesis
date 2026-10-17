@@ -15,6 +15,12 @@ Tuple rest types are emitted as arrays.
 Definition inspection uses Zod 4's `.def` API, including when traversing
 Zenesis declarations and members.
 
+`ZsMethod` emits method signatures in interfaces and method declarations in
+classes, with one signature per overload. `ZsProperty` always emits a property,
+including when its schema is a function or an intersection of functions.
+`ZsCallSignatures` is a structural member, not a schema, and is converted by
+member generation rather than type-expression generation.
+
 Transforms and pipelines remain explicitly unsupported: their output types
 cannot generally be recovered from runtime schemas. Nonoptional wrappers
 are also rejected explicitly rather than emitting a misleading optional type.

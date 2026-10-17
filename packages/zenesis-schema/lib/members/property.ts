@@ -11,7 +11,10 @@ export interface ZsClassMemberDef<Name extends string, Type extends ZodTypeAny>
     innerType: Type
 }
 
-export class ZsProperty<
+/**
+ * A property declaration in a class, interface, or object type literal.
+ */
+export class ZsDeclProperty<
     Name extends string = string,
     Type extends ZodTypeAny = ZodTypeAny
 > extends ZsStructural<ZsClassMemberDef<Name, Type>> {
@@ -29,7 +32,7 @@ export class ZsProperty<
         name: Name,
         type: Type
     ) {
-        return new ZsProperty({
+        return new ZsDeclProperty({
             member: ZsMemberKind.ZsProperty,
             access: "public",
             name,
@@ -37,8 +40,8 @@ export class ZsProperty<
         })
     }
 
-    optional(): ZsProperty<Name, ZodOptional<Type>> {
-        return new ZsProperty({
+    optional(): ZsDeclProperty<Name, ZodOptional<Type>> {
+        return new ZsDeclProperty({
             ...this.def,
             innerType: this.def.innerType.optional()
         })
@@ -50,14 +53,14 @@ export class ZsProperty<
      * @returns
      */
     access<V extends Access>(access: V) {
-        return new ZsProperty({
+        return new ZsDeclProperty({
             ...this.def,
             access: access
         })
     }
 
     readonly() {
-        return new ZsProperty({
+        return new ZsDeclProperty({
             ...this.def,
             innerType: this.def.innerType.readonly()
         })
