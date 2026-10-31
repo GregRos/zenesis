@@ -16,7 +16,6 @@ import {
 } from "@zenesis/schema"
 
 import { Doddle, doddle } from "doddle"
-import { Map, Set } from "immutable"
 import {
     ClassDeclaration,
     EnumDeclaration,
@@ -65,13 +64,13 @@ export class ImportContext {
     ) {}
 
     generateModule(body: ZsModuleBody): FileBlueprint {
-        let schemaToReference = Map<
+        let schemaToReference = new Map<
             ZsReferableTypeLike,
             TypeReferenceNode | Doddle<TypeReferenceNode>
         >()
-        let namespace = Set<string>()
-        let delayedDeclarations = Map<string, Doddle<MixedDeclarations>>()
-        let imports = Map<string, Set<string>>()
+        let namespace = new Set<string>()
+        let delayedDeclarations = new Map<string, Doddle<MixedDeclarations>>()
+        let imports = new Map<string, Set<string>>()
 
         const registerReferable = (node: ZsReferableTypeLike) => {
             if (schemaToReference.has(node)) {
@@ -114,13 +113,13 @@ export class ImportContext {
             const relativePath = this._importResolver(schema)
             let existing = imports.get(relativePath)
             if (!existing) {
-                existing = Set()
+                existing = new Set()
             }
             if (existing.has(schema.name)) {
                 throw new NameCollisionError(schema.name)
             }
-            existing = existing.add(schema.name)
-            imports = imports.set(relativePath, existing)
+            existing.add(schema.name)
+            imports.set(relativePath, existing)
         }
 
         const addDeclaration = (
@@ -130,6 +129,10 @@ export class ImportContext {
             if (schemaToReference.has(schema)) {
                 throw new NameCollisionError(schema.name)
             }
+            schemaToReference.set(
+                schema,
+                tf.createTypeReferenceNode(tf.createIdentifier(schema.name))
+            )
             const declaration = doddle(() => {
                 const ctx = new TypeDeclContext(
                     new NodeMap(schemaToReference, x => registerReferable(x))
@@ -137,10 +140,7 @@ export class ImportContext {
 
                 return tf.createExportDeclaration(ctx.convert([], schema))
             })
-            delayedDeclarations = delayedDeclarations.set(
-                schema.name,
-                declaration
-            )
+            delayedDeclarations.set(schema.name, declaration)
         }
 
         for (const node of body) {
@@ -152,12 +152,12 @@ export class ImportContext {
                 throw new Error("Unknown node type")
             }
         }
-        let finalDeclaraitons = Map<string, MixedDeclarations>()
+        let finalDeclaraitons = new Map<string, MixedDeclarations>()
         while (delayedDeclarations.size > 0) {
             for (const [name, delayedDeclaration] of delayedDeclarations) {
                 const declaration = delayedDeclaration.pull()
-                finalDeclaraitons = finalDeclaraitons.set(name, declaration)
-                delayedDeclarations = delayedDeclarations.delete(name)
+                finalDeclaraitons.set(name, declaration)
+                delayedDeclarations.delete(name)
             }
         }
 

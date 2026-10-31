@@ -8,7 +8,7 @@ import { ZsModuleDeclarableType } from "../utils/unions"
 
 export interface ZsSelfrefDef<Referenced extends ZsModuleDeclarableType>
     extends ZsReferenceDef<Referenced> {
-    readonly via: ZsRefKind.ZsSelfref
+    readonly via: ZsRefKind.SelfRef
 }
 export type ZsTypeSelfref<
     Referenced extends ZsModuleDeclarableType = ZsModuleDeclarableType
@@ -17,5 +17,5 @@ export type ZsTypeSelfref<
 export function createSelfref<As extends ZsModuleDeclarableType>(
     def: ZsReferenceInput<ZsSelfrefDef<As>>
 ): ZsTypeSelfref<As> {
-    return createReference(ZsRefKind.ZsSelfref, def)
+    return createReference(ZsRefKind.SelfRef, def)
 }

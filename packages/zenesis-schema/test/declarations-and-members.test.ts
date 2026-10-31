@@ -26,23 +26,23 @@ it("uses member consistently for every member definition", () => {
         }
     )
     const cases = [
-        [overloads, ZsMemberKind.ZsCallSignatures],
-        [ZsDeclProperty.create("name", z.string()), ZsMemberKind.ZsProperty],
-        [ZsDeclMethod.create("run", overloads), ZsMemberKind.ZsMethod],
-        [ZsIndexer.create(z.string(), z.number()), ZsMemberKind.ZsIndexer],
-        [ZsImplements.create(contract), ZsMemberKind.ZsImplements],
-        [ZsDeclConstructor.create(z.tuple([])), ZsMemberKind.ZsConstructor],
+        [overloads, ZsMemberKind.CallSignature],
+        [ZsDeclProperty.create("name", z.string()), ZsMemberKind.Property],
+        [ZsDeclMethod.create("run", overloads), ZsMemberKind.Method],
+        [ZsIndexer.create(z.string(), z.number()), ZsMemberKind.Indexer],
+        [ZsImplements.create(contract), ZsMemberKind.Implements],
+        [ZsDeclConstructor.create(z.tuple([])), ZsMemberKind.Constructor],
         [
             ZsDeclConstructSignature.create(overloads),
-            ZsMemberKind.ZsConstructSignature
+            ZsMemberKind.ConstructSignature
         ],
-        [ZsTypeVar.create("T"), ZsMemberKind.ZsTypeVar]
+        [ZsTypeVar.create("T"), ZsMemberKind.TypeVar]
     ] as const
 
     for (const [node, kind] of cases) {
-        expect(node.def.member).toBe(kind)
+        expect(node.def.declType).toBe(kind)
     }
-    expect(new Set(cases.map(([node]) => node.def.member))).toEqual(
+    expect(new Set(cases.map(([node]) => node.def.declType))).toEqual(
         new Set(Object.values(ZsMemberKind))
     )
 })

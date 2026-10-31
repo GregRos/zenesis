@@ -1,11 +1,8 @@
-import { z } from "zod"
-import { SchemaOf as ZodTypeAny, ZsShape } from "./types"
+import { z, type ZodType } from "zod"
+import { Ref_SchemaDefOf as ZodTypeAny, ZsShape } from "./types"
+import type { ZsMonoType } from "./mono-type"
 
-export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodTypeAny<
-    string,
-    any,
-    z.input<Sub>
->
+export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodType<any, Sub>
 
 export type combineClassShape<
     OwnShape extends ZsShape,

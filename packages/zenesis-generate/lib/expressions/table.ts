@@ -33,7 +33,7 @@ export abstract class ZsTsTable {
     [AnyTypeKind.ZsTypeArg]!: TypeReferenceNode;
     [AnyTypeKind.ZsMappingKeyRef]!: TypeReferenceNode;
     [AnyTypeKind.ZsTypeAlias]!: TypeReferenceNode;
-    [AnyTypeKind.ZsForeignImport]!: TypeReferenceNode;
+    [AnyTypeKind.ZsExternalImport]!: TypeReferenceNode;
     [AnyTypeKind.ZodDate]!: TypeReferenceNode;
     [AnyTypeKind.ZodPromise]!: TypeReferenceNode;
     [AnyTypeKind.ZodReadonly]!: TypeReferenceNode;

@@ -67,7 +67,7 @@ export const cases: {
     [ZsTypeKind.ZsEnum](node) {
         return this.get(node)
     },
-    [ZsTypeKind.ZsForeignImport](node) {
+    [ZsTypeKind.ZsExternalImport](node) {
         return this.get(node)
     },
     [AnyTypeKind.ZodEnum](node) {
@@ -167,10 +167,7 @@ export const cases: {
     },
     [AnyTypeKind.ZodTuple](node) {
         const members = node.def.items.map((item): TypeNode => {
-            const { innerType, optional } = extractModifiers(
-                item,
-                "ZodOptional"
-            )
+            const { innerType, optional } = extractModifiers(item, "optional")
             const recursed = this.recurse(innerType)
             return optional ? tf.createOptionalTypeNode(recursed) : recursed
         })

@@ -23,7 +23,7 @@ import {
     type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
 } from "typescript/ast"
-import { core, ZodUnknown } from "zod"
+import { core, ZodUnknown, type ZodType } from "zod"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"
 import { extractModifiers } from "../utils/extract-modifiers"
@@ -36,7 +36,7 @@ import { ZsToTsMemberTable } from "./table"
 
 export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(
-        zodFunction: core.$ZodFunctionDef<AnyZodTuple, SchemaOf>
+        zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodType>
     ): ZsFunction {
         const zsFunction = new ZsFunction({
             type: AnyTypeKind.ZsFunction,
@@ -105,7 +105,7 @@ export class MemberContext extends BaseContext {
         return typeVarDeclarations
     }
     convertCallSignaturesToSomethings<T>(
-        overloads: ZsDeclCallSignatures,
+        overloads: ZsOverloads,
         mapper: (
             typeVars: TypeParameterDeclaration[] | undefined,
             args: ParameterDeclaration[],
@@ -143,10 +143,7 @@ export class MemberContext extends BaseContext {
     convertParamsToDeclarations(tuple: AnyZodTuple) {
         const exprContext = this.createExpressionContext()
         const params = tuple.def.items.map((param: SchemaOf, i: number) => {
-            const { optional, innerType } = extractModifiers(
-                param,
-                "ZodOptional"
-            )
+            const { optional, innerType } = extractModifiers(param, "optional")
             const info = getParamInfo(i, param.description)
             const paramType = exprContext.recurse(innerType)
             const decl = tf.createParameterDeclaration(

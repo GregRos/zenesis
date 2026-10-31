@@ -20,8 +20,7 @@
     "dependencies": {
         "declare-it": "^3.0.8",
         "doddle": "^7.3.1",
-        "type-fest": "^5.10.0",
-        "typescript": "^7.1.0-dev.20261015.1",
+        "typescript": "7.1.0-beta",
         "zod": "4.6.7"
     }
 }

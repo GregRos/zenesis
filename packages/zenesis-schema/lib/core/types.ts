@@ -1,12 +1,18 @@
-import { z } from "zod"
-import { ZsClassBody } from "../declarations/classlike/class-body"
+import { z, type ZodType } from "zod"
+import {
+    ZsClassBody,
+    type Ref_ZsClassBody
+} from "../declarations/classlike/class-body"
+import type { ZsFunctionLike } from "../utils/unions"
+import type { OrderedIntersection } from "../utils/type-manipulation"
+import type { ZsMonoLike } from "./mono-type"
 
 export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
     type: string
 }
 
-export type AnyZodTuple = z.ZodTuple<any, any>
-export type ZodTupleItems = [SchemaOf, ...SchemaOf[]]
+export type AnyZodTuple = z.ZodTuple<[...ZsMonoLike[]], ZsMonoLike | null>
+export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
 export type EnumLike = Record<string, string | number>
 
 export type Ref_SchemaDefKind<Kind extends string = string> = {
@@ -17,9 +23,10 @@ export type Ref_SchemaKind<Kind extends string = string> = {
     def: Ref_SchemaDefKind<Kind>
 }
 
-export type KindedAny<Kind extends string = string> = {
-    def: Ref_SchemaDefKind<Kind>
-}
+export type Ref_SchemaDefOf<Def extends Ref_SchemaDefKind = Ref_SchemaDefKind> =
+    {
+        readonly def: Def
+    }
 
 // Zod's internals close the kind union to native schemas; widen only that boundary.
 export interface SchemaOf<
@@ -35,10 +42,11 @@ export interface SchemaOf<
     readonly type: Kind
 }
 
-export type getDefOf<ZSchema extends KindedAny> = ZSchema["def"]
-export type getSchemaKindOf<ZSchema extends KindedAny> = ZSchema["def"]["type"]
+export type getDefOf<ZSchema extends Ref_SchemaKind> = ZSchema["def"]
+export type getSchemaKindOf<ZSchema extends Ref_SchemaKind> =
+    ZSchema["def"]["type"]
 
-export function getTypeKind<Schema extends KindedAny>(
+export function getTypeKind<Schema extends Ref_SchemaKind>(
     schema: Schema
 ): getSchemaKindOf<Schema> {
     return schema.def.type
@@ -46,6 +54,10 @@ export function getTypeKind<Schema extends KindedAny>(
 
 export type ZsShapedRef<Shape extends ZsShape = ZsShape> = SchemaOf & {
     readonly shape: Shape
-    readonly body: ZsClassBody
+    readonly body: Ref_ZsClassBody<Shape>
 }
 export type ZsShape = Record<string, SchemaOf>
+export type ZsOverloads = ZsFunctionLike[]
+
+export type getOverloadSignature<ZOverloads extends ZsOverloads> =
+    OrderedIntersection<ZOverloads>

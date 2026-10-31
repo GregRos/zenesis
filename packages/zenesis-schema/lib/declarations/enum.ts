@@ -6,7 +6,7 @@ import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsEnumDef<Name extends string, Type extends EnumLike>
     extends ZsTypeDef {
-    declName: ZsModuleDeclKind.ZsEnum
+    declType: ZsModuleDeclKind.Enum
     name: Name
     type: ZsTypeKind.ZsEnum
     definition: Type
@@ -24,7 +24,7 @@ export class ZsEnum<
         definition: Enum
     ) {
         return new ZsEnum({
-            declName: ZsModuleDeclKind.ZsEnum,
+            declType: ZsModuleDeclKind.Enum,
             type: ZsTypeKind.ZsEnum,
             name,
             definition

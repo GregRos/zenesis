@@ -18,13 +18,13 @@ export const cases: {
         node: ZsMemberNodeTable[Kind]
     ) => ZsToTsMemberTable[Kind]
 } = {
-    [ZsMemberKind.ZsCallSignatures](node) {
+    [ZsMemberKind.CallSignature](node) {
         return this.convertCallSignaturesToSomethings(
             node,
             tf.createCallSignatureDeclaration
         )
     },
-    [ZsMemberKind.ZsProperty](member) {
+    [ZsMemberKind.Property](member) {
         const modifiers = [] as Modifier[]
         const ctx = this.createExpressionContext()
         if (member.def.access !== "public") {
@@ -36,8 +36,8 @@ export const cases: {
             .innerType as ZsTypeNodeTable[keyof ZsTypeNodeTable]
         const { optional, readonly, innerType } = extractModifiers(
             memberType,
-            "ZodOptional",
-            "ZodReadonly"
+            "optional",
+            "readonly"
         )
         if (readonly) {
             modifiers.push(readonly)
@@ -52,7 +52,7 @@ export const cases: {
             )
         ]
     },
-    [ZsMemberKind.ZsMethod](member) {
+    [ZsMemberKind.Method](member) {
         const modifiers: Modifier[] = []
         if (member.def.access !== "public") {
             modifiers.push(getAccess(member.def.access ?? "public"))
@@ -70,7 +70,7 @@ export const cases: {
                 )
         )
     },
-    [ZsMemberKind.ZsIndexer](indexer) {
+    [ZsMemberKind.Indexer](indexer) {
         const ctx = this.createExpressionContext()
         const keyParams = this.convertParamsToDeclarations(
             z.tuple([indexer.def.keyType])
@@ -82,17 +82,17 @@ export const cases: {
             valueType
         )
     },
-    [ZsMemberKind.ZsConstructor](node) {
+    [ZsMemberKind.Constructor](node) {
         const params = this.convertParamsToDeclarations(node.def.args)
         return tf.createConstructorDeclaration(undefined, undefined, params)
     },
-    [ZsMemberKind.ZsConstructSignature](node) {
+    [ZsMemberKind.ConstructSignature](node) {
         return this.convertCallSignaturesToSomethings(
             node.def.overloads,
             tf.createConstructSignatureDeclaration
         )
     },
-    [ZsMemberKind.ZsImplements](node) {
+    [ZsMemberKind.Implements](node) {
         const typeExpr = this.getTypeExprForHeritageClause(node)
         if (node.def.kind === "extend") {
             return tf.createHeritageClause(SyntaxKind.ExtendsKeyword, [

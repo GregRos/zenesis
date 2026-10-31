@@ -13,61 +13,62 @@ export enum ZsTypeKind {
     ZsKeyof = "zs-keyof",
     ZsEnum = "zs-enum",
     ZsAstExpr = "zs-ast-expr",
-    ZsForeignImport = "zs-foreign-import",
+    ZsExternalImport = "zs-external-import",
     ZsGenericFunction = "zs-generic-function",
     ZsThis = "zs-this",
     ZsInferredTypeRef = "zs-inferred-type-ref"
 }
 
-export const AnyTypeKind = {
-    ZodTransform: "transform",
-    ZodPipeline: "pipe",
-    ZodEnum: "enum",
-    ZodDate: "date",
-    ZodPromise: "promise",
-    ZodReadonly: "readonly",
-    ZodMap: "map",
-    ZodSet: "set",
-    ZodRecord: "record",
-    ZodLiteral: "literal",
-    ZodNull: "null",
-    ZodNaN: "nan",
-    ZodUndefined: "undefined",
-    ZodBoolean: "boolean",
-    ZodString: "string",
-    ZodNumber: "number",
-    ZodBigInt: "bigint",
-    ZodAny: "any",
-    ZodUnknown: "unknown",
-    ZodNever: "never",
-    ZodVoid: "void",
-    ZodSymbol: "symbol",
-    ZodLazy: "lazy",
-    ZodCatch: "catch",
-    ZodDefault: "default",
-    ZodOptional: "optional",
-    ZodUnion: "union",
-    ZodNullable: "nullable",
-    ZodFunction: "function",
-    ZodObject: "object",
-    ZodTuple: "tuple",
-    ZodIntersection: "intersection",
-    ZodArray: "array",
-    ZodPrefault: "prefault",
-    ZodNonOptional: "nonoptional",
-    ZodExactOptional: "exact_optional",
-    ZodCustom: "custom",
-    ZodTemplateLiteral: "template_literal",
-    ZodFile: "file",
-    ZodSuccess: "success",
-    ...ZsTypeKind
-} as const
-export type AnyTypeKind = (typeof AnyTypeKind)[keyof typeof AnyTypeKind]
-export enum ZsModuleKind {
-    ZsFile = "ZsFile",
-    ZsNamespace = "ZsNamespace",
-    ZsImportAny = "ZsImportAny",
-    ZsForeign = "ZsImport"
+export enum ZodTypeKind {
+    ZodTransform = "transform",
+    ZodPipeline = "pipe",
+    ZodEnum = "enum",
+    ZodDate = "date",
+    ZodPromise = "promise",
+    ZodReadonly = "readonly",
+    ZodMap = "map",
+    ZodSet = "set",
+    ZodRecord = "record",
+    ZodLiteral = "literal",
+    ZodNull = "null",
+    ZodNaN = "nan",
+    ZodUndefined = "undefined",
+    ZodBoolean = "boolean",
+    ZodString = "string",
+    ZodNumber = "number",
+    ZodBigInt = "bigint",
+    ZodAny = "any",
+    ZodUnknown = "unknown",
+    ZodNever = "never",
+    ZodVoid = "void",
+    ZodSymbol = "symbol",
+    ZodLazy = "lazy",
+    ZodCatch = "catch",
+    ZodDefault = "default",
+    ZodOptional = "optional",
+    ZodUnion = "union",
+    ZodNullable = "nullable",
+    ZodFunction = "function",
+    ZodObject = "object",
+    ZodTuple = "tuple",
+    ZodIntersection = "intersection",
+    ZodArray = "array",
+    ZodPrefault = "prefault",
+    ZodNonOptional = "nonoptional",
+    ZodExactOptional = "exact_optional",
+    ZodCustom = "custom",
+    ZodTemplateLiteral = "template_literal",
+    ZodFile = "file",
+    ZodSuccess = "success"
 }
 
-let x: ZsModuleKind.ZsFile
+export const AnyTypeKind = {
+    ...ZodTypeKind,
+    ...ZsTypeKind
+} as const
+export type AnyTypeKind = ZodTypeKind | ZsTypeKind
+export enum ZsModuleKind {
+    File = "zs-file",
+    Namespace = "zs-namespace",
+    External = "zs-external"
+}

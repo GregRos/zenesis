@@ -5,7 +5,6 @@ import {
     isImport
 } from "@zenesis/schema"
 import { Doddle, doddle } from "doddle"
-import { Map } from "immutable"
 import { Declaration, TypeReferenceNode } from "typescript/ast"
 
 export interface TypeDeclRef {
@@ -13,22 +12,24 @@ export interface TypeDeclRef {
     reference: TypeReferenceNode
 }
 export class NodeMap {
+    private readonly _map: Map<
+        ZsReferableTypeLike,
+        TypeReferenceNode | Doddle<TypeReferenceNode>
+    >
     constructor(
-        private readonly _map: Map<
-            ZsReferableTypeLike,
-            TypeReferenceNode | Doddle<TypeReferenceNode>
+        _map: Iterable<
+            [ZsReferableTypeLike, TypeReferenceNode | Doddle<TypeReferenceNode>]
         >,
         private readonly _missingNode: (
             node: ZsReferableTypeLike
         ) => TypeReferenceNode
-    ) {}
+    ) {
+        this._map = new Map(_map)
+    }
     static create(
         missingNode: (node: ZsReferableTypeLike) => TypeReferenceNode
     ) {
-        return new NodeMap(
-            Map<ZsReferableTypeLike, TypeReferenceNode>(),
-            missingNode
-        )
+        return new NodeMap([], missingNode)
     }
 
     get(node: ZsReferableTypeLike): TypeReferenceNode {

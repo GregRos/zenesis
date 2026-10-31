@@ -185,7 +185,7 @@ it("dispatches structural members through their public definitions", () => {
     expect(call[0].kind).toBe(SyntaxKind.CallSignature)
 
     const construct = members.convert({
-        def: { member: ZsMemberKind.ZsConstructSignature, overloads }
+        def: { member: ZsMemberKind.ConstructSignature, overloads }
     })
     expect(construct[0].kind).toBe(SyntaxKind.ConstructSignature)
 })

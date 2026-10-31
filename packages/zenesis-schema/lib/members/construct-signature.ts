@@ -1,11 +1,13 @@
 import { ZsMemberKind } from "../core/member-kind"
-import { ZsStructural } from "../core/misc-node"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node"
 import { ZsDeclCallSignatures } from "./call-signatures"
-import { ZsMemberDef } from "./common"
+import { ZsMemberDef, type MemberOwners } from "./common"
 
-export interface ZsNewSignatureDef<Overloads extends ZsDeclCallSignatures>
-    extends ZsMemberDef {
-    member: ZsMemberKind.ZsConstructSignature
+export interface ZsNewSignatureDef<
+    Owner extends MemberOwners = MemberOwners,
+    Overloads extends ZsDeclCallSignatures = ZsDeclCallSignatures
+> extends ZsMemberDef<Owner> {
+    declType: ZsMemberKind.ConstructSignature
     overloads: Overloads
 }
 
@@ -13,12 +15,17 @@ export interface ZsNewSignatureDef<Overloads extends ZsDeclCallSignatures>
  * Represents a construct signature declaration in an interface or object type literal.
  */
 export class ZsDeclConstructSignature<
+    Owner extends MemberOwners = MemberOwners,
     Overloads extends ZsDeclCallSignatures = ZsDeclCallSignatures
-> extends ZsStructural<ZsNewSignatureDef<Overloads>> {
-    static create<ZOverloads extends ZsDeclCallSignatures>(params: ZOverloads) {
+> extends ZsMemberNode<ZsNewSignatureDef<Owner, Overloads>> {
+    static create<
+        Owner extends MemberOwners = MemberOwners,
+        ZOverloads extends ZsDeclCallSignatures = ZsDeclCallSignatures
+    >(owner: Owner, params: ZOverloads) {
         return new ZsDeclConstructSignature({
+            owner: owner,
             overloads: params,
-            member: ZsMemberKind.ZsConstructSignature
+            declType: ZsMemberKind.ConstructSignature
         })
     }
 }

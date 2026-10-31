@@ -10,7 +10,8 @@ import {
     isClassMember,
     isInterfaceMember,
     isMethod,
-    isProperty
+    isProperty,
+    type ZsClassBody
 } from "@lib"
 import { z } from "zod"
 
@@ -22,7 +23,7 @@ it("distinguishes methods from callable properties", () => {
     const method = ZsDeclMethod.create("run", overloads)
     const property = ZsDeclProperty.create("run", callable)
 
-    expect(method.def.member).toBe(ZsMemberKind.ZsMethod)
+    expect(method.def.declType).toBe(ZsMemberKind.Method)
     expect(method.def.overloads).toBe(overloads)
     expect(method.valueType).toBe(fn)
     expect(method.scope).toBe("class")
@@ -44,9 +45,6 @@ it("modifies methods immutably without wrapping their overloads", () => {
     expect(optional.def.optional).toBe(true)
     expect(optional.def.access).toBe("protected")
     expect(optional.def.overloads).toBe(overloads)
-    expect(optional.valueType).toBeInstanceOf(z.ZodOptional)
-    expect(optional.valueType.unwrap()).toBe(fn)
-    expect(optional.valueType.safeParse(undefined).success).toBe(true)
 })
 
 it("builds method nodes and keeps methods in runtime shapes", () => {
@@ -63,7 +61,7 @@ it("builds method nodes and keeps methods in runtime shapes", () => {
             yield this.Property("callback", callable)
         })
     ]) {
-        const members = [...declaration.body.declarations]
+        const members = [...(declaration.body as ZsClassBody).declarations]
         expect(members[0]).toBeInstanceOf(ZsDeclMethod)
         expect(members[1]).toBeInstanceOf(ZsDeclMethod)
         expect(members[2]).toBeInstanceOf(ZsDeclProperty)

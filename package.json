@@ -47,7 +47,7 @@
         "prettier": "^3.2.5",
         "prettier-plugin-organize-imports": "^3.2.4",
         "shx": "^0.3.4",
-        "typescript": "^7.1.0-dev.20261015.1"
+        "typescript": "7.1.0-beta"
     },
     "dependencies": {
         "declare-it": "^2.1.0",

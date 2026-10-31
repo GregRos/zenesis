@@ -8,7 +8,7 @@ export interface ExtractedType {
     optional?: QuestionToken
 }
 
-type ExtractableType = "ZodOptional" | "ZodReadonly"
+type ExtractableType = "optional" | "readonly"
 export function extractModifiers(
     typeWithModifiers: SchemaOf,
     ...modifierTypes: ExtractableType[]
@@ -25,11 +25,11 @@ export function extractModifiers(
         nodes.push(node)
     }
     for (const node of nodes) {
-        if (getTypeKind(node) === "optional" && onlyTypes.has("ZodOptional")) {
+        if (getTypeKind(node) === "optional" && onlyTypes.has("optional")) {
             extracted.optional = getOptional("normal")
         } else if (
             getTypeKind(node) === "readonly" &&
-            onlyTypes.has("ZodReadonly")
+            onlyTypes.has("readonly")
         ) {
             extracted.readonly = getReadonly("normal")
         } else {

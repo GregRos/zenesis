@@ -1,18 +1,20 @@
-import { ZodOptional } from "zod"
-import { SchemaOf as ZodTypeAny } from "../core/types"
+import { ZodOptional, type ZodType } from "zod"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { ZsMonoLike } from "../core/mono-type"
 import { ZsMemberDef } from "./common"
 
 export interface ZsIndexerDef<
+    Owner extends ZsStructural<any>,
     Key extends ZsMonoLike<PropertyKey> | ZodOptional<ZsMonoLike<PropertyKey>>,
-    Value extends ZodTypeAny,
+    Value extends ZodType,
     Optional extends boolean
 > extends ZsMemberDef {
-    member: ZsMemberKind.ZsIndexer
+    owner: Owner
+    declType: ZsMemberKind.Indexer
     keyType: Key
     valueType: Value
+    optional: Optional
 }
 
 export type ZsIndexerKeyType =
@@ -23,17 +25,21 @@ export type ZsIndexerKeyType =
  */
 export class ZsIndexer<
     Key extends ZsIndexerKeyType = ZsIndexerKeyType,
-    Value extends ZodTypeAny = ZodTypeAny,
-    Optional extends boolean = false
-> extends ZsStructural<ZsIndexerDef<Key, Value, Optional>> {
-    static create<Key extends ZsIndexerKeyType, Value extends ZodTypeAny>(
-        keyType: Key,
-        valueType: Value
-    ) {
-        return new ZsIndexer({
-            member: ZsMemberKind.ZsIndexer,
+    Value extends ZodType = ZodType,
+    Optional extends boolean = false,
+    Owner extends ZsStructural<any> = ZsStructural<any>
+> extends ZsStructural<ZsIndexerDef<Owner, Key, Value, Optional>> {
+    static create<
+        Key extends ZsIndexerKeyType,
+        Value extends ZodType,
+        Owner extends ZsStructural<any>
+    >(owner: Owner, keyType: Key, valueType: Value) {
+        return new ZsIndexer<Key, Value, false, Owner>({
+            declType: ZsMemberKind.Indexer,
             keyType,
-            valueType
+            valueType,
+            optional: false,
+            owner: owner
         })
     }
 }

@@ -67,7 +67,7 @@ export abstract class ZodTypeNodeTable {
 
 export abstract class ZsTypeNodeTable extends ZodTypeNodeTable {
     [ZsTypeKind.ZsEnum]!: ZsEnum;
-    [ZsTypeKind.ZsForeignImport]!: ZsForeignImport;
+    [ZsTypeKind.ZsExternalImport]!: ZsForeignImport;
     [ZsTypeKind.ZsThis]!: ZsThis;
 
     [ZsTypeKind.ZsClass]!: ZsClass;

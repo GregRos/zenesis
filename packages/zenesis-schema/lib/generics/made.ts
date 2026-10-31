@@ -1,4 +1,4 @@
-import { SchemaOf as ZodTypeAny } from "../core/types"
+import { Ref_SchemaDefOf as ZodTypeAny } from "../core/types"
 import { ZsRefKind } from "../core/ref-kind"
 import {
     ZsReferenceDef,
@@ -18,5 +18,5 @@ export type ZsInstantiated<Ref extends ZsMakeResultType> = Ref &
 export function createInstantiation<Ref extends ZsMakeResultType>(
     def: ZsReferenceInput<ZsInstantiatedDef<Ref>>
 ): ZsInstantiated<Ref> {
-    return createReference(ZsRefKind.ZsInstantiation, def)
+    return createReference(ZsRefKind.Instantiation, def)
 }

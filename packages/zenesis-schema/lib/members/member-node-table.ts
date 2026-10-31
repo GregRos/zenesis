@@ -8,11 +8,11 @@ import { ZsDeclProperty } from "./property"
 import { ZsDeclMethod } from "./method"
 
 export abstract class ZsMemberNodeTable {
-    [ZsMemberKind.ZsCallSignatures]!: ZsDeclCallSignatures;
-    [ZsMemberKind.ZsConstructor]!: ZsDeclConstructor;
-    [ZsMemberKind.ZsProperty]!: ZsDeclProperty;
-    [ZsMemberKind.ZsMethod]!: ZsDeclMethod;
-    [ZsMemberKind.ZsIndexer]!: ZsIndexer;
-    [ZsMemberKind.ZsImplements]!: ZsImplements;
-    [ZsMemberKind.ZsConstructSignature]!: ZsDeclConstructSignature
+    [ZsMemberKind.CallSignature]!: ZsDeclCallSignatures;
+    [ZsMemberKind.Constructor]!: ZsDeclConstructor;
+    [ZsMemberKind.Property]!: ZsDeclProperty;
+    [ZsMemberKind.Method]!: ZsDeclMethod;
+    [ZsMemberKind.Indexer]!: ZsIndexer;
+    [ZsMemberKind.Implements]!: ZsImplements;
+    [ZsMemberKind.ConstructSignature]!: ZsDeclConstructSignature
 }

@@ -1,6 +1,6 @@
 import { doddle, seq } from "doddle"
-import { z } from "zod"
-import { SchemaOf as ZodTypeAny, ZsShape } from "../../core/types"
+import { z, type ZodObject, type ZodType } from "zod"
+import { ZsShape } from "../../core/types"
 import { foreignShape } from "../../containers/foreign-import"
 import { ZsImplements } from "../../members/implements"
 import { ZsDeclProperty } from "../../members/property"
@@ -8,20 +8,28 @@ import { ZsDeclMethod } from "../../members/method"
 import { isImplements } from "../../utils/check/is-member"
 import { ZsClassTypeLike, ZsImplementable } from "../../utils/unions"
 import { ZsClassItem } from "./class"
+import type { ZsMonoLike } from "../../core/mono-type"
 
 export interface ZsClassBodyDef<Shape extends ZsShape> {
     definition: () => {
         shape: Shape
-        schema: ZodTypeAny
+        schema: ZsMonoLike<Shape>
         implements: ZsImplementable[]
     }
     decls: Iterable<ZsClassItem>
 }
 
-export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem> {
+export interface Ref_ZsClassBody<Shape extends ZsShape = ZsShape> {
+    readonly shape: Shape
+    readonly schema: ZsMonoLike<Shape>
+    declarations: Iterable<ZsClassItem>
+}
+export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
+    implements Ref_ZsClassBody<getFullShape<Decl>>
+{
     constructor(readonly def: ZsClassBodyDef<getFullShape<Decl>>) {}
 
-    get schema(): ZodTypeAny {
+    get schema(): ZsMonoLike<getFullShape<Decl>> {
         return this.def.definition().schema
     }
 
@@ -108,9 +116,11 @@ export type getOwnShape<Decls extends ZsClassItem> = {
         name: infer Name extends string
     }
         ? Name
-        : never]: Decl extends ZsDeclProperty | ZsDeclMethod
-        ? Decl["valueType"]
-        : never
+        : never]: Decl extends { __SIGNATURE__: infer Sig }
+        ? Sig
+        : Decl extends { __VALUE_TYPE__: infer ValueType }
+          ? ValueType
+          : never
 }
 
 // TODO: Implement indexer static typing

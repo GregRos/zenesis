@@ -3,7 +3,7 @@ import { ZsModule, ZsModuleDef } from "./base-module"
 import { ZsForeignImport } from "./foreign-import"
 
 export interface ZsForeignModuleDef extends ZsModuleDef {
-    readonly moduleName: ZsModuleKind.ZsForeign
+    readonly moduleName: ZsModuleKind.External
     readonly name: string
 }
 
@@ -11,7 +11,7 @@ export class ZsForeignModule extends ZsModule<ZsForeignModuleDef> {
     readonly isZenesis = false
     static create(name: string): ZsForeignModule {
         return new ZsForeignModule({
-            moduleName: ZsModuleKind.ZsForeign,
+            moduleName: ZsModuleKind.External,
             name: name
         })
     }

@@ -9,13 +9,13 @@ import {
 } from "typescript/ast"
 
 export abstract class ZsToTsDeclTable {
-    [ZsModuleDeclKind.ZsClass]!: ClassDeclaration;
-    [ZsModuleDeclKind.ZsInterface]!: InterfaceDeclaration;
-    [ZsModuleDeclKind.ZsEnum]!: EnumDeclaration;
-    [ZsModuleDeclKind.ZsTypeAlias]!: TypeAliasDeclaration;
-    [ZsModuleDeclKind.ZsValue]!: FunctionDeclaration | VariableStatement;
-    [ZsModuleDeclKind.ZsGeneric]!: this[
-        | ZsModuleDeclKind.ZsClass
-        | ZsModuleDeclKind.ZsInterface
-        | ZsModuleDeclKind.ZsTypeAlias]
+    [ZsModuleDeclKind.Class]!: ClassDeclaration;
+    [ZsModuleDeclKind.Interface]!: InterfaceDeclaration;
+    [ZsModuleDeclKind.Enum]!: EnumDeclaration;
+    [ZsModuleDeclKind.TypeAlias]!: TypeAliasDeclaration;
+    [ZsModuleDeclKind.Value]!: FunctionDeclaration | VariableStatement;
+    [ZsModuleDeclKind.Generic]!: this[
+        | ZsModuleDeclKind.Class
+        | ZsModuleDeclKind.Interface
+        | ZsModuleDeclKind.TypeAlias]
 }

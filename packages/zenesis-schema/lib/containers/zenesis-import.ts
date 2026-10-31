@@ -9,7 +9,7 @@ import { ZsZenesisModule } from "./zenesis-module"
 
 export interface ZsImportDef<ZType extends ZsExportableTypeLike>
     extends ZsReferenceDef<ZType> {
-    readonly via: ZsRefKind.ZsImport
+    readonly via: ZsRefKind.Import
     readonly origin: ZsZenesisModule
 }
 
@@ -20,5 +20,5 @@ export type ZsImported<
 export function createImportReference<ZType extends ZsExportableTypeLike>(
     importInfo: ZsReferenceInput<ZsImportDef<ZType>>
 ): ZsImported<ZType> {
-    return createReference(ZsRefKind.ZsImport, importInfo)
+    return createReference(ZsRefKind.Import, importInfo)
 }

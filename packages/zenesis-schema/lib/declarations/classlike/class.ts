@@ -5,36 +5,39 @@ import { getCombinedType } from "../../core/operators"
 import { ZsTypeKind } from "../../core/type-kind"
 import { ZsShapedRef } from "../../core/types"
 import { ZsDeclConstructor } from "../../members/constructor"
-import { ZsClassBody } from "./class-body"
+import { ZsClassBody, type Ref_ZsClassBody } from "./class-body"
 import { ZsInterfaceItem } from "./interface"
+import type { DeclarationOwners } from "../common"
 
 export interface ZsClassDef<
+    Owner extends DeclarationOwners,
     Name extends string,
     Parent extends ZsShapedRef | null,
-    Body extends ZsClassBody
+    Body extends Ref_ZsClassBody
 > extends ZsTypeDef {
     name: Name
-    declName: ZsModuleDeclKind.ZsClass
+    declType: ZsModuleDeclKind.Class
     type: ZsTypeKind.ZsClass
     body: Body
     parent: Parent
     abstract: boolean
+    owner: Owner
 }
 export type ZsClassItem = ZsInterfaceItem | ZsDeclConstructor
 
 export class ZsClass<
+    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
     Parent extends ZsShapedRef | null = ZsShapedRef | null,
-    Body extends ZsClassBody = ZsClassBody
+    Body extends Ref_ZsClassBody = Ref_ZsClassBody
 > extends ZsMonoType<
     getCombinedType<
         Body["shape"],
         Parent extends { shape: any } ? Parent["shape"] : {}
     >,
-    ZsClassDef<Name, Parent, Body>
+    ZsClassDef<Owner, Name, Parent, Body>
 > {
     readonly name = this.def.name
-    readonly declaration = "class"
 
     get actsLike() {
         return this.def.body.schema
@@ -58,25 +61,28 @@ export class ZsClass<
     ) {
         return new ZsClass({
             name: name,
-            declName: ZsModuleDeclKind.ZsClass,
+            declType: ZsModuleDeclKind.Class,
             type: ZsTypeKind.ZsClass,
             abstract: false,
             body: body,
-            parent: this
+            parent: this,
+            owner: this.def.owner
         })
     }
 
-    static create<Name extends string, Memberable extends ZsClassItem>(
-        name: Name,
-        body: ZsClassBody<Memberable>
-    ) {
+    static create<
+        Owner extends DeclarationOwners,
+        Name extends string,
+        Memberable extends ZsClassItem
+    >(owner: Owner, name: Name, body: ZsClassBody<Memberable>) {
         const result = new ZsClass({
             name,
-            declName: ZsModuleDeclKind.ZsClass,
+            declType: ZsModuleDeclKind.Class,
             type: ZsTypeKind.ZsClass,
             abstract: false,
             body,
-            parent: null
+            parent: null,
+            owner
         })
         return result
     }

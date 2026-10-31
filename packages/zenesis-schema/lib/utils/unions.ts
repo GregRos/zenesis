@@ -1,6 +1,6 @@
-import { ZodFunction } from "zod"
+import { ZodFunction, type ZodType } from "zod"
 import { ZsDeclCallSignatures } from "../members/call-signatures"
-import { AnyZodTuple, SchemaOf as ZodTypeAny } from "../core/types"
+import { AnyZodTuple, type Ref_SchemaDefKind } from "../core/types"
 import { ZsForeignImport } from "../containers/foreign-import"
 import { ZsImported } from "../containers/zenesis-import"
 import { ZsTypeAlias } from "../declarations/alias"
@@ -28,7 +28,7 @@ export type ZsOrZodFunction = ZsFunction | ZodFunction<any, any>
 export type NormalizeFunctions<F extends ZsOrZodFunction> =
     F extends ZodFunction<infer Args, infer Return>
         ? Args extends AnyZodTuple
-            ? Return extends ZodTypeAny
+            ? Return extends ZodType
                 ? ZsFunction<Args, Return>
                 : never
             : never

@@ -7,10 +7,10 @@ import { ZsEnum } from "./enum"
 import { ZsValue } from "./value"
 
 export abstract class ZsDeclarationNodeTable {
-    [ZsModuleDeclKind.ZsClass]!: ZsClass;
-    [ZsModuleDeclKind.ZsInterface]!: ZsInterface;
-    [ZsModuleDeclKind.ZsEnum]!: ZsEnum;
-    [ZsModuleDeclKind.ZsTypeAlias]!: ZsTypeAlias;
-    [ZsModuleDeclKind.ZsValue]!: ZsValue;
-    [ZsModuleDeclKind.ZsGeneric]!: ZsGeneric
+    [ZsModuleDeclKind.Class]!: ZsClass;
+    [ZsModuleDeclKind.Interface]!: ZsInterface;
+    [ZsModuleDeclKind.Enum]!: ZsEnum;
+    [ZsModuleDeclKind.TypeAlias]!: ZsTypeAlias;
+    [ZsModuleDeclKind.Value]!: ZsValue;
+    [ZsModuleDeclKind.Generic]!: ZsGeneric
 }

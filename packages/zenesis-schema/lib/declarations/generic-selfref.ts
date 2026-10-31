@@ -26,5 +26,5 @@ export function createGenericSelfref<
 >(
     def: ZsReferenceInput<ZsGenericSelfrefDef<Instance, Vars>>
 ): ZsGenericSelfref<Instance, Vars> {
-    return createReference(ZsRefKind.ZsGenericSelfref, def)
+    return createReference(ZsRefKind.GenericSelfRef, def)
 }

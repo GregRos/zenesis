@@ -11,12 +11,17 @@ export {
     ZsTypeDef,
     AnyZodTuple,
     ZodTupleItems,
-    KindedAny,
+    Ref_SchemaKind,
     getDefOf,
     getSchemaKindOf,
     SchemaOf,
     Ref_SchemaDefKind,
-    ZsShapedRef
+    ZsShapedRef,
+    ZsOverloads,
+    EnumLike,
+    Ref_SchemaDefOf,
+    ZsShape,
+    getOverloadSignature
 } from "./core/types"
 export { ZsTypeAlias, ZsTypeAliasDef } from "./declarations/alias"
 export {

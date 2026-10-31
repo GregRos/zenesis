@@ -1,9 +1,5 @@
 import { ZodOptional } from "zod"
-import {
-    AnyZodTuple,
-    SchemaOf as ZodTypeAny,
-    ZsShapedRef
-} from "../../core/types"
+import { AnyZodTuple, ZsShapedRef, SchemaOf } from "../../core/types"
 import { ZsMonoLike } from "../../core/mono-type"
 import { ZsDeclCallSignatures } from "../../members/call-signatures"
 import { ZsThis } from "../../expressions/this"
@@ -24,24 +20,25 @@ export class ClasslikeContext<Self extends ZsClassTypeLike> {
         return ZsThis.create()
     }
 
-    Property<Name extends string, Type extends ZodTypeAny>(
+    Property<Name extends string, Type extends SchemaOf>(
         name: Name,
         type: Type
-    ): ZsDeclProperty<Name, Type> {
-        return ZsDeclProperty.create(name, type)
+    ) {
+        return ZsDeclProperty.create(this.self, name, type)
     }
 
     Method<Name extends string, Func extends ZsFunctionLike>(
         name: Name,
         func: Func | Func[]
     ) {
-        const overloads = ZsDeclCallSignatures.create(() =>
+        return ZsDeclMethod.create(
+            this.self,
+            name,
             Array.isArray(func) ? func : [func]
         )
-        return ZsDeclMethod.create(name, overloads)
     }
 
-    Indexer<Key extends ZsIndexerKeyType, Value extends ZodTypeAny>(
+    Indexer<Key extends ZsIndexerKeyType, Value extends ZsMonoLike>(
         keyType: Key,
         valueType: Value
     ): ZsIndexer<Key, Value> {

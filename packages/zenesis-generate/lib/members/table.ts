@@ -9,11 +9,11 @@ import {
     PropertySignatureDeclaration
 } from "typescript/ast"
 export abstract class ZsToTsMemberTable {
-    [ZsMemberKind.ZsCallSignatures]!: CallSignatureDeclaration[];
-    [ZsMemberKind.ZsProperty]!: PropertySignatureDeclaration[];
-    [ZsMemberKind.ZsMethod]!: MethodSignatureDeclaration[];
-    [ZsMemberKind.ZsIndexer]!: IndexSignatureDeclaration;
-    [ZsMemberKind.ZsConstructor]!: ConstructorDeclaration;
-    [ZsMemberKind.ZsConstructSignature]!: ConstructSignatureDeclaration[];
-    [ZsMemberKind.ZsImplements]!: HeritageClause
+    [ZsMemberKind.CallSignature]!: CallSignatureDeclaration[];
+    [ZsMemberKind.Property]!: PropertySignatureDeclaration[];
+    [ZsMemberKind.Method]!: MethodSignatureDeclaration[];
+    [ZsMemberKind.Indexer]!: IndexSignatureDeclaration;
+    [ZsMemberKind.Constructor]!: ConstructorDeclaration;
+    [ZsMemberKind.ConstructSignature]!: ConstructSignatureDeclaration[];
+    [ZsMemberKind.Implements]!: HeritageClause
 }

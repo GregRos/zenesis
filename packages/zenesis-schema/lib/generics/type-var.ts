@@ -1,34 +1,38 @@
 import { z } from "zod"
-import { SchemaOf as ZodTypeAny } from "../core/types"
+import { Ref_SchemaDefOf as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
 import { ZsMemberDef } from "../members/common"
 import { ZsTypeArg } from "./type-arg"
+import type { DeclarationOwners } from "../declarations/common"
 
 export interface ZsTypeVarDef<
+    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
     Extends extends ZodTypeAny = ZodTypeAny,
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
 > extends ZsMemberDef {
-    readonly member: ZsMemberKind.ZsTypeVar
+    readonly declType: ZsMemberKind.TypeVar
     readonly name: Name
     readonly extends: Extends
     readonly default: Default
     readonly const: boolean
     readonly variance: ZsTypeVarVariance
+    readonly owner: Owner
 }
 
 export type ZsTypeVars = [ZsTypeVar, ...ZsTypeVar[]]
 export type ZsTypeVarVariance = "" | "in" | "out" | "inout"
 
 export class ZsTypeVar<
+    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
     Extends extends ZodTypeAny = ZodTypeAny,
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
-> extends ZsStructural<ZsTypeVarDef<Name, Extends, Default>> {
+> extends ZsStructural<ZsTypeVarDef<Owner, Name, Extends, Default>> {
     readonly name = this.def.name
     readonly arg = ZsTypeArg.create(this)
     default<NewDefault extends SchemaSubtypeOf<Extends> | null>(
@@ -46,6 +50,7 @@ export class ZsTypeVar<
     >(
         extends_: NewExtends
     ): ZsTypeVar<
+        Owner,
         Name,
         NewExtends,
         Default & (SchemaSubtypeOf<NewExtends> | null)
@@ -56,9 +61,13 @@ export class ZsTypeVar<
             extends: extends_
         })
     }
-    static create<Name extends string>(name: Name) {
+    static create<Owner extends DeclarationOwners, Name extends string>(
+        owner: Owner,
+        name: Name
+    ) {
         return new ZsTypeVar({
-            member: ZsMemberKind.ZsTypeVar,
+            declType: ZsMemberKind.TypeVar,
+            owner,
             name,
             const: false,
             extends: z.unknown(),

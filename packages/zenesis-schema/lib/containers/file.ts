@@ -5,7 +5,7 @@ import { ModuleScopedFactory, ZsModuleScope } from "./module-builder"
 import { ZsZenesisModule } from "./zenesis-module"
 
 export interface ZsFileDef<Exports extends ZsExportable> {
-    readonly moduleName: ZsModuleKind.ZsFile
+    readonly moduleName: ZsModuleKind.File
     readonly name: string
     readonly body: ZsModuleBody<Exports>
 }
@@ -23,7 +23,7 @@ export class ZsFile<
     ): ZsFile<Exports> {
         const factory = new ModuleScopedFactory()
         return new ZsFile({
-            moduleName: ZsModuleKind.ZsFile,
+            moduleName: ZsModuleKind.File,
             name,
             body: ZsModuleBody.create(body.bind(factory))
         })

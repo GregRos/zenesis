@@ -14,11 +14,11 @@ declare.it("requires member discriminators on member definitions", expect => {
 
     const property = ZsDeclProperty.create("name", z.string())
     expect(type<typeof property.def.member>).to_equal(
-        type<ZsMemberKind.ZsProperty>
+        type<ZsMemberKind.Property>
     )
     const variable = ZsTypeVar.create("T")
     expect(type<typeof variable.def.member>).to_equal(
-        type<ZsMemberKind.ZsTypeVar>
+        type<ZsMemberKind.TypeVar>
     )
     expect(
         type<typeof variable.def extends ZsMemberDef ? true : false>
@@ -82,7 +82,7 @@ declare.it("preserves method signatures and optional shape entries", expect => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const overloads = ZsDeclCallSignatures.create(() => [fn])
     const method = ZsDeclMethod.create("run", overloads)
-    expect(type<typeof method.def.member>).to_equal(type<ZsMemberKind.ZsMethod>)
+    expect(type<typeof method.def.declType>).to_equal(type<ZsMemberKind.Method>)
     expect(type<typeof method.def.optional>).to_equal(type<false>)
     expect(type<typeof method.name>).to_equal(type<"run">)
     const value = method.valueType

@@ -11,7 +11,6 @@ import {
 } from "@zenesis/schema"
 
 import { existsSync, mkdirSync, writeFileSync } from "fs"
-import { Map, Set } from "immutable"
 import { join } from "path"
 import { SourceFile } from "typescript/ast"
 
@@ -62,15 +61,15 @@ export class ZsWorld implements ZsWorldDef {
     }
 
     private _generate() {
-        let foreignModules = Set<ZsForeignModule>()
-        let zenesisModules = Set<ZsZenesisModule>()
+        let foreignModules = new Set<ZsForeignModule>()
+        let zenesisModules = new Set<ZsZenesisModule>()
         const ctx = new ImportContext((node: ZsImport) => {
             const origin = node.origin
             if (origin instanceof ZsForeignModule) {
-                foreignModules = foreignModules.add(origin)
+                foreignModules.add(origin)
                 return origin.name
             } else if (origin instanceof ZsZenesisModule) {
-                zenesisModules = zenesisModules.add(origin)
+                zenesisModules.add(origin)
                 return `./${origin.name}`
             } else {
                 throw zenesisError({
@@ -79,13 +78,13 @@ export class ZsWorld implements ZsWorldDef {
                 })
             }
         })
-        let files = Map<string, SourceFile>()
+        let files = new Map<string, SourceFile>()
         for (const file of this._files) {
             const blueprint = ctx.generateModule(file.body)
             const sourceFile = fromBlueprint(blueprint)
-            files = files.set(file.name, sourceFile)
+            files.set(file.name, sourceFile)
         }
-        return files.toArray()
+        return Array.from(files.entries())
     }
 
     emitSync(config: ZsWorldEmitConfig) {

@@ -1,4 +1,5 @@
 import { ZsTypeDef } from "../../core/types"
+import type { DeclarationOwners } from "../../declarations/common"
 import { ZsModuleDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -8,11 +9,16 @@ import { ZsIndexer } from "../../members/indexer"
 import { ZsDeclProperty } from "../../members/property"
 import { ZsDeclMethod } from "../../members/method"
 import { ZsClassBody } from "./class-body"
+import type { ZsClassItem } from "../.."
 
-export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
-    extends ZsTypeDef {
+export interface ZsInterfaceDef<
+    Owner extends DeclarationOwners,
+    Name extends string,
+    Body extends ZsClassBody
+> extends ZsTypeDef {
+    owner: Owner
     name: Name
-    declName: ZsModuleDeclKind.ZsInterface
+    declType: ZsModuleDeclKind.Interface
     type: ZsTypeKind.ZsInterface
     body: Body
 }
@@ -23,13 +29,13 @@ export type ZsClasslikeItem =
     | ZsIndexer
 export type ZsInterfaceItem = ZsClasslikeItem
 export class ZsInterface<
+    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
     Body extends ZsClassBody<ZsInterfaceItem> = ZsClassBody<ZsInterfaceItem>
 > extends ZsMonoType<
     getCombinedType<Body["shape"]>,
-    ZsInterfaceDef<Name, Body>
+    ZsInterfaceDef<Owner, Name, Body>
 > {
-    readonly declaration = "interface"
     readonly name = this.def.name
     readonly body = this.def.body
     get actsLike() {
@@ -40,13 +46,15 @@ export class ZsInterface<
         return this.def.body.shape
     }
 
-    static create<Name extends string, Memberable extends ZsInterfaceItem>(
-        name: Name,
-        body: ZsClassBody
-    ) {
+    static create<
+        Owner extends DeclarationOwners,
+        Name extends string,
+        Memberable extends ZsClassItem
+    >(owner: Owner, name: Name, body: ZsClassBody<Memberable>) {
         const result = new ZsInterface({
+            owner,
             name,
-            declName: ZsModuleDeclKind.ZsInterface,
+            declType: ZsModuleDeclKind.Interface,
             type: ZsTypeKind.ZsInterface,
             body
         })

@@ -8,7 +8,8 @@ import {
     getSchemaKindOf,
     SchemaOf,
     ZsDeclProperty,
-    ZsReferableTypeLike
+    ZsReferableTypeLike,
+    type Ref_SchemaKind
 } from "@zenesis/schema"
 
 import { BaseContext } from "../common/context-base"
@@ -26,7 +27,7 @@ export class TypeExprContext extends BaseContext {
         return this._refs.get(node)
     }
 
-    recurse<Node extends SchemaOf>(
+    recurse<Node extends Ref_SchemaKind>(
         node: Node
     ): getSchemaKindOf<Node> extends keyof ZsTsTable
         ? ZsTsTable[getSchemaKindOf<Node>]
