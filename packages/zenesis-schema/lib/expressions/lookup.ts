@@ -1,9 +1,5 @@
 import { output, z } from "zod"
-import {
-    ZodKindedAny,
-    ZodKindedAny as ZodTypeAny,
-    ZsTypeDef
-} from "../core/types"
+import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
@@ -17,7 +13,7 @@ export interface ZsLookupDef<
 }
 
 export class ZsLookup<
-    ZSubject extends ZodTypeAny = ZodKindedAny,
+    ZSubject extends ZodTypeAny = SchemaOf,
     TKey extends keyof output<ZSubject> = keyof output<ZSubject>
 > extends ZsMonoType<output<ZSubject>[TKey], ZsLookupDef<ZSubject, TKey>> {
     readonly actsLike = z.any()

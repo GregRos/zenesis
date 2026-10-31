@@ -1,7 +1,7 @@
 import { ZodOptional } from "zod"
 import {
     AnyZodTuple,
-    ZodKindedAny as ZodTypeAny,
+    SchemaOf as ZodTypeAny,
     ZsShapedRef
 } from "../../core/types"
 import { ZsMonoLike } from "../../core/mono-type"

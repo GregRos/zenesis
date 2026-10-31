@@ -1,22 +1,22 @@
-import { ZodKindedAny, getTypeKind } from "@zenesis/schema"
+import { SchemaOf, getTypeKind } from "@zenesis/schema"
 import { QuestionToken, ReadonlyKeyword } from "typescript/ast"
 import { getOptional, getReadonly } from "./tokens"
 
 export interface ExtractedType {
-    innerType: ZodKindedAny
+    innerType: SchemaOf
     readonly?: ReadonlyKeyword
     optional?: QuestionToken
 }
 
 type ExtractableType = "ZodOptional" | "ZodReadonly"
 export function extractModifiers(
-    typeWithModifiers: ZodKindedAny,
+    typeWithModifiers: SchemaOf,
     ...modifierTypes: ExtractableType[]
 ) {
     const onlyTypes = new Set(modifierTypes)
     const extracted: ExtractedType = {} as any
 
-    const nodes: ZodKindedAny[] = []
+    const nodes: SchemaOf[] = []
     for (
         let node = typeWithModifiers;
         node;

@@ -1,16 +1,12 @@
 import { output, z } from "zod"
-import {
-    ZodKindedAny,
-    ZodKindedAny as ZodTypeAny,
-    ZsTypeDef
-} from "../core/types"
+import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 export class ZsIf<
-    ZSubject extends ZodTypeAny = ZodKindedAny,
-    ZExtends extends ZodTypeAny = ZodKindedAny,
-    Then extends ZodTypeAny = ZodKindedAny,
-    Else extends ZodTypeAny = ZodKindedAny
+    ZSubject extends ZodTypeAny = SchemaOf,
+    ZExtends extends ZodTypeAny = SchemaOf,
+    Then extends ZodTypeAny = SchemaOf,
+    Else extends ZodTypeAny = SchemaOf
 > extends ZsMonoType<
     output<Then> | output<Else>,
     ZsIfDef<ZSubject, ZExtends, Then, Else>

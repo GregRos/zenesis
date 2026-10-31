@@ -1,6 +1,6 @@
 import { ZodFunction } from "zod"
 import { ZsDeclCallSignatures } from "../members/call-signatures"
-import { AnyZodTuple, ZodKindedAny as ZodTypeAny } from "../core/types"
+import { AnyZodTuple, SchemaOf as ZodTypeAny } from "../core/types"
 import { ZsForeignImport } from "../containers/foreign-import"
 import { ZsImported } from "../containers/zenesis-import"
 import { ZsTypeAlias } from "../declarations/alias"

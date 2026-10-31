@@ -1,5 +1,5 @@
 import { ZodOptional } from "zod"
-import { ZodKindedAny as ZodTypeAny } from "../core/types"
+import { SchemaOf as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { ZsMonoLike } from "../core/mono-type"

@@ -12,10 +12,10 @@ export {
     AnyZodTuple,
     ZodTupleItems,
     KindedAny,
-    ZodDefOf,
-    ZodKindOf,
-    ZodKindedAny,
-    ZodKindedTypeDef,
+    getDefOf,
+    getSchemaKindOf,
+    SchemaOf,
+    Ref_SchemaDefKind,
     ZsShapedRef
 } from "./core/types"
 export { ZsTypeAlias, ZsTypeAliasDef } from "./declarations/alias"

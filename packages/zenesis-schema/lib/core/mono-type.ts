@@ -1,7 +1,7 @@
 import { ZodType, core } from "zod"
-import { ZodKindedAny, ZsTypeDef } from "./types"
+import { SchemaOf, ZsTypeDef } from "./types"
 
-export type ZsMonoLike<Type> = ZodKindedAny<string, Type>
+export type ZsMonoLike<Type> = SchemaOf<string, Type>
 
 // Zod 4's runtime constructor is not generic; reify our custom internals here.
 const MonoBase = ZodType as new <Type, Def extends ZsTypeDef>(
@@ -42,5 +42,5 @@ export abstract class ZsMonoType<
         }
     }
 
-    abstract readonly actsLike: ZodKindedAny
+    abstract readonly actsLike: SchemaOf
 }

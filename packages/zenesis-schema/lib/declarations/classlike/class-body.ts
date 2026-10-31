@@ -1,6 +1,6 @@
 import { doddle, seq } from "doddle"
 import { z } from "zod"
-import { ZodKindedAny as ZodTypeAny, ZsShape } from "../../core/types"
+import { SchemaOf as ZodTypeAny, ZsShape } from "../../core/types"
 import { foreignShape } from "../../containers/foreign-import"
 import { ZsImplements } from "../../members/implements"
 import { ZsDeclProperty } from "../../members/property"

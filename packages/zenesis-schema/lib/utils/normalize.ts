@@ -1,5 +1,5 @@
 import { ZodFunction, ZodTuple } from "zod"
-import { ZodKindedAny as ZodTypeAny } from "../core/types"
+import { SchemaOf as ZodTypeAny } from "../core/types"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZsFunction } from "../expressions/function"
 

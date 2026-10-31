@@ -1,8 +1,4 @@
-import {
-    ZodKindedAny,
-    ZodKindedAny as ZodTypeAny,
-    ZsTypeDef
-} from "../core/types"
+import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { output, z } from "zod"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -14,7 +10,7 @@ export interface ZsKeyofDef<Of extends ZodTypeAny> extends ZsTypeDef {
 
 export const PropertyKey = z.union([z.string(), z.number(), z.symbol()])
 
-export class ZsKeyof<ZOf extends ZodTypeAny = ZodKindedAny> extends ZsMonoType<
+export class ZsKeyof<ZOf extends ZodTypeAny = SchemaOf> extends ZsMonoType<
     keyof output<ZOf>,
     ZsKeyofDef<ZOf>
 > {

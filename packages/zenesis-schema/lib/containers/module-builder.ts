@@ -1,4 +1,4 @@
-import { ZodKindedAny as ZodTypeAny } from "../core/types"
+import { SchemaOf as ZodTypeAny } from "../core/types"
 import { ZsTypeAlias } from "../declarations/alias"
 import { ZsClass, ZsClassItem } from "../declarations/classlike/class"
 import { ZsClassBody } from "../declarations/classlike/class-body"

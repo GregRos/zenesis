@@ -17,9 +17,9 @@ import {
     UnionTypeNode
 } from "typescript/ast"
 
-import { AnyTypeKind, ZodKindedAny } from "@zenesis/schema"
+import { AnyTypeKind, SchemaOf } from "@zenesis/schema"
 export type JsDocHandler = (node: JSDoc) => void
-export type MissingDeclHandler = (node: ZodKindedAny) => TypeReferenceNode
+export type MissingDeclHandler = (node: SchemaOf) => TypeReferenceNode
 
 export abstract class ZsTsTable {
     [AnyTypeKind.ZsGenericFunction]!: FunctionTypeNode;

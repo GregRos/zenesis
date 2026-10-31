@@ -1,9 +1,5 @@
 import { output } from "zod"
-import {
-    ZodKindedAny,
-    ZodKindedAny as ZodTypeAny,
-    ZsTypeDef
-} from "../core/types"
+import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
@@ -15,7 +11,7 @@ export interface ZsMappedKeyRefDef<In extends ZsMonoLike<any>>
 }
 
 export class ZsMappedKeyRef<
-    ZIn extends ZodTypeAny = ZodKindedAny
+    ZIn extends ZodTypeAny = SchemaOf
 > extends ZsMonoType<output<ZIn>, ZsMappedKeyRefDef<ZIn>> {
     readonly actsLike = this.def.in
     readonly declaration = "mappingVar"

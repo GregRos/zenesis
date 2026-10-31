@@ -5,9 +5,9 @@ import {
     ZsFunction,
     ZsTypeAlias,
     ZsTypeKind,
-    ZodKindedAny,
-    ZodDefOf,
-    ZodKindOf,
+    SchemaOf,
+    getDefOf,
+    getSchemaKindOf,
     getTypeKind
 } from "@lib"
 import { declare, type } from "declare-it"
@@ -16,10 +16,12 @@ import { z } from "zod"
 declare.it("retains exact type discriminators and decoded outputs", expect => {
     const alias = ZsTypeAlias.create("Text", () => z.string())
     expect(type<typeof alias.def.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
-    expect(type<ZodDefOf<typeof alias>>).to_equal(type<typeof alias.def>)
+    expect(type<getDefOf<typeof alias>>).to_equal(type<typeof alias.def>)
     expect(type<typeof alias.type>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
-    expect(type<ZodKindOf<typeof alias>>).to_equal(type<ZsTypeKind.ZsTypeAlias>)
-    expect(type<ZodKindOf<ZodKindedAny<ZsTypeKind.ZsTypeAlias>>>).to_equal(
+    expect(type<getSchemaKindOf<typeof alias>>).to_equal(
+        type<ZsTypeKind.ZsTypeAlias>
+    )
+    expect(type<getSchemaKindOf<SchemaOf<ZsTypeKind.ZsTypeAlias>>>).to_equal(
         type<ZsTypeKind.ZsTypeAlias>
     )
     expect(type<z.infer<typeof alias>>).to_equal(type<string>)
@@ -30,8 +32,8 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     const native = z.string()
     const nativeKind = getTypeKind(native)
     expect(type<typeof nativeKind>).to_equal(type<"string">)
-    expect(type<ZodKindOf<typeof native>>).to_equal(type<"string">)
-    expect(type<ZodDefOf<typeof native>>).to_equal(type<typeof native.def>)
+    expect(type<getSchemaKindOf<typeof native>>).to_equal(type<"string">)
+    expect(type<getDefOf<typeof native>>).to_equal(type<typeof native.def>)
 
     const builder = ZsFunction.create(alias)
     const fn = builder.returns(z.number())
@@ -58,5 +60,5 @@ declare.it("reads kinds from definitions without a legacy accessor", expect => {
     const schema = { def: { type: "zs-lookup" as const } }
     const kind = getTypeKind(schema)
     expect(type<typeof kind>).to_equal(type<"zs-lookup">)
-    expect(type<ZodDefOf<typeof schema>>).to_equal(type<{ type: "zs-lookup" }>)
+    expect(type<getDefOf<typeof schema>>).to_equal(type<{ type: "zs-lookup" }>)
 })

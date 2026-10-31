@@ -1,6 +1,6 @@
 import { doddle } from "doddle"
 import { output } from "zod"
-import { ZodKindedAny as ZodTypeAny, ZsTypeDef } from "../core/types"
+import { SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsModuleDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"

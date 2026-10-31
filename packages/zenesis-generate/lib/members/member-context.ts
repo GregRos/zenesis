@@ -9,7 +9,7 @@ import {
     ZsDeclCallSignatures,
     ZsTypeVar
 } from "@zenesis/schema"
-import { AnyZodTuple, ZodKindedAny } from "@zenesis/schema"
+import { AnyZodTuple, SchemaOf } from "@zenesis/schema"
 import {
     Identifier,
     MethodDeclaration,
@@ -36,7 +36,7 @@ import { ZsToTsMemberTable } from "./table"
 
 export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(
-        zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodKindedAny>
+        zodFunction: core.$ZodFunctionDef<AnyZodTuple, SchemaOf>
     ): ZsFunction {
         const zsFunction = new ZsFunction({
             type: AnyTypeKind.ZsFunction,
@@ -142,7 +142,7 @@ export class MemberContext extends BaseContext {
 
     convertParamsToDeclarations(tuple: AnyZodTuple) {
         const exprContext = this.createExpressionContext()
-        const params = tuple.def.items.map((param: ZodKindedAny, i: number) => {
+        const params = tuple.def.items.map((param: SchemaOf, i: number) => {
             const { optional, innerType } = extractModifiers(
                 param,
                 "ZodOptional"

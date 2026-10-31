@@ -1,8 +1,4 @@
-import {
-    ZodKindedAny,
-    ZodKindedAny as ZodTypeAny,
-    ZsTypeDef
-} from "../core/types"
+import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { output, z } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -21,9 +17,9 @@ export interface ZsMappedDef<
 }
 
 export class ZsMapped<
-        ZIn extends ZodTypeAny = ZodKindedAny,
-        ZAs extends ZsMonoLike<PropertyKey> = ZodKindedAny,
-        ZMapping extends ZodTypeAny = ZodKindedAny
+        ZIn extends ZodTypeAny = SchemaOf,
+        ZAs extends ZsMonoLike<PropertyKey> = SchemaOf,
+        ZMapping extends ZodTypeAny = SchemaOf
     >
     extends ZsMonoType<
         Record<output<ZAs>, output<ZMapping>>,

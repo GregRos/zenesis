@@ -1,6 +1,6 @@
 import {
     AnyZodTuple,
-    ZodKindedAny as ZodTypeAny,
+    SchemaOf as ZodTypeAny,
     ZodTupleItems,
     ZsTypeDef
 } from "../core/types"

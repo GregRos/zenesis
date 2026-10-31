@@ -5,8 +5,8 @@ import {
 
 import {
     getTypeKind,
-    ZodKindOf,
-    ZodKindedAny,
+    getSchemaKindOf,
+    SchemaOf,
     ZsDeclProperty,
     ZsReferableTypeLike
 } from "@zenesis/schema"
@@ -26,10 +26,10 @@ export class TypeExprContext extends BaseContext {
         return this._refs.get(node)
     }
 
-    recurse<Node extends ZodKindedAny>(
+    recurse<Node extends SchemaOf>(
         node: Node
-    ): ZodKindOf<Node> extends keyof ZsTsTable
-        ? ZsTsTable[ZodKindOf<Node>]
+    ): getSchemaKindOf<Node> extends keyof ZsTsTable
+        ? ZsTsTable[getSchemaKindOf<Node>]
         : ZsTsTable[keyof ZsTsTable] {
         const kind = getTypeKind(node)
         if (kind in cases) {
@@ -42,7 +42,7 @@ export class TypeExprContext extends BaseContext {
         return new MemberContext(this._refs)
     }
 
-    convertZodShape(shape: Record<string, ZodKindedAny>) {
+    convertZodShape(shape: Record<string, SchemaOf>) {
         const memberContext = this.createMemberContext()
         return Object.entries(shape).flatMap(
             ([name, schema]): PropertySignatureDeclaration[] => {

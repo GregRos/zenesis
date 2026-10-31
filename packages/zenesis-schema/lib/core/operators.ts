@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ZodKindedAny as ZodTypeAny, ZsShape } from "./types"
+import { SchemaOf as ZodTypeAny, ZsShape } from "./types"
 
 export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodTypeAny<
     string,
