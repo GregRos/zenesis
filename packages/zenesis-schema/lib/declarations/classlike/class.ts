@@ -16,7 +16,6 @@ export interface ZsClassDef<
     Body extends Ref_ZsClassBody
 > extends ZsTypeDef {
     name: Name
-    declType: ZsDeclKind.Class
     type: ZsTypeKind.ZsClass
     body: Body
     parent: Parent
@@ -61,7 +60,6 @@ export class ZsClass<
     ) {
         return new ZsClass({
             name: name,
-            declType: ZsDeclKind.Class,
             type: ZsTypeKind.ZsClass,
             abstract: false,
             body: body,
@@ -77,7 +75,6 @@ export class ZsClass<
     >(owner: Owner, name: Name, body: ZsClassBody<Memberable>) {
         const result = new ZsClass({
             name,
-            declType: ZsDeclKind.Class,
             type: ZsTypeKind.ZsClass,
             abstract: false,
             body,

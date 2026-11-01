@@ -9,6 +9,6 @@ export type DeclarationOwners = Ref_SchemaKind<
 export interface ZsDeclarationDef<
     Owner extends DeclarationOwners = DeclarationOwners
 > {
-    declType: ZsDeclKind
+    type: ZsDeclKind
     owner: Owner
 }

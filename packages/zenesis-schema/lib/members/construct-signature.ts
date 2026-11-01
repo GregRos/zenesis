@@ -7,7 +7,7 @@ export interface ZsNewSignatureDef<
     Owner extends MemberOwners = MemberOwners,
     Overloads extends ZsDeclCallSignatures = ZsDeclCallSignatures
 > extends ZsMemberDef<Owner> {
-    declType: ZsMemberKind.ConstructSignature
+    type: ZsMemberKind.ConstructSignature
     overloads: Overloads
 }
 
@@ -25,7 +25,7 @@ export class ZsDeclConstructSignature<
         return new ZsDeclConstructSignature({
             owner: owner,
             overloads: params,
-            declType: ZsMemberKind.ConstructSignature
+            type: ZsMemberKind.ConstructSignature
         })
     }
 }

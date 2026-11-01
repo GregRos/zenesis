@@ -43,7 +43,7 @@ it("creates generic functions and structural call signatures", () => {
     expect(overloads.def.overloads).toEqual([fn])
     expect(isCallSignatures(overloads)).toBe(true)
     expect(isCallSignatures(fn)).toBe(false)
-    expect(overloads.def.memberType).toBe(ZsMemberKind.CallSignature)
+    expect(overloads.def.type).toBe(ZsMemberKind.CallSignature)
     expect(overloads).not.toBeInstanceOf(z.ZodType)
     expect(overloads).not.toHaveProperty("parse")
     expect(overloads.def).not.toHaveProperty("type")

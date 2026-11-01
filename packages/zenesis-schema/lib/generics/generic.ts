@@ -11,7 +11,7 @@ export interface ZsGenericDef<
     Instance extends ZsGeneralizableType,
     Owner extends DeclarationOwners = DeclarationOwners
 > {
-    declType: ZsDeclKind.Generic
+    type: ZsDeclKind.Generic
     vars: Vars
     innerType: Instance
     owner: Owner
@@ -47,7 +47,7 @@ export class ZsGeneric<
         vars: Vars
     ): ZsGeneric<Owner, Instance, Vars> {
         return new ZsGeneric({
-            declType: ZsDeclKind.Generic,
+            type: ZsDeclKind.Generic,
             owner,
             innerType,
             vars

@@ -11,7 +11,7 @@ export interface ZsIndexerDef<
     Optional extends boolean
 > extends ZsMemberDef {
     owner: Owner
-    memberType: ZsMemberKind.Indexer
+    type: ZsMemberKind.Indexer
     keyType: Key
     valueType: Value
     optional: Optional
@@ -35,7 +35,7 @@ export class ZsIndexer<
         Owner extends ZsStructural<any>
     >(owner: Owner, keyType: Key, valueType: Value) {
         return new ZsIndexer<Key, Value, false, Owner>({
-            memberType: ZsMemberKind.Indexer,
+            type: ZsMemberKind.Indexer,
             keyType,
             valueType,
             optional: false,

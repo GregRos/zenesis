@@ -1,7 +1,7 @@
 import { ZsModuleKind } from "../core/type-kind"
 
 export interface ZsModuleDef<Kind extends ZsModuleKind = ZsModuleKind> {
-    readonly moduleType: Kind
+    readonly type: Kind
     readonly name: string
 }
 

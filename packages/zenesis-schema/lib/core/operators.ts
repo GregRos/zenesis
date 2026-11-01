@@ -1,8 +1,9 @@
 import { z, type ZodType } from "zod"
 import { Ref_SchemaDefOf as ZodTypeAny, ZsShape } from "./types"
-import type { ZsMonoType } from "./mono-type"
+import type { ZsMonoLike, ZsMonoType } from "./mono-type"
 
-export type SchemaSubtypeOf<Sub extends ZodTypeAny> = ZodType<any, Sub>
+export type SchemaSubtypeOf<Sub extends ZodTypeAny> =
+    Sub extends ZodType<any, infer X> ? ZsMonoLike<X> : never
 
 export type combineClassShape<
     OwnShape extends ZsShape,

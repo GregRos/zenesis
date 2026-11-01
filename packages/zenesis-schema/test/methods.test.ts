@@ -23,7 +23,7 @@ it("distinguishes methods from callable properties", () => {
     const method = ZsDeclMethod.create("run", overloads)
     const property = ZsDeclProperty.create("run", callable)
 
-    expect(method.def.declType).toBe(ZsMemberKind.Method)
+    expect(method.def.type).toBe(ZsMemberKind.Method)
     expect(method.def.overloads).toBe(overloads)
     expect(method.valueType).toBe(fn)
     expect(method.scope).toBe("class")

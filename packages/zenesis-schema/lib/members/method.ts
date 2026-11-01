@@ -15,7 +15,7 @@ export interface ZsMethodDef<
     Optional extends boolean = boolean,
     Owner extends MemberOwners = MemberOwners
 > extends ZsMemberDef<Owner> {
-    declType: ZsMemberKind.Method
+    type: ZsMemberKind.Method
     name: Name
     overloads: Overloads
     optional: Optional
@@ -46,7 +46,7 @@ export class ZsDeclMethod<
         Overloads extends ZsFunctionLike[]
     >(owner: Owner, name: Name, overloads: Overloads) {
         return new ZsDeclMethod({
-            declType: ZsMemberKind.Method,
+            type: ZsMemberKind.Method,
             name,
             overloads,
             optional: false,

@@ -7,7 +7,7 @@ import type { DeclarationOwners } from "../declarations/common"
 
 export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
     extends ZsMemberDef {
-    memberType: ZsMemberKind.Constructor
+    type: ZsMemberKind.Constructor
     args: ZArgs
 }
 
@@ -22,7 +22,7 @@ export class ZsDeclConstructor<
         params: ZTuple
     ) {
         return new ZsDeclConstructor({
-            memberType: ZsMemberKind.Constructor,
+            type: ZsMemberKind.Constructor,
             args: params,
             owner
         })

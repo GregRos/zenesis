@@ -8,8 +8,7 @@ import { ZsTypeKind } from "../core/type-kind"
 export interface ZsTypeAliasDef<Name extends string, Type extends ZodTypeAny>
     extends ZsTypeDef {
     name: Name
-    declType: ZsDeclKind.TypeAlias
-    type: ZsTypeKind.ZsTypeAlias
+    type: ZsDeclKind.TypeAlias
     definition: () => Type
 }
 
@@ -28,7 +27,6 @@ export class ZsTypeAlias<
         definition: () => T
     ) {
         return new ZsTypeAlias({
-            declType: ZsDeclKind.TypeAlias,
             type: ZsTypeKind.ZsTypeAlias,
             name,
             definition: doddle(definition).pull as () => T

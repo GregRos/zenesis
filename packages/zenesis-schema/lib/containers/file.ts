@@ -24,7 +24,7 @@ export class ZsFile<
     ): ZsFile<Exports> {
         const factory = new ModuleScopedFactory()
         return new ZsFile({
-            moduleType: ZsModuleKind.File,
+            type: ZsModuleKind.File,
             name,
             body: ZsModuleBody.create(body.bind(factory))
         })

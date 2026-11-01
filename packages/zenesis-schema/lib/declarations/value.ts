@@ -18,7 +18,7 @@ export interface ZsValueDef<
     Annotation extends Ref_SchemaKind
 > {
     owner: Owner
-    declType: ZsDeclKind.Value
+    type: ZsDeclKind.Value
     name: string
     style: ZsValueKind
     annotation: Annotation
@@ -38,7 +38,7 @@ export class ZsValue<
         Annotation extends ZodTypeAny = ZodTypeAny
     >(owner: Owner, name: string, kind: ZsValueKind, annotation: Annotation) {
         return new ZsValue({
-            declType: ZsDeclKind.Value,
+            type: ZsDeclKind.Value,
             name,
             style: kind,
             owner,

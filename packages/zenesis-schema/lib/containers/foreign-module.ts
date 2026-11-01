@@ -11,7 +11,7 @@ export class ZsExternalModule extends ZsModule<ZsExternalModuleDef> {
     readonly isZenesis = false
     static create(name: string): ZsExternalModule {
         return new ZsExternalModule({
-            moduleType: ZsModuleKind.External,
+            type: ZsModuleKind.External,
             name: name
         })
     }

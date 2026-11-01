@@ -18,7 +18,6 @@ export interface ZsInterfaceDef<
 > extends ZsTypeDef {
     owner: Owner
     name: Name
-    declType: ZsDeclKind.Interface
     type: ZsTypeKind.ZsInterface
     body: Body
 }
@@ -54,7 +53,6 @@ export class ZsInterface<
         const result = new ZsInterface({
             owner,
             name,
-            declType: ZsDeclKind.Interface,
             type: ZsTypeKind.ZsInterface,
             body
         })

@@ -32,10 +32,10 @@ export const cases: {
         }
 
         const name = member.name
-        const memberType = member.def
+        const type = member.def
             .innerType as ZsTypeNodeTable[keyof ZsTypeNodeTable]
         const { optional, readonly, innerType } = extractModifiers(
-            memberType,
+            type,
             "optional",
             "readonly"
         )

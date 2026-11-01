@@ -12,11 +12,12 @@ export type ZsMemberHavingKind =
     | ZsDeclKind.Class
     | ZsDeclKind.Enum
 
-export interface ZsMemberDef<Kind extends ZsMemberKind = ZsMemberKind> {
-    memberType: Kind
+export interface ZsMemberDef {
+    type: ZsMemberKind
+    name: string
     ownerType: ZsMemberHavingKind
 }
 
 export type Ref_MemberOf<Kind extends ZsMemberKind = ZsMemberKind> = {
-    def: ZsMemberDef<Kind>
+    def: ZsMemberDef & { type: Kind }
 }

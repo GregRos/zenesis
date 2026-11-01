@@ -41,7 +41,7 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     expect(type<z.infer<typeof fn>>).to_equal(type<(text: string) => number>)
 
     const signatures = ZsDeclCallSignatures.create(() => [fn])
-    expect(type<typeof signatures.def.memberType>).to_equal(
+    expect(type<typeof signatures.def.type>).to_equal(
         type<ZsMemberKind.CallSignature>
     )
     expect(type<Extract<"type", keyof typeof signatures.def>>).to_equal(
