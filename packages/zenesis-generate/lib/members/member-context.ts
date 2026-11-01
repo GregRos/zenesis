@@ -50,8 +50,8 @@ export class MemberContext extends BaseContext {
     }
     convert<Node extends ZsMemberNodeTable[keyof ZsMemberNodeTable]>(
         member: Node
-    ): ZsToTsMemberTable[Node["def"]["member"]] {
-        return (cases as any)[member.def.member].call(this, member)
+    ): ZsToTsMemberTable[Node["def"]["memberType"]] {
+        return (cases as any)[member.def.memberType].call(this, member)
     }
     getTypeExprForHeritageClause(subject: ZsImplements) {
         const ctx = this.createExpressionContext()

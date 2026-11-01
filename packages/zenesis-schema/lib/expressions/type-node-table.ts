@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ZsForeignImport } from "../containers/foreign-import"
+import { ZsExternalImport } from "../containers/foreign-import"
 import { AnyTypeKind, ZsTypeKind } from "../core/type-kind"
 import { SchemaOf } from "../core/types"
 import { ZsTypeAlias } from "../declarations/alias"
@@ -67,7 +67,7 @@ export abstract class ZodTypeNodeTable {
 
 export abstract class ZsTypeNodeTable extends ZodTypeNodeTable {
     [ZsTypeKind.ZsEnum]!: ZsEnum;
-    [ZsTypeKind.ZsExternalImport]!: ZsForeignImport;
+    [ZsTypeKind.ZsExternalImport]!: ZsExternalImport;
     [ZsTypeKind.ZsThis]!: ZsThis;
 
     [ZsTypeKind.ZsClass]!: ZsClass;

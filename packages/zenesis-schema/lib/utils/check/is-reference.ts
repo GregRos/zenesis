@@ -1,4 +1,4 @@
-import { ZsImported } from "../../containers/zenesis-import"
+import { ZsImportedReference } from "../../containers/zenesis-import"
 import { ZsRefKind } from "../../core/ref-kind"
 import { symVia } from "../../core/reference"
 import { ZsGenericSelfref } from "../../declarations/generic-selfref"
@@ -9,7 +9,7 @@ import { ZsExportableTypeLike, ZsModuleDeclarableType } from "../unions"
 export function isImport<Target extends ZsExportableTypeLike>(
     obj: any,
     isRefTarget?: (x: ZsExportableTypeLike) => x is Target
-): obj is ZsImported<Target> {
+): obj is ZsImportedReference<Target> {
     return obj[symVia] === ZsRefKind.Import
 }
 
@@ -29,6 +29,6 @@ export function isGenericSelfref<Generic extends ZsGeneric>(
 export function isInstantiation<Imported extends ZsExportableTypeLike>(
     obj: any,
     isRefTarget?: (x: ZsExportableTypeLike) => x is Imported
-): obj is ZsImported {
+): obj is ZsImportedReference {
     return obj[symVia] === ZsRefKind.Instantiation
 }

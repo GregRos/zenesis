@@ -1,7 +1,7 @@
 import {
     ZsDeclarationNodeTable,
     ZsImplements,
-    ZsModuleDeclKind,
+    ZsDeclKind,
     zenesisError,
     type ZsClassBody
 } from "@zenesis/schema"
@@ -23,14 +23,14 @@ export const cases: {
         typeVars?: TypeParameterDeclaration[] | undefined
     ) => ZsToTsDeclTable[Kind]
 } = {
-    [ZsModuleDeclKind.Generic](modifiers, generic) {
+    [ZsDeclKind.Generic](modifiers, generic) {
         const scoped = this.withTypeVars(generic.def.vars)
         const typeVars = scoped
             .createMemberContext()
             .convertTypeVarsToDeclarations(generic.def.vars)
         return scoped.convert(modifiers, generic.def.innerType, typeVars)
     },
-    [ZsModuleDeclKind.Class](modifiers, clss, typeVars) {
+    [ZsDeclKind.Class](modifiers, clss, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
 
         if (clss.def.abstract) {
@@ -60,7 +60,7 @@ export const cases: {
             others
         )
     },
-    [ZsModuleDeclKind.Interface](modifiers, iface, typeVars) {
+    [ZsDeclKind.Interface](modifiers, iface, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const parts = this.convertClassBody(iface.def.body, "interface")
         const heritages = parts
@@ -80,13 +80,13 @@ export const cases: {
             others as any
         )
     },
-    [ZsModuleDeclKind.Enum](modifiers, node) {
+    [ZsDeclKind.Enum](modifiers, node) {
         throw zenesisError({
             code: "NotImplemented",
             message: "Enums not implemented"
         })
     },
-    [ZsModuleDeclKind.TypeAlias](modifiers, alias, typeVars) {
+    [ZsDeclKind.TypeAlias](modifiers, alias, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const ctx = this.createExpressionContext()
         const type = ctx.recurse(alias.def.definition())
@@ -97,7 +97,7 @@ export const cases: {
             type
         )
     },
-    [ZsModuleDeclKind.Value](node) {
+    [ZsDeclKind.Value](node) {
         throw zenesisError({
             code: "NotImplemented",
             message: "Values not implemented"

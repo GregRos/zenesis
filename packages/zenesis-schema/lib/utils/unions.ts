@@ -1,8 +1,8 @@
 import { ZodFunction, type ZodType } from "zod"
 import { ZsDeclCallSignatures } from "../members/call-signatures"
 import { AnyZodTuple, type Ref_SchemaDefKind } from "../core/types"
-import { ZsForeignImport } from "../containers/foreign-import"
-import { ZsImported } from "../containers/zenesis-import"
+import { ZsExternalImport } from "../containers/foreign-import"
+import { ZsImportedReference } from "../containers/zenesis-import"
 import { ZsTypeAlias } from "../declarations/alias"
 import { ZsClass } from "../declarations/classlike/class"
 import { ZsInterface } from "../declarations/classlike/interface"
@@ -60,14 +60,14 @@ export type ZsGeneralizable = ZsGeneralizableType | ZsFunction
  * Any declaration or reference to a type that can be the result of `make`
  * to instantiate a generic. That is, a class, interface, type alias, or foreign import.
  */
-export type ZsMakeResultType = ZsGeneralizableType | ZsForeignImport
+export type ZsMakeResultType = ZsGeneralizableType | ZsExternalImport
 /**
  * Any declaration or reference to a type that can be declared by a module. That is,
  * a class, interface, type alias, or enum.
  */
 export type ZsModuleDeclarableType = ZsGeneralizableType | ZsEnum
 
-export type ZsImport = ZsForeignImport | ZsImported
+export type ZsImport = ZsExternalImport | ZsImportedReference
 
 /**
  * Any type node that needs to be declared in one place and referenced somewhere else. Includes
@@ -114,14 +114,14 @@ export type ZsExportable = ZsExportableTypeLike | ZsValue
 /**
  * Any reference to a generic. That is, a schema node that can be instantiated using `make` to produce a complete type.
  */
-export type ZsMakable = ZsGeneric | ZsForeignImport
+export type ZsMakable = ZsGeneric | ZsExternalImport
 
 /**
  * Any node that can be used as a reference to a type.
  */
-export type ZsReferableType = ZsDeclarableType | ZsForeignImport
+export type ZsReferableType = ZsDeclarableType | ZsExternalImport
 
-export type ZsImplementable = ZsClassLike | ZsForeignImport
+export type ZsImplementable = ZsClassLike | ZsExternalImport
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGeneric
 

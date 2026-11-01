@@ -1,6 +1,6 @@
 import { ZsTypeDef } from "../../core/types"
 import type { DeclarationOwners } from "../../declarations/common"
-import { ZsModuleDeclKind } from "../../core/declaration-kind"
+import { ZsDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
 import { ZsTypeKind } from "../../core/type-kind"
@@ -18,7 +18,7 @@ export interface ZsInterfaceDef<
 > extends ZsTypeDef {
     owner: Owner
     name: Name
-    declType: ZsModuleDeclKind.Interface
+    declType: ZsDeclKind.Interface
     type: ZsTypeKind.ZsInterface
     body: Body
 }
@@ -54,7 +54,7 @@ export class ZsInterface<
         const result = new ZsInterface({
             owner,
             name,
-            declType: ZsModuleDeclKind.Interface,
+            declType: ZsDeclKind.Interface,
             type: ZsTypeKind.ZsInterface,
             body
         })

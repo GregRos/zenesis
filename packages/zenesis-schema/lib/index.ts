@@ -55,10 +55,10 @@ export { ZsClassMemberDef, ZsDeclProperty } from "./members/property"
 export { ZsDeclMethod, ZsMethodDef } from "./members/method"
 
 export { ZsFile, ZsFileDef } from "./containers/file"
-export { ZsForeignDef, ZsForeignImport } from "./containers/foreign-import"
+export { ZsForeignDef, ZsExternalImport } from "./containers/foreign-import"
 export {
-    ZsForeignModule,
-    ZsForeignModuleDef
+    ZsExternalModule,
+    ZsExternalModuleDef
 } from "./containers/foreign-module"
 export {
     GenericModuleScopedFactory,
@@ -67,9 +67,12 @@ export {
 } from "./containers/module-builder"
 
 export { ExportsRecord, ZsModuleBody } from "./containers/module-body"
-export { ZsImportDef, ZsImported } from "./containers/zenesis-import"
+export {
+    ZsImportedReferenceDef,
+    ZsImportedReference
+} from "./containers/zenesis-import"
 export { ZsZenesisModule } from "./containers/zenesis-module"
-export { ZsModuleDeclKind } from "./core/declaration-kind"
+export { ZsDeclKind } from "./core/declaration-kind"
 export { ZsMemberKind } from "./core/member-kind"
 export { ZsDeclarationNodeTable } from "./declarations/declaration-node-table"
 export {

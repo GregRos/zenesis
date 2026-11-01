@@ -3,12 +3,12 @@ import { Ref_SchemaDefOf as ZodTypeAny, ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { createInstantiation } from "../generics/made"
-import { ZsForeignModule } from "./foreign-module"
+import { ZsExternalModule } from "./foreign-module"
 
 export interface ZsForeignDef<As extends any> extends ZsTypeDef {
     readonly type: ZsTypeKind.ZsExternalImport
     readonly name: string
-    readonly origin: ZsForeignModule
+    readonly origin: ZsExternalModule
     staticType(): As
 }
 
@@ -17,7 +17,7 @@ export const foreignShape = Symbol("foreignShape")
  * Represents a type imported from a non-Zenesis module. Because it's external,
  * nothing is known about it, so you're not going to get any type checking.
  */
-export class ZsForeignImport<As extends object = any> extends ZsMonoType<
+export class ZsExternalImport<As extends object = any> extends ZsMonoType<
     As,
     ZsForeignDef<As>
 > {
@@ -36,7 +36,7 @@ export class ZsForeignImport<As extends object = any> extends ZsMonoType<
      * @param typeArgs The type arguments to instantiate with.
      * @throws If no type arguments are provided.
      */
-    make(...typeArgs: [ZodTypeAny, ...ZodTypeAny[]]): ZsForeignImport<As> {
+    make(...typeArgs: [ZodTypeAny, ...ZodTypeAny[]]): ZsExternalImport<As> {
         const values = Object.values(typeArgs) as any[]
         if (values.length === 0) {
             throw new Error("Empty type arguments provided.")
@@ -49,10 +49,10 @@ export class ZsForeignImport<As extends object = any> extends ZsMonoType<
         })
     }
     static create<As extends object>(
-        exporter: ZsForeignModule,
+        exporter: ZsExternalModule,
         name: string
-    ): ZsForeignImport<As> {
-        return new ZsForeignImport<As>({
+    ): ZsExternalImport<As> {
+        return new ZsExternalImport<As>({
             type: ZsTypeKind.ZsExternalImport,
             origin: exporter,
             name,

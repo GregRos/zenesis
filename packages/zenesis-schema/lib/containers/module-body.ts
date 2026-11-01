@@ -5,8 +5,11 @@ import { ZsExportable, ZsExportableTypeLike } from "../utils/unions"
 import { createImportReference } from "./zenesis-import"
 import { ZsZenesisModule } from "./zenesis-module"
 
-export type getExportName<Export extends ZsExportable> =
-    Export extends ZsExportable ? Export["name"] : never
+export type getExportName<Export extends ZsExportable> = Export extends {
+    name: string
+}
+    ? Export["name"]
+    : never
 
 export type ExportsRecord<Exports extends ZsExportable> = {
     [Export in Extract<Exports, ZsExportableTypeLike> as getExportName<Export> &

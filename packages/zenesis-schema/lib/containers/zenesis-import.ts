@@ -7,18 +7,18 @@ import {
 import { ZsExportableTypeLike } from "../utils/unions"
 import { ZsZenesisModule } from "./zenesis-module"
 
-export interface ZsImportDef<ZType extends ZsExportableTypeLike>
+export interface ZsImportedReferenceDef<ZType extends ZsExportableTypeLike>
     extends ZsReferenceDef<ZType> {
     readonly via: ZsRefKind.Import
     readonly origin: ZsZenesisModule
 }
 
-export type ZsImported<
+export type ZsImportedReference<
     ZType extends ZsExportableTypeLike = ZsExportableTypeLike
-> = ZType & ZsImportDef<ZType>
+> = ZType & ZsImportedReferenceDef<ZType>
 
 export function createImportReference<ZType extends ZsExportableTypeLike>(
-    importInfo: ZsReferenceInput<ZsImportDef<ZType>>
-): ZsImported<ZType> {
+    importInfo: ZsReferenceInput<ZsImportedReferenceDef<ZType>>
+): ZsImportedReference<ZType> {
     return createReference(ZsRefKind.Import, importInfo)
 }

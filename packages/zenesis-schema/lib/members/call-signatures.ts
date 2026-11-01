@@ -7,7 +7,7 @@ import type { ZsMonoLike } from "../core/mono-type"
 
 export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike>
     extends ZsMemberDef {
-    member: ZsMemberKind.CallSignature
+    memberType: ZsMemberKind.CallSignature
     overloads: ZOverloads[]
 }
 
@@ -30,7 +30,7 @@ export class ZsDeclCallSignatures<
         overloads: () => Iterable<ZOverloads>
     ) {
         return new ZsDeclCallSignatures<ZOverloads>({
-            member: ZsMemberKind.CallSignature,
+            memberType: ZsMemberKind.CallSignature,
             owner: owner,
             overloads: [...overloads()]
         })

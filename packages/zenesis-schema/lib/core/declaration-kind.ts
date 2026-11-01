@@ -1,4 +1,4 @@
-export enum ZsModuleDeclKind {
+export enum ZsDeclKind {
     Class = "zs-class",
     Interface = "zs-interface",
     Enum = "zs-enum",

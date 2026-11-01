@@ -1,17 +1,17 @@
 import { ZsModuleKind } from "../core/type-kind"
 import { ZsModule, ZsModuleDef } from "./base-module"
-import { ZsForeignImport } from "./foreign-import"
+import { ZsExternalImport } from "./foreign-import"
 
-export interface ZsForeignModuleDef extends ZsModuleDef {
-    readonly moduleName: ZsModuleKind.External
+export interface ZsExternalModuleDef
+    extends ZsModuleDef<ZsModuleKind.External> {
     readonly name: string
 }
 
-export class ZsForeignModule extends ZsModule<ZsForeignModuleDef> {
+export class ZsExternalModule extends ZsModule<ZsExternalModuleDef> {
     readonly isZenesis = false
-    static create(name: string): ZsForeignModule {
-        return new ZsForeignModule({
-            moduleName: ZsModuleKind.External,
+    static create(name: string): ZsExternalModule {
+        return new ZsExternalModule({
+            moduleType: ZsModuleKind.External,
             name: name
         })
     }
@@ -20,7 +20,7 @@ export class ZsForeignModule extends ZsModule<ZsForeignModuleDef> {
         return this.def.name
     }
 
-    import<As extends object = any>(name: string): ZsForeignImport<As> {
-        return ZsForeignImport.create(this, name)
+    import<As extends object = any>(name: string): ZsExternalImport<As> {
+        return ZsExternalImport.create(this, name)
     }
 }

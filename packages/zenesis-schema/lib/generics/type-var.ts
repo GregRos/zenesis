@@ -14,7 +14,7 @@ export interface ZsTypeVarDef<
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
 > extends ZsMemberDef {
-    readonly declType: ZsMemberKind.TypeVar
+    readonly memberType: ZsMemberKind.TypeVar
     readonly name: Name
     readonly extends: Extends
     readonly default: Default
@@ -66,7 +66,7 @@ export class ZsTypeVar<
         name: Name
     ) {
         return new ZsTypeVar({
-            declType: ZsMemberKind.TypeVar,
+            memberType: ZsMemberKind.TypeVar,
             owner,
             name,
             const: false,

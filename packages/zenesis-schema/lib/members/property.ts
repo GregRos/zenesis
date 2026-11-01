@@ -12,7 +12,7 @@ export interface ZsClassMemberDef<
     Name extends string,
     Type
 > extends ZsMemberDef {
-    declType: ZsMemberKind.Property
+    memberType: ZsMemberKind.Property
     access?: Access
     name: Name
     innerType: ZsMonoLike<Type>
@@ -38,7 +38,7 @@ export class ZsDeclProperty<
         type: ZsMonoLike<Type>
     ) {
         return new ZsDeclProperty({
-            declType: ZsMemberKind.Property,
+            memberType: ZsMemberKind.Property,
             access: "public",
             name,
             innerType: type,

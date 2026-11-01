@@ -1,6 +1,6 @@
 import {
     ZsAstExpr,
-    ZsForeignModule,
+    ZsExternalModule,
     ZsKeyof,
     ZsLookup,
     ZsMappedKeyRef,
@@ -55,7 +55,7 @@ declare.it(
 )
 
 declare.it("preserves declared foreign types through instantiation", expect => {
-    const module = ZsForeignModule.create("external")
+    const module = ZsExternalModule.create("external")
     const imported = module.import<{ id: number; label?: string }>("Entity")
     expect(type<z.infer<typeof imported>>).to_equal(
         type<{ id: number; label?: string }>

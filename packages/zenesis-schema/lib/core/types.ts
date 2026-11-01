@@ -6,6 +6,7 @@ import {
 import type { ZsFunctionLike } from "../utils/unions"
 import type { OrderedIntersection } from "../utils/type-manipulation"
 import type { ZsMonoLike } from "./mono-type"
+import type { ZsMemberDef } from "../members/common"
 
 export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
     type: string
@@ -21,6 +22,9 @@ export type Ref_SchemaDefKind<Kind extends string = string> = {
 
 export type Ref_SchemaKind<Kind extends string = string> = {
     def: Ref_SchemaDefKind<Kind>
+}
+export type Ref_DeclKind<Kind extends string = string> = {
+    def: ZsMemberDef
 }
 
 export type Ref_SchemaDefOf<Def extends Ref_SchemaDefKind = Ref_SchemaDefKind> =

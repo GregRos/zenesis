@@ -1,5 +1,5 @@
 import { ZodFunction, ZodType } from "zod"
-import { ZsForeignImport } from "../../containers/foreign-import"
+import { ZsExternalImport } from "../../containers/foreign-import"
 
 import { SchemaOf } from "../../core/types"
 import { ZsTypeAlias } from "../../declarations/alias"
@@ -65,7 +65,7 @@ export function isGeneralizableType(obj: any): obj is ZsGeneralizableType {
 }
 
 export function isMakeResultType(obj: any): obj is ZsMakeResultType {
-    return isGeneralizableType(obj) || obj instanceof ZsForeignImport
+    return isGeneralizableType(obj) || obj instanceof ZsExternalImport
 }
 
 export function isModuleDeclarableType(
@@ -95,8 +95,8 @@ export function isDeclarable(obj: any): obj is ZsDeclarable {
     return isDeclarableTypeLike(obj) || obj instanceof ZsValue
 }
 
-export function isForeignImport(obj: any): obj is ZsForeignImport {
-    return obj instanceof ZsForeignImport
+export function isForeignImport(obj: any): obj is ZsExternalImport {
+    return obj instanceof ZsExternalImport
 }
 
 function isExportableType(obj: any): obj is ZsExportableType {
@@ -112,13 +112,13 @@ export function isExportable(obj: any): obj is ZsExportable {
 }
 
 export function isMakable(obj: any): obj is ZsMakable {
-    return obj instanceof ZsGeneric || obj instanceof ZsForeignImport
+    return obj instanceof ZsGeneric || obj instanceof ZsExternalImport
 }
 
 export function isReferableType(obj: any): obj is ZsReferableType {
     return (
         isDeclarableType(obj) ||
-        obj instanceof ZsForeignImport ||
+        obj instanceof ZsExternalImport ||
         obj instanceof ZsThis
     )
 }

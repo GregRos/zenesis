@@ -1,7 +1,7 @@
 import {
-    ZsForeignImport,
+    ZsExternalImport,
     ZsImport,
-    ZsImported,
+    ZsImportedReference,
     ZsMappedKeyRef,
     ZsModuleBody,
     ZsModuleDeclarableTypeLike,
@@ -59,7 +59,7 @@ export interface FileBlueprint {
 export class ImportContext {
     constructor(
         private readonly _importResolver: (
-            node: ZsImport | ZsForeignImport
+            node: ZsImport | ZsExternalImport
         ) => string
     ) {}
 
@@ -109,7 +109,7 @@ export class ImportContext {
             return typeReferenceNode
         }
 
-        const addImport = (schema: ZsImported) => {
+        const addImport = (schema: ZsImportedReference) => {
             const relativePath = this._importResolver(schema)
             let existing = imports.get(relativePath)
             if (!existing) {

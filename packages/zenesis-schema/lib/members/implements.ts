@@ -10,7 +10,7 @@ export interface ZsImplementsDef<
     Shape extends ZsShape,
     Owner extends DeclarationOwners
 > extends ZsMemberDef {
-    declType: ZsMemberKind.Implements
+    memberType: ZsMemberKind.Implements
     kind: ZsImplementsKind
     implemented: ZsShapedRef<Shape>
     owner: Owner
@@ -33,7 +33,7 @@ export class ZsImplements<
         kind: ZsImplementsKind = "auto implement"
     ) {
         return new ZsImplements<Shape, Owner>({
-            declType: ZsMemberKind.Implements,
+            memberType: ZsMemberKind.Implements,
             implemented: shaped,
             kind,
             owner: owner

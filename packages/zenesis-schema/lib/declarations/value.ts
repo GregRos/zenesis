@@ -2,7 +2,7 @@ import {
     Ref_SchemaDefOf as ZodTypeAny,
     type Ref_SchemaKind
 } from "../core/types"
-import { ZsModuleDeclKind } from "../core/declaration-kind"
+import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsStructural } from "../core/misc-node"
 import type { MemberOwners } from "../members/common"
 import type { DeclarationOwners } from "./common"
@@ -18,7 +18,7 @@ export interface ZsValueDef<
     Annotation extends Ref_SchemaKind
 > {
     owner: Owner
-    declType: ZsModuleDeclKind.Value
+    declType: ZsDeclKind.Value
     name: string
     style: ZsValueKind
     annotation: Annotation
@@ -38,7 +38,7 @@ export class ZsValue<
         Annotation extends ZodTypeAny = ZodTypeAny
     >(owner: Owner, name: string, kind: ZsValueKind, annotation: Annotation) {
         return new ZsValue({
-            declType: ZsModuleDeclKind.Value,
+            declType: ZsDeclKind.Value,
             name,
             style: kind,
             owner,

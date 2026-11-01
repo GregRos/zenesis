@@ -1,4 +1,4 @@
-import type { ZsModuleDeclKind } from "../core/declaration-kind"
+import type { ZsDeclKind } from "../core/declaration-kind"
 import type { ZsModuleKind } from "../core/type-kind"
 import type { Ref_SchemaKind } from "../core/types"
 
@@ -9,6 +9,6 @@ export type DeclarationOwners = Ref_SchemaKind<
 export interface ZsDeclarationDef<
     Owner extends DeclarationOwners = DeclarationOwners
 > {
-    declType: ZsModuleDeclKind
+    declType: ZsDeclKind
     owner: Owner
 }

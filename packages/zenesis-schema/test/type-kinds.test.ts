@@ -1,6 +1,6 @@
 import {
     ZsAstExpr,
-    ZsForeignModule,
+    ZsExternalModule,
     ZsFunction,
     ZsGenericFunction,
     ZsIf,
@@ -89,7 +89,7 @@ it("stores the custom kind in type across schema definitions and clones", () => 
         ],
         [variable.arg, ZsTypeKind.ZsTypeArg],
         [
-            ZsForeignModule.create("external").import("Entity"),
+            ZsExternalModule.create("external").import("Entity"),
             ZsTypeKind.ZsExternalImport
         ],
         [ZsAstExpr.create({} as TypeNode, z.string()), ZsTypeKind.ZsAstExpr],

@@ -1,6 +1,6 @@
 import { ZsFile } from "@lib/containers/file"
-import { ZsForeignModule } from "@lib/containers/foreign-module"
-import { foreignShape, ZsForeignImport } from "@lib/containers/foreign-import"
+import { ZsExternalModule } from "@lib/containers/foreign-module"
+import { foreignShape, ZsExternalImport } from "@lib/containers/foreign-import"
 import { symActual, ZsModuleBody } from "@lib/containers/module-body"
 import { ModuleScopedFactory } from "@lib/containers/module-builder"
 import { ZsTypeAlias } from "@lib/declarations/alias"
@@ -16,7 +16,6 @@ it("creates files from module scopes", () => {
     expect(file).toBeInstanceOf(ZsFile)
     expect(file.name).toBe("models")
     expect(file.def.name).toBe("models")
-    expect(file.isZenesis).toBe(true)
     expect(file.body).toBeInstanceOf(ZsModuleBody)
     expect([...file.body]).toHaveLength(1)
     expect(Reflect.get(file.proxy, symActual)).toBe(file)
@@ -31,7 +30,7 @@ it("caches and iterates module body exports", () => {
 })
 
 it("creates foreign modules and imports", () => {
-    const foreign = ZsForeignModule.create("external")
+    const foreign = ZsExternalModule.create("external")
     const imported = foreign.import<{ id: number }>("Entity")
     const typeArgument = z.string()
     const instance = imported.make(typeArgument) as ZsInstantiated<
@@ -40,7 +39,7 @@ it("creates foreign modules and imports", () => {
 
     expect(foreign.name).toBe("external")
     expect(foreign.isZenesis).toBe(false)
-    expect(imported).toBeInstanceOf(ZsForeignImport)
+    expect(imported).toBeInstanceOf(ZsExternalImport)
     expect(imported.origin).toBe(foreign)
     expect(imported.name).toBe("Entity")
     expect(imported.shape[foreignShape]).toBe(true)

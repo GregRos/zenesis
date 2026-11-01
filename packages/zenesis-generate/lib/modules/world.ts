@@ -1,7 +1,7 @@
 import {
     ZsExportable,
     ZsFile,
-    ZsForeignModule,
+    ZsExternalModule,
     ZsImport,
     ZsModuleScope,
     ZsZenesisModule,
@@ -34,7 +34,7 @@ export class ZsWorld implements ZsWorldDef {
     readonly name: string
     private readonly _api: API
     private _files: ZsFile[] = []
-    private _imports: ZsForeignModule[] = []
+    private _imports: ZsExternalModule[] = []
     static create(name: string) {
         return new ZsWorld({
             ctor: "Custom",
@@ -47,7 +47,7 @@ export class ZsWorld implements ZsWorldDef {
         this._api = new API({})
     }
     Import<As>(path: string) {
-        const imp = ZsForeignModule.create(path)
+        const imp = ZsExternalModule.create(path)
         this._imports.push(imp)
         return imp
     }
@@ -61,11 +61,11 @@ export class ZsWorld implements ZsWorldDef {
     }
 
     private _generate() {
-        let foreignModules = new Set<ZsForeignModule>()
+        let foreignModules = new Set<ZsExternalModule>()
         let zenesisModules = new Set<ZsZenesisModule>()
         const ctx = new ImportContext((node: ZsImport) => {
             const origin = node.origin
-            if (origin instanceof ZsForeignModule) {
+            if (origin instanceof ZsExternalModule) {
                 foreignModules.add(origin)
                 return origin.name
             } else if (origin instanceof ZsZenesisModule) {

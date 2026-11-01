@@ -40,9 +40,9 @@ it("uses member consistently for every member definition", () => {
     ] as const
 
     for (const [node, kind] of cases) {
-        expect(node.def.declType).toBe(kind)
+        expect(node.def.memberType).toBe(kind)
     }
-    expect(new Set(cases.map(([node]) => node.def.declType))).toEqual(
+    expect(new Set(cases.map(([node]) => node.def.memberType))).toEqual(
         new Set(Object.values(ZsMemberKind))
     )
 })

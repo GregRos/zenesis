@@ -1,12 +1,12 @@
 import { EnumLike, ZsTypeDef } from "../core/types"
 import { z } from "zod"
-import { ZsModuleDeclKind } from "../core/declaration-kind"
+import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsEnumDef<Name extends string, Type extends EnumLike>
     extends ZsTypeDef {
-    declType: ZsModuleDeclKind.Enum
+    declType: ZsDeclKind.Enum
     name: Name
     type: ZsTypeKind.ZsEnum
     definition: Type
@@ -24,7 +24,7 @@ export class ZsEnum<
         definition: Enum
     ) {
         return new ZsEnum({
-            declType: ZsModuleDeclKind.Enum,
+            declType: ZsDeclKind.Enum,
             type: ZsTypeKind.ZsEnum,
             name,
             definition
