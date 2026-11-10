@@ -34,7 +34,7 @@ export class ZsInterface<
         return this.def.body.schema as any
     }
 
-    get shape() {
+    get shape(): Body["shape"] {
         return this.def.body.shape
     }
 

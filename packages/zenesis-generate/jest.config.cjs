@@ -1,12 +1,10 @@
+const common = require("../../jest.root.cjs")
+
 /** @type {import("jest").Config} */
-export default {
-    testEnvironment: "node",
+module.exports = {
+    rootDir: ".",
+    ...common,
     extensionsToTreatAsEsm: [".ts"],
-    testMatch: ["<rootDir>/test/**/*.test.ts"],
-    moduleNameMapper: {
-        "^@lib$": "<rootDir>/lib/index.ts",
-        "^@lib/(.*)$": "<rootDir>/lib/$1"
-    },
     transform: {
         "^.+\\.ts$": [
             "babel-jest",

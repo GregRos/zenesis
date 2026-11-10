@@ -36,7 +36,7 @@ it("creates generic functions and structural call signatures", () => {
     const variable = ZsTypeVar.create("T")
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const generic = ZsGenericFunction.create([variable], fn)
-    const overloads = ZsDeclCallSignatures.create(() => [fn])
+    const overloads = ZsDeclCallSignatures.create([fn])
 
     expect(generic.actsLike).toBe(fn)
     expect(generic.def.vars).toEqual([variable])
@@ -46,8 +46,8 @@ it("creates generic functions and structural call signatures", () => {
     expect(overloads.def.type).toBe(ZsMemberKind.CallSignature)
     expect(overloads).not.toBeInstanceOf(z.ZodType)
     expect(overloads).not.toHaveProperty("parse")
-    expect(overloads.def).not.toHaveProperty("type")
-    expect(() => ZsDeclCallSignatures.create(() => [])).toThrow(
+    expect(overloads.def).not.toHaveProperty("member")
+    expect(() => ZsDeclCallSignatures.create([])).toThrow(
         "At least one overload is required."
     )
 })

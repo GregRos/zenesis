@@ -5,6 +5,10 @@ export {
     ZsClassBodyDef
 } from "./declarations/classlike/class-body"
 export { ZsDeclConstructor, ZsConstructorDef } from "./members/constructor"
+export {
+    ZsDeclConstructSignature,
+    ZsNewSignatureDef
+} from "./members/construct-signature"
 
 export { ZsMonoLike, ZsMonoType } from "./core/mono-type"
 export { AnyTypeKind, ZsTypeKind } from "./core/type-kind"

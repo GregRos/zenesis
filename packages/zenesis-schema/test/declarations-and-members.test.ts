@@ -16,7 +16,7 @@ import { ZsFunction } from "@lib/expressions/function"
 import { ZsDeclCallSignatures } from "@lib/members/call-signatures"
 import { ZsMemberKind, ZsDeclMethod, ZsTypeVar } from "@lib"
 
-it("uses member consistently for every member definition", () => {
+it("uses type consistently for every member definition", () => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const overloads = [fn]
     const contract = new ModuleScopedFactory().Interface(
@@ -49,7 +49,8 @@ it("uses member consistently for every member definition", () => {
 
 it("stores structural definitions", () => {
     const definition = { name: "field" }
-    const node = new ZsStructural(definition)
+    class StructuralNode extends ZsStructural<typeof definition> {}
+    const node = new StructuralNode(definition)
 
     expect(node.def).toBe(definition)
 })
@@ -105,7 +106,7 @@ it("builds class bodies and combines inherited shapes", () => {
     const body = ZsClassBody.create(function* () {
         yield ZsDeclProperty.create("enabled", z.boolean())
         yield ZsImplements.create(contract)
-    }, parent)
+    })
     const child = parent.child("Child", body)
     const extendedBody = body.add(ZsDeclProperty.create("active", z.boolean()))
 
@@ -132,11 +133,8 @@ it("builds class bodies and combines inherited shapes", () => {
 it("creates member definitions and overload signatures", () => {
     const args = z.tuple([z.string()])
     const overload = ZsFunction.create(z.string()).returns(z.number())
-    const overloads = ZsDeclCallSignatures.create(() => [overload])
-    const combinedOverloads = ZsDeclCallSignatures.create(() => [
-        overload,
-        overload
-    ])
+    const overloads = [overload]
+    const combinedOverloads = ZsDeclCallSignatures.create([overload, overload])
     const constructor = ZsDeclConstructor.create(args)
     const indexer = ZsIndexer.create(z.string().optional(), z.number())
     const construct = ZsDeclConstructSignature.create(overloads)

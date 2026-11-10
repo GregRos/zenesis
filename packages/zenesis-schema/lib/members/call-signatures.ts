@@ -3,7 +3,7 @@ import { ZsMemberKind } from "../core/member-kind"
 import { ZsMemberDef } from "./common"
 import { ZsFunctionLike, ZsMember } from "../utils/unions"
 import type { output } from "zod"
-import type { ZsMonoLike } from "../core/mono-type"
+import type { getOverloadSignature } from "../core/types"
 
 export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
     extends ZsMemberDef {
@@ -16,7 +16,10 @@ export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
  */
 export class ZsDeclCallSignatures<
     ZOverloads extends ZsFunctionLike[] = ZsFunctionLike[]
-> extends ZsMemberNode<ZsCallSignaturesDef<ZOverloads>> {
+> extends ZsMemberNode<
+    getOverloadSignature<ZOverloads>,
+    ZsCallSignaturesDef<ZOverloads>
+> {
     constructor(def: ZsCallSignaturesDef<ZOverloads>) {
         super(def)
         const arr = def.overloads

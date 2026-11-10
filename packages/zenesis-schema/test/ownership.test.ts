@@ -31,10 +31,10 @@ const fn = new ZsFunction<AnyZodTuple>({
 it("creates declarations and members without ownership metadata", () => {
     const factory = new ModuleScopedFactory()
     const contract = factory.Interface("Contract", function* () {})
-    const body = ZsClassBody.create(() => [], contract)
+    const body = ZsClassBody.create(() => [])
     const parent = ZsClass.create("Parent", body)
     const child = parent.child("Child", body)
-    const overloads = ZsDeclCallSignatures.create(() => [fn])
+    const overloads = ZsDeclCallSignatures.create([fn])
     const property = ZsDeclProperty.create("name", z.string())
     const method = ZsDeclMethod.create("run", [fn])
     const variable = ZsTypeVar.create("T")
@@ -42,7 +42,7 @@ it("creates declarations and members without ownership metadata", () => {
     const generic = ZsGeneric.create(alias, [variable])
     const indexer = ZsIndexer.create(z.string(), z.number())
     const constructor = ZsDeclConstructor.create(z.tuple([z.string()]))
-    const construct = ZsDeclConstructSignature.create(overloads)
+    const construct = ZsDeclConstructSignature.create(overloads.def.overloads)
     const implemented = ZsImplements.create(contract)
     const value = ZsValue.create("count", ZsValueKind.const, z.number())
 
@@ -84,12 +84,12 @@ it("creates declarations and members without ownership metadata", () => {
     expect(method.def.overloads).toEqual([fn])
     expect(indexer.def.valueType).toBeInstanceOf(z.ZodNumber)
     expect(constructor.def.args.def.items[0]).toBeInstanceOf(z.ZodString)
-    expect(construct.def.overloads).toBe(overloads)
+    expect(construct.def.overloads).toBe(overloads.def.overloads)
     expect(implemented.def.implemented).toBe(contract)
     expect(value.annotation).toBeInstanceOf(z.ZodNumber)
     expect(generic.make(z.string()).deref()).toBe(alias)
     expect(variable.arg.name).toBe("T")
-    expect(() => ZsDeclCallSignatures.create(() => [])).toThrow(
+    expect(() => ZsDeclCallSignatures.create([])).toThrow(
         "At least one overload is required."
     )
 })

@@ -1,5 +1,5 @@
 /** @type {import("jest").Config} */
-export default {
+const common = {
     testEnvironment: "node",
     testMatch: ["<rootDir>/test/**/*.test.ts"],
     moduleNameMapper: {
@@ -20,3 +20,5 @@ export default {
         ]
     }
 }
+
+module.exports = common

@@ -10,7 +10,6 @@
         "build:generate": "tsc -b packages/zenesis-generate/lib",
         "build:schema": "tsc -b packages/zenesis-schema/lib",
         "build:main": "tsc -b packages/zenesis/lib",
-        "build:the-type-is-right": "tsc -b packages/the-type-is-right/lib packages/the-type-is-right/test",
         "watch:demo": "tsc -b packages/demo --watch",
         "watch:generate": "tsc -b packages/zenesis-generate/lib --watch",
         "watch:schema": "tsc -b packages/zenesis-schema/lib --watch",
@@ -21,11 +20,7 @@
         "clean": "shx rm -rf packages/*/dist",
         "rebuild": "run-s clean build",
         "lint": "eslint --ext .ts packages && prettier --write packages",
-        "test:generate": "yarn build:schema && node --experimental-vm-modules node_modules/jest/bin/jest.js --config packages/zenesis-generate/jest.config.mjs",
-        "test:generate:watch": "yarn build:schema && node --experimental-vm-modules node_modules/jest/bin/jest.js --watch --config packages/zenesis-generate/jest.config.mjs",
-        "test:schema": "jest --config packages/zenesis-schema/jest.config.mjs",
-        "test:schema:types": "tsc --project packages/zenesis-schema/test/tsconfig.json --noEmit",
-        "test:schema:watch": "jest --watch --config packages/zenesis-schema/jest.config.mjs"
+        "test": "yarn workspaces foreach -Ap --topological-dev run test"
     },
     "devDependencies": {
         "@babel/core": "7",
@@ -52,5 +47,8 @@
     "dependencies": {
         "declare-it": "^2.1.0",
         "doddle": "^7.3.1"
+    },
+    "resolutions": {
+        "declare-it": "portal:/C:/codegr/declare-it"
     }
 }

@@ -61,7 +61,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         }) as ZsGenericSelfref<ZsInterface, Vars>
         const factory = new InterfaceContext(self)
         const args = this._typeArgsByName
-        const body = ZsClassBody.create(declarations.bind(factory, args), self)
+        const body = ZsClassBody.create(declarations.bind(factory, args))
         const makeResult = ZsInterface.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
         return generic
@@ -82,7 +82,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         }) as ZsGenericSelfref<ZsClass, Vars>
         const factory = new ClassContext(self)
         const args = this._typeArgsByName
-        const body = ZsClassBody.create(declarations.bind(factory, args), self)
+        const body = ZsClassBody.create(declarations.bind(factory, args))
         const makeResult = ZsClass.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
         return generic
@@ -126,7 +126,7 @@ export class ModuleScopedFactory {
             names.map(name => ZsTypeVar.create(name)) as any
         ) as any
     }
-    Interface<Name extends string, Decl extends ZsClassItem>(
+    Interface<Name extends string, Decl extends ZsInterfaceItem>(
         name: Name,
         declarations: (
             this: InterfaceContext<ZsTypeSelfref<ZsInterface>>
@@ -138,8 +138,7 @@ export class ModuleScopedFactory {
             text: name
         }) as ZsTypeSelfref<ZsInterface>
         const body = ZsClassBody.create(
-            declarations.bind(new InterfaceContext(selfref)),
-            selfref
+            declarations.bind(new InterfaceContext(selfref))
         )
         const result = ZsInterface.create(name, body)
         return result
@@ -157,7 +156,7 @@ export class ModuleScopedFactory {
             text: name
         }) as ZsTypeSelfref<ZsClass>
         const ctx = new ClassContext(selfref)
-        const body = ZsClassBody.create(declarations.bind(ctx), selfref)
+        const body = ZsClassBody.create(declarations.bind(ctx))
         const result = ZsClass.create(name, body)
         return result
     }

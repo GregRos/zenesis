@@ -18,6 +18,10 @@ import { NodeMap } from "../utils/node-map"
 import { cases } from "./cases"
 import { ZsTsTable } from "./table"
 
+type TypeNodesByKind = {
+    [Kind in keyof ZsTsTable as `${Kind}`]: ZsTsTable[Kind]
+}
+
 export class TypeExprContext extends BaseContext {
     create(refs: NodeMap): this {
         return new TypeExprContext(refs) as this
@@ -29,9 +33,9 @@ export class TypeExprContext extends BaseContext {
 
     recurse<Node extends Ref_SchemaKind>(
         node: Node
-    ): getSchemaKindOf<Node> extends keyof ZsTsTable
-        ? ZsTsTable[getSchemaKindOf<Node>]
-        : ZsTsTable[keyof ZsTsTable] {
+    ): getSchemaKindOf<Node> extends keyof TypeNodesByKind
+        ? TypeNodesByKind[getSchemaKindOf<Node>]
+        : TypeNodesByKind[keyof TypeNodesByKind] {
         const kind = getTypeKind(node)
         if (kind in cases) {
             return (cases as any)[kind].call(this, node) as any

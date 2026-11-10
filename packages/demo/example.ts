@@ -24,7 +24,7 @@ const f1 = W.File("hello", function* () {
                 "x",
                 this.self.make(
                     zs.literal("a").or(zs.literal("b")),
-                    zs.literal(1)
+                    zs.literal("a")
                 )
             )
 
@@ -32,7 +32,7 @@ const f1 = W.File("hello", function* () {
         })
 
     const made = cl2
-        .make(zs.literal("a").or(zs.literal("b")), zs.literal(1))
+        .make(zs.literal("a").or(zs.literal("b")), zs.literal("a"))
         .deref()
     let aa: z.infer<typeof made>
     yield cl1

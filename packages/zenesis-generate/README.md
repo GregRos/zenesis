@@ -1,4 +1,5 @@
 # zenesis-schema
+
 [![Node.js CI](https://github.com/GregRos/zenesis-schema/actions/workflows/main.yaml/badge.svg)](https://github.com/GregRos/zenesis-schema/actions/workflows/main.yaml)
 [![Coverage Status](https://coveralls.io/repos/github/GregRos/zenesis-schema/badge.svg?branch=master)](https://coveralls.io/github/GregRos/preszr?branch=master)
 [![npm](https://img.shields.io/npm/v/zenesis-schema)](https://www.npmjs.com/package/zenesis-schema)
@@ -15,16 +16,29 @@ Tuple rest types are emitted as arrays.
 Definition inspection uses Zod 4's `.def` API, including when traversing
 Zenesis declarations and members.
 
-`ZsMethod` emits method signatures in interfaces and method declarations in
-classes, with one signature per overload. `ZsProperty` always emits a property,
+`ZsDeclMethod` emits method signatures in interfaces and method declarations in
+classes, with one signature per overload. `ZsDeclProperty` always emits a property,
 including when its schema is a function or an intersection of functions.
-`ZsCallSignatures` is a structural member, not a schema, and is converted by
-member generation rather than type-expression generation.
+`ZsDeclCallSignatures.create([fn, otherFn])` is a structural member, not a schema,
+and is converted by member generation rather than type-expression generation.
+Methods and construct signatures also take overload arrays directly; use
+`ZsDeclConstructSignature.create([fn])` for a construct-signature member.
+
+The generator uses the `typescript/ast` API. Type-expression dispatch matches
+both native string kinds and Zenesis enum kinds to their precise AST node types.
 
 Transforms and pipelines remain explicitly unsupported: their output types
 cannot generally be recovered from runtime schemas. Nonoptional wrappers
 are also rejected explicitly rather than emitting a misleading optional type.
 
-Run `yarn test:generate` from the repository root for regression tests. This
-builds the schema dependency first. The runner uses Node's experimental VM
-modules to load TypeScript's ESM AST API.
+From this package directory, run `yarn test` for regression tests or
+`yarn test:watch` for watch mode. From the repository root, use
+`yarn workspace @zenesis/generate test`; `yarn test` runs tests across workspaces.
+These commands build the schema dependency first. The package Jest config
+requires shared defaults from `../../jest.root.cjs` and overrides the transform
+for ESM. The runner uses Node's experimental VM modules to load TypeScript's
+ESM AST API.
+
+From the repository root, run `yarn build:generate` followed by
+`yarn workspace @zenesis/generate test:types` to build the generator and
+type-check these tests.

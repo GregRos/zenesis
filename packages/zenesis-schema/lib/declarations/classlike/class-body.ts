@@ -18,7 +18,7 @@ import type { UnionToIntersection } from "../../utils/type-manipulation"
 export interface ZsClassBodyDef<Shape extends ZsShape> {
     definition: () => {
         shape: Shape
-        schema: ZsMonoLike<Shape>
+        schema: ZodType<z.output<ZodObject<Shape>>>
         implements: ZsImplementable[]
     }
     decls: Iterable<ZsClassItem>
@@ -26,7 +26,7 @@ export interface ZsClassBodyDef<Shape extends ZsShape> {
 
 export interface Ref_ZsClassBody<Shape extends ZsShape = ZsShape> {
     readonly shape: Shape
-    readonly schema: ZsMonoLike<Shape>
+    readonly schema: ZodType<z.output<ZodObject<Shape>>>
     declarations: Iterable<ZsClassItem>
 }
 export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
@@ -34,7 +34,7 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
 {
     constructor(readonly def: ZsClassBodyDef<getFullShape<Decl>>) {}
 
-    get schema(): ZsMonoLike<getFullShape<Decl>> {
+    get schema(): ZodType<z.output<ZodObject<getFullShape<Decl>>>> {
         return this.def.definition().schema
     }
 
@@ -54,11 +54,8 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
         return this.def.decls
     }
 
-    static create<Decl extends ZsClassItem, Self extends ZsClassTypeLike>(
-        decl: (this: Self, selfRef: Self) => Iterable<Decl>,
-        futureSelf: Self
-    ) {
-        return ZsClassBody._fromDeclarations(decl.call(futureSelf, futureSelf))
+    static create<Decl extends ZsClassItem>(decl: () => Iterable<Decl>) {
+        return ZsClassBody._fromDeclarations(decl())
     }
 
     private static _fromDeclarations<Decl extends ZsClassItem>(
@@ -81,7 +78,9 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
                     const type =
                         decl instanceof ZsDeclProperty
                             ? decl.def.innerType
-                            : decl.def.overloads[0]
+                            : decl.def.optional
+                              ? decl.def.overloads[0].optional()
+                              : decl.def.overloads[0]
                     shape[decl.name] = type
                 }
                 const parents = decls
@@ -122,16 +121,30 @@ export type getParentShape<Decls extends ZsClassItem> = {
     > as ""]: Decl["def"]["implemented"]["shape"]
 }
 
-export type getOwnShape<Decls extends ZsClassItem> = UnionToIntersection<
-    {
-        [Decl in Decls as ""]: ZsMemberShapeOf<Decl>
-    }[""]
->
+export type getOwnShape<Decls extends ZsClassItem> =
+    UnionToIntersection<ZsMemberShapeOf<Decls>> extends infer Shape
+        ? { [Key in keyof Shape]: Shape[Key] }
+        : never
+
+type getOwnMemberSchemas<Decls extends ZsClassItem> = {
+    [Decl in Decls as Decl extends ZsDeclProperty | ZsDeclMethod
+        ? Decl["name"]
+        : never]: Decl extends ZsDeclProperty
+        ? Decl["def"]["innerType"]
+        : Decl extends ZsDeclMethod
+          ? Decl["def"]["optional"] extends true
+              ? z.ZodOptional<z.ZodType<ZsMemberShapeOf<Decl>[Decl["name"]]>>
+              : z.ZodType<ZsMemberShapeOf<Decl>[Decl["name"]]>
+          : never
+}
 
 // TODO: Implement indexer static typing
 // TODO: Consider constructor static typing
-export type getFullShape<Decls extends ZsClassItem> = getOwnShape<Decls> &
-    (getParentShape<Decls>[""] extends never ? {} : getParentShape<Decls>[""])
+export type getFullShape<Decls extends ZsClassItem> =
+    getOwnMemberSchemas<Decls> &
+        (getParentShape<Decls>[""] extends never
+            ? {}
+            : getParentShape<Decls>[""])
 
 export function unpackMemberSchemas<Shape extends ZsShape>(
     shape: Shape

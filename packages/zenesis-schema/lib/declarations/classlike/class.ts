@@ -42,7 +42,7 @@ export class ZsClass<
     }
 
     readonly body = this.def.body
-    get shape() {
+    get shape(): Body["shape"] {
         return this.def.body.shape
     }
 

@@ -4,7 +4,6 @@ import {
     ZsGenericFunction,
     ZsMemberKind,
     ZsDeclMethod,
-    ZsDeclCallSignatures,
     ZsDeclProperty,
     ZsTypeVar,
     isClassMember,
@@ -16,7 +15,7 @@ import {
 import { z } from "zod"
 
 const fn = ZsFunction.create(z.string()).returns(z.number())
-const overloads = ZsDeclCallSignatures.create(() => [fn])
+const overloads = [fn]
 const callable = fn
 
 it("distinguishes methods from callable properties", () => {
@@ -25,8 +24,6 @@ it("distinguishes methods from callable properties", () => {
 
     expect(method.def.type).toBe(ZsMemberKind.Method)
     expect(method.def.overloads).toBe(overloads)
-    expect(method.valueType).toBe(fn)
-    expect(method.scope).toBe("class")
     expect(isMethod(method)).toBe(true)
     expect(isProperty(method)).toBe(false)
     expect(isMethod(property)).toBe(false)
@@ -45,6 +42,20 @@ it("modifies methods immutably without wrapping their overloads", () => {
     expect(optional.def.optional).toBe(true)
     expect(optional.def.access).toBe("protected")
     expect(optional.def.overloads).toBe(overloads)
+})
+
+it("keeps optional methods optional in class body validation", () => {
+    const declaration = new ModuleScopedFactory().Class("Worker", function* () {
+        yield this.Method("run", fn).optional()
+    })
+    const schema = declaration.body.schema
+
+    expect(schema.safeParse({}).success).toBe(true)
+    expect(
+        schema.safeParse({ run: (value: string) => value.length }).success
+    ).toBe(true)
+    expect(schema.safeParse({ run: 42 }).success).toBe(false)
+    expect(declaration.shape.run).toBeInstanceOf(z.ZodOptional)
 })
 
 it("builds method nodes and keeps methods in runtime shapes", () => {

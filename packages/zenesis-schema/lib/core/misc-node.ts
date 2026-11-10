@@ -6,8 +6,8 @@ export abstract class ZsStructural<ZDef = object> {
 }
 
 export abstract class ZsMemberNode<
-    MemberShape,
-    ZDef extends ZsMemberDef
+    MemberShape = any,
+    ZDef extends ZsMemberDef = ZsMemberDef
 > extends ZsStructural<ZDef> {
     declare __MEMBER_SHAPE__: MemberShape
     constructor(def: ZDef) {

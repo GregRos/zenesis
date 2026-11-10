@@ -31,9 +31,9 @@ export class ZsDeclMethod<
     Overloads extends ZsOverloads = ZsOverloads,
     Optional extends boolean = boolean
 > extends ZsMemberNode<
-    {
-        [K in Name]: getOverloadSignature<Overloads>
-    },
+    Optional extends true
+        ? { [K in Name]?: getOverloadSignature<Overloads> | undefined }
+        : { [K in Name]: getOverloadSignature<Overloads> },
     ZsMethodDef<Name, Overloads, Optional>
 > {
     get name() {

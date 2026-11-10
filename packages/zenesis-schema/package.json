@@ -17,10 +17,18 @@
     ],
     "author": "GregRos",
     "license": "MIT",
+    "scripts": {
+        "test": "jest",
+        "test:types": "tsc --project test --noEmit",
+        "test:watch": "jest --watch"
+    },
     "dependencies": {
         "declare-it": "^3.0.8",
         "doddle": "^7.3.1",
         "typescript": "7.1.0-beta",
         "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "jest": "29.7.0"
     }
 }

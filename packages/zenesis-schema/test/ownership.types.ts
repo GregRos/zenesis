@@ -16,7 +16,7 @@ import {
 } from "@lib"
 import { ZsDeclarationDef } from "@lib/declarations/common"
 import { ZsValueKind } from "@lib/declarations/value"
-import { declare, type } from "declare-it"
+import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 
 declare.it(
@@ -49,7 +49,7 @@ declare.it(
         const namedClass: ZsClass<"Box"> = clss
         const namedInterface: ZsInterface<"Contract"> = iface
         const namedVariable: ZsTypeVar<"T"> = variable
-        const namedProperty: ZsDeclProperty<"count", number> =
+        const namedProperty: ZsDeclProperty<"count", z.ZodNumber> =
             ZsDeclProperty.create("count", z.number())
         const fn = new ZsFunction<AnyZodTuple>({
             type: ZsTypeKind.ZsFunction,
@@ -58,12 +58,12 @@ declare.it(
         })
         const method: ZsDeclMethod<"run", [typeof fn], false> =
             ZsDeclMethod.create("run", [fn])
-        expect(type<typeof namedClass.name>).to_equal(type<"Box">)
-        expect(type<typeof namedInterface.name>).to_equal(type<"Contract">)
-        expect(type<typeof namedVariable.name>).to_equal(type<"T">)
-        expect(type<typeof namedProperty.name>).to_equal(type<"count">)
-        expect(type<typeof method.name>).to_equal(type<"run">)
-        const overloads = ZsDeclCallSignatures.create(() => [fn])
+        expect(type_of(namedClass.name)).to_equal(type<"Box">)
+        expect(type_of(namedInterface.name)).to_equal(type<"Contract">)
+        expect(type_of(namedVariable.name)).to_equal(type<"T">)
+        expect(type_of(namedProperty.name)).to_equal(type<"count">)
+        expect(type_of(method.name)).to_equal(type<"run">)
+        const overloads = ZsDeclCallSignatures.create([fn])
         expect(type<OwnershipKeys<typeof overloads.def>>).to_equal(type<never>)
     }
 )

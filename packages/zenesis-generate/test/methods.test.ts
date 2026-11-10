@@ -8,7 +8,6 @@ import {
     ZsFunction,
     ZsGenericFunction,
     ZsDeclMethod,
-    ZsDeclCallSignatures,
     ZsDeclProperty,
     ZsTypeVar
 } from "@zenesis/schema"
@@ -23,7 +22,7 @@ const expressions = new TypeExprContext(refs)
 const declarations = new TypeDeclContext(refs)
 const fn = ZsFunction.create(z.string()).returns(z.number())
 const second = ZsFunction.create(z.number()).returns(z.string())
-const overloads = ZsDeclCallSignatures.create(() => [fn, second])
+const overloads = [fn, second]
 const callable = z.intersection(fn, second)
 
 it("always emits callable properties as properties", () => {
@@ -94,10 +93,7 @@ it("preserves generic method type parameters and rest parameters", () => {
         ZsFunction.create(variable.arg).rest(variable.arg).returns(variable.arg)
     )
     const generated = members.convert(
-        ZsDeclMethod.create(
-            "identity",
-            ZsDeclCallSignatures.create(() => [generic])
-        )
+        ZsDeclMethod.create("identity", [generic])
     )
     const signature = generated[0]
     expect(signature.kind).toBe(SyntaxKind.MethodSignature)

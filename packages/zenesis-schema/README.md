@@ -27,28 +27,32 @@ objects, arrays, unions, and refinements.
     `getTypeKind`, `ZodDefOf`, and `ZodKindOf` use `.def` as well.
     Use `z.input<Schema>` and `z.output<Schema>` for input/output
     types instead of deprecated fields or `TypeOf`.
--   Member definitions extend `ZsMemberDef` and use `.def.member` as their
+-   Member definitions extend `ZsMemberDef` and use `.def.type` as their
     discriminator, including type variables. The former `memberName` field has
-    been replaced by `member`.
+    been replaced by `type`.
+-   Members expose a type-only `__MEMBER_SHAPE__` describing their contribution
+    to an object, replacing `__MEMBER_TYPE__`. For example, a property contributes
+    `{ name: string }`, and an optional method contributes `{ run?: () => void }`.
+    Runtime class and interface `.shape` maps still contain validation schemas.
 
 ## Methods and callable properties
 
-`ZsCallSignatures.create(() => [fn, otherFn])` is a structural member containing
-one or more call signatures, with `.def.member === "zs-call-signatures"`.
+`ZsDeclCallSignatures.create([fn, otherFn])` is a structural member containing
+one or more call signatures, with `.def.type === "zs-call-signatures"`.
 It is not a Zod schema and has no parsing or schema-modifier APIs.
 
 Call signatures are converted as members, not as standalone type expressions.
 They cannot be passed directly as a property's schema.
 
-`ZsMethod.create(name, overloads)` represents a method. Class and interface
+`ZsDeclMethod.create(name, overloads)` represents a method. Class and interface
 builders return this node from `this.Method(name, fn)` or
 `this.Method(name, [fn, otherFn])`. Methods support `.optional()` and
 `.access("protected")`, and remain part of the inferred and runtime object shape.
 Access modifiers only apply to class methods.
 
-`ZsProperty.create(name, type)` always represents a property, even when `type`
+`ZsDeclProperty.create(name, type)` always represents a property, even when `type`
 is a function schema or an intersection of function schemas. To emit method
-declarations, use `ZsMethod` instead. Callable properties still support
+declarations, use `ZsDeclMethod` instead. Callable properties still support
 property modifiers such as `.readonly()`.
 
 ## Ownership-free declarations and members
@@ -69,11 +73,21 @@ self-references are unchanged. The common member definition contains only its
 
 ## Tests
 
-From the repository root, run `yarn test:schema` to execute the runtime tests,
-or `yarn test:schema:watch` for watch mode. Jest discovers `test/**/*.test.ts`
-and transforms TypeScript with Babel; it does not type-check tests.
+From this package directory, run `yarn test` to execute the runtime tests,
+or `yarn test:watch` for watch mode. From the repository root, use
+`yarn workspace @zenesis/schema test`; `yarn test` runs tests across workspaces.
+The package Jest config requires shared defaults from `../../jest.root.cjs`.
+Jest discovers `test/**/*.test.ts` and transforms TypeScript with Babel;
+it does not type-check tests.
 
-Run `yarn test:schema:types` to compile the tests, including the `declare.it`
-declaration tests. These check decoded schema types with
-`expect(type<z.infer<typeof schema>>).to_equal(type<ExpectedType>)` and are not
-executed by Jest.
+From the repository root, run `yarn build:schema` before
+`yarn workspace @zenesis/schema test:types` to compile the library and its tests,
+including the `declare.it` declaration tests. These are not executed by Jest.
+Import the test helpers from `test/d-helpers`:
+
+-   `expect(zs_type_of(schema)).to_equal(type<ExpectedType>)` checks a schema's
+    decoded output.
+-   `expect(zs_member_shape_of(member)).to_equal(type<ExpectedShape>)` checks a
+    member's contribution to an object.
+-   `expect(type_of(value)).to_equal(type<ExpectedType>)` checks an ordinary
+    value's type using the `declare-it` shorthand.

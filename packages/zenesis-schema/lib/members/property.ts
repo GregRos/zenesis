@@ -18,9 +18,7 @@ export class ZsDeclProperty<
     Name extends string = string,
     Type extends ZsMonoLike = ZsMonoLike
 > extends ZsMemberNode<
-    {
-        [K in Name]: z.infer<Type>
-    },
+    z.output<z.ZodObject<{ [K in Name]: Type }>>,
     ZsClassMemberDef<Name, Type>
 > {
     get name() {

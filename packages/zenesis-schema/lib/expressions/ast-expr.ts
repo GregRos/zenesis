@@ -14,7 +14,10 @@ export class ZsAstExpr<As = any> extends ZsMonoType<As, ZsAstExprDef<As>> {
     readonly actsLike = this.def.actsLike
     readonly ast = this.def.astNode
 
-    static create<As>(typeNode: TypeNode, actsLike: ZsMonoLike<As> = z.any()) {
+    static create<As = any>(
+        typeNode: TypeNode,
+        actsLike: z.ZodType<As, As> = z.any()
+    ) {
         return new ZsAstExpr<As>({
             type: ZsTypeKind.ZsAstExpr,
             astNode: typeNode,

@@ -24,7 +24,7 @@ it("uses zs-prefixed kebab-case values for every custom type kind", () => {
         ZsLookup: "zs-lookup",
         ZsClass: "zs-class",
         ZsInterface: "zs-interface",
-        ZsTypeAlias: "zs-type-alias",
+        TypeAlias: "zs-type-alias",
         ZsFunction: "zs-function",
         ZsIf: "zs-if",
         ZsTypeArg: "zs-type-arg",
@@ -33,7 +33,7 @@ it("uses zs-prefixed kebab-case values for every custom type kind", () => {
         ZsKeyof: "zs-keyof",
         ZsEnum: "zs-enum",
         ZsAstExpr: "zs-ast-expr",
-        ZsForeignImport: "zs-foreign-import",
+        ZsExternalImport: "zs-external-import",
         ZsGenericFunction: "zs-generic-function",
         ZsThis: "zs-this",
         ZsInferredTypeRef: "zs-inferred-type-ref"
@@ -49,7 +49,7 @@ it("stores the custom kind in type across schema definitions and clones", () => 
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const object = z.object({ name: z.string() })
     const cases = [
-        [ZsTypeAlias.create("Text", () => z.string()), ZsTypeKind.ZsTypeAlias],
+        [ZsTypeAlias.create("Text", () => z.string()), ZsTypeKind.TypeAlias],
         [
             factory.Class("Class", function* () {
                 yield this.Property("name", z.string())

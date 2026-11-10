@@ -23,7 +23,7 @@ export class ZsMapped<
         ZMapping extends ZsMonoLike = ZsMonoLike
     >
     extends ZsMonoType<
-        $InferZodRecordOutput<ZIn, ZMapping>,
+        $InferZodRecordOutput<ZAs, ZMapping>,
         ZsMappedDef<ZIn, ZAs, ZMapping>
     >
     implements ZsMappedBuilderValue<ZIn, ZAs>
@@ -66,10 +66,10 @@ export class ZsMapped<
             in<In extends ZsMonoLike<PropertyKey>>(
                 in_: In
             ): output<In> extends PropertyKey
-                ? ZsMappedBuilderValue<In, In & ZsMonoLike<PropertyKey>>
+                ? ZsMappedBuilderValue<In, In>
                 : ZsMappedBuilderRequireAs<In> {
                 const var_ = ZsMappedKeyRef.create(name, in_)
-                return new ZsMapped<In, In & ZsMonoLike<PropertyKey>, In>({
+                return new ZsMapped<In, In, In>({
                     type: ZsTypeKind.ZsMapped,
                     var: var_,
                     keyType: var_ as any,
