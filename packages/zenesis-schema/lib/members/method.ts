@@ -1,9 +1,9 @@
 import { output, ZodOptional, type ZodType } from "zod"
 import { ZsMonoLike } from "../core/mono-type"
 import { ZsMemberKind } from "../core/member-kind"
-import { ZsStructural } from "../core/misc-node"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node"
 import { ZsDeclCallSignatures } from "./call-signatures"
-import { Access, ZsMemberDef, type MemberOwners } from "./common"
+import { Access, ZsMemberDef } from "./common"
 import type { ZsClassLike, ZsFunctionLike } from "../utils/unions"
 import { ZsTypeKind, type AnyTypeKind } from "../core/type-kind"
 import type { UnionToIntersection } from "../utils/type-manipulation"
@@ -12,15 +12,13 @@ import type { getOverloadSignature, ZsOverloads } from "../core/types"
 export interface ZsMethodDef<
     Name extends string = string,
     Overloads extends ZsOverloads = ZsOverloads,
-    Optional extends boolean = boolean,
-    Owner extends MemberOwners = MemberOwners
-> extends ZsMemberDef<Owner> {
+    Optional extends boolean = boolean
+> extends ZsMemberDef {
     type: ZsMemberKind.Method
     name: Name
     overloads: Overloads
     optional: Optional
     access?: Access
-    owner: Owner
 }
 type MethodSchema<Overloads extends ZsFunctionLike> = ZsMonoLike<
     UnionToIntersection<output<Overloads>>
@@ -31,31 +29,31 @@ type MethodSchema<Overloads extends ZsFunctionLike> = ZsMonoLike<
 export class ZsDeclMethod<
     Name extends string = string,
     Overloads extends ZsOverloads = ZsOverloads,
-    Optional extends boolean = boolean,
-    Owner extends MemberOwners = MemberOwners
-> extends ZsStructural<ZsMethodDef<Name, Overloads, Optional, Owner>> {
-    __SIGNATURE__!: getOverloadSignature<Overloads>
-
+    Optional extends boolean = boolean
+> extends ZsMemberNode<
+    {
+        [K in Name]: getOverloadSignature<Overloads>
+    },
+    ZsMethodDef<Name, Overloads, Optional>
+> {
     get name() {
         return this.def.name
     }
 
-    static create<
-        Owner extends MemberOwners,
-        Name extends string,
-        Overloads extends ZsFunctionLike[]
-    >(owner: Owner, name: Name, overloads: Overloads) {
+    static create<Name extends string, Overloads extends ZsFunctionLike[]>(
+        name: Name,
+        overloads: Overloads
+    ) {
         return new ZsDeclMethod({
             type: ZsMemberKind.Method,
             name,
             overloads,
             optional: false,
-            access: "public",
-            owner: owner
+            access: "public"
         })
     }
 
-    optional(): ZsDeclMethod<Name, Overloads, true, Owner> {
+    optional(): ZsDeclMethod<Name, Overloads, true> {
         return new ZsDeclMethod({
             ...this.def,
             optional: true
@@ -63,7 +61,7 @@ export class ZsDeclMethod<
     }
 
     access(access: Access) {
-        return new ZsDeclMethod<Name, Overloads, Optional, Owner>({
+        return new ZsDeclMethod<Name, Overloads, Optional>({
             ...this.def,
             access
         })

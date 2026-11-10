@@ -1,3 +1,5 @@
+import type { z } from "zod"
+
 export type Replace<Target, Overwrite> = Omit<Target, keyof Overwrite> & {
     [K in keyof Overwrite]: Overwrite[K]
 }
@@ -15,9 +17,11 @@ export type UnionToIntersection<U> = (
     ? I
     : never
 
-export type OrderedIntersection<T extends any[]> = T extends [
+export type ZOrderedIntersection<T extends any[]> = T extends [
     infer First,
     ...infer Rest
 ]
-    ? First & OrderedIntersection<Rest>
-    : unknown
+    ? z.infer<First> & ZOrderedIntersection<Rest>
+    : T extends (infer Element)[]
+      ? UnionToIntersection<z.infer<Element>>
+      : unknown

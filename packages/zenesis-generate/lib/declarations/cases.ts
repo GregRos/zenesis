@@ -38,9 +38,7 @@ export const cases: {
         }
         let body = clss.def.body as ZsClassBody
         if (clss.def.parent) {
-            body = body.add(
-                ZsImplements.create(clss, clss.def.parent, "extend")
-            )
+            body = body.add(ZsImplements.create(clss.def.parent, "extend"))
         }
         let all = this.convertClassBody(body)
         const heritages = all

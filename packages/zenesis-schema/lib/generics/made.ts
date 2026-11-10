@@ -1,4 +1,4 @@
-import { Ref_SchemaDefOf as ZodTypeAny } from "../core/types"
+import type { ZsMonoLike } from "../core/mono-type"
 import { ZsRefKind } from "../core/ref-kind"
 import {
     ZsReferenceDef,
@@ -9,7 +9,7 @@ import { ZsMakeResultType } from "../utils/unions"
 
 export interface ZsInstantiatedDef<Ref extends ZsMakeResultType>
     extends ZsReferenceDef<Ref> {
-    readonly typeArgs: [ZodTypeAny, ...ZodTypeAny[]]
+    readonly typeArgs: [ZsMonoLike, ...ZsMonoLike[]]
 }
 
 export type ZsInstantiated<Ref extends ZsMakeResultType> = Ref &

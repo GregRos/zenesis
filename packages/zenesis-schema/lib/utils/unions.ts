@@ -19,6 +19,7 @@ import { ZsImplements } from "../members/implements"
 import { ZsIndexer } from "../members/indexer"
 import { ZsDeclProperty } from "../members/property"
 import { ZsDeclMethod } from "../members/method"
+import type { ZsMonoLike } from "../core/mono-type"
 
 /**
  * A non-generic function expression, represented using a `zod` or `zenesis` function node.
@@ -141,6 +142,6 @@ export type ObjectTypeLiteralMember =
     | ZsDeclConstructSignature
 
 export type ZsMember = ObjectTypeLiteralMember | ClassMember
-export type Ctor<Schema extends ZodTypeAny> = {
+export type Ctor<Schema extends ZsMonoLike> = {
     new (...args: any[]): Schema
 }

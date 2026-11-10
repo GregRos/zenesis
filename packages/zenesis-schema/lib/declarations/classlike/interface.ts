@@ -1,5 +1,4 @@
 import { ZsTypeDef } from "../../core/types"
-import type { DeclarationOwners } from "../../declarations/common"
 import { ZsDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -9,14 +8,9 @@ import { ZsIndexer } from "../../members/indexer"
 import { ZsDeclProperty } from "../../members/property"
 import { ZsDeclMethod } from "../../members/method"
 import { ZsClassBody } from "./class-body"
-import type { ZsClassItem } from "../.."
 
-export interface ZsInterfaceDef<
-    Owner extends DeclarationOwners,
-    Name extends string,
-    Body extends ZsClassBody
-> extends ZsTypeDef {
-    owner: Owner
+export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
+    extends ZsTypeDef {
     name: Name
     type: ZsTypeKind.ZsInterface
     body: Body
@@ -28,30 +22,27 @@ export type ZsClasslikeItem =
     | ZsIndexer
 export type ZsInterfaceItem = ZsClasslikeItem
 export class ZsInterface<
-    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
     Body extends ZsClassBody<ZsInterfaceItem> = ZsClassBody<ZsInterfaceItem>
 > extends ZsMonoType<
     getCombinedType<Body["shape"]>,
-    ZsInterfaceDef<Owner, Name, Body>
+    ZsInterfaceDef<Name, Body>
 > {
     readonly name = this.def.name
     readonly body = this.def.body
     get actsLike() {
-        return this.def.body.schema
+        return this.def.body.schema as any
     }
 
     get shape() {
         return this.def.body.shape
     }
 
-    static create<
-        Owner extends DeclarationOwners,
-        Name extends string,
-        Memberable extends ZsClassItem
-    >(owner: Owner, name: Name, body: ZsClassBody<Memberable>) {
+    static create<Name extends string, Memberable extends ZsClasslikeItem>(
+        name: Name,
+        body: ZsClassBody<Memberable>
+    ) {
         const result = new ZsInterface({
-            owner,
             name,
             type: ZsTypeKind.ZsInterface,
             body

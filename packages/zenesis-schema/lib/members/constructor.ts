@@ -3,7 +3,6 @@ import { AnyZodTuple } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsMemberNode, ZsStructural } from "../core/misc-node"
 import { ZsMemberDef } from "./common"
-import type { DeclarationOwners } from "../declarations/common"
 
 export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
     extends ZsMemberDef {
@@ -16,15 +15,11 @@ export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
  */
 export class ZsDeclConstructor<
     ZArgs extends AnyZodTuple = ZodTuple<any, any>
-> extends ZsMemberNode<ZsConstructorDef<ZArgs>> {
-    static create<Owner extends DeclarationOwners, ZTuple extends AnyZodTuple>(
-        owner: Owner,
-        params: ZTuple
-    ) {
+> extends ZsMemberNode<{}, ZsConstructorDef<ZArgs>> {
+    static create<ZTuple extends AnyZodTuple>(params: ZTuple) {
         return new ZsDeclConstructor({
             type: ZsMemberKind.Constructor,
-            args: params,
-            owner
+            args: params
         })
     }
 }

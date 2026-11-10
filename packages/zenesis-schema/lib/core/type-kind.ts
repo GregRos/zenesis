@@ -4,7 +4,7 @@ export enum ZsTypeKind {
     ZsLookup = "zs-lookup",
     ZsClass = "zs-class",
     ZsInterface = "zs-interface",
-    ZsTypeAlias = "zs-type-alias",
+    TypeAlias = "zs-type-alias",
     ZsFunction = "zs-function",
     ZsIf = "zs-if",
     ZsTypeArg = "zs-type-arg",

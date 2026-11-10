@@ -1,48 +1,41 @@
 import { ZodOptional, type z, type ZodType } from "zod"
 import { ZsMemberKind } from "../core/member-kind"
-import {
-    ZsStructural,
-    type ZsDeclaration,
-    type ZsMemberNode
-} from "../core/misc-node"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node"
 import { Access, ZsMemberDef } from "./common"
 import type { ZsMonoLike } from "../core/mono-type"
-export interface ZsClassMemberDef<
-    Owner extends ZsDeclaration,
-    Name extends string,
-    Type
-> extends ZsMemberDef {
+export interface ZsClassMemberDef<Name extends string, ZType extends ZsMonoLike>
+    extends ZsMemberDef {
     type: ZsMemberKind.Property
     access?: Access
     name: Name
-    innerType: ZsMonoLike<Type>
-    owner: Owner
+    innerType: ZType
 }
 
 /**
  * A property declaration in a class, interface, or object type literal.
  */
 export class ZsDeclProperty<
-    Owner extends ZsDeclaration = ZsDeclaration,
     Name extends string = string,
-    Type = any
-> extends ZsStructural<ZsClassMemberDef<Owner, Name, Type>> {
-    declare __VALUE_TYPE__: Type
+    Type extends ZsMonoLike = ZsMonoLike
+> extends ZsMemberNode<
+    {
+        [K in Name]: z.infer<Type>
+    },
+    ZsClassMemberDef<Name, Type>
+> {
     get name() {
         return this.def.name
     }
 
-    static create<Owner extends ZsDeclaration, Name extends string, Type>(
-        owner: Owner,
+    static create<Name extends string, ZType extends ZsMonoLike>(
         name: Name,
-        type: ZsMonoLike<Type>
+        type: ZType
     ) {
         return new ZsDeclProperty({
             type: ZsMemberKind.Property,
             access: "public",
             name,
-            innerType: type,
-            owner
+            innerType: type
         })
     }
 
@@ -59,7 +52,7 @@ export class ZsDeclProperty<
      * @returns
      */
     access<V extends Access>(access: V) {
-        return new ZsDeclProperty<Owner, Name, Type>({
+        return new ZsDeclProperty<Name, Type>({
             ...this.def,
             access: access
         })

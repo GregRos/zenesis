@@ -1,21 +1,21 @@
 import { ZsMemberNode, ZsStructural } from "../core/misc-node"
 import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberDef, type MemberOwners } from "./common"
+import { ZsMemberDef } from "./common"
 import { ZsFunctionLike, ZsMember } from "../utils/unions"
 import type { output } from "zod"
 import type { ZsMonoLike } from "../core/mono-type"
 
-export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike>
+export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
     extends ZsMemberDef {
     type: ZsMemberKind.CallSignature
-    overloads: ZOverloads[]
+    overloads: ZOverloads
 }
 
 /**
  * Represents one or more call signatures in an interface or object type literal.
  */
 export class ZsDeclCallSignatures<
-    ZOverloads extends ZsFunctionLike = ZsFunctionLike
+    ZOverloads extends ZsFunctionLike[] = ZsFunctionLike[]
 > extends ZsMemberNode<ZsCallSignaturesDef<ZOverloads>> {
     constructor(def: ZsCallSignaturesDef<ZOverloads>) {
         super(def)
@@ -25,14 +25,10 @@ export class ZsDeclCallSignatures<
         }
     }
 
-    static create<ZOverloads extends ZsFunctionLike>(
-        owner: MemberOwners,
-        overloads: () => Iterable<ZOverloads>
-    ) {
+    static create<ZOverloads extends ZsFunctionLike[]>(overloads: ZOverloads) {
         return new ZsDeclCallSignatures<ZOverloads>({
             type: ZsMemberKind.CallSignature,
-            owner: owner,
-            overloads: [...overloads()]
+            overloads: overloads
         })
     }
 }

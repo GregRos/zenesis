@@ -1,20 +1,20 @@
 import { doddle } from "doddle"
 import { output } from "zod"
-import { Ref_SchemaDefOf as ZodTypeAny, ZsTypeDef } from "../core/types"
+import { ZsTypeDef } from "../core/types"
 import { ZsDeclKind } from "../core/declaration-kind"
-import { ZsMonoType } from "../core/mono-type"
+import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
-export interface ZsTypeAliasDef<Name extends string, Type extends ZodTypeAny>
+export interface ZsTypeAliasDef<Name extends string, Type extends ZsMonoLike>
     extends ZsTypeDef {
     name: Name
-    type: ZsDeclKind.TypeAlias
+    type: ZsTypeKind.TypeAlias
     definition: () => Type
 }
 
 export class ZsTypeAlias<
     Name extends string = string,
-    Instance extends ZodTypeAny = ZodTypeAny
+    Instance extends ZsMonoLike = ZsMonoLike
 > extends ZsMonoType<output<Instance>, ZsTypeAliasDef<Name, Instance>> {
     readonly name = this.def.name
     get actsLike() {
@@ -22,12 +22,12 @@ export class ZsTypeAlias<
     }
 
     readonly declaration = "alias"
-    static create<Name extends string, T extends ZodTypeAny>(
+    static create<Name extends string, T extends ZsMonoLike>(
         name: Name,
         definition: () => T
     ) {
         return new ZsTypeAlias({
-            type: ZsTypeKind.ZsTypeAlias,
+            type: ZsTypeKind.TypeAlias,
             name,
             definition: doddle(definition).pull as () => T
         })

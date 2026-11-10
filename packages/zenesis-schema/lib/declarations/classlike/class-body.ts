@@ -9,6 +9,11 @@ import { isImplements } from "../../utils/check/is-member"
 import { ZsClassTypeLike, ZsImplementable } from "../../utils/unions"
 import { ZsClassItem } from "./class"
 import type { ZsMonoLike } from "../../core/mono-type"
+import { ZsTypeKind } from "../../core/type-kind"
+import { ZsDeclKind } from "../../core/declaration-kind"
+import { ZsMemberKind } from "../../core/member-kind"
+import type { ZsMemberShapeOf } from "../../members/common"
+import type { UnionToIntersection } from "../../utils/type-manipulation"
 
 export interface ZsClassBodyDef<Shape extends ZsShape> {
     definition: () => {
@@ -73,7 +78,11 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
                             `Duplicate field name ${decl.name} in class`
                         )
                     }
-                    shape[decl.name] = decl.valueType
+                    const type =
+                        decl instanceof ZsDeclProperty
+                            ? decl.def.innerType
+                            : decl.def.overloads[0]
+                    shape[decl.name] = type
                 }
                 const parents = decls
                     .filter(x => isImplements(x))
@@ -90,12 +99,14 @@ export class ZsClassBody<Decl extends ZsClassItem = ZsClassItem>
                 if (foreignShape in shape) {
                     return {
                         ...partial,
-                        schema: z.object(unpackMemberSchemas(shape)).loose()
+                        schema: z
+                            .object(unpackMemberSchemas(shape))
+                            .loose() as any
                     }
                 } else {
                     return {
                         ...partial,
-                        schema: z.object(unpackMemberSchemas(shape))
+                        schema: z.object(unpackMemberSchemas(shape)) as any
                     }
                 }
             }).pull,
@@ -111,17 +122,11 @@ export type getParentShape<Decls extends ZsClassItem> = {
     > as ""]: Decl["def"]["implemented"]["shape"]
 }
 
-export type getOwnShape<Decls extends ZsClassItem> = {
-    [Decl in Decls as Decl extends {
-        name: infer Name extends string
-    }
-        ? Name
-        : never]: Decl extends { __SIGNATURE__: infer Sig }
-        ? Sig
-        : Decl extends { __VALUE_TYPE__: infer ValueType }
-          ? ValueType
-          : never
-}
+export type getOwnShape<Decls extends ZsClassItem> = UnionToIntersection<
+    {
+        [Decl in Decls as ""]: ZsMemberShapeOf<Decl>
+    }[""]
+>
 
 // TODO: Implement indexer static typing
 // TODO: Consider constructor static typing

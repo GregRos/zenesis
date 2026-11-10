@@ -1,3 +1,5 @@
+import type { ZsStructural } from "./core/misc-node"
+
 export {
     ZsClassBody,
     ZsClassBodyDef

@@ -7,10 +7,8 @@ import { ZsShapedRef } from "../../core/types"
 import { ZsDeclConstructor } from "../../members/constructor"
 import { ZsClassBody, type Ref_ZsClassBody } from "./class-body"
 import { ZsInterfaceItem } from "./interface"
-import type { DeclarationOwners } from "../common"
 
 export interface ZsClassDef<
-    Owner extends DeclarationOwners,
     Name extends string,
     Parent extends ZsShapedRef | null,
     Body extends Ref_ZsClassBody
@@ -20,26 +18,27 @@ export interface ZsClassDef<
     body: Body
     parent: Parent
     abstract: boolean
-    owner: Owner
 }
 export type ZsClassItem = ZsInterfaceItem | ZsDeclConstructor
 
 export class ZsClass<
-    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
     Parent extends ZsShapedRef | null = ZsShapedRef | null,
-    Body extends Ref_ZsClassBody = Ref_ZsClassBody
+    Body extends ZsClassBody = ZsClassBody
 > extends ZsMonoType<
     getCombinedType<
         Body["shape"],
         Parent extends { shape: any } ? Parent["shape"] : {}
     >,
-    ZsClassDef<Owner, Name, Parent, Body>
+    ZsClassDef<Name, Parent, Body>
 > {
     readonly name = this.def.name
 
     get actsLike() {
-        return this.def.body.schema
+        if (this.def.parent != null) {
+            return this.and(this.def.parent) as any
+        }
+        return this.def.body as any
     }
 
     readonly body = this.def.body
@@ -63,23 +62,20 @@ export class ZsClass<
             type: ZsTypeKind.ZsClass,
             abstract: false,
             body: body,
-            parent: this,
-            owner: this.def.owner
+            parent: this
         })
     }
 
-    static create<
-        Owner extends DeclarationOwners,
-        Name extends string,
-        Memberable extends ZsClassItem
-    >(owner: Owner, name: Name, body: ZsClassBody<Memberable>) {
+    static create<Name extends string, Memberable extends ZsClassItem>(
+        name: Name,
+        body: ZsClassBody<Memberable>
+    ) {
         const result = new ZsClass({
             name,
             type: ZsTypeKind.ZsClass,
             abstract: false,
             body,
-            parent: null,
-            owner
+            parent: null
         })
         return result
     }

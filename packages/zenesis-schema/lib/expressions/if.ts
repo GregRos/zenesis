@@ -1,19 +1,19 @@
 import { output, z } from "zod"
-import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
-import { ZsMonoType } from "../core/mono-type"
+import { SchemaOf, ZsTypeDef } from "../core/types"
+import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 export class ZsIf<
-    ZSubject extends ZodTypeAny = SchemaOf,
-    ZExtends extends ZodTypeAny = SchemaOf,
-    Then extends ZodTypeAny = SchemaOf,
-    Else extends ZodTypeAny = SchemaOf
+    ZSubject extends ZsMonoLike = SchemaOf,
+    ZExtends extends ZsMonoLike = SchemaOf,
+    Then extends ZsMonoLike = SchemaOf,
+    Else extends ZsMonoLike = SchemaOf
 > extends ZsMonoType<
     output<Then> | output<Else>,
     ZsIfDef<ZSubject, ZExtends, Then, Else>
 > {
     readonly actsLike = this.def.then.or(this.def.else)
 
-    extends<ZExtends extends ZodTypeAny>(
+    extends<ZExtends extends ZsMonoLike>(
         extends_: () => ZExtends
     ): ZsIf<ZSubject, ZExtends, Then, Else> {
         return new ZsIf({
@@ -22,7 +22,7 @@ export class ZsIf<
         })
     }
 
-    then<ZThen extends ZodTypeAny>(
+    then<ZThen extends ZsMonoLike>(
         then: () => ZThen
     ): ZsIf<ZSubject, ZExtends, ZThen, Else> {
         return new ZsIf({
@@ -31,7 +31,7 @@ export class ZsIf<
         })
     }
 
-    else<ZElse extends ZodTypeAny>(
+    else<ZElse extends ZsMonoLike>(
         else_: ZElse
     ): ZsIf<ZSubject, ZExtends, Then, ZElse> {
         return new ZsIf({
@@ -40,7 +40,7 @@ export class ZsIf<
         })
     }
 
-    static create<ZSubject extends ZodTypeAny>(
+    static create<ZSubject extends ZsMonoLike>(
         subject: ZSubject
     ): ZsConditionalExtends<ZSubject> {
         return new ZsIf({
@@ -54,10 +54,10 @@ export class ZsIf<
 }
 
 export interface ZsIfDef<
-    ZSubject extends ZodTypeAny,
-    ZExtends extends ZodTypeAny,
-    ZThen extends ZodTypeAny,
-    ZElse extends ZodTypeAny
+    ZSubject extends ZsMonoLike,
+    ZExtends extends ZsMonoLike,
+    ZThen extends ZsMonoLike,
+    ZElse extends ZsMonoLike
 > extends ZsTypeDef {
     type: ZsTypeKind.ZsIf
     subject: ZSubject
@@ -66,27 +66,27 @@ export interface ZsIfDef<
     else: ZElse
 }
 
-export interface ZsConditionalExtends<ZWhat extends ZodTypeAny> {
-    extends<ZExtends extends ZodTypeAny>(
+export interface ZsConditionalExtends<ZWhat extends ZsMonoLike> {
+    extends<ZExtends extends ZsMonoLike>(
         extends_: () => ZExtends
     ): ZsConditionalThen<ZWhat, ZExtends>
 }
 
 export interface ZsConditionalThen<
-    ZWhat extends ZodTypeAny,
-    ZExtends extends ZodTypeAny
+    ZWhat extends ZsMonoLike,
+    ZExtends extends ZsMonoLike
 > {
-    then<ZThen extends ZodTypeAny>(
+    then<ZThen extends ZsMonoLike>(
         then: () => ZThen
     ): ZsConditionalElse<ZWhat, ZExtends, ZThen>
 }
 
 export interface ZsConditionalElse<
-    ZWhat extends ZodTypeAny,
-    ZExtends extends ZodTypeAny,
-    ZThen extends ZodTypeAny
+    ZWhat extends ZsMonoLike,
+    ZExtends extends ZsMonoLike,
+    ZThen extends ZsMonoLike
 > {
-    else<ZElse extends ZodTypeAny>(
+    else<ZElse extends ZsMonoLike>(
         else_: ZElse
     ): ZsIf<ZWhat, ZExtends, ZThen, ZElse>
 }

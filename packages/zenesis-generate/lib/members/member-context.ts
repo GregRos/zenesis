@@ -7,7 +7,8 @@ import {
     ZsInterface,
     ZsMemberNodeTable,
     ZsDeclCallSignatures,
-    ZsTypeVar
+    ZsTypeVar,
+    type ZsOverloads
 } from "@zenesis/schema"
 import { AnyZodTuple, SchemaOf } from "@zenesis/schema"
 import {
@@ -112,7 +113,7 @@ export class MemberContext extends BaseContext {
             returns: TypeNode
         ) => T
     ) {
-        return overloads.def.overloads.map(overload => {
+        return overloads.map(overload => {
             return this.convertZsFunctionToSomething(overload, mapper)
         })
     }

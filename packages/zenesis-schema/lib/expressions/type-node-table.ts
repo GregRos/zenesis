@@ -72,7 +72,7 @@ export abstract class ZsTypeNodeTable extends ZodTypeNodeTable {
 
     [ZsTypeKind.ZsClass]!: ZsClass;
     [ZsTypeKind.ZsInterface]!: ZsInterface;
-    [ZsTypeKind.ZsTypeAlias]!: ZsTypeAlias;
+    [ZsTypeKind.TypeAlias]!: ZsTypeAlias;
     [ZsTypeKind.ZsGenericFunction]!: ZsGenericFunction;
     [ZsTypeKind.ZsTypeArg]!: ZsTypeArg;
     [ZsTypeKind.ZsMappingKeyRef]!: ZsMappedKeyRef;

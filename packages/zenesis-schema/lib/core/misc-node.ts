@@ -1,13 +1,15 @@
 import type { ZsDeclarationDef } from "../declarations/common"
 import type { ZsMemberDef } from "../members/common"
 
-export class ZsStructural<ZDef = object> {
+export abstract class ZsStructural<ZDef = object> {
     constructor(readonly def: ZDef) {}
 }
 
-export class ZsMemberNode<
-    ZDef extends ZsMemberDef = ZsMemberDef
+export abstract class ZsMemberNode<
+    MemberShape,
+    ZDef extends ZsMemberDef
 > extends ZsStructural<ZDef> {
+    declare __MEMBER_SHAPE__: MemberShape
     constructor(def: ZDef) {
         super(def)
     }

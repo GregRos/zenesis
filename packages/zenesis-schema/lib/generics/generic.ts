@@ -1,26 +1,23 @@
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsDeclaration, ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
-import type { DeclarationOwners } from "../declarations/common"
 import { ZsGeneralizableType } from "../utils/unions"
 import { ZsInstantiated, createInstantiation } from "./made"
 import { ZsTypeVars } from "./type-var"
 
 export interface ZsGenericDef<
     Vars extends ZsTypeVars,
-    Instance extends ZsGeneralizableType,
-    Owner extends DeclarationOwners = DeclarationOwners
+    Instance extends ZsGeneralizableType
 > {
     type: ZsDeclKind.Generic
     vars: Vars
     innerType: Instance
-    owner: Owner
 }
 
 export class ZsGeneric<
     Instance extends ZsGeneralizableType = ZsGeneralizableType,
     Vars extends ZsTypeVars = ZsTypeVars
-> extends ZsDeclaration<ZsGenericDef<Vars, Instance, Owner>> {
+> extends ZsDeclaration<ZsGenericDef<Vars, Instance>> {
     readonly _Instance!: Instance
     readonly name = this.def.innerType.name
     readonly vars = this.def.vars
@@ -38,17 +35,11 @@ export class ZsGeneric<
     }
 
     static create<
-        Owner extends DeclarationOwners,
         Instance extends ZsGeneralizableType,
         Vars extends ZsTypeVars
-    >(
-        owner: Owner,
-        innerType: Instance,
-        vars: Vars
-    ): ZsGeneric<Owner, Instance, Vars> {
+    >(innerType: Instance, vars: Vars): ZsGeneric<Instance, Vars> {
         return new ZsGeneric({
             type: ZsDeclKind.Generic,
-            owner,
             innerType,
             vars
         })

@@ -4,7 +4,7 @@ import {
     type Ref_ZsClassBody
 } from "../declarations/classlike/class-body"
 import type { ZsFunctionLike } from "../utils/unions"
-import type { OrderedIntersection } from "../utils/type-manipulation"
+import type { ZOrderedIntersection } from "../utils/type-manipulation"
 import type { ZsMonoLike } from "./mono-type"
 import type { ZsMemberDef } from "../members/common"
 
@@ -12,7 +12,7 @@ export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
     type: string
 }
 
-export type AnyZodTuple = z.ZodTuple<[...ZsMonoLike[]], ZsMonoLike | null>
+export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
 export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
 export type EnumLike = Record<string, string | number>
 
@@ -64,4 +64,4 @@ export type ZsShape = Record<string, SchemaOf>
 export type ZsOverloads = ZsFunctionLike[]
 
 export type getOverloadSignature<ZOverloads extends ZsOverloads> =
-    OrderedIntersection<ZOverloads>
+    ZOrderedIntersection<ZOverloads>

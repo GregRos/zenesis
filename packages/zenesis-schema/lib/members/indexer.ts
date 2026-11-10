@@ -1,16 +1,14 @@
-import { ZodOptional, type ZodType } from "zod"
+import { ZodOptional, type output, type ZodType } from "zod"
 import { ZsMemberKind } from "../core/member-kind"
-import { ZsStructural } from "../core/misc-node"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node"
 import { ZsMonoLike } from "../core/mono-type"
 import { ZsMemberDef } from "./common"
 
 export interface ZsIndexerDef<
-    Owner extends ZsStructural<any>,
     Key extends ZsMonoLike<PropertyKey> | ZodOptional<ZsMonoLike<PropertyKey>>,
-    Value extends ZodType,
+    Value extends ZsMonoLike,
     Optional extends boolean
 > extends ZsMemberDef {
-    owner: Owner
     type: ZsMemberKind.Indexer
     keyType: Key
     valueType: Value
@@ -25,21 +23,29 @@ export type ZsIndexerKeyType =
  */
 export class ZsIndexer<
     Key extends ZsIndexerKeyType = ZsIndexerKeyType,
-    Value extends ZodType = ZodType,
-    Optional extends boolean = false,
-    Owner extends ZsStructural<any> = ZsStructural<any>
-> extends ZsStructural<ZsIndexerDef<Owner, Key, Value, Optional>> {
-    static create<
-        Key extends ZsIndexerKeyType,
-        Value extends ZodType,
-        Owner extends ZsStructural<any>
-    >(owner: Owner, keyType: Key, valueType: Value) {
-        return new ZsIndexer<Key, Value, false, Owner>({
+    Value extends ZsMonoLike = ZsMonoLike,
+    Optional extends boolean = false
+> extends ZsMemberNode<
+    {
+        [K in output<Key>]: output<Value>
+    },
+    ZsIndexerDef<Key, Value, Optional>
+> {
+    optional<NewOptional extends boolean>(value: NewOptional) {
+        return new ZsIndexer<Key, Value, NewOptional>({
+            ...this.def,
+            optional: value
+        })
+    }
+    static create<Key extends ZsIndexerKeyType, Value extends ZsMonoLike>(
+        keyType: Key,
+        valueType: Value
+    ) {
+        return new ZsIndexer<Key, Value, false>({
             type: ZsMemberKind.Indexer,
             keyType,
             valueType,
-            optional: false,
-            owner: owner
+            optional: false
         })
     }
 }

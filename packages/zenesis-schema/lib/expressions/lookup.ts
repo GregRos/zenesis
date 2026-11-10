@@ -1,27 +1,33 @@
 import { output, z } from "zod"
-import { SchemaOf, SchemaOf as ZodTypeAny, ZsTypeDef } from "../core/types"
+import { SchemaOf, ZsTypeDef } from "../core/types"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsLookupDef<
-    ZTarget extends ZodTypeAny,
-    TKey extends keyof output<ZTarget>
+    ZTarget extends ZsMonoLike,
+    TKey extends ZsMonoLike<keyof output<ZTarget>>
 > extends ZsTypeDef {
     type: ZsTypeKind.ZsLookup
     target: ZTarget
-    index: ZsMonoLike<TKey>
+    index: TKey
 }
 
+type getLookup<
+    ZTarget extends ZsMonoLike,
+    ZKey extends ZsMonoLike<keyof output<ZTarget>>
+> = output<ZTarget>[output<ZKey>]
 export class ZsLookup<
-    ZSubject extends ZodTypeAny = SchemaOf,
-    TKey extends keyof output<ZSubject> = keyof output<ZSubject>
-> extends ZsMonoType<output<ZSubject>[TKey], ZsLookupDef<ZSubject, TKey>> {
+    ZSubject extends ZsMonoLike = SchemaOf,
+    TKey extends ZsMonoLike<keyof output<ZSubject>> = ZsMonoLike<
+        keyof output<ZSubject>
+    >
+> extends ZsMonoType<getLookup<ZSubject, TKey>, ZsLookupDef<ZSubject, TKey>> {
     readonly actsLike = z.any()
     static create<
-        ZTarget extends ZodTypeAny,
-        TKey extends keyof output<ZTarget>
-    >(what: ZTarget, key: ZsMonoLike<TKey>) {
-        return new ZsLookup<ZTarget, TKey>({
+        ZTarget extends ZsMonoLike,
+        ZKey extends ZsMonoLike<keyof output<ZTarget>>
+    >(what: ZTarget, key: ZKey) {
+        return new ZsLookup<ZTarget, ZKey>({
             type: ZsTypeKind.ZsLookup,
             target: what,
             index: key

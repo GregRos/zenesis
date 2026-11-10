@@ -18,7 +18,7 @@ import { ZsMemberKind, ZsDeclMethod, ZsTypeVar } from "@lib"
 
 it("uses member consistently for every member definition", () => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
-    const overloads = ZsDeclCallSignatures.create(() => [fn])
+    const overloads = [fn]
     const contract = new ModuleScopedFactory().Interface(
         "Contract",
         function* () {
@@ -26,7 +26,7 @@ it("uses member consistently for every member definition", () => {
         }
     )
     const cases = [
-        [overloads, ZsMemberKind.CallSignature],
+        [ZsDeclCallSignatures.create(overloads), ZsMemberKind.CallSignature],
         [ZsDeclProperty.create("name", z.string()), ZsMemberKind.Property],
         [ZsDeclMethod.create("run", overloads), ZsMemberKind.Method],
         [ZsIndexer.create(z.string(), z.number()), ZsMemberKind.Indexer],
@@ -89,10 +89,9 @@ it("modifies properties immutably", () => {
     expect(property.def.innerType).toBeInstanceOf(z.ZodNumber)
     expect(property.def.access).toBe("public")
     expect(optional.name).toBe("age")
-    expect(optional.scope).toBe("class")
     expect(optional.def.access).toBe("protected")
-    expect(optional.valueType).toBeInstanceOf(z.ZodReadonly)
-    expect(optional.valueType.safeParse(undefined).success).toBe(true)
+    expect(optional.def.innerType).toBeInstanceOf(z.ZodReadonly)
+    expect(optional.def.innerType.safeParse(undefined).success).toBe(true)
 })
 
 it("builds class bodies and combines inherited shapes", () => {

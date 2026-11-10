@@ -1,23 +1,20 @@
-import type { ZsDeclKind } from "../core/declaration-kind"
 import type { ZsMemberKind } from "../core/member-kind"
-import type { ZsTypeKind } from "../core/type-kind"
-import type { Ref_SchemaDefOf, Ref_SchemaKind } from "../core/types"
-import type { ZsClassLike, ZsClassTypeLike } from "../utils/unions"
+import type { ZsStructural } from "../core/misc-node"
+import type { ZsMonoLike } from "../core/mono-type"
+import type { ZsDeclMethod } from "./method"
 
 export type Access = "public" | "protected" | "private"
-export type MemberOwners = ZsClassTypeLike
-
-export type ZsMemberHavingKind =
-    | ZsDeclKind.Interface
-    | ZsDeclKind.Class
-    | ZsDeclKind.Enum
 
 export interface ZsMemberDef {
     type: ZsMemberKind
-    name: string
-    ownerType: ZsMemberHavingKind
 }
 
 export type Ref_MemberOf<Kind extends ZsMemberKind = ZsMemberKind> = {
     def: ZsMemberDef & { type: Kind }
 }
+
+export type ZsMemberShapeOf<T> = T extends {
+    __MEMBER_SHAPE__: infer V
+}
+    ? V
+    : never

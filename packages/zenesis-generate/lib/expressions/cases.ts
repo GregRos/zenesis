@@ -231,7 +231,7 @@ export const cases: {
     [AnyTypeKind.ZsInterface](node) {
         return this.get(node)
     },
-    [AnyTypeKind.ZsTypeAlias](node) {
+    [AnyTypeKind.TypeAlias](node) {
         return this.get(node)
     },
     [AnyTypeKind.ZsTypeArg](node) {

@@ -1,4 +1,5 @@
 # zenesis-schema
+
 [![Node.js CI](https://github.com/GregRos/zenesis-schema/actions/workflows/main.yaml/badge.svg)](https://github.com/GregRos/zenesis-schema/actions/workflows/main.yaml)
 [![Coverage Status](https://coveralls.io/repos/github/GregRos/zenesis-schema/badge.svg?branch=master)](https://coveralls.io/github/GregRos/preszr?branch=master)
 [![npm](https://img.shields.io/npm/v/zenesis-schema)](https://www.npmjs.com/package/zenesis-schema)
@@ -11,24 +12,24 @@ This package uses native Zod 4 schemas (not `zod/v3`). Custom nodes delegate
 validation through Zod 4's parsing internals and remain usable inside native
 objects, arrays, unions, and refinements.
 
-- Native functions use `z.function({ input, output })`; Zenesis functions retain
-  their `.args()`, `.rest()`, and `.returns()` builder API.
-- Optional tuple elements now infer optional function parameters.
-- Enum-keyed mapped records require every enum key, matching Zod 4's exhaustive
-  record behavior. Use `z.partialRecord` directly when partial records are needed.
-- Custom and native definitions both use `type`. Custom kinds use `zs-`-prefixed
-  kebab-case values, such as `"zs-lookup"`, `"zs-function"`, and `"zs-type-alias"`.
-  `getTypeKind(schema)` reads this shared discriminator; `typeName` is no longer
-  used for schema definitions.
-- `AnyTypeKind` retains named constants such as `ZodString`, whose values now
-  match native Zod 4 kinds (`"string"`). Removed Zod 3-only kinds are not exposed.
-- Read schema and structural-node definitions through `.def`.
-  `getTypeKind`, `ZodDefOf`, and `ZodKindOf` use `.def` as well.
-  Use `z.input<Schema>` and `z.output<Schema>` for input/output
-  types instead of deprecated fields or `TypeOf`.
-- Member definitions extend `ZsMemberDef` and use `.def.member` as their
-  discriminator, including type variables. The former `memberName` field has
-  been replaced by `member`.
+-   Native functions use `z.function({ input, output })`; Zenesis functions retain
+    their `.args()`, `.rest()`, and `.returns()` builder API.
+-   Optional tuple elements now infer optional function parameters.
+-   Enum-keyed mapped records require every enum key, matching Zod 4's exhaustive
+    record behavior. Use `z.partialRecord` directly when partial records are needed.
+-   Custom and native definitions both use `type`. Custom kinds use `zs-`-prefixed
+    kebab-case values, such as `"zs-lookup"`, `"zs-function"`, and `"zs-type-alias"`.
+    `getTypeKind(schema)` reads this shared discriminator; `typeName` is no longer
+    used for schema definitions.
+-   `AnyTypeKind` retains named constants such as `ZodString`, whose values now
+    match native Zod 4 kinds (`"string"`). Removed Zod 3-only kinds are not exposed.
+-   Read schema and structural-node definitions through `.def`.
+    `getTypeKind`, `ZodDefOf`, and `ZodKindOf` use `.def` as well.
+    Use `z.input<Schema>` and `z.output<Schema>` for input/output
+    types instead of deprecated fields or `TypeOf`.
+-   Member definitions extend `ZsMemberDef` and use `.def.member` as their
+    discriminator, including type variables. The former `memberName` field has
+    been replaced by `member`.
 
 ## Methods and callable properties
 
@@ -49,6 +50,22 @@ Access modifiers only apply to class methods.
 is a function schema or an intersection of function schemas. To emit method
 declarations, use `ZsMethod` instead. Callable properties still support
 property modifiers such as `.readonly()`.
+
+## Ownership-free declarations and members
+
+Declarations, members, and type variables no longer store `owner` or `ownerType`.
+Their type parameters no longer include `Owner`; for example, use
+`ZsClass<Name, Parent, Body>`, `ZsInterface<Name, Body>`,
+`ZsDeclProperty<Name, Type>`, and `ZsTypeVar<Name, Extends, Default>`.
+Factories take only the declaration or member data:
+`ZsClass.create(name, body)`, `ZsDeclProperty.create(name, type)`,
+`ZsTypeVar.create(name)`, and `ZsGeneric.create(innerType, vars)`.
+
+Construct module factories with `new ModuleScopedFactory()` or
+`new GenericModuleScopedFactory(vars)`. Module bodies still contain their
+declarations, class bodies still contain their members, and class parents and
+self-references are unchanged. The common member definition contains only its
+`type` discriminator; named members define their own `name`.
 
 ## Tests
 

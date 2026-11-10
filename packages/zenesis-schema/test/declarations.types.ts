@@ -1,5 +1,5 @@
 import { ZsEnum, ZsTypeAlias, ZsTypeVar, ZsDeclProperty } from "@lib"
-import { declare, type } from "declare-it"
+import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
 import { ZsFunction, ZsDeclMethod, ZsDeclCallSignatures } from "@lib"
@@ -56,17 +56,17 @@ declare.it("preserves property types through each modifier", expect => {
         "value",
         z.object({ id: z.number() })
     )
-    const initialType = property.valueType
+    const initialType = property.__MEMBER_TYPE__
     expect(type<z.infer<typeof initialType>>).to_equal(type<{ id: number }>)
 
     const optional = property.optional()
-    const optionalType = optional.valueType
+    const optionalType = optional.__MEMBER_TYPE__
     expect(type<z.infer<typeof optionalType>>).to_equal(
         type<{ id: number } | undefined>
     )
 
     const protectedProperty = optional.access("protected")
-    const protectedType = protectedProperty.valueType
+    const protectedType = protectedProperty.__MEMBER_TYPE__
     expect(type<z.infer<typeof protectedType>>).to_equal(
         type<{ id: number } | undefined>
     )
@@ -80,21 +80,21 @@ declare.it("preserves property types through each modifier", expect => {
 
 declare.it("preserves method signatures and optional shape entries", expect => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
-    const overloads = ZsDeclCallSignatures.create(() => [fn])
-    const method = ZsDeclMethod.create("run", overloads)
-    expect(type<typeof method.def.type>).to_equal(type<ZsMemberKind.Method>)
-    expect(type<typeof method.def.optional>).to_equal(type<false>)
-    expect(type<typeof method.name>).to_equal(type<"run">)
-    const value = method.valueType
-    expect(type<z.infer<typeof value>>).to_equal(type<(arg: string) => number>)
+    const method = ZsDeclMethod.create("run", [fn])
+    expect(type_of(method.def.type)).to_equal(type<ZsMemberKind.Method>)
+    expect(type_of(method.def.optional)).to_equal(type<false>)
+    expect(type_of(method.name)).to_equal(type<"run">)
+    expect(type_of(method.__MEMBER_TYPE__)).to_equal(
+        type<(arg: string) => number>
+    )
 
     const optional = method.optional().access("private")
-    const optionalValue = optional.valueType
+    const optionalValue = optional.__MEMBER_TYPE__
     expect(type<z.infer<typeof optionalValue>>).to_equal(
         type<((arg: string) => number) | undefined>
     )
 
-    const maybe = ZsDeclMethod.create("maybe", overloads).optional()
+    const maybe = ZsDeclMethod.create("maybe").optional()
     const property = ZsDeclProperty.create("callback", fn)
     type Shape = getOwnShape<typeof method | typeof maybe | typeof property>
     expect(type<z.infer<z.ZodObject<Shape>>>).to_equal(

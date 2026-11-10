@@ -1,4 +1,4 @@
-import { output } from "zod"
+import { output, z } from "zod"
 import { ZsTypeDef } from "../core/types"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -31,3 +31,7 @@ export class ZsGenericFunction<
         })
     }
 }
+const a = z.function({
+    input: z.tuple([z.number()])
+})
+declare let aa: z.infer<typeof a>

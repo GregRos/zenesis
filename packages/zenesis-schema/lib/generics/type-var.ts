@@ -1,38 +1,34 @@
 import { z } from "zod"
-import { Ref_SchemaDefOf as ZodTypeAny } from "../core/types"
 import { ZsMemberKind } from "../core/member-kind"
 import { ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
 import { ZsMemberDef } from "../members/common"
 import { ZsTypeArg } from "./type-arg"
-import type { DeclarationOwners } from "../declarations/common"
+import type { ZsMonoLike } from "../core/mono-type"
 
 export interface ZsTypeVarDef<
-    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
-    Extends extends ZodTypeAny = ZodTypeAny,
+    Extends extends ZsMonoLike = ZsMonoLike,
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
-> extends ZsMemberDef<Name, ZsMemberKind.TypeVar> {
+> extends ZsMemberDef {
     readonly type: ZsMemberKind.TypeVar
     readonly name: Name
     readonly extends: Extends
     readonly default: Default
     readonly const: boolean
     readonly variance: ZsTypeVarVariance
-    readonly owner: Owner
 }
 
 export type ZsTypeVars = [ZsTypeVar, ...ZsTypeVar[]]
 export type ZsTypeVarVariance = "" | "in" | "out" | "inout"
 
 export class ZsTypeVar<
-    Owner extends DeclarationOwners = DeclarationOwners,
     Name extends string = string,
-    Extends extends ZodTypeAny = ZodTypeAny,
+    Extends extends ZsMonoLike = ZsMonoLike,
     Default extends
         SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
-> extends ZsStructural<ZsTypeVarDef<Owner, Name, Extends, Default>> {
+> extends ZsStructural<ZsTypeVarDef<Name, Extends, Default>> {
     readonly name = this.def.name
     readonly arg = ZsTypeArg.create(this)
     default<NewDefault extends SchemaSubtypeOf<Extends> | null>(
@@ -44,30 +40,28 @@ export class ZsTypeVar<
         })
     }
     extends<
-        NewExtends extends Default extends NewExtends | null
-            ? ZodTypeAny
-            : never
+        NewExtends extends Default extends null
+            ? ZsMonoLike
+            : z.infer<Default> extends z.infer<NewExtends>
+              ? ZsMonoLike
+              : never
     >(
         extends_: NewExtends
     ): ZsTypeVar<
-        Owner,
         Name,
         NewExtends,
         Default & (SchemaSubtypeOf<NewExtends> | null)
     >
-    extends(extends_: ZodTypeAny) {
+    extends(extends_: ZsMonoLike) {
         return new ZsTypeVar({
             ...this.def,
-            extends: extends_
+            extends: extends_,
+            default: this.def.default as any
         })
     }
-    static create<Owner extends DeclarationOwners, Name extends string>(
-        owner: Owner,
-        name: Name
-    ) {
+    static create<Name extends string>(name: Name) {
         return new ZsTypeVar({
             type: ZsMemberKind.TypeVar,
-            owner,
             name,
             const: false,
             extends: z.unknown(),

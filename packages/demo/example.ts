@@ -16,7 +16,7 @@ const f1 = W.File("hello", function* () {
         yield this.AutoImplements(iface1)
     })
 
-    yield this.forall("A", "B")
+    const cl2 = this.forall("A", "B")
         .where("A", A => A.extends(zs.string()))
         .where("B", (B, args) => B.extends(args.A))
         .Class("Hello2", function* ({ A, B }) {
@@ -24,11 +24,17 @@ const f1 = W.File("hello", function* () {
                 "x",
                 this.self.make(
                     zs.literal("a").or(zs.literal("b")),
-                    zs.literal("a")
+                    zs.literal(1)
                 )
             )
+
             yield this.Property("a", A)
         })
+
+    const made = cl2
+        .make(zs.literal("a").or(zs.literal("b")), zs.literal(1))
+        .deref()
+    let aa: z.infer<typeof made>
     yield cl1
 })
 

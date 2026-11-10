@@ -20,7 +20,7 @@ export const cases: {
 } = {
     [ZsMemberKind.CallSignature](node) {
         return this.convertCallSignaturesToSomethings(
-            node,
+            node.def.overloads,
             tf.createCallSignatureDeclaration
         )
     },

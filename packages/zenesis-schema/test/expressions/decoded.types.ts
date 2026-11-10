@@ -7,7 +7,7 @@ import {
     ZsMapped,
     ZsThis
 } from "@lib"
-import { declare, type } from "declare-it"
+import { declare, type, type_of } from "declare-it"
 import type { TypeNode } from "typescript/ast"
 import { z } from "zod"
 
@@ -42,7 +42,7 @@ declare.it(
     expect => {
         const node = {} as TypeNode
         const expression = ZsAstExpr.create(node, z.array(z.string()))
-        expect(type<z.infer<typeof expression>>).to_equal(type<string[]>)
+        expect(type_of(expression)).to_equal(type<string[]>)
 
         const nullable = expression.nullable()
         expect(type<z.infer<typeof nullable>>).to_equal(type<string[] | null>)

@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { Ref_SchemaDefOf as ZodTypeAny, ZsTypeDef } from "../core/types"
-import { ZsMonoType } from "../core/mono-type"
+import { ZsTypeDef } from "../core/types"
+import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { createInstantiation } from "../generics/made"
 import { ZsExternalModule } from "./foreign-module"
@@ -36,7 +36,7 @@ export class ZsExternalImport<As extends object = any> extends ZsMonoType<
      * @param typeArgs The type arguments to instantiate with.
      * @throws If no type arguments are provided.
      */
-    make(...typeArgs: [ZodTypeAny, ...ZodTypeAny[]]): ZsExternalImport<As> {
+    make(...typeArgs: [ZsMonoLike, ...ZsMonoLike[]]): ZsExternalImport<As> {
         const values = Object.values(typeArgs) as any[]
         if (values.length === 0) {
             throw new Error("Empty type arguments provided.")

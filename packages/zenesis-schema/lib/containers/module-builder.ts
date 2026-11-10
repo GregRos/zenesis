@@ -1,5 +1,5 @@
+import type { ZsMonoLike } from "../core/mono-type"
 import type { ZsModuleKind } from "../core/type-kind"
-import { SchemaOf as ZodTypeAny } from "../core/types"
 import { ZsTypeAlias } from "../declarations/alias"
 import { ZsClass, ZsClassItem } from "../declarations/classlike/class"
 import { ZsClassBody } from "../declarations/classlike/class-body"
@@ -12,7 +12,6 @@ import {
     ZsInterface,
     ZsInterfaceItem
 } from "../declarations/classlike/interface"
-import type { DeclarationOwners } from "../declarations/common"
 import {
     ZsGenericSelfref,
     createGenericSelfref
@@ -25,10 +24,7 @@ import { ZsTypeVar, ZsTypeVars } from "../generics/type-var"
 import { ZsExportable } from "../utils/unions"
 
 export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
-    constructor(
-        readonly owner: DeclarationOwners,
-        readonly _vars: Vars
-    ) {}
+    constructor(readonly _vars: Vars) {}
 
     private get _typeArgsByName() {
         return getTypeArgObject(this._vars)
@@ -44,7 +40,6 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         [I in keyof Vars]: Vars[I]["name"] extends Name ? NewVar : Vars[I]
     }> {
         return new GenericModuleScopedFactory(
-            this.owner,
             this._vars.map(v =>
                 v.name === name ? declarator(v as any, this._typeArgsByName) : v
             ) as any
@@ -67,7 +62,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         const factory = new InterfaceContext(self)
         const args = this._typeArgsByName
         const body = ZsClassBody.create(declarations.bind(factory, args), self)
-        const makeResult = ZsInterface.create(this.owner, name, body)
+        const makeResult = ZsInterface.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
         return generic
     }
@@ -93,7 +88,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         return generic
     }
 
-    TypeAlias<Name extends string, T extends ZodTypeAny>(
+    TypeAlias<Name extends string, T extends ZsMonoLike>(
         name: Name,
         definition: (
             this: { self: ZsGenericSelfref<ZsTypeAlias, Vars> },
@@ -122,14 +117,12 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
 }
 
 export class ModuleScopedFactory {
-    constructor(private owner: DeclarationOwners) {}
     forall<Names extends [string, ...string[]]>(
         ...names: Names
     ): GenericModuleScopedFactory<{
-        [I in keyof Names]: ZsTypeVar<Names[I], ZodTypeAny, null>
+        [I in keyof Names]: ZsTypeVar<Names[I], ZsMonoLike, null>
     }> {
         return new GenericModuleScopedFactory(
-            this.owner,
             names.map(name => ZsTypeVar.create(name)) as any
         ) as any
     }
@@ -148,7 +141,7 @@ export class ModuleScopedFactory {
             declarations.bind(new InterfaceContext(selfref)),
             selfref
         )
-        const result = ZsInterface.create(this.owner, name, body)
+        const result = ZsInterface.create(name, body)
         return result
     }
 
@@ -165,11 +158,11 @@ export class ModuleScopedFactory {
         }) as ZsTypeSelfref<ZsClass>
         const ctx = new ClassContext(selfref)
         const body = ZsClassBody.create(declarations.bind(ctx), selfref)
-        const result = ZsClass.create(this.owner, name, body)
+        const result = ZsClass.create(name, body)
         return result
     }
 
-    TypeAlias<Name extends string, T extends ZodTypeAny>(
+    TypeAlias<Name extends string, T extends ZsMonoLike>(
         name: Name,
         type: T | ((this: TypeAliasContext<ZsTypeSelfref<ZsTypeAlias>>) => T)
     ) {
@@ -184,20 +177,20 @@ export class ModuleScopedFactory {
         return alias
     }
 
-    Const(name: string, type: ZodTypeAny) {
-        return ZsValue.create(this.owner, name, ZsValueKind.const, type)
+    Const(name: string, type: ZsMonoLike) {
+        return ZsValue.create(name, ZsValueKind.const, type)
     }
 
-    Function(name: string, type: ZodTypeAny) {
-        return ZsValue.create(this.owner, name, ZsValueKind.function, type)
+    Function(name: string, type: ZsMonoLike) {
+        return ZsValue.create(name, ZsValueKind.function, type)
     }
 
-    Let(name: string, type: ZodTypeAny) {
-        return ZsValue.create(this.owner, name, ZsValueKind.let, type)
+    Let(name: string, type: ZsMonoLike) {
+        return ZsValue.create(name, ZsValueKind.let, type)
     }
 
-    Var(name: string, type: ZodTypeAny) {
-        return ZsValue.create(this.owner, name, ZsValueKind.var, type)
+    Var(name: string, type: ZsMonoLike) {
+        return ZsValue.create(name, ZsValueKind.var, type)
     }
 }
 export type ZsModuleScope<Decl extends ZsExportable> = (

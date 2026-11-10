@@ -1,11 +1,7 @@
-import {
-    Ref_SchemaDefOf as ZodTypeAny,
-    type Ref_SchemaKind
-} from "../core/types"
+import { type Ref_SchemaKind } from "../core/types"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsStructural } from "../core/misc-node"
-import type { MemberOwners } from "../members/common"
-import type { DeclarationOwners } from "./common"
+import type { ZsMonoLike } from "../core/mono-type"
 
 export enum ZsValueKind {
     const = "const",
@@ -13,11 +9,7 @@ export enum ZsValueKind {
     var = "var",
     function = "function"
 }
-export interface ZsValueDef<
-    Owner extends DeclarationOwners,
-    Annotation extends Ref_SchemaKind
-> {
-    owner: Owner
+export interface ZsValueDef<Annotation extends Ref_SchemaKind> {
     type: ZsDeclKind.Value
     name: string
     style: ZsValueKind
@@ -26,22 +18,21 @@ export interface ZsValueDef<
 }
 
 export class ZsValue<
-    Owner extends DeclarationOwners = DeclarationOwners,
     Annotation extends Ref_SchemaKind = Ref_SchemaKind
-> extends ZsStructural<ZsValueDef<Owner, Annotation>> {
+> extends ZsStructural<ZsValueDef<Annotation>> {
     readonly annotation = this.def.annotation
 
     readonly name = this.def.name
 
-    static create<
-        Owner extends DeclarationOwners,
-        Annotation extends ZodTypeAny = ZodTypeAny
-    >(owner: Owner, name: string, kind: ZsValueKind, annotation: Annotation) {
+    static create<Annotation extends ZsMonoLike = ZsMonoLike>(
+        name: string,
+        kind: ZsValueKind,
+        annotation: Annotation
+    ) {
         return new ZsValue({
             type: ZsDeclKind.Value,
             name,
             style: kind,
-            owner,
             annotation
         })
     }

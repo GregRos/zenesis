@@ -55,5 +55,5 @@ export function isClassMember(
 }
 
 export function isValue(input: any): input is ZsValue {
-    return input instanceof ZsDeclProperty && !input.valueType
+    return input instanceof ZsValue && !input.annotation
 }

@@ -3,6 +3,7 @@ import { z, ZodTuple, type ZodType } from "zod"
 import type { ZsMonoLike } from "../core/mono-type"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
+import type { $InferOuterFunctionType, $ZodFunctionArgs } from "zod/v4/core"
 
 function createTuple<
     Items extends ZsMonoLike[],
@@ -12,7 +13,7 @@ function createTuple<
 }
 
 export interface ZsFunctionDef<
-    ZParams extends AnyZodTuple,
+    ZParams extends ZodTuple<any, any>,
     ZReturns extends ZsMonoLike
 > extends ZsTypeDef {
     type: ZsTypeKind.ZsFunction
@@ -21,34 +22,30 @@ export interface ZsFunctionDef<
 }
 
 export class ZsFunction<
-    ZTuple extends AnyZodTuple = AnyZodTuple,
+    ZArgs extends ZodTuple<any, any> = ZodTuple<any, any>,
     ZReturns extends ZsMonoLike = ZsMonoLike
 > extends ZsMonoType<
-    z.output<z.ZodFunction<ZTuple, ZReturns>>,
-    ZsFunctionDef<ZTuple, ZReturns>
+    $InferOuterFunctionType<ZArgs, ZReturns>,
+    ZsFunctionDef<ZArgs, ZReturns>
 > {
     readonly actsLike = z.function({
         input: this.def.args,
         output: this.def.returns
-    }) as ZsMonoLike<z.output<z.ZodFunction<ZTuple, ZReturns>>>
+    })
 
-    private get _rest() {
-        return this.def.args.def.rest
-    }
-
-    args<Args extends [ZodType, ...ZodType[]] | []>(
-        ...params: Args
+    args<Args extends ZsMonoLike[] = ZsMonoLike[]>(
+        ...args: Args
     ): ZsFunction<
         ZodTuple<Args, this["def"]["args"]["def"]["rest"]>,
         ZReturns
     > {
         return new ZsFunction({
             ...this.def,
-            args: createTuple<Args, ZTuple["def"]["rest"]>(params, this._rest)
+            args: createTuple(args, this.def.args.def.rest)
         })
     }
 
-    rest<Rest extends ZodType>(
+    rest<Rest extends ZsMonoLike | null>(
         rest: Rest
     ): ZsFunction<
         ZodTuple<this["def"]["args"]["def"]["items"], Rest>,
@@ -56,22 +53,22 @@ export class ZsFunction<
     > {
         return new ZsFunction({
             ...this.def,
-            args: this.def.args.rest(rest)
+            args: createTuple(this.def.args.def.items, rest)
         })
     }
 
     returns<Return2 extends ZodType>(
         returns: Return2
-    ): ZsFunction<ZTuple, Return2> {
+    ): ZsFunction<ZArgs, Return2> {
         return new ZsFunction({
             ...this.def,
             returns
         })
     }
 
-    static create<Args extends ZodTupleItems | []>(
-        ...args: Args
-    ): ZsRestBuilder<ZodTuple<Args, null>> {
+    static create<StrictArgs extends ZsMonoLike[]>(
+        ...args: StrictArgs
+    ): ZsFunctionBuilder<StrictArgs, null> {
         return new ZsFunction({
             type: ZsTypeKind.ZsFunction,
             args: createTuple(args, null),
@@ -80,14 +77,19 @@ export class ZsFunction<
     }
 }
 
-export interface ZsRestBuilder<Tuple extends AnyZodTuple> {
-    args<Args extends [ZodType, ...ZodType[]] | []>(
-        ...params: Args
-    ): ZsRestBuilder<ZodTuple<Args, Tuple["def"]["rest"]>>
+export interface ZsFunctionBuilder<
+    StrictArgs extends ZsMonoLike[],
+    Rest extends ZsMonoLike | null = null
+> {
+    args<Args extends ZsMonoLike[] = ZsMonoLike[]>(
+        ...args: Args
+    ): ZsFunctionBuilder<Args, Rest>
 
-    rest<Rest extends ZodType>(
+    rest<Rest extends ZsMonoLike | null>(
         rest: Rest
-    ): ZsRestBuilder<ZodTuple<Tuple["def"]["items"], Rest>>
+    ): ZsFunctionBuilder<StrictArgs, Rest>
 
-    returns<Return extends ZodType>(returns: Return): ZsFunction<Tuple, Return>
+    returns<Return extends ZsMonoLike>(
+        returns: Return
+    ): ZsFunction<ZodTuple<StrictArgs, Rest>, Return>
 }
