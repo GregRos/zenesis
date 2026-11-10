@@ -7,6 +7,7 @@ import { ZsTypeAlias } from "@lib/declarations/alias"
 import { ZsInstantiated } from "@lib/generics/made"
 import { z } from "zod"
 import { declare } from "declare-it"
+import { ZsMappedKeyRef, ZsTypeVar, isExportableTypeLike } from "@lib"
 
 it("creates files from module scopes", () => {
     const file = ZsFile.create("models", function* () {
@@ -27,6 +28,92 @@ it("caches and iterates module body exports", () => {
 
     expect([...body]).toEqual([alias])
     expect([...body]).toEqual([alias])
+})
+
+it("retains local declarations and exports only yielded declarations lazily", () => {
+    let executions = 0
+    const file = ZsFile.create("models", function () {
+        executions++
+        const local = this.Class("Local", function* () {})
+        const exported = this.TypeAlias("Public", z.string())
+        expect(local.def.exported).toBe(false)
+        expect(exported.def.exported).toBe(false)
+        return [exported]
+    })
+
+    expect(executions).toBe(0)
+    const declarations = [...file.body]
+    expect(declarations.map(declaration => declaration.name)).toEqual([
+        "Public",
+        "Local"
+    ])
+    expect(declarations.map(declaration => declaration.def.exported)).toEqual([
+        true,
+        false
+    ])
+    expect([...file.body]).toEqual(declarations)
+    expect(executions).toBe(1)
+})
+
+it("registers ordinary and generic factories with the same owning body", () => {
+    const body = new ZsModuleBody([])
+    const factory = new ModuleScopedFactory(body)
+    const generic = factory
+        .forall("T")
+        .where("T", variable => variable.extends(z.string()))
+    const declarations = [
+        factory.Class("LocalClass", function* () {}),
+        factory.Interface("LocalInterface", function* () {}),
+        factory.TypeAlias("LocalAlias", z.string()),
+        factory.Const("constant", z.number()),
+        factory.Let("mutable", z.boolean()),
+        factory.Var("variable", z.string()),
+        factory.Function("callable", z.function({ output: z.void() })),
+        generic.Class("GenericClass", function* (args) {
+            yield this.Property("value", args.T)
+        }),
+        generic.Interface("GenericInterface", function* (args) {
+            yield this.Property("value", args.T)
+        }),
+        generic.TypeAlias("GenericAlias", args => args.T)
+    ]
+
+    expect([...body]).toEqual(declarations)
+    for (const declaration of declarations) {
+        expect(declaration.def.exported).toBe(false)
+    }
+
+    const later = factory.TypeAlias("Later", z.number())
+    expect([...body]).toEqual([...declarations, later])
+})
+
+it("registers yielded external declarations without exposing local exports", () => {
+    const exported = ZsTypeAlias.create("Public", () => z.string())
+    const file = ZsFile.create("models", function* () {
+        this.TypeAlias("Local", z.number())
+        yield exported
+        expect(exported.def.exported).toBe(true)
+    })
+
+    expect(file.body.pull("Public")).toBe(exported)
+    expect(file.proxy.Public.parse("value")).toBe("value")
+    expect([...file.body].map(declaration => declaration.name)).toEqual([
+        "Public",
+        "Local"
+    ])
+    expect(() => Reflect.apply(file.body.pull, file.body, ["Local"])).toThrow(
+        "No export named Local"
+    )
+})
+
+it("distinguishes exportable types from scoped type expressions", () => {
+    const variable = ZsTypeVar.create("T")
+    const key = ZsMappedKeyRef.create("K", z.literal("name"))
+    const imported = ZsExternalModule.create("external").import("Entity")
+
+    expect(isExportableTypeLike(variable.arg)).toBe(false)
+    expect(isExportableTypeLike(key)).toBe(false)
+    expect(isExportableTypeLike(imported)).toBe(true)
 })
 
 it("creates foreign modules and imports", () => {

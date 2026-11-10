@@ -65,11 +65,37 @@ Factories take only the declaration or member data:
 `ZsClass.create(name, body)`, `ZsDeclProperty.create(name, type)`,
 `ZsTypeVar.create(name)`, and `ZsGeneric.create(innerType, vars)`.
 
-Construct module factories with `new ModuleScopedFactory()` or
-`new GenericModuleScopedFactory(vars)`. Module bodies still contain their
-declarations, class bodies still contain their members, and class parents and
+Module factories keep a reference to their module body. Standalone factories
+can be constructed with `new ModuleScopedFactory(body)` or
+`new GenericModuleScopedFactory(vars, body)`; omitting the body creates an empty
+one. Class bodies still contain their members, and class parents and
 self-references are unchanged. The common member definition contains only its
 `type` discriminator; named members define their own `name`.
+
+## Module declarations and exports
+
+Every declaration created through a module scope is registered with its owning
+body by the scope's shared `_register` method. Generic scopes, including those
+returned by `.forall()` and `.where()`, register with the same body.
+Export metadata belongs to `ZsExportableTypeDef`, which is extended only by
+exportable definitions; ordinary `ZsTypeDef` definitions have no export flag.
+
+Module scope callbacks run lazily on first iteration and their yielded results
+are cached. Yielding a declaration registers it if necessary and mutates
+`.def.exported` to `true` before returning it. Once the yielded declarations have
+been returned, iteration includes the remaining registered declarations in
+creation order without exporting them. Repeated iteration does not re-run the
+callback, and still includes declarations registered later.
+
+```ts
+const file = ZsFile.create("models", function* () {
+    const local = this.Class("Local", function* () {})
+    yield this.TypeAlias("Public", local)
+})
+```
+
+Both `Public` and `Local` are in `file.body`, but only `Public` is exported and
+available through `file.proxy` or `file.body.pull()`.
 
 ## Tests
 

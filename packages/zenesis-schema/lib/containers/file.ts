@@ -22,11 +22,10 @@ export class ZsFile<
         name: string,
         body: ZsModuleScope<Exports>
     ): ZsFile<Exports> {
-        const factory = new ModuleScopedFactory()
         return new ZsFile({
             type: ZsModuleKind.File,
             name,
-            body: ZsModuleBody.create(body.bind(factory))
+            body: ZsModuleBody.create(body)
         })
     }
 

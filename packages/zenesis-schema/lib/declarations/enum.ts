@@ -1,11 +1,11 @@
-import { EnumLike, ZsTypeDef } from "../core/types"
+import { EnumLike, ZsExportableTypeDef } from "../core/types"
 import { z } from "zod"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsEnumDef<Name extends string, Type extends EnumLike>
-    extends ZsTypeDef {
+    extends ZsExportableTypeDef {
     name: Name
     type: ZsTypeKind.ZsEnum
     definition: Type

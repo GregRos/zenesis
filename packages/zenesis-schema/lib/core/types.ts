@@ -12,6 +12,10 @@ export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
     type: string
 }
 
+export interface ZsExportableTypeDef extends ZsTypeDef {
+    exported?: boolean
+}
+
 export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
 export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
 export type EnumLike = Record<string, string | number>

@@ -1,4 +1,4 @@
-import { ZsTypeDef } from "../../core/types"
+import { ZsExportableTypeDef } from "../../core/types"
 import { ZsDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -10,7 +10,7 @@ import { ZsDeclMethod } from "../../members/method"
 import { ZsClassBody } from "./class-body"
 
 export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
-    extends ZsTypeDef {
+    extends ZsExportableTypeDef {
     name: Name
     type: ZsTypeKind.ZsInterface
     body: Body

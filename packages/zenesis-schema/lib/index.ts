@@ -15,6 +15,7 @@ export { AnyTypeKind, ZsTypeKind } from "./core/type-kind"
 export {
     getTypeKind,
     ZsTypeDef,
+    ZsExportableTypeDef,
     AnyZodTuple,
     ZodTupleItems,
     Ref_SchemaKind,

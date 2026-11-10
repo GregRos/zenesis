@@ -1,12 +1,12 @@
 import { doddle } from "doddle"
 import { output } from "zod"
-import { ZsTypeDef } from "../core/types"
+import { ZsExportableTypeDef } from "../core/types"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsTypeAliasDef<Name extends string, Type extends ZsMonoLike>
-    extends ZsTypeDef {
+    extends ZsExportableTypeDef {
     name: Name
     type: ZsTypeKind.TypeAlias
     definition: () => Type

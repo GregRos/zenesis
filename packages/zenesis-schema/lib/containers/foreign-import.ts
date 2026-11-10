@@ -1,11 +1,11 @@
 import { z } from "zod"
-import { ZsTypeDef } from "../core/types"
+import { ZsExportableTypeDef } from "../core/types"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { createInstantiation } from "../generics/made"
 import { ZsExternalModule } from "./foreign-module"
 
-export interface ZsForeignDef<As extends any> extends ZsTypeDef {
+export interface ZsForeignDef<As extends any> extends ZsExportableTypeDef {
     readonly type: ZsTypeKind.ZsExternalImport
     readonly name: string
     readonly origin: ZsExternalModule

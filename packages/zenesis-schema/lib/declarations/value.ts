@@ -2,6 +2,7 @@ import { type Ref_SchemaKind } from "../core/types"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsStructural } from "../core/misc-node"
 import type { ZsMonoLike } from "../core/mono-type"
+import type { ZsDeclarationDef } from "./common"
 
 export enum ZsValueKind {
     const = "const",
@@ -9,7 +10,8 @@ export enum ZsValueKind {
     var = "var",
     function = "function"
 }
-export interface ZsValueDef<Annotation extends Ref_SchemaKind> {
+export interface ZsValueDef<Annotation extends Ref_SchemaKind>
+    extends ZsDeclarationDef {
     type: ZsDeclKind.Value
     name: string
     style: ZsValueKind

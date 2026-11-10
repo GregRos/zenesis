@@ -4,11 +4,12 @@ import { SchemaSubtypeOf } from "../core/operators"
 import { ZsGeneralizableType } from "../utils/unions"
 import { ZsInstantiated, createInstantiation } from "./made"
 import { ZsTypeVars } from "./type-var"
+import type { ZsDeclarationDef } from "../declarations/common"
 
 export interface ZsGenericDef<
     Vars extends ZsTypeVars,
     Instance extends ZsGeneralizableType
-> {
+> extends ZsDeclarationDef {
     type: ZsDeclKind.Generic
     vars: Vars
     innerType: Instance

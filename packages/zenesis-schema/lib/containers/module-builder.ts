@@ -22,9 +22,29 @@ import { ZsGeneric } from "../generics/generic"
 import { TypeVarRefsByName, getTypeArgObject } from "../generics/ref-objects"
 import { ZsTypeVar, ZsTypeVars } from "../generics/type-var"
 import { ZsExportable } from "../utils/unions"
+import { ZsModuleBody } from "./module-body"
 
-export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
-    constructor(readonly _vars: Vars) {}
+class ScopedFactory {
+    constructor(
+        protected readonly _body: ZsModuleBody<any> = new ZsModuleBody([])
+    ) {}
+
+    protected _register<Decl extends ZsExportable>(declaration: Decl): Decl {
+        declaration.def.exported = false
+        this._body["_all"].add(declaration)
+        return declaration
+    }
+}
+
+export class GenericModuleScopedFactory<
+    Vars extends ZsTypeVars
+> extends ScopedFactory {
+    constructor(
+        readonly _vars: Vars,
+        body?: ZsModuleBody<any>
+    ) {
+        super(body)
+    }
 
     private get _typeArgsByName() {
         return getTypeArgObject(this._vars)
@@ -42,7 +62,8 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         return new GenericModuleScopedFactory(
             this._vars.map(v =>
                 v.name === name ? declarator(v as any, this._typeArgsByName) : v
-            ) as any
+            ) as any,
+            this._body
         )
     }
 
@@ -64,7 +85,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         const body = ZsClassBody.create(declarations.bind(factory, args))
         const makeResult = ZsInterface.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
-        return generic
+        return this._register(generic)
     }
 
     Class<Name extends string, Decl extends ZsClassItem>(
@@ -85,7 +106,7 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
         const body = ZsClassBody.create(declarations.bind(factory, args))
         const makeResult = ZsClass.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
-        return generic
+        return this._register(generic)
     }
 
     TypeAlias<Name extends string, T extends ZsMonoLike>(
@@ -112,18 +133,19 @@ export class GenericModuleScopedFactory<Vars extends ZsTypeVars> {
             )
         )
         const generic = ZsGeneric.create(typeAlias, this._vars)
-        return generic
+        return this._register(generic)
     }
 }
 
-export class ModuleScopedFactory {
+export class ModuleScopedFactory extends ScopedFactory {
     forall<Names extends [string, ...string[]]>(
         ...names: Names
     ): GenericModuleScopedFactory<{
         [I in keyof Names]: ZsTypeVar<Names[I], ZsMonoLike, null>
     }> {
         return new GenericModuleScopedFactory(
-            names.map(name => ZsTypeVar.create(name)) as any
+            names.map(name => ZsTypeVar.create(name)) as any,
+            this._body
         ) as any
     }
     Interface<Name extends string, Decl extends ZsInterfaceItem>(
@@ -141,7 +163,7 @@ export class ModuleScopedFactory {
             declarations.bind(new InterfaceContext(selfref))
         )
         const result = ZsInterface.create(name, body)
-        return result
+        return this._register(result)
     }
 
     Class<Name extends string, Decl extends ZsClassItem>(
@@ -158,7 +180,7 @@ export class ModuleScopedFactory {
         const ctx = new ClassContext(selfref)
         const body = ZsClassBody.create(declarations.bind(ctx))
         const result = ZsClass.create(name, body)
-        return result
+        return this._register(result)
     }
 
     TypeAlias<Name extends string, T extends ZsMonoLike>(
@@ -173,23 +195,23 @@ export class ModuleScopedFactory {
         }) as ZsTypeSelfref<ZsTypeAlias>
         const ctx = new TypeAliasContext(selfref)
         const alias = ZsTypeAlias.create(name, result.bind(ctx))
-        return alias
+        return this._register(alias)
     }
 
     Const(name: string, type: ZsMonoLike) {
-        return ZsValue.create(name, ZsValueKind.const, type)
+        return this._register(ZsValue.create(name, ZsValueKind.const, type))
     }
 
     Function(name: string, type: ZsMonoLike) {
-        return ZsValue.create(name, ZsValueKind.function, type)
+        return this._register(ZsValue.create(name, ZsValueKind.function, type))
     }
 
     Let(name: string, type: ZsMonoLike) {
-        return ZsValue.create(name, ZsValueKind.let, type)
+        return this._register(ZsValue.create(name, ZsValueKind.let, type))
     }
 
     Var(name: string, type: ZsMonoLike) {
-        return ZsValue.create(name, ZsValueKind.var, type)
+        return this._register(ZsValue.create(name, ZsValueKind.var, type))
     }
 }
 export type ZsModuleScope<Decl extends ZsExportable> = (

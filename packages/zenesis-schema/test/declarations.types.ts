@@ -1,5 +1,6 @@
 import {
     ModuleScopedFactory,
+    ZsFile,
     ZsEnum,
     ZsTypeAlias,
     ZsTypeVar,
@@ -11,6 +12,19 @@ import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
 import { ZsFunction, ZsDeclMethod, ZsDeclCallSignatures } from "@lib"
 import { getOwnShape } from "@lib/declarations/classlike/class-body"
 import { zs_member_shape_of, zs_type_of } from "./d-helpers"
+
+declare.it(
+    "exposes only yielded declarations through module exports",
+    expect => {
+        const file = ZsFile.create("models", function* () {
+            this.TypeAlias("Local", z.number())
+            yield this.TypeAlias("Public", z.string())
+        })
+        expect(type<keyof typeof file.proxy>).to_equal(type<"Public">)
+        expect(zs_type_of(file.body.pull("Public"))).to_equal(type<string>)
+        expect(zs_type_of(file.proxy.Public)).to_equal(type<string>)
+    }
+)
 
 declare.it("requires member discriminators on member definitions", expect => {
     type MemberDef = ZsMemberNodeTable[keyof ZsMemberNodeTable]["def"]

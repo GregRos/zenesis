@@ -1,9 +1,9 @@
 import {
     ZsExternalImport,
+    type ZsExportable,
     ZsImport,
     ZsImportedReference,
     ZsMappedKeyRef,
-    ZsModuleBody,
     ZsModuleDeclarableTypeLike,
     ZsReferableTypeLike,
     ZsTypeArg,
@@ -21,6 +21,7 @@ import {
     EnumDeclaration,
     FunctionDeclaration,
     InterfaceDeclaration,
+    SyntaxKind,
     TypeAliasDeclaration,
     TypeReferenceNode,
     VariableStatement,
@@ -63,7 +64,7 @@ export class ImportContext {
         ) => string
     ) {}
 
-    generateModule(body: ZsModuleBody): FileBlueprint {
+    generateModule(body: Iterable<ZsExportable>): FileBlueprint {
         let schemaToReference = new Map<
             ZsReferableTypeLike,
             TypeReferenceNode | Doddle<TypeReferenceNode>
@@ -138,14 +139,17 @@ export class ImportContext {
                     new NodeMap(schemaToReference, x => registerReferable(x))
                 )
 
-                return tf.createExportDeclaration(ctx.convert([], schema))
+                const modifiers = exported
+                    ? [tf.createToken(SyntaxKind.ExportKeyword)]
+                    : []
+                return ctx.convert(modifiers, schema)
             })
             delayedDeclarations.set(schema.name, declaration)
         }
 
         for (const node of body) {
             if (isModuleDeclarableTypeLike(node)) {
-                addDeclaration(node, true)
+                addDeclaration(node, node.def.exported === true)
             } else if (isValue(node)) {
                 throw new Error("Values are not supported")
             } else {

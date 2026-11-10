@@ -4,6 +4,7 @@ import { ZsValue } from "../declarations/value"
 import { ZsExportable, ZsExportableTypeLike } from "../utils/unions"
 import { createImportReference } from "./zenesis-import"
 import { ZsZenesisModule } from "./zenesis-module"
+import { ModuleScopedFactory, type ZsModuleScope } from "./module-builder"
 
 export type getExportName<Export extends ZsExportable> = Export extends {
     name: string
@@ -19,21 +20,42 @@ export type ExportsRecord<Exports extends ZsExportable> = {
 export const symActual = Symbol("actual")
 
 /**
- * A module body is a collection of exports backed by an iterable. It's used by
- * Files and other modules.
+ * A module body contains exported and local declarations backed by a lazy scope.
+ * It's used by files and other modules.
  */
 export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
     implements Iterable<ZsExportable>
 {
     protected _seq: Seq<Exports>
+    private readonly _all = new Set<ZsExportable>()
     _last = {} as ExportsRecord<Exports>;
 
-    [Symbol.iterator]() {
-        return this._seq[Symbol.iterator]()
+    *[Symbol.iterator]() {
+        const yielded = new Set<ZsExportable>()
+        for (const declaration of this._seq) {
+            yielded.add(declaration)
+            yield declaration
+        }
+        for (const declaration of this._all) {
+            if (!yielded.has(declaration)) {
+                yield declaration
+            }
+        }
     }
 
-    constructor(exports: Iterable<Exports>) {
-        this._seq = seq(exports).cache()
+    constructor(exports: Iterable<Exports> | ZsModuleScope<Exports>) {
+        const body = this
+        this._seq = seq(function* () {
+            const declarations =
+                typeof exports === "function"
+                    ? exports.call(new ModuleScopedFactory(body))
+                    : exports
+            for (const declaration of declarations) {
+                body._all.add(declaration)
+                declaration.def.exported = true
+                yield declaration
+            }
+        }).cache()
     }
 
     /**
@@ -50,9 +72,8 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
             if (item instanceof ZsValue) {
                 continue
             }
-            const forced = item as any
-            if (forced[name]) {
-                return (this._last[name] = forced[name])
+            if (item.name === name) {
+                return (this._last[name] = item as ExportsRecord<Exports>[Name])
             }
         }
 
@@ -67,10 +88,11 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
         origin: ZsZenesisModule,
         name: Name
     ): (typeof this._last)[Name] {
-        return createImportReference({
+        type Export = ExportsRecord<Exports>[Name] & ZsExportableTypeLike
+        return createImportReference<Export>({
             name,
             text: `import ${name} from ${origin.name}`,
-            deref: () => this.pull(name),
+            deref: () => this.pull(name) as Export,
             origin
         })
     }
@@ -98,8 +120,8 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
     }
 
     static create<Exports extends ZsExportable>(
-        exports: () => Iterable<Exports>
+        exports: ZsModuleScope<Exports>
     ) {
-        return new ZsModuleBody(exports())
+        return new ZsModuleBody(exports)
     }
 }

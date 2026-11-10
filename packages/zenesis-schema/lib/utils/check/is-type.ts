@@ -100,7 +100,7 @@ export function isForeignImport(obj: any): obj is ZsExternalImport {
 }
 
 function isExportableType(obj: any): obj is ZsExportableType {
-    return isDeclarableType(obj)
+    return isModuleDeclarableType(obj) || isForeignImport(obj)
 }
 
 export function isExportableTypeLike(obj: any): obj is ZsExportableTypeLike {

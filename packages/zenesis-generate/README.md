@@ -15,6 +15,9 @@ function input/output schemas, and the new object/array definition shapes.
 Tuple rest types are emitted as arrays.
 Definition inspection uses Zod 4's `.def` API, including when traversing
 Zenesis declarations and members.
+Module generation emits all declarations retained by a module scope, including
+non-yielded local declarations. Only declarations with `.def.exported === true`
+(those yielded by the module scope) receive an `export` modifier.
 
 `ZsDeclMethod` emits method signatures in interfaces and method declarations in
 classes, with one signature per overload. `ZsDeclProperty` always emits a property,
