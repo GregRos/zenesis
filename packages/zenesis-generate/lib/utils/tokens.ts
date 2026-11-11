@@ -1,6 +1,13 @@
-import { Access, ZsModifierState, ZsTypeVarVariance } from "@zenesis/schema"
+import {
+    Access,
+    ZsDeclProperty,
+    ZsModifierState,
+    ZsTypeVar,
+    ZsTypeVarVariance
+} from "@zenesis/schema"
 import {
     MinusToken,
+    Modifier,
     PlusToken,
     QuestionToken,
     ReadonlyKeyword,
@@ -21,6 +28,20 @@ export function getAccess(access: Access) {
     }
 }
 
+export function getPropertyModifiers(
+    property: ZsDeclProperty,
+    readonlyToken?: ReadonlyKeyword
+): Modifier[] {
+    const modifiers: Modifier[] = []
+    if (property.def.access !== "public") {
+        modifiers.push(getAccess(property.def.access ?? "public"))
+    }
+    if (readonlyToken) {
+        modifiers.push(readonlyToken)
+    }
+    return modifiers
+}
+
 export function toVarianceToken(variance: ZsTypeVarVariance) {
     switch (variance) {
         case "":
@@ -37,6 +58,17 @@ export function toVarianceToken(variance: ZsTypeVarVariance) {
         default:
             throw new Error(`Unknown variance ${variance}`)
     }
+}
+
+export function getTypeVarModifiers(typeVar: ZsTypeVar): Modifier[] {
+    const modifiers: Modifier[] = []
+    if (typeVar.def.const) {
+        modifiers.push(tf.createToken(SyntaxKind.ConstKeyword))
+    }
+    if (typeVar.def.variance) {
+        modifiers.push(...toVarianceToken(typeVar.def.variance))
+    }
+    return modifiers
 }
 
 export type ReadonlyStates<S extends ZsModifierState> = S extends "-"

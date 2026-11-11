@@ -26,4 +26,4 @@ W.File("hello2", function* () {
     })
 })
 
-new TsEmitter({ root: "out" })._emitWorld(W)
+new TsEmitter({ root: "out" })._generateWorld(W)

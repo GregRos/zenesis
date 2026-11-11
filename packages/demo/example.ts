@@ -53,4 +53,4 @@ const f2 = W.File("hello2", function* () {
         yield this.Property("value2", f1.Hello)
     })
 })
-new TsEmitter({ root: "out" })._emitWorld(W)
+new TsEmitter({ root: "out" })._generateWorld(W)

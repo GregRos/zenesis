@@ -1,0 +1,108 @@
+import {
+    MappedTypeNode,
+    ParameterDeclaration,
+    QuestionToken,
+    RestTypeNode,
+    SyntaxKind,
+    TypeNode,
+    TypeOperatorNode,
+    TypeParameterDeclaration,
+    UnionTypeNode
+} from "@typescript/native/ast"
+import { ZsMapped, ZsTypeVar } from "@zenesis/schema"
+import { _createLiteralNode } from "./create-literal-node.js"
+import { tf } from "./tf.js"
+import { getOptional, getReadonly, getTypeVarModifiers } from "./tokens.js"
+
+export function _createExactOptional(type: TypeNode): UnionTypeNode {
+    return tf.createUnionTypeNode([type, _createLiteralNode(undefined)])
+}
+
+export function _createKeyOfNode(type: TypeNode): TypeOperatorNode {
+    return tf.createTypeOperatorNode(SyntaxKind.KeyOfKeyword, type)
+}
+
+export function _createMappedTypeNode({
+    constraintType,
+    nameType,
+    valueType,
+    typeVar,
+    modifiers
+}: {
+    constraintType: TypeNode
+    nameType: TypeNode
+    valueType: TypeNode
+    typeVar: ZsMapped["def"]["var"]
+    modifiers: ZsMapped["def"]["modifiers"]
+}): MappedTypeNode {
+    const typeParameter = tf.createTypeParameterDeclaration(
+        undefined,
+        tf.createIdentifier(typeVar.def.name),
+        constraintType
+    )
+    return tf.createMappedTypeNode(
+        getReadonly(modifiers.readonly),
+        typeParameter,
+        nameType,
+        getOptional(modifiers.optional),
+        valueType,
+        undefined
+    )
+}
+
+export function _createNullable(type: TypeNode): UnionTypeNode {
+    return tf.createUnionTypeNode([type, _createLiteralNode(null)])
+}
+
+export function _createParameter(
+    name: string,
+    type: TypeNode,
+    optional?: QuestionToken
+): ParameterDeclaration {
+    return tf.createParameterDeclaration(
+        undefined,
+        undefined,
+        tf.createIdentifier(name),
+        optional,
+        type,
+        undefined
+    )
+}
+
+export function _createRestParameter(
+    name: string,
+    type: TypeNode
+): ParameterDeclaration {
+    return tf.createParameterDeclaration(
+        undefined,
+        tf.createToken(SyntaxKind.DotDotDotToken),
+        tf.createIdentifier(name),
+        undefined,
+        tf.createArrayTypeNode(type)
+    )
+}
+
+export function _createTypeParameter(
+    typeVar: ZsTypeVar,
+    constraint?: TypeNode,
+    defaultType?: TypeNode
+): TypeParameterDeclaration {
+    return tf.createTypeParameterDeclaration(
+        getTypeVarModifiers(typeVar),
+        tf.createIdentifier(typeVar.def.name),
+        constraint,
+        undefined,
+        defaultType
+    )
+}
+
+export function _createTupleItem(
+    type: TypeNode,
+    optional?: QuestionToken
+): TypeNode {
+    return optional ? tf.createOptionalTypeNode(type) : type
+}
+
+export function _createTupleRest(type: TypeNode): RestTypeNode {
+    return tf.createRestTypeNode(tf.createArrayTypeNode(type))
+}

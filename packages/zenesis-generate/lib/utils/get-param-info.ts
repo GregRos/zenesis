@@ -1,3 +1,5 @@
+import type { GlobalMeta } from "zod/v4/core"
+
 const funParamRegex = /^(?<name>[\w_]+)(?:[:,| -]\s*(?<description>.*))?$/
 
 export interface FunParamInfo {
@@ -11,15 +13,22 @@ function genParamName(index: number) {
 
 export function getParamInfo(
     index: number,
-    schemaDescription: string | undefined
-) {
+    metadata: GlobalMeta | undefined
+): FunParamInfo {
+    const { name, description } = metadata ?? {}
+    if (name !== undefined) {
+        if (typeof name !== "string") {
+            throw new TypeError("Parameter metadata name must be a string")
+        }
+        return { name, description }
+    }
     const defaultName = genParamName(index)
-    if (!schemaDescription) {
+    if (!description) {
         return { name: defaultName, description: undefined }
     }
-    const match = funParamRegex.exec(schemaDescription)?.groups
+    const match = funParamRegex.exec(description)?.groups
     if (!match) {
-        return { name: defaultName, description: schemaDescription }
+        return { name: defaultName, description }
     }
-    return match
+    return { name: match.name, description: match.description }
 }

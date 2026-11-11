@@ -1,14 +1,18 @@
 import {
     ZsMemberKind,
     ZsMemberNodeTable,
-    ZsTypeNodeTable,
-    zenesisError
+    ZsTypeNodeTable
 } from "@zenesis/schema"
-import { Modifier, SyntaxKind } from "@typescript/native/ast"
+import { Modifier } from "@typescript/native/ast"
 import { z } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers.js"
+import { _getHeritageClause } from "../utils/get-heritage-clause.js"
 import { tf } from "../utils/tf.js"
-import { getAccess, getOptional } from "../utils/tokens.js"
+import {
+    getAccess,
+    getOptional,
+    getPropertyModifiers
+} from "../utils/tokens.js"
 import { MemberContext } from "./member-context.js"
 import { ZsToTsMemberTable } from "./table.js"
 
@@ -25,12 +29,8 @@ export const cases: {
         )
     },
     [ZsMemberKind.Property](member) {
-        const modifiers = [] as Modifier[]
         const ctx = this.createExpressionContext()
-        if (member.def.access !== "public") {
-            modifiers.push(getAccess(member.def.access ?? "public"))
-        }
-
+        z
         const name = member.name
         const type = member.def
             .innerType as ZsTypeNodeTable[keyof ZsTypeNodeTable]
@@ -39,12 +39,9 @@ export const cases: {
             "optional",
             "readonly"
         )
-        if (readonly) {
-            modifiers.push(readonly)
-        }
         return [
             tf.createPropertySignatureDeclaration(
-                modifiers,
+                getPropertyModifiers(member, readonly),
                 tf.createIdentifier(name),
                 optional,
                 ctx.recurse(innerType),
@@ -94,18 +91,6 @@ export const cases: {
     },
     [ZsMemberKind.Implements](node) {
         const typeExpr = this.getTypeExprForHeritageClause(node)
-        if (node.def.kind === "extend") {
-            return tf.createHeritageClause(SyntaxKind.ExtendsKeyword, [
-                typeExpr
-            ])
-        } else if (node.def.kind === "auto implement") {
-            return tf.createHeritageClause(SyntaxKind.ImplementsKeyword, [
-                typeExpr
-            ])
-        }
-        throw zenesisError({
-            code: "UnknownHeritageType",
-            message: "Unknown heritage type"
-        })
+        return _getHeritageClause(node, typeExpr)
     }
 }

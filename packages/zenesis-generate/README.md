@@ -23,18 +23,40 @@ world.File("models", function* () {
 })
 
 const emitter = new TsEmitter({ root: "out" })
-emitter._emitWorld(world)
+emitter._generateWorld(world)
 ```
 
-`TsEmitterOptions` requires `root`, the output directory. `_emitWorld(world)`
-writes all world files, and `_emitFile(file)` writes one file's contents.
-Both methods are synchronous, append `.ts` to file names, and create output
-directories as needed. Local imports are relative to the importing file and include `.js` extensions
-for Node.js ESM; external module specifiers are preserved. Filesystem and generation errors
+`TsEmitterOptions` requires `root`, the output directory. `_generateWorld(world)`
+writes all world files, and `_generateFile(file)` writes one file's contents.
+The emitter combines two independently usable classes:
+
+-   `TsSourceBuilder({ root })` builds one file without filesystem writes.
+    `_buildBlueprint(file)` returns a `FileBlueprint` containing imports and
+    declarations, and `_buildSourceFile(file)` returns a TypeScript `SourceFile`
+    with an absolute output filename under `root`.
+-   `TsSourcePrinter()._printFile(source)` prints a `SourceFile` and writes it
+    to `source.fileName`, creating output directories as needed. Its native
+    printer resources are closed after each call, including on failure.
+
+All methods are synchronous. File names receive a `.ts` extension. Local imports
+are relative to the importing file and include `.js` extensions for Node.js ESM;
+external module specifiers are preserved. Filesystem and generation errors
 propagate to the caller.
 
-Replace `world.emitSync({ outDir })` with
-`new TsEmitter({ root: outDir })._emitWorld(world)`.
+Replace `new TsEmitter({ root })._emitWorld(world)` with
+`new TsEmitter({ root })._generateWorld(world)`, or call the builder and printer
+separately:
+
+```ts
+import { TsSourceBuilder, TsSourcePrinter } from "@zenesis/generate"
+
+const builder = new TsSourceBuilder({ root: "out" })
+const printer = new TsSourcePrinter()
+for (const file of world.files) {
+    const source = builder._buildSourceFile(file)
+    printer._printFile(source)
+}
+```
 
 ## Zod 4 compatibility
 
@@ -43,6 +65,33 @@ handles unified enums/discriminated unions, multi-value literals, partial
 records, native
 function input/output schemas, and the new object/array definition shapes.
 Tuple rest types are emitted as arrays.
+Literal generation shares one conversion path for strings, numbers (including
+NaN), bigints, booleans, null, and undefined. Undefined produces a keyword type;
+the other values produce literal types.
+Heritage clauses, type-variable modifiers, readonly/promise wrappers,
+nullable/optional unions, `keyof` operators, records, tuples, and mapped types use
+recursion-independent helpers; contexts resolve their type expressions before
+constructing the AST nodes.
+General AST creation helpers are exported with an `_create` prefix from
+[create-nodes.ts](lib/utils/create-nodes.ts). Ambient references and utility
+wrappers live in [create-ambient-type.ts](lib/utils/create-ambient-type.ts);
+`_createAmbientTypeNode(name, typeArgs?)` takes already resolved type arguments.
+Map and Set construction use `_createMapNode` and `_createSetNode` wrappers.
+Property access/readonly modifiers use `getPropertyModifiers` from
+[tokens.ts](lib/utils/tokens.ts). Member contexts resolve parameter schemas
+before calling `_createParameter` or `_createRestParameter`; rest parameters
+wrap their resolved element type in an array.
+Type-variable declarations use `_createTypeParameter` after their constraints
+and defaults have been resolved.
+Parameter naming reads the schema's `.meta()`: an explicit `name` takes
+precedence and preserves `description` unchanged, even if it is absent.
+Description-only metadata uses the existing name/description splitting syntax;
+missing names fall back to `argN` when the description cannot supply one.
+Literal construction lives in
+[create-literal-node.ts](lib/utils/create-literal-node.ts), which exports
+`createLiteralNode` and its `_create...LiteralNode` builders.
+Native Zod functions use a shared `zodToZsFunction` conversion before their
+parameter and return schemas are resolved.
 Definition inspection uses Zod 4's `.def` API, including when traversing
 Zenesis declarations and members.
 Module generation emits all declarations retained by a module scope, including
@@ -75,6 +124,12 @@ These commands build the schema dependency first. The package Jest config
 imports shared defaults from `../../jest.root.mjs`, including the `ts-jest`
 ESM transform. The runner uses Node's experimental VM modules to load
 TypeScript's ESM AST API.
+
+Source-building behavior is tested directly through blueprints and ASTs.
+Printer tests use independently constructed ASTs to check filesystem output;
+emitter coverage is limited to composing the two stages for a world.
+Focused helper suites cover literal/ambient/general AST construction, modifier
+handling, heritage clauses, parameter metadata, and native function conversion.
 
 This package is ESM-only. Use native `import`/`export`; its JavaScript and
 declaration entry points are exposed through the package exports map.

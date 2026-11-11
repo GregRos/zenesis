@@ -12,6 +12,12 @@ import { z } from "zod"
 
 export * from "@zenesis/schema"
 export { TsEmitter, type TsEmitterOptions } from "./modules/ts-emitter.js"
+export {
+    TsSourceBuilder,
+    type TsSourceBuilderOptions
+} from "./modules/ts-source-builder.js"
+export { TsSourcePrinter } from "./modules/ts-source-printer.js"
+export type { FileBlueprint } from "./modules/module.js"
 export { zs }
 function pick<T, K extends keyof T>(obj: T, ...keys: K[]): Pick<T, K> {
     const result: any = {}

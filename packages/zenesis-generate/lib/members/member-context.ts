@@ -1,5 +1,4 @@
 import {
-    AnyTypeKind,
     ZsClass,
     ZsFunction,
     ZsGenericFunction,
@@ -14,7 +13,6 @@ import { AnyZodTuple, SchemaOf } from "@zenesis/schema"
 import {
     Identifier,
     MethodDeclaration,
-    Modifier,
     ParameterDeclaration,
     PropertyDeclaration,
     SyntaxKind,
@@ -27,11 +25,16 @@ import {
 import { core, ZodUnknown, type ZodType } from "zod"
 import { BaseContext } from "../common/context-base.js"
 import { TypeExprContext } from "../expressions/type-expr-context.js"
+import {
+    _createParameter,
+    _createRestParameter,
+    _createTypeParameter
+} from "../utils/create-nodes.js"
 import { extractModifiers } from "../utils/extract-modifiers.js"
 import { getParamInfo } from "../utils/get-param-info.js"
 import { NodeMap } from "../utils/node-map.js"
 import { tf } from "../utils/tf.js"
-import { toVarianceToken } from "../utils/tokens.js"
+import { zodToZsFunction } from "../utils/zod-to-zs-function.js"
 import { cases } from "./cases.js"
 import { ZsToTsMemberTable } from "./table.js"
 
@@ -39,12 +42,7 @@ export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(
         zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodType>
     ): ZsFunction {
-        const zsFunction = new ZsFunction({
-            type: AnyTypeKind.ZsFunction,
-            args: zodFunction.input,
-            returns: zodFunction.output
-        })
-        return zsFunction
+        return zodToZsFunction(zodFunction)
     }
     create(refs: NodeMap): this {
         return new MemberContext(refs) as this
@@ -81,21 +79,7 @@ export class MemberContext extends BaseContext {
         const defaultType = typeVarx.def.default
             ? ctx.recurse(typeVarx.def.default)
             : undefined
-        const modifiers = [] as Modifier[]
-        if (typeVarx.def.const) {
-            modifiers.push(tf.createToken(SyntaxKind.ConstKeyword))
-        }
-        if (typeVarx.def.variance) {
-            modifiers.push(...toVarianceToken(typeVarx.def.variance))
-        }
-        const typeParameter = tf.createTypeParameterDeclaration(
-            modifiers,
-            tf.createIdentifier(typeVarx.def.name),
-            constraint,
-            undefined,
-            defaultType
-        )
-        return typeParameter
+        return _createTypeParameter(typeVarx, constraint, defaultType)
     }
 
     convertTypeVarsToDeclarations(typeVars: ZsTypeVar[]) {
@@ -145,30 +129,15 @@ export class MemberContext extends BaseContext {
         const exprContext = this.createExpressionContext()
         const params = tuple.def.items.map((param: SchemaOf, i: number) => {
             const { optional, innerType } = extractModifiers(param, "optional")
-            const info = getParamInfo(i, param.description)
+            const info = getParamInfo(i, param.meta())
             const paramType = exprContext.recurse(innerType)
-            const decl = tf.createParameterDeclaration(
-                undefined,
-                undefined,
-                tf.createIdentifier(info.name),
-                optional,
-                paramType,
-                undefined
-            )
-            return decl
+            return _createParameter(info.name, paramType, optional)
         })
         if (tuple.def.rest) {
             const rest = tuple.def.rest
-            const info = getParamInfo(params.length, rest.description)
-            const arrType = exprContext.recurse(tuple.def.rest.array())
-            const restDecl = tf.createParameterDeclaration(
-                undefined,
-                tf.createToken(SyntaxKind.DotDotDotToken),
-                tf.createIdentifier(info.name),
-                undefined,
-                arrType
-            )
-            params.push(restDecl)
+            const info = getParamInfo(params.length, rest.meta())
+            const restType = exprContext.recurse(rest)
+            params.push(_createRestParameter(info.name, restType))
         }
         return params
     }

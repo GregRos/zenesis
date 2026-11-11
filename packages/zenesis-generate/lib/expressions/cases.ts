@@ -1,59 +1,28 @@
-import {
-    SyntaxKind,
-    TokenFlags,
-    TypeNode,
-    type KeywordExpression
-} from "@typescript/native/ast"
+import { SyntaxKind, TypeNode } from "@typescript/native/ast"
 
+import { AnyTypeKind, ZsTypeKind, ZsTypeNodeTable } from "@zenesis/schema"
 import {
-    AnyTypeKind,
-    ZsFunction,
-    ZsTypeKind,
-    ZsTypeNodeTable
-} from "@zenesis/schema"
+    _createAmbientTypeNode,
+    _createMapNode,
+    _createPromiseNode,
+    _createReadonlyNode,
+    _createRecord,
+    _createSetNode
+} from "../utils/create-ambient-type.js"
+import { _createLiteralNode } from "../utils/create-literal-node.js"
+import {
+    _createExactOptional,
+    _createKeyOfNode,
+    _createMappedTypeNode,
+    _createNullable,
+    _createTupleItem,
+    _createTupleRest
+} from "../utils/create-nodes.js"
 import { extractModifiers } from "../utils/extract-modifiers.js"
 import { tf } from "../utils/tf.js"
-import { getOptional, getReadonly } from "../utils/tokens.js"
+import { zodToZsFunction } from "../utils/zod-to-zs-function.js"
 import { ZsTsTable } from "./table.js"
 import { TypeExprContext } from "./type-expr-context.js"
-
-function getBoolean(
-    value: boolean | undefined
-): KeywordExpression<SyntaxKind.TrueKeyword | SyntaxKind.FalseKeyword> {
-    if (value) {
-        return tf.createKeywordExpression(SyntaxKind.TrueKeyword)
-    }
-    return tf.createKeywordExpression(SyntaxKind.FalseKeyword)
-}
-function getLiteralNode(value: any) {
-    switch (typeof value) {
-        case "string":
-            return tf.createStringLiteral(value, TokenFlags.None)
-        case "number":
-            return value < 0
-                ? tf.createPrefixUnaryExpression(
-                      SyntaxKind.MinusToken,
-                      tf.createNumericLiteral(`${-value}`, TokenFlags.None)
-                  )
-                : tf.createNumericLiteral(`${value}`, TokenFlags.None)
-        case "bigint":
-            return value < 0n
-                ? tf.createPrefixUnaryExpression(
-                      SyntaxKind.MinusToken,
-                      tf.createBigIntLiteral(`${-value}n`, TokenFlags.None)
-                  )
-                : tf.createBigIntLiteral(`${value}n`, TokenFlags.None)
-        case "boolean":
-            return getBoolean(value)
-        case "object":
-            if (value === null) {
-                return tf.createKeywordExpression(SyntaxKind.NullKeyword)
-            }
-            throw new Error("Unsupported literal value")
-        default:
-            throw new Error(`Unsupported literal value: ${String(value)}`)
-    }
-}
 
 export const cases: {
     [Kind in keyof ZsTsTable]: (
@@ -71,12 +40,9 @@ export const cases: {
         return this.get(node)
     },
     [AnyTypeKind.ZodEnum](node) {
-        // Turn this node into a union of literal types
-        const members = node.options.map(value => {
-            const literalNode = getLiteralNode(value)
-            return tf.createLiteralTypeNode(literalNode)
-        })
-        return tf.createUnionTypeNode(members)
+        return tf.createUnionTypeNode(
+            node.options.map(value => _createLiteralNode(value))
+        )
     },
     [AnyTypeKind.ZodPipeline](node) {
         throw new Error("Pipelines are not supported")
@@ -85,27 +51,19 @@ export const cases: {
         throw new Error("Transforms are not supported")
     },
     [AnyTypeKind.ZodLiteral](node) {
-        const members = node.def.values.map(value =>
-            value === undefined
-                ? tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
-                : tf.createLiteralTypeNode(getLiteralNode(value))
-        )
+        const members = node.def.values.map(value => _createLiteralNode(value))
         return members.length === 1
             ? members[0]
             : tf.createUnionTypeNode(members)
     },
     [AnyTypeKind.ZodNull](node) {
-        return tf.createLiteralTypeNode(
-            tf.createKeywordExpression(SyntaxKind.NullKeyword)
-        )
+        return _createLiteralNode(null)
     },
     [AnyTypeKind.ZodNaN](node) {
-        return tf.createLiteralTypeNode(
-            tf.createNumericLiteral("NaN", TokenFlags.None)
-        )
+        return _createLiteralNode(NaN)
     },
     [AnyTypeKind.ZodUndefined](node) {
-        return tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
+        return _createLiteralNode(undefined)
     },
     [AnyTypeKind.ZodBoolean](node) {
         return tf.createKeywordTypeNode(SyntaxKind.BooleanKeyword)
@@ -120,10 +78,7 @@ export const cases: {
         return tf.createKeywordTypeNode(SyntaxKind.BigIntKeyword)
     },
     [AnyTypeKind.ZodDate](node) {
-        return tf.createTypeReferenceNode(
-            tf.createIdentifier("Date"),
-            undefined
-        )
+        return _createAmbientTypeNode("Date")
     },
     [AnyTypeKind.ZodAny](node) {
         return tf.createKeywordTypeNode(SyntaxKind.AnyKeyword)
@@ -144,39 +99,29 @@ export const cases: {
         return tf.createArrayTypeNode(this.recurse(node.element))
     },
     [AnyTypeKind.ZodMap](node) {
-        return tf.createTypeReferenceNode(tf.createIdentifier("Map"), [
+        return _createMapNode(
             this.recurse(node.def.keyType),
             this.recurse(node.def.valueType)
-        ])
+        )
     },
     [AnyTypeKind.ZodSet](node) {
-        return tf.createTypeReferenceNode(tf.createIdentifier("Set"), [
-            this.recurse(node.def.valueType)
-        ])
+        return _createSetNode(this.recurse(node.def.valueType))
     },
     [AnyTypeKind.ZodRecord](node) {
-        const record = tf.createTypeReferenceNode(
-            tf.createIdentifier("Record"),
-            [this.recurse(node.def.keyType), this.recurse(node.def.valueType)]
+        return _createRecord(
+            this.recurse(node.def.keyType),
+            this.recurse(node.def.valueType),
+            node.def.partial
         )
-        return node.def.partial
-            ? tf.createTypeReferenceNode(tf.createIdentifier("Partial"), [
-                  record
-              ])
-            : record
     },
     [AnyTypeKind.ZodTuple](node) {
         const members = node.def.items.map((item): TypeNode => {
             const { innerType, optional } = extractModifiers(item, "optional")
             const recursed = this.recurse(innerType)
-            return optional ? tf.createOptionalTypeNode(recursed) : recursed
+            return _createTupleItem(recursed, optional)
         })
         if (node.def.rest) {
-            members.push(
-                tf.createRestTypeNode(
-                    tf.createArrayTypeNode(this.recurse(node.def.rest))
-                )
-            )
+            members.push(_createTupleRest(this.recurse(node.def.rest)))
         }
         return tf.createTupleTypeNode(members)
     },
@@ -192,12 +137,7 @@ export const cases: {
         ])
     },
     [AnyTypeKind.ZodNullable](node) {
-        return tf.createUnionTypeNode([
-            this.recurse(node.def.innerType),
-            tf.createLiteralTypeNode(
-                tf.createKeywordExpression(SyntaxKind.NullKeyword)
-            )
-        ])
+        return _createNullable(this.recurse(node.def.innerType))
     },
     [AnyTypeKind.ZodDefault](node) {
         return this.recurse(node.def.innerType)
@@ -211,15 +151,10 @@ export const cases: {
         )
     },
     [AnyTypeKind.ZodExactOptional](node) {
-        return tf.createUnionTypeNode([
-            this.recurse(node.def.innerType),
-            tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
-        ])
+        return _createExactOptional(this.recurse(node.def.innerType))
     },
     [AnyTypeKind.ZodPromise](node) {
-        return tf.createTypeReferenceNode(tf.createIdentifier("Promise"), [
-            this.recurse(node.unwrap())
-        ])
+        return _createPromiseNode(this.recurse(node.unwrap()))
     },
     [AnyTypeKind.ZodCatch](node) {
         return this.recurse(node.def.innerType)
@@ -241,10 +176,7 @@ export const cases: {
         return this.get(node)
     },
     [AnyTypeKind.ZsKeyof](node) {
-        return tf.createTypeOperatorNode(
-            SyntaxKind.KeyOfKeyword,
-            this.recurse(node.def.of)
-        )
+        return _createKeyOfNode(this.recurse(node.def.of))
     },
 
     [AnyTypeKind.ZodLazy](node) {
@@ -257,13 +189,7 @@ export const cases: {
         return tf.createIndexedAccessTypeNode(targetType, indexType)
     },
     [AnyTypeKind.ZodFunction](zodFunctionNode) {
-        const zodFunction = zodFunctionNode.def
-        const zsFunction = new ZsFunction({
-            type: AnyTypeKind.ZsFunction,
-            args: zodFunction.input,
-            returns: zodFunction.output
-        })
-        return this.recurse(zsFunction)
+        return this.recurse(zodToZsFunction(zodFunctionNode.def))
     },
     [AnyTypeKind.ZsFunction](node) {
         const memberCtx = this.createMemberContext()
@@ -283,42 +209,30 @@ export const cases: {
         const innerType = this.recurse(node.def.innerType)
         return tf.createUnionTypeNode([
             innerType,
-            tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
+            _createLiteralNode(undefined)
         ])
     },
     [AnyTypeKind.ZodReadonly](node) {
         // TODO: take care of nested readonlies
         const innerType = this.recurse(node.def.innerType)
-        // Instantiate Readonly
-        return tf.createTypeReferenceNode(tf.createIdentifier("Readonly"), [
-            innerType
-        ])
+        return _createReadonlyNode(innerType)
     },
     [AnyTypeKind.ZsMapped](node) {
         const typeVar = node.def.var
-        const typeParamRef = tf.createTypeReferenceNode(
-            tf.createIdentifier(typeVar.def.name),
-            undefined
-        )
+        const typeParamRef = _createAmbientTypeNode(typeVar.def.name)
         const nested = this.set(typeVar, typeParamRef)
 
         const constraintType = nested.recurse(typeVar.def.in)
         const nameType = nested.recurse(node.def.keyType)
         const valueType = nested.recurse(node.def.value)
 
-        const typeParameter = tf.createTypeParameterDeclaration(
-            undefined,
-            tf.createIdentifier(typeVar.def.name),
-            constraintType
-        )
-        return tf.createMappedTypeNode(
-            getReadonly(node.def.modifiers.readonly),
-            typeParameter,
+        return _createMappedTypeNode({
+            constraintType,
             nameType,
-            getOptional(node.def.modifiers.optional),
             valueType,
-            undefined
-        )
+            typeVar,
+            modifiers: node.def.modifiers
+        })
     },
     [AnyTypeKind.ZsIf](node) {
         return tf.createConditionalTypeNode(
