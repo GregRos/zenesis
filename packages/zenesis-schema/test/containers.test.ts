@@ -7,7 +7,93 @@ import { ZsTypeAlias } from "@lib/declarations/alias"
 import { ZsInstantiated } from "@lib/generics/made"
 import { z } from "zod"
 import { declare } from "declare-it"
-import { ZsMappedKeyRef, ZsTypeVar, isExportableTypeLike } from "@lib"
+import {
+    ImportContext,
+    ZsMappedKeyRef,
+    ZsTypeVar,
+    ZsWorld,
+    isExportableTypeLike
+} from "@lib"
+
+it("retains world files and external modules without evaluating file scopes", () => {
+    const world = ZsWorld.create("models")
+    const external = world.Import("external")
+    let executions = 0
+    const exports = world.File("entities", function* () {
+        executions++
+        yield this.TypeAlias("Name", z.string())
+    })
+
+    expect(executions).toBe(0)
+    expect(world.imports).toEqual([external])
+    expect(world.files).toHaveLength(1)
+    expect(world.files[0]).toBeInstanceOf(ZsFile)
+    expect(world.files[0].name).toBe("entities")
+    expect([...world.files[0].body].map(node => node.name)).toEqual(["Name"])
+    expect(exports.Name.parse("entity")).toBe("entity")
+    expect(executions).toBe(1)
+})
+
+it("tracks declarations and imports independently of emitted source", () => {
+    const context = new ImportContext(node => node.origin.name)
+    const local = ZsTypeAlias.create("Local", () => z.string())
+    const external = ZsExternalModule.create("external")
+    const entity = external.import("Entity")
+    const identifier = external.import("Identifier")
+    const file = ZsFile.create("models", function* () {
+        yield this.TypeAlias("Name", z.string())
+    })
+    const imported = file.proxy.Name
+
+    context.addDeclaration(local, true)
+    expect(context.registerReferable(local)).toBe("Local")
+    expect(context.registerReferable(local.meta({ title: "Local" }))).toBe(
+        "Local"
+    )
+    expect(context.registerReferable(entity)).toBe("Entity")
+    expect(context.registerReferable(entity.describe("Entity"))).toBe("Entity")
+    expect(context.registerReferable(entity)).toBe("Entity")
+    context.registerReferable(identifier)
+    context.registerReferable(imported)
+    context.registerReferable(file.proxy.Name)
+
+    expect([...context.declarations.values()]).toEqual([
+        { schema: local, exported: true }
+    ])
+    expect(context.imports).toEqual(
+        new Map([
+            ["external", new Set(["Entity", "Identifier"])],
+            ["models", new Set(["Name"])]
+        ])
+    )
+})
+
+it("rejects duplicate declarations, name collisions, and escaped scope nodes", () => {
+    const context = new ImportContext(node => node.origin.name)
+    const local = ZsTypeAlias.create("Entity", () => z.string())
+    context.addDeclaration(local)
+
+    expect(() => context.addDeclaration(local)).toThrow(
+        "Module body has already declared this node"
+    )
+    expect(() => context.addDeclaration(local.describe("Entity"))).toThrow(
+        "Module body has already declared this node"
+    )
+    expect(() =>
+        context.registerReferable(
+            ZsExternalModule.create("external").import("Entity")
+        )
+    ).toThrow("Module body already has a declaration with the name: Entity")
+    expect(() =>
+        context.addDeclaration(ZsTypeAlias.create("Entity", () => z.number()))
+    ).toThrow("Module body already has a declaration with the name: Entity")
+    expect(() => context.registerReferable(ZsTypeVar.create("T").arg)).toThrow(
+        "has escaped its scope"
+    )
+    expect(() =>
+        context.registerReferable(ZsMappedKeyRef.create("K", z.literal("key")))
+    ).toThrow("has escaped its scope")
+})
 
 it("creates files from module scopes", () => {
     const file = ZsFile.create("models", function* () {
@@ -28,6 +114,21 @@ it("caches and iterates module body exports", () => {
 
     expect([...body]).toEqual([alias])
     expect([...body]).toEqual([alias])
+})
+
+it("exports cloned declarations once without retaining their originals as locals", () => {
+    const file = ZsFile.create("models", function* () {
+        const original = this.TypeAlias("Name", z.string())
+        yield original.meta({ title: "Name" })
+        yield original.describe("Name")
+        yield original
+    })
+
+    const declarations = [...file.body]
+    expect(declarations).toHaveLength(1)
+    expect(declarations[0].def.exported).toBe(true)
+    expect(file.body.pull("Name")).toBe(declarations[0])
+    expect([...file.body]).toEqual(declarations)
 })
 
 it("retains local declarations and exports only yielded declarations lazily", () => {

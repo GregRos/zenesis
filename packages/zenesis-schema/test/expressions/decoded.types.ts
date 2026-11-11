@@ -8,7 +8,7 @@ import {
     ZsThis
 } from "@lib"
 import { declare, type } from "declare-it"
-import type { TypeNode } from "typescript/ast"
+import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
 import { zs_type_of } from "../d-helpers"
 

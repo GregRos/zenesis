@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { declarationIds } from "../core/id-provider"
 import { ZsExportableTypeDef } from "../core/types"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -53,6 +54,7 @@ export class ZsExternalImport<As extends object = any> extends ZsMonoType<
         name: string
     ): ZsExternalImport<As> {
         return new ZsExternalImport<As>({
+            id: declarationIds.next(),
             type: ZsTypeKind.ZsExternalImport,
             origin: exporter,
             name,

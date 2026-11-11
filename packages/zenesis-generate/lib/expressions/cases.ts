@@ -3,7 +3,7 @@ import {
     TokenFlags,
     TypeNode,
     type KeywordExpression
-} from "typescript/ast"
+} from "@typescript/native/ast"
 
 import {
     AnyTypeKind,

@@ -1,13 +1,13 @@
 import { SchemaOf, getTypeKind } from "@zenesis/schema"
-import { QuestionToken, ReadonlyKeyword } from "typescript/ast"
+import { QuestionToken, ReadonlyKeyword } from "@typescript/native/ast"
 import { getOptional, getReadonly } from "./tokens"
+import { z } from "zod"
 
 export interface ExtractedType {
     innerType: SchemaOf
     readonly?: ReadonlyKeyword
     optional?: QuestionToken
 }
-
 type ExtractableType = "optional" | "readonly"
 export function extractModifiers(
     typeWithModifiers: SchemaOf,

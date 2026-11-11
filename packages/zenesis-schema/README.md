@@ -97,6 +97,56 @@ const file = ZsFile.create("models", function* () {
 Both `Public` and `Local` are in `file.body`, but only `Public` is exported and
 available through `file.proxy` or `file.body.pull()`.
 
+### Declaration identity
+
+Declaration factories assign a unique numeric `def.id` in their static `create`
+methods using a shared counter-based `IdProvider`. Declaration definitions extend
+`ZsDeclarableTypeDef`; ordinary type expressions have no declaration ID. Scoped
+type arguments and mapped keys also have IDs so cloned references resolve within
+their original scope.
+
+Cloning a declaration or adding metadata, descriptions, or refinements preserves
+its ID. Module iteration and import tracking use that ID rather than object
+identity, so a yielded metadata clone exports the declaration once without
+emitting its original as a second local declaration. Separate factory calls
+produce distinct IDs even when their names match; name collisions still fail.
+Creating a child class gives it a new ID, while `.abstract()` preserves the
+existing declaration's ID.
+
+### Schema collections
+
+`SchemaMap<Schema, Value>` and `SchemaSet<Schema>` provide mutable Map/Set-style
+collections whose keys extend `ZsDeclarable`: type declarations, external imports,
+scoped type arguments or mapped keys, and value declarations. All carry `def.id`;
+ordinary Zod schemas are not accepted.
+Keys and membership compare declaration IDs, so clones address the same entry.
+Iteration returns schemas, never numeric IDs, in insertion order. The first
+schema instance is retained; setting through a clone updates the map value
+without replacing the original key.
+
+Both classes support iterable construction, `size`, `has`, `delete`, `clear`,
+`keys`, `values`, `entries`, `forEach`, and iteration. Maps additionally provide
+`get`/`set`, and sets provide `add`.
+
+Module declaration registries and import tracking use these shared collections.
+
+## Worlds and imports
+
+`ZsWorld.create(name)` collects files created by `world.File(name, scope)` and
+external modules created by `world.Import(path)`. The read-only `world.files`
+and `world.imports` collections expose those objects without evaluating file
+scopes. File contents expose a name and iterable body through `ZsFileContents`,
+independently of each file's export-specific proxy type.
+
+`ImportContext` tracks declaration names, export flags, and imported names
+grouped by module path. Its resolver receives an imported schema and returns
+the module path; its bookkeeping has no TypeScript AST or source-generation
+dependency. Repeated references reuse registered names, while duplicate
+declarations, name collisions, and escaped scoped nodes are rejected.
+
+Worlds do not generate or write source. Use `TsEmitter` from `@zenesis/generate`
+to emit a world.
+
 ## Tests
 
 From this package directory, run `yarn test` to execute the runtime tests,

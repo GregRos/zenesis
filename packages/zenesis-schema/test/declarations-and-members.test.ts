@@ -116,10 +116,13 @@ it("builds class bodies and combines inherited shapes", () => {
         enabled: expect.any(z.ZodBoolean),
         name: expect.any(z.ZodString)
     })
-    expect(child.actsLike.parse({ enabled: true, name: "Ada" })).toEqual({
-        enabled: true,
-        name: "Ada"
-    })
+    expect(child.actsLike.parse({ enabled: true, name: "Ada", id: 1 })).toEqual(
+        {
+            enabled: true,
+            name: "Ada",
+            id: 1
+        }
+    )
     expect(() => child.actsLike.parse({ enabled: true })).toThrow()
     expect(child.abstract().def.abstract).toBe(true)
     expect(child.abstract(false).def.abstract).toBe(false)

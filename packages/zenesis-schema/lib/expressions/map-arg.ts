@@ -1,10 +1,11 @@
 import { output } from "zod"
-import { Ref_SchemaDefOf, ZsTypeDef } from "../core/types"
+import { declarationIds } from "../core/id-provider"
+import { ZsDeclarableTypeDef } from "../core/types"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 
 export interface ZsMappedKeyRefDef<In extends ZsMonoLike<any>>
-    extends ZsTypeDef {
+    extends ZsDeclarableTypeDef {
     type: ZsTypeKind.ZsMappingKeyRef
     name: string
     in: In
@@ -18,6 +19,7 @@ export class ZsMappedKeyRef<
     readonly name = this.def.name
     static create<In extends ZsMonoLike>(name: string, in_: In) {
         return new ZsMappedKeyRef<In>({
+            id: declarationIds.next(),
             type: ZsTypeKind.ZsMappingKeyRef,
             name,
             in: in_

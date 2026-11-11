@@ -15,7 +15,7 @@ import {
     TypeOperatorNode,
     TypeReferenceNode,
     UnionTypeNode
-} from "typescript/ast"
+} from "@typescript/native/ast"
 
 import { AnyTypeKind, SchemaOf } from "@zenesis/schema"
 export type JsDocHandler = (node: JSDoc) => void

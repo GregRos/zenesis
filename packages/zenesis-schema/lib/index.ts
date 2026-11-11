@@ -11,10 +11,12 @@ export {
 } from "./members/construct-signature"
 
 export { ZsMonoLike, ZsMonoType } from "./core/mono-type"
+export { IdProvider } from "./core/id-provider"
 export { AnyTypeKind, ZsTypeKind } from "./core/type-kind"
 export {
     getTypeKind,
     ZsTypeDef,
+    type ZsDeclarableTypeDef,
     ZsExportableTypeDef,
     AnyZodTuple,
     ZodTupleItems,
@@ -61,7 +63,13 @@ export { ZsIndexer, ZsIndexerDef } from "./members/indexer"
 export { ZsClassMemberDef, ZsDeclProperty } from "./members/property"
 export { ZsDeclMethod, ZsMethodDef } from "./members/method"
 
-export { ZsFile, ZsFileDef } from "./containers/file"
+export { ZsFile, type ZsFileContents, ZsFileDef } from "./containers/file"
+export { ZsWorld, type ZsWorldDef } from "./containers/world"
+export {
+    ImportContext,
+    type ImportResolver,
+    type ZsModuleDeclaration
+} from "./containers/import-context"
 export { ZsForeignDef, ZsExternalImport } from "./containers/foreign-import"
 export {
     ZsExternalModule,
@@ -108,4 +116,6 @@ export * from "./utils/check/is-member"
 export * from "./utils/check/is-reference"
 export * from "./utils/check/is-type"
 export * from "./utils/describe"
+export { SchemaMap } from "./utils/schema-map"
+export { SchemaSet } from "./utils/schema-set"
 export * from "./utils/unions"

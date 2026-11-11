@@ -10,7 +10,7 @@ import {
     SyntaxKind,
     TypeParameterDeclaration,
     isHeritageClause
-} from "typescript/ast"
+} from "@typescript/native/ast"
 import { tf } from "../utils/tf"
 import { ZsToTsDeclTable } from "./table"
 import { TypeDeclContext } from "./type-decl-context"

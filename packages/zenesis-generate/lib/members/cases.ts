@@ -4,7 +4,7 @@ import {
     ZsTypeNodeTable,
     zenesisError
 } from "@zenesis/schema"
-import { Modifier, SyntaxKind } from "typescript/ast"
+import { Modifier, SyntaxKind } from "@typescript/native/ast"
 import { z } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers"
 import { tf } from "../utils/tf"

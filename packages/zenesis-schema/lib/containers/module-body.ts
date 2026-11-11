@@ -2,6 +2,7 @@ import { seq, Seq } from "doddle"
 import { ZsValue } from "../declarations/value"
 
 import { ZsExportable, ZsExportableTypeLike } from "../utils/unions"
+import { SchemaSet } from "../utils/schema-set"
 import { createImportReference } from "./zenesis-import"
 import { ZsZenesisModule } from "./zenesis-module"
 import { ModuleScopedFactory, type ZsModuleScope } from "./module-builder"
@@ -27,17 +28,20 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
     implements Iterable<ZsExportable>
 {
     protected _seq: Seq<Exports>
-    private readonly _all = new Set<ZsExportable>()
+    private readonly _all = new SchemaSet<ZsExportable>()
     _last = {} as ExportsRecord<Exports>;
 
     *[Symbol.iterator]() {
-        const yielded = new Set<ZsExportable>()
+        const yielded = new SchemaSet<ZsExportable>()
         for (const declaration of this._seq) {
-            yielded.add(declaration)
-            yield declaration
+            if (!yielded.has(declaration)) {
+                yielded.add(declaration)
+                yield declaration
+            }
         }
         for (const declaration of this._all) {
             if (!yielded.has(declaration)) {
+                yielded.add(declaration)
                 yield declaration
             }
         }

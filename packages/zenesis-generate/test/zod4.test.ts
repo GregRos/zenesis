@@ -5,7 +5,7 @@ import {
     SyntaxKind,
     isRestTypeNode,
     isPropertySignatureDeclaration
-} from "typescript/ast"
+} from "@typescript/native/ast"
 import { z } from "zod"
 import {
     ZsDeclConstructor,

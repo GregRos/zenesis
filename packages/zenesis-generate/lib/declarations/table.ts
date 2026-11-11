@@ -6,7 +6,7 @@ import {
     InterfaceDeclaration,
     TypeAliasDeclaration,
     VariableStatement
-} from "typescript/ast"
+} from "@typescript/native/ast"
 
 export abstract class ZsToTsDeclTable {
     [ZsDeclKind.Class]!: ClassDeclaration;

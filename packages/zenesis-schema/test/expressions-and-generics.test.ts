@@ -1,4 +1,4 @@
-import type { TypeNode } from "typescript/ast"
+import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
 import { ZsAstExpr } from "@lib/expressions/ast-expr"
 import { ZsFunction } from "@lib/expressions/function"

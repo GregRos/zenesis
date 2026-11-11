@@ -11,7 +11,7 @@ import {
     ZsDeclProperty,
     ZsTypeVar
 } from "@zenesis/schema"
-import { SyntaxKind, isIdentifier, type Node } from "typescript/ast"
+import { SyntaxKind, isIdentifier, type Node } from "@typescript/native/ast"
 import { z } from "zod"
 
 const refs = NodeMap.create(() => {

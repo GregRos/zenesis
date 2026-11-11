@@ -11,9 +11,15 @@ export interface ZsFileDef<Exports extends ZsExportable>
     readonly body: ZsModuleBody<Exports>
 }
 
-export class ZsFile<
-    Exports extends ZsExportable = ZsExportable
-> extends ZsZenesisModule<ZsFileDef<Exports>> {
+export interface ZsFileContents {
+    readonly name: string
+    readonly body: Iterable<ZsExportable>
+}
+
+export class ZsFile<Exports extends ZsExportable = ZsExportable>
+    extends ZsZenesisModule<ZsFileDef<Exports>>
+    implements ZsFileContents
+{
     get body() {
         return this.def.body
     }

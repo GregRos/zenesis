@@ -2126,6 +2126,48 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript/native@npm:typescript@^7.1.0-beta":
+  version: 7.1.0-dev.20261110.1
+  resolution: "typescript@npm:7.1.0-dev.20261110.1"
+  dependencies:
+    "@typescript/typescript-darwin-arm64": "npm:7.1.0-dev.20261110.1"
+    "@typescript/typescript-darwin-x64": "npm:7.1.0-dev.20261110.1"
+    "@typescript/typescript-linux-arm": "npm:7.1.0-dev.20261110.1"
+    "@typescript/typescript-linux-arm64": "npm:7.1.0-dev.20261110.1"
+    "@typescript/typescript-linux-x64": "npm:7.1.0-dev.20261110.1"
+    "@typescript/typescript-win32-arm64": "npm:7.1.0-dev.20261110.1"
+    "@typescript/typescript-win32-x64": "npm:7.1.0-dev.20261110.1"
+  dependenciesMeta:
+    "@typescript/typescript-darwin-arm64":
+      optional: true
+    "@typescript/typescript-darwin-x64":
+      optional: true
+    "@typescript/typescript-linux-arm":
+      optional: true
+    "@typescript/typescript-linux-arm64":
+      optional: true
+    "@typescript/typescript-linux-x64":
+      optional: true
+    "@typescript/typescript-win32-arm64":
+      optional: true
+    "@typescript/typescript-win32-x64":
+      optional: true
+  bin:
+    tsc: bin/tsc
+  checksum: 10c0/f911174003e32e11d37724b5e63a1c5b29d44e1091cd00e7568302d9a5f441ef00b98e577121249b6d0d790761a332520115d707ad77f422e9b573101c48be2c
+  languageName: node
+  linkType: hard
+
+"@typescript/old@npm:typescript@^6":
+  version: 6.0.3
+  resolution: "typescript@npm:6.0.3"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10c0/4a25ff5045b984370f48f196b3a0120779b1b343d40b9a68d114ea5e5fff099809b2bb777576991a63a5cd59cf7bffd96ff6fe10afcefbcb8bd6fb96ad4b6606
+  languageName: node
+  linkType: hard
+
 "@typescript/typescript-aix-ppc64@npm:7.1.0-beta":
   version: 7.1.0-beta
   resolution: "@typescript/typescript-aix-ppc64@npm:7.1.0-beta"
@@ -2147,9 +2189,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript/typescript-darwin-arm64@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-darwin-arm64@npm:7.1.0-dev.20261110.1"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@typescript/typescript-darwin-x64@npm:7.1.0-beta":
   version: 7.1.0-beta
   resolution: "@typescript/typescript-darwin-x64@npm:7.1.0-beta"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@typescript/typescript-darwin-x64@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-darwin-x64@npm:7.1.0-dev.20261110.1"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
@@ -2175,9 +2231,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript/typescript-linux-arm64@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-linux-arm64@npm:7.1.0-dev.20261110.1"
+  conditions: os=linux & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@typescript/typescript-linux-arm@npm:7.1.0-beta":
   version: 7.1.0-beta
   resolution: "@typescript/typescript-linux-arm@npm:7.1.0-beta"
+  conditions: os=linux & cpu=arm
+  languageName: node
+  linkType: hard
+
+"@typescript/typescript-linux-arm@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-linux-arm@npm:7.1.0-dev.20261110.1"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
@@ -2224,6 +2294,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript/typescript-linux-x64@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-linux-x64@npm:7.1.0-dev.20261110.1"
+  conditions: os=linux & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@typescript/typescript-netbsd-arm64@npm:7.1.0-beta":
   version: 7.1.0-beta
   resolution: "@typescript/typescript-netbsd-arm64@npm:7.1.0-beta"
@@ -2266,9 +2343,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript/typescript-win32-arm64@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-win32-arm64@npm:7.1.0-dev.20261110.1"
+  conditions: os=win32 & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@typescript/typescript-win32-x64@npm:7.1.0-beta":
   version: 7.1.0-beta
   resolution: "@typescript/typescript-win32-x64@npm:7.1.0-beta"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@typescript/typescript-win32-x64@npm:7.1.0-dev.20261110.1":
+  version: 7.1.0-dev.20261110.1
+  resolution: "@typescript/typescript-win32-x64@npm:7.1.0-dev.20261110.1"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -2304,7 +2395,6 @@ __metadata:
     "@zenesis/generate": "npm:^0.1.0"
     "@zenesis/schema": "npm:^0.1.0"
     doddle: "npm:^7.3.1"
-    lazies: "npm:^0.6.6"
     typescript: "npm:7.1.0-beta"
   languageName: unknown
   linkType: soft
@@ -2314,12 +2404,14 @@ __metadata:
   resolution: "@zenesis/generate@workspace:packages/zenesis-generate"
   dependencies:
     "@types/node": "npm:^26.6.5"
+    "@typescript/native": "npm:typescript@^7.1.0-beta"
     "@zenesis/schema": "npm:^0.1.0"
+    declare-it: "npm:^3.0.8"
     doddle: "npm:^7.3.1"
     immutable: "npm:^5.0.0-beta.4"
     jest: "npm:29.7.0"
-    lazies: "npm:^0.6.6"
-    typescript: "npm:7.1.0-beta"
+    ts-jest: "npm:^29.4.15"
+    typescript: "npm:@typescript/typescript6@^6.0.2"
     zod: "npm:4.6.7"
   languageName: unknown
   linkType: soft
@@ -2328,10 +2420,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@zenesis/schema@workspace:packages/zenesis-schema"
   dependencies:
+    "@typescript/native": "npm:typescript@^7.1.0-beta"
     declare-it: "npm:^3.0.8"
     doddle: "npm:^7.3.1"
     jest: "npm:29.7.0"
-    typescript: "npm:7.1.0-beta"
+    ts-jest: "npm:^29.4.15"
+    typescript: "npm:@typescript/typescript6@^6.0.2"
     zod: "npm:4.6.7"
   languageName: unknown
   linkType: soft
@@ -2837,6 +2931,15 @@ __metadata:
   bin:
     browserslist: cli.js
   checksum: 10c0/6e1a1fcae77369260e936fe63e7994105f04c6b7aea4f2139fdf3ecccfcb1eb24d4522c2828c6ed48ef71206a33f4346e11cf714c5aac0f7496cead06bb66bac
+  languageName: node
+  linkType: hard
+
+"bs-logger@npm:^0.2.6":
+  version: 0.2.6
+  resolution: "bs-logger@npm:0.2.6"
+  dependencies:
+    fast-json-stable-stringify: "npm:2.x"
+  checksum: 10c0/80e89aaaed4b68e3374ce936f2eb097456a0dddbf11f75238dbd53140b1e39259f0d248a5089ed456f1158984f22191c3658d54a713982f676709fbe1a6fa5a0
   languageName: node
   linkType: hard
 
@@ -4259,7 +4362,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-json-stable-stringify@npm:^2.0.0, fast-json-stable-stringify@npm:^2.1.0":
+"fast-json-stable-stringify@npm:2.x, fast-json-stable-stringify@npm:^2.0.0, fast-json-stable-stringify@npm:^2.1.0":
   version: 2.1.0
   resolution: "fast-json-stable-stringify@npm:2.1.0"
   checksum: 10c0/7f081eb0b8a64e0057b3bb03f974b3ef00135fbf36c1c710895cd9300f13c94ba809bb3a81cf4e1b03f6e5285610a61abbd7602d0652de423144dfee5a389c9b
@@ -4841,6 +4944,24 @@ __metadata:
   version: 1.4.0
   resolution: "graphemer@npm:1.4.0"
   checksum: 10c0/e951259d8cd2e0d196c72ec711add7115d42eb9a8146c8eeda5b8d3ac91e5dd816b9cd68920726d9fd4490368e7ed86e9c423f40db87e2d8dfafa00fa17c3a31
+  languageName: node
+  linkType: hard
+
+"handlebars@npm:^4.7.10":
+  version: 4.7.10
+  resolution: "handlebars@npm:4.7.10"
+  dependencies:
+    minimist: "npm:^1.2.8"
+    neo-async: "npm:^2.6.2"
+    source-map: "npm:^0.6.1"
+    uglify-js: "npm:^3.1.4"
+    wordwrap: "npm:^1.0.0"
+  dependenciesMeta:
+    uglify-js:
+      optional: true
+  bin:
+    handlebars: bin/handlebars
+  checksum: 10c0/9b5573584ae5836172ae3f1502d9819568ba1b92ee83b81b18223beeb4c07486595e7b0fa633102beabc66ed06fe6e7da1dd9a9ea8c7072b9550b9a88809165c
   languageName: node
   linkType: hard
 
@@ -6367,13 +6488,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lazies@npm:^0.6.6":
-  version: 0.6.6
-  resolution: "lazies@npm:0.6.6"
-  checksum: 10c0/38fbfd4867688cd6862605bee1301f529c8873fb7822573e544f731c9edf0f1ee40ca33e6e6660915ed3b2d2c3d392e35f2d8a12b294e52cd3851065590736a9
-  languageName: node
-  linkType: hard
-
 "lerna@npm:^8.1.2":
   version: 8.1.2
   resolution: "lerna@npm:8.1.2"
@@ -6581,6 +6695,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lodash.memoize@npm:^4.1.2":
+  version: 4.1.2
+  resolution: "lodash.memoize@npm:4.1.2"
+  checksum: 10c0/c8713e51eccc650422716a14cece1809cfe34bc5ab5e242b7f8b4e2241c2483697b971a604252807689b9dd69bfe3a98852e19a5b89d506b000b4187a1285df8
+  languageName: node
+  linkType: hard
+
 "lodash.merge@npm:^4.6.2":
   version: 4.6.2
   resolution: "lodash.merge@npm:4.6.2"
@@ -6662,6 +6783,13 @@ __metadata:
   dependencies:
     semver: "npm:^6.0.0"
   checksum: 10c0/56aaafefc49c2dfef02c5c95f9b196c4eb6988040cf2c712185c7fe5c99b4091591a7fc4d4eafaaefa70ff763a26f6ab8c3ff60b9e75ea19876f49b18667ecaa
+  languageName: node
+  linkType: hard
+
+"make-error@npm:^1.3.6":
+  version: 1.3.6
+  resolution: "make-error@npm:1.3.6"
+  checksum: 10c0/171e458d86854c6b3fc46610cfacf0b45149ba043782558c6875d9f42f222124384ad0b468c92e996d815a8a2003817a710c0a160e49c1c394626f76fa45396f
   languageName: node
   linkType: hard
 
@@ -6866,7 +6994,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimist@npm:^1.2.0, minimist@npm:^1.2.3, minimist@npm:^1.2.5, minimist@npm:^1.2.6":
+"minimist@npm:^1.2.0, minimist@npm:^1.2.3, minimist@npm:^1.2.5, minimist@npm:^1.2.6, minimist@npm:^1.2.8":
   version: 1.2.8
   resolution: "minimist@npm:1.2.8"
   checksum: 10c0/19d3fcdca050087b84c2029841a093691a91259a47def2f18222f41e7645a0b7c44ef4b40e88a1e58a40c84d2ef0ee6047c55594d298146d0eb3f6b737c20ce6
@@ -8681,6 +8809,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"semver@npm:^7.8.5":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
+  bin:
+    semver: bin/semver.js
+  checksum: 10c0/bf0a4d16eb067e5391323649e46b4a268644d7f8ee88e37c7668d35e861ec145b6e7df576d898007fc0d9a2cedcbc33f71460aa3bbea18eedfa5af58c064d7fe
+  languageName: node
+  linkType: hard
+
 "set-blocking@npm:^2.0.0":
   version: 2.0.0
   resolution: "set-blocking@npm:2.0.0"
@@ -9400,6 +9537,46 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ts-jest@npm:^29.4.15":
+  version: 29.4.15
+  resolution: "ts-jest@npm:29.4.15"
+  dependencies:
+    bs-logger: "npm:^0.2.6"
+    fast-json-stable-stringify: "npm:^2.1.0"
+    handlebars: "npm:^4.7.10"
+    json5: "npm:^2.2.3"
+    lodash.memoize: "npm:^4.1.2"
+    make-error: "npm:^1.3.6"
+    semver: "npm:^7.8.5"
+    type-fest: "npm:^4.41.0"
+    yargs-parser: "npm:^21.1.1"
+  peerDependencies:
+    "@babel/core": ">=7.0.0-beta.0 <9"
+    "@jest/transform": ^29.0.0 || ^30.0.0
+    "@jest/types": ^29.0.0 || ^30.0.0
+    babel-jest: ^29.0.0 || ^30.0.0
+    jest: ^29.0.0 || ^30.0.0
+    jest-util: ^29.0.0 || ^30.0.0
+    typescript: ">=4.3 <7"
+  peerDependenciesMeta:
+    "@babel/core":
+      optional: true
+    "@jest/transform":
+      optional: true
+    "@jest/types":
+      optional: true
+    babel-jest:
+      optional: true
+    esbuild:
+      optional: true
+    jest-util:
+      optional: true
+  bin:
+    ts-jest: cli.js
+  checksum: 10c0/99f8f71c0ee07adc036cf8917eadb29a2a5e002ed695e568c464a51661352a042bf69539d29a3e2c43773fc4e7525d47eae6dfabef45277b3a85a6d2a28a1071
+  languageName: node
+  linkType: hard
+
 "tsconfig-paths@npm:^4.1.2":
   version: 4.2.0
   resolution: "tsconfig-paths@npm:4.2.0"
@@ -9502,6 +9679,13 @@ __metadata:
   version: 0.8.1
   resolution: "type-fest@npm:0.8.1"
   checksum: 10c0/dffbb99329da2aa840f506d376c863bd55f5636f4741ad6e65e82f5ce47e6914108f44f340a0b74009b0cb5d09d6752ae83203e53e98b1192cf80ecee5651636
+  languageName: node
+  linkType: hard
+
+"type-fest@npm:^4.41.0":
+  version: 4.41.0
+  resolution: "type-fest@npm:4.41.0"
+  checksum: 10c0/f5ca697797ed5e88d33ac8f1fec21921839871f808dc59345c9cf67345bfb958ce41bd821165dbf3ae591cedec2bf6fe8882098dfdd8dc54320b859711a2c1e4
   languageName: node
   linkType: hard
 
@@ -9657,6 +9841,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"typescript@npm:@typescript/typescript6@^6.0.2":
+  version: 6.0.2
+  resolution: "@typescript/typescript6@npm:6.0.2"
+  dependencies:
+    "@typescript/old": "npm:typescript@^6"
+  bin:
+    tsc6: bin/tsc6
+  checksum: 10c0/0c6e5c1c3a61b79f2bc61506feb82f8ce54275b2af1aebc3dd9310d7f57b1de2aca40256d018cf736c524152ae4a731f5810ff7cd028d565158d53368e681af2
+  languageName: node
+  linkType: hard
+
 "typescript@patch:typescript@npm%3A7.1.0-beta#optional!builtin<compat/typescript>":
   version: 7.1.0-beta
   resolution: "typescript@patch:typescript@npm%3A7.1.0-beta#optional!builtin<compat/typescript>::version=7.1.0-beta&hash=3bafbf"
@@ -9738,6 +9933,17 @@ __metadata:
     tsc: bin/tsc
     tsserver: bin/tsserver
   checksum: 10c0/fcf6658073d07283910d9a0e04b1d5d0ebc822c04dbb7abdd74c3151c7aa92fcddbac7d799404e358197222006ccdc4c0db219d223d2ee4ccd9e2b01333b49be
+  languageName: node
+  linkType: hard
+
+"typescript@patch:typescript@npm%3A@typescript/typescript6@^6.0.2#optional!builtin<compat/typescript>":
+  version: 6.0.2
+  resolution: "typescript@patch:@typescript/typescript6@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"
+  dependencies:
+    "@typescript/old": "npm:typescript@^6"
+  bin:
+    tsc6: bin/tsc6
+  checksum: 10c0/ba91bd03aaf52617b757d8f186f5559587159f7984cc188f51435cf0cd36b7fc750825409db62d7f62ab22e292c41422e2c25b4b763b6a05e1dbde8c2ba93c3f
   languageName: node
   linkType: hard
 
@@ -10319,7 +10525,6 @@ __metadata:
     "@zenesis/generate": "npm:^0.1.0"
     "@zenesis/schema": "npm:^0.1.0"
     doddle: "npm:^7.3.1"
-    lazies: "npm:^0.6.6"
     typescript: "npm:7.1.0-beta"
   languageName: unknown
   linkType: soft

@@ -92,7 +92,11 @@ export function isDeclarableTypeLike(obj: any): obj is ZsDeclarableTypeLike {
 }
 
 export function isDeclarable(obj: any): obj is ZsDeclarable {
-    return isDeclarableTypeLike(obj) || obj instanceof ZsValue
+    return (
+        isDeclarableTypeLike(obj) ||
+        isForeignImport(obj) ||
+        obj instanceof ZsValue
+    )
 }
 
 export function isForeignImport(obj: any): obj is ZsExternalImport {

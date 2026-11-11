@@ -9,7 +9,7 @@
         "noEmit": true,
         "composite": true,
         "declarationMap": false,
-        "module": "ESNext",
+        "module": "commonjs",
         "moduleResolution": "Bundler",
         "skipLibCheck": true,
         "tsBuildInfoFile": "../dist/test.tsbuildinfo",

@@ -1,5 +1,5 @@
 import z from "zod"
-import { zs } from "@zenesis/generate"
+import { TsEmitter, zs } from "@zenesis/generate"
 const W = zs.World("hello-world")
 const f1 = W.File("hello", function* () {
     const iface1 = this.Interface("Iface1", function* () {
@@ -53,6 +53,4 @@ const f2 = W.File("hello2", function* () {
         yield this.Property("value2", f1.Hello)
     })
 })
-W.emitSync({
-    outDir: "out"
-})
+new TsEmitter({ root: "out" })._emitWorld(W)

@@ -1,4 +1,5 @@
 import { ZsExportableTypeDef } from "../../core/types"
+import { declarationIds } from "../../core/id-provider"
 import { ZsDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -11,7 +12,7 @@ import { ZsInterfaceItem } from "./interface"
 export interface ZsClassDef<
     Name extends string,
     Parent extends ZsShapedRef | null,
-    Body extends Ref_ZsClassBody
+    Body extends ZsClassBody
 > extends ZsExportableTypeDef {
     name: Name
     type: ZsTypeKind.ZsClass
@@ -36,9 +37,9 @@ export class ZsClass<
 
     get actsLike() {
         if (this.def.parent != null) {
-            return this.and(this.def.parent) as any
+            return this.def.body.schema.and(this.def.parent) as any
         }
-        return this.def.body as any
+        return this.def.body.schema
     }
 
     readonly body = this.def.body
@@ -58,10 +59,7 @@ export class ZsClass<
         body: Body2
     ) {
         return new ZsClass({
-            name: name,
-            type: ZsTypeKind.ZsClass,
-            abstract: false,
-            body: body,
+            ...ZsClass.create(name, body).def,
             parent: this
         })
     }
@@ -71,6 +69,7 @@ export class ZsClass<
         body: ZsClassBody<Memberable>
     ) {
         const result = new ZsClass({
+            id: declarationIds.next(),
             name,
             type: ZsTypeKind.ZsClass,
             abstract: false,

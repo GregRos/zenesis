@@ -1,7 +1,7 @@
 import {
     TypeReferenceNode,
     type PropertySignatureDeclaration
-} from "typescript/ast"
+} from "@typescript/native/ast"
 
 import {
     getTypeKind,

@@ -23,7 +23,7 @@ import {
     TypeReferenceNode,
     type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
-} from "typescript/ast"
+} from "@typescript/native/ast"
 import { core, ZodUnknown, type ZodType } from "zod"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"

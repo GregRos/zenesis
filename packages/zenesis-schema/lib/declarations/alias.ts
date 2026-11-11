@@ -1,5 +1,6 @@
 import { doddle } from "doddle"
 import { output } from "zod"
+import { declarationIds } from "../core/id-provider"
 import { ZsExportableTypeDef } from "../core/types"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
@@ -27,6 +28,7 @@ export class ZsTypeAlias<
         definition: () => T
     ) {
         return new ZsTypeAlias({
+            id: declarationIds.next(),
             type: ZsTypeKind.TypeAlias,
             name,
             definition: doddle(definition).pull as () => T

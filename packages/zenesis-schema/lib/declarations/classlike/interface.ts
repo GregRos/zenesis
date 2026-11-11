@@ -1,4 +1,5 @@
 import { ZsExportableTypeDef } from "../../core/types"
+import { declarationIds } from "../../core/id-provider"
 import { ZsDeclKind } from "../../core/declaration-kind"
 import { ZsMonoType } from "../../core/mono-type"
 import { getCombinedType } from "../../core/operators"
@@ -43,6 +44,7 @@ export class ZsInterface<
         body: ZsClassBody<Memberable>
     ) {
         const result = new ZsInterface({
+            id: declarationIds.next(),
             name,
             type: ZsTypeKind.ZsInterface,
             body

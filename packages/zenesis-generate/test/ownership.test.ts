@@ -1,10 +1,32 @@
+import { jest } from "@jest/globals"
 import { TypeDeclContext } from "@lib/declarations/type-decl-context"
-import { ImportContext } from "@lib/modules/module"
+import { TsModuleContext } from "@lib/modules/module"
 import { NodeMap } from "@lib/utils/node-map"
 import { tf } from "@lib/utils/tf"
-import { ModuleScopedFactory, ZsFile } from "@zenesis/schema"
-import { SyntaxKind } from "typescript/ast"
+import {
+    ModuleScopedFactory,
+    ZsFile,
+    ZsTypeAlias,
+    ZsTypeVar
+} from "@zenesis/schema"
+import { SyntaxKind } from "@typescript/native/ast"
 import { z } from "zod"
+
+it("reuses cached references for cloned declarations and scoped arguments", () => {
+    const declaration = ZsTypeAlias.create("Name", () => z.string())
+    const variable = ZsTypeVar.create("T").arg
+    const missing = jest.fn(() =>
+        tf.createTypeReferenceNode(tf.createIdentifier("Name"))
+    )
+    const scopedReference = tf.createTypeReferenceNode(tf.createIdentifier("T"))
+    const refs = NodeMap.create(missing).set(variable, scopedReference)
+    const reference = refs.get(declaration)
+
+    expect(refs.get(declaration.meta({ title: "Name" }))).toBe(reference)
+    expect(refs.get(declaration.describe("Name"))).toBe(reference)
+    expect(refs.get(variable.describe("T"))).toBe(scopedReference)
+    expect(missing).toHaveBeenCalledTimes(1)
+})
 
 it("emits scoped local declarations without exporting them", () => {
     const file = ZsFile.create("models", function* () {
@@ -18,7 +40,7 @@ it("emits scoped local declarations without exporting them", () => {
             yield this.Property("name", alias)
         })
     })
-    const context = new ImportContext(() => {
+    const context = new TsModuleContext(() => {
         throw new Error("Unexpected import")
     })
     const generated = context.generateModule(file.body).declarations

@@ -1,7 +1,6 @@
-const common = require("../../jest.root.cjs")
-
+import common from "../../jest.root.mjs"
 /** @type {import("jest").Config} */
-module.exports = {
+export default {
     rootDir: ".",
     ...common
 }

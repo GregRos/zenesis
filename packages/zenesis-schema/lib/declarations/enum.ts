@@ -1,5 +1,6 @@
 import { EnumLike, ZsExportableTypeDef } from "../core/types"
 import { z } from "zod"
+import { declarationIds } from "../core/id-provider"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsMonoType } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
@@ -23,6 +24,7 @@ export class ZsEnum<
         definition: Enum
     ) {
         return new ZsEnum({
+            id: declarationIds.next(),
             type: ZsTypeKind.ZsEnum,
             name,
             definition

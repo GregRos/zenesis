@@ -1,11 +1,12 @@
 import { output, z } from "zod"
-import { ZsTypeDef } from "../core/types"
+import { declarationIds } from "../core/id-provider"
+import { ZsDeclarableTypeDef } from "../core/types"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
 import { ZsTypeKind } from "../core/type-kind"
 import { ZsTypeVar } from "./type-var"
 
 export interface ZsTypeArgDef<Name extends string, Extends extends ZsMonoLike>
-    extends ZsTypeDef {
+    extends ZsDeclarableTypeDef {
     readonly type: ZsTypeKind.ZsTypeArg
     readonly var: ZsTypeVar<Name, Extends>
 }
@@ -20,6 +21,7 @@ export class ZsTypeArg<
         typeVar: ZsTypeVar<Name, Extends>
     ) {
         return new ZsTypeArg({
+            id: declarationIds.next(),
             type: ZsTypeKind.ZsTypeArg,
             var: typeVar
         })

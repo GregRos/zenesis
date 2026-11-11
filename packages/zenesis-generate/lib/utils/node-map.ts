@@ -1,30 +1,33 @@
 import {
+    SchemaMap,
     ZsReferableTypeLike,
     describeZenesisNode,
-    isDeclarableType,
-    isImport
+    isReferableTypeLike
 } from "@zenesis/schema"
 import { Doddle, doddle } from "doddle"
-import { Declaration, TypeReferenceNode } from "typescript/ast"
+import { Declaration, TypeReferenceNode } from "@typescript/native/ast"
 
 export interface TypeDeclRef {
     declaration: Declaration
     reference: TypeReferenceNode
 }
 export class NodeMap {
-    private readonly _map: Map<
+    private readonly _map: SchemaMap<
         ZsReferableTypeLike,
         TypeReferenceNode | Doddle<TypeReferenceNode>
     >
     constructor(
         _map: Iterable<
-            [ZsReferableTypeLike, TypeReferenceNode | Doddle<TypeReferenceNode>]
+            readonly [
+                ZsReferableTypeLike,
+                TypeReferenceNode | Doddle<TypeReferenceNode>
+            ]
         >,
         private readonly _missingNode: (
             node: ZsReferableTypeLike
         ) => TypeReferenceNode
     ) {
-        this._map = new Map(_map)
+        this._map = new SchemaMap(_map)
     }
     static create(
         missingNode: (node: ZsReferableTypeLike) => TypeReferenceNode
@@ -40,7 +43,7 @@ export class NodeMap {
             }
             return ref
         }
-        if (!isImport(node) && !isDeclarableType(node)) {
+        if (!isReferableTypeLike(node)) {
             throw new Error(
                 `Node ${describeZenesisNode(node)} is not declarable`
             )

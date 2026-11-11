@@ -16,7 +16,7 @@ import {
     getTypeKind
 } from "@lib"
 import { ModuleScopedFactory } from "@lib/containers/module-builder"
-import type { TypeNode } from "typescript/ast"
+import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
 
 it("uses zs-prefixed kebab-case values for every custom type kind", () => {

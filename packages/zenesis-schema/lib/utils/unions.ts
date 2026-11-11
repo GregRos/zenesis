@@ -91,9 +91,9 @@ export type ZsModuleDeclarableTypeLike = ZsModuleDeclarableType | ZsGeneric
 export type ZsDeclarableTypeLike = ZsDeclarableType | ZsGeneric
 
 /**
- * Either a {@see ZsDeclarableTypeLike} or a value declaration.
+ * A {@see ZsDeclarableTypeLike}, external import, or value declaration.
  */
-export type ZsDeclarable = ZsDeclarableTypeLike | ZsValue
+export type ZsDeclarable = ZsDeclarableTypeLike | ZsExternalImport | ZsValue
 
 /**
  * Any module-declarable type or foreign import that can be exported by a module.

@@ -1,4 +1,5 @@
 import { ZsDeclKind } from "../core/declaration-kind"
+import { declarationIds } from "../core/id-provider"
 import { ZsDeclaration, ZsStructural } from "../core/misc-node"
 import { SchemaSubtypeOf } from "../core/operators"
 import { ZsGeneralizableType } from "../utils/unions"
@@ -40,6 +41,7 @@ export class ZsGeneric<
         Vars extends ZsTypeVars
     >(innerType: Instance, vars: Vars): ZsGeneric<Instance, Vars> {
         return new ZsGeneric({
+            id: declarationIds.next(),
             type: ZsDeclKind.Generic,
             innerType,
             vars

@@ -6,6 +6,36 @@
 
 zenesis
 
+## Emitting TypeScript
+
+`ZsWorld` and source-independent `ImportContext` bookkeeping live in
+`@zenesis/schema`. This package keeps AST conversion, source printing, and
+filesystem output.
+
+```ts
+import { ZsWorld } from "@zenesis/schema"
+import { TsEmitter } from "@zenesis/generate"
+import { z } from "zod"
+
+const world = ZsWorld.create("models")
+world.File("models", function* () {
+    yield this.TypeAlias("Name", z.string())
+})
+
+const emitter = new TsEmitter({ root: "out" })
+emitter._emitWorld(world)
+```
+
+`TsEmitterOptions` requires `root`, the output directory. `_emitWorld(world)`
+writes all world files, and `_emitFile(file)` writes one file's contents.
+Both methods are synchronous, append `.ts` to file names, and create output
+directories as needed. Local imports are relative to the importing file;
+external module specifiers are preserved. Filesystem and generation errors
+propagate to the caller.
+
+Replace `world.emitSync({ outDir })` with
+`new TsEmitter({ root: outDir })._emitWorld(world)`.
+
 ## Zod 4 compatibility
 
 The generator dispatches on native Zod 4 kinds and Zenesis custom kinds. It
@@ -18,6 +48,10 @@ Zenesis declarations and members.
 Module generation emits all declarations retained by a module scope, including
 non-yielded local declarations. Only declarations with `.def.exported === true`
 (those yielded by the module scope) receive an `export` modifier.
+Declaration references use schema's `SchemaMap`, keyed by `def.id`, not by
+schema object identity.
+Metadata, description, and refinement clones therefore reference the same
+declaration instead of introducing duplicate declarations or name collisions.
 
 `ZsDeclMethod` emits method signatures in interfaces and method declarations in
 classes, with one signature per overload. `ZsDeclProperty` always emits a property,

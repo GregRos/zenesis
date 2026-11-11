@@ -1,4 +1,5 @@
 import { type Ref_SchemaKind } from "../core/types"
+import { declarationIds } from "../core/id-provider"
 import { ZsDeclKind } from "../core/declaration-kind"
 import { ZsStructural } from "../core/misc-node"
 import type { ZsMonoLike } from "../core/mono-type"
@@ -32,6 +33,7 @@ export class ZsValue<
         annotation: Annotation
     ) {
         return new ZsValue({
+            id: declarationIds.next(),
             type: ZsDeclKind.Value,
             name,
             style: kind,

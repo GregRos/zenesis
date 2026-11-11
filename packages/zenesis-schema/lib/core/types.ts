@@ -12,7 +12,11 @@ export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
     type: string
 }
 
-export interface ZsExportableTypeDef extends ZsTypeDef {
+export interface ZsDeclarableTypeDef extends ZsTypeDef {
+    readonly id: number
+}
+
+export interface ZsExportableTypeDef extends ZsDeclarableTypeDef {
     exported?: boolean
 }
 

@@ -17,7 +17,7 @@ import {
     isHeritageClause,
     isMethodSignatureDeclaration,
     isPropertySignatureDeclaration
-} from "typescript/ast"
+} from "@typescript/native/ast"
 import { BaseContext } from "../common/context-base"
 import { TypeExprContext } from "../expressions/type-expr-context"
 import { MemberContext } from "../members/member-context"

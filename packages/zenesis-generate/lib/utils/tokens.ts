@@ -5,7 +5,7 @@ import {
     QuestionToken,
     ReadonlyKeyword,
     SyntaxKind
-} from "typescript/ast"
+} from "@typescript/native/ast"
 import { tf } from "./tf"
 
 export function getAccess(access: Access) {

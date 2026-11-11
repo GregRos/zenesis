@@ -5,13 +5,14 @@ import {
     ZsIf,
     ZsKeyof,
     ZsLookup,
-    ZsMapped
+    ZsMapped,
+    ZsWorld
 } from "@zenesis/schema"
 import { z } from "zod"
-import { ZsWorld } from "./modules/world"
 
 export * from "@zenesis/schema"
-export { ZsWorld, zs }
+export { TsEmitter, type TsEmitterOptions } from "./modules/ts-emitter"
+export { zs }
 function pick<T, K extends keyof T>(obj: T, ...keys: K[]): Pick<T, K> {
     const result: any = {}
     for (const key of keys) {

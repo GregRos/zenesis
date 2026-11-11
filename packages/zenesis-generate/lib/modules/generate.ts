@@ -4,11 +4,10 @@ import {
     SourceFile,
     SyntaxKind,
     TokenFlags
-} from "typescript/ast"
+} from "@typescript/native/ast"
+import { CaseSensitivity, pathKey, toRootedFilePath } from "@typescript/native/path"
 import { tf } from "../utils/tf"
 import { FileBlueprint } from "./module"
-import { resolve } from "path"
-import { seq } from "doddle"
 function generateImportDeclaration(from: string, names: Set<string>) {
     let specifiers: ImportSpecifier[] = []
     for (const name of names) {
@@ -37,17 +36,26 @@ function generateImportDeclarations(imports: Map<string, Set<string>>) {
     }
     return declarations
 }
-export function fromBlueprint(blueprint: FileBlueprint): SourceFile {
+export function fromBlueprint(
+    blueprint: FileBlueprint,
+    fileName: string
+): SourceFile {
     const imports = generateImportDeclarations(blueprint.imports)
-    const declarations = seq(blueprint.declarations.values()).toArray().pull()
+    const declarations = [...blueprint.declarations.values()]
     const declStatements = [...imports, ...declarations]
     const eof = tf.createToken(SyntaxKind.EndOfFile)
-    const sf = tf.createSourceFile(
+    const filePath = toRootedFilePath(resolve(fileName), undefined)
+    return tf.createSourceFile(
         declStatements,
         eof,
         "",
-        "" as any,
-        "" as any
+        filePath,
+        pathKey(
+            filePath,
+            process.platform === "win32"
+                ? CaseSensitivity.Insensitive
+                : CaseSensitivity.Sensitive
+        )
     )
-    return sf
 }
+import { resolve } from "path"

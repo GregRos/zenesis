@@ -7,7 +7,7 @@ import {
     IndexSignatureDeclaration,
     MethodSignatureDeclaration,
     PropertySignatureDeclaration
-} from "typescript/ast"
+} from "@typescript/native/ast"
 export abstract class ZsToTsMemberTable {
     [ZsMemberKind.CallSignature]!: CallSignatureDeclaration[];
     [ZsMemberKind.Property]!: PropertySignatureDeclaration[];
