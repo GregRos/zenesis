@@ -2,11 +2,11 @@ import { z, type ZodType } from "zod"
 import {
     ZsClassBody,
     type Ref_ZsClassBody
-} from "../declarations/classlike/class-body"
-import type { ZsFunctionLike } from "../utils/unions"
-import type { ZOrderedIntersection } from "../utils/type-manipulation"
-import type { ZsMonoLike } from "./mono-type"
-import type { ZsMemberDef } from "../members/common"
+} from "../declarations/classlike/class-body.js"
+import type { ZsFunctionLike } from "../utils/unions.js"
+import type { ZOrderedIntersection } from "../utils/type-manipulation.js"
+import type { ZsMonoLike } from "./mono-type.js"
+import type { ZsMemberDef } from "../members/common.js"
 
 export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
     type: string

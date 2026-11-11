@@ -6,7 +6,7 @@ import {
     ReadonlyKeyword,
     SyntaxKind
 } from "@typescript/native/ast"
-import { tf } from "./tf"
+import { tf } from "./tf.js"
 
 export function getAccess(access: Access) {
     switch (access) {

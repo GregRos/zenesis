@@ -1,6 +1,6 @@
-import { ZsModuleKind } from "../core/type-kind"
-import { ZsModule, ZsModuleDef } from "./base-module"
-import { ZsExternalImport } from "./foreign-import"
+import { ZsModuleKind } from "../core/type-kind.js"
+import { ZsModule, ZsModuleDef } from "./base-module.js"
+import { ZsExternalImport } from "./foreign-import.js"
 
 export interface ZsExternalModuleDef
     extends ZsModuleDef<ZsModuleKind.External> {

@@ -1,5 +1,6 @@
 {
     "name": "@zenesis/generate",
+    "type": "module",
     "version": "0.1.0",
     "description": "The best type generation library in the world.",
     "repository": {
@@ -8,18 +9,17 @@
     },
     "exports": {
         ".": {
-            "require": "./dist/lib/index.js",
+            "types": "./dist/lib/index.d.ts",
             "import": "./dist/lib/index.js",
-            "default": "./dist/lib/index.js",
-            "types": "./dist/lib/index.d.ts"
+            "default": "./dist/lib/index.js"
         }
     },
-    "typings": "./dist/lib/index",
+    "types": "./dist/lib/index.d.ts",
     "author": "GregRos",
     "license": "MIT",
     "keywords": [],
     "scripts": {
-        "test": "tsc -b ../zenesis-schema/lib && jest",
+        "test": "tsc -b ../zenesis-schema/lib && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
         "test:types": "tsc --project test --noEmit",
         "test:watch": "yarn test --watch"
     },

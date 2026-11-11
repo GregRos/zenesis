@@ -1,8 +1,8 @@
-import { SchemaOf, ZsTypeDef } from "../core/types"
+import { SchemaOf, ZsTypeDef } from "../core/types.js"
 import { output, z } from "zod"
-import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
-import { ZsMappedKeyRef } from "./map-arg"
+import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
+import { ZsMappedKeyRef } from "./map-arg.js"
 import type { $InferZodRecordOutput } from "zod/v4/core"
 
 export interface ZsMappedDef<

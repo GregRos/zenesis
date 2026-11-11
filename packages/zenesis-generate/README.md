@@ -29,8 +29,8 @@ emitter._emitWorld(world)
 `TsEmitterOptions` requires `root`, the output directory. `_emitWorld(world)`
 writes all world files, and `_emitFile(file)` writes one file's contents.
 Both methods are synchronous, append `.ts` to file names, and create output
-directories as needed. Local imports are relative to the importing file;
-external module specifiers are preserved. Filesystem and generation errors
+directories as needed. Local imports are relative to the importing file and include `.js` extensions
+for Node.js ESM; external module specifiers are preserved. Filesystem and generation errors
 propagate to the caller.
 
 Replace `world.emitSync({ outDir })` with
@@ -72,9 +72,14 @@ From this package directory, run `yarn test` for regression tests or
 `yarn test:watch` for watch mode. From the repository root, use
 `yarn workspace @zenesis/generate test`; `yarn test` runs tests across workspaces.
 These commands build the schema dependency first. The package Jest config
-requires shared defaults from `../../jest.root.cjs` and overrides the transform
-for ESM. The runner uses Node's experimental VM modules to load TypeScript's
-ESM AST API.
+imports shared defaults from `../../jest.root.mjs`, including the `ts-jest`
+ESM transform. The runner uses Node's experimental VM modules to load
+TypeScript's ESM AST API.
+
+This package is ESM-only. Use native `import`/`export`; its JavaScript and
+declaration entry points are exposed through the package exports map.
+Relative imports in TypeScript source use `.js` extensions, matching the
+compiled JavaScript and declarations under `NodeNext`.
 
 From the repository root, run `yarn build:generate` followed by
 `yarn workspace @zenesis/generate test:types` to build the generator and

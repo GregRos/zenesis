@@ -1,4 +1,4 @@
-import type { ZsDeclarable } from "./unions"
+import type { ZsDeclarable } from "./unions.js"
 
 export class SchemaMap<Schema extends ZsDeclarable, Value>
     implements Iterable<[Schema, Value]>

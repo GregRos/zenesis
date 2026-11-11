@@ -1,9 +1,9 @@
-import { ZsModuleKind } from "../core/type-kind"
-import type { ZsModuleDef } from "./base-module"
-import { ZsExportable } from "../utils/unions"
-import { ZsModuleBody } from "./module-body"
-import { ModuleScopedFactory, ZsModuleScope } from "./module-builder"
-import { ZsZenesisModule } from "./zenesis-module"
+import { ZsModuleKind } from "../core/type-kind.js"
+import type { ZsModuleDef } from "./base-module.js"
+import { ZsExportable } from "../utils/unions.js"
+import { ZsModuleBody } from "./module-body.js"
+import { ModuleScopedFactory, ZsModuleScope } from "./module-builder.js"
+import { ZsZenesisModule } from "./zenesis-module.js"
 
 export interface ZsFileDef<Exports extends ZsExportable>
     extends ZsModuleDef<ZsModuleKind.File> {

@@ -1,5 +1,14 @@
 {
     "name": "zenesis",
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/lib/index.d.ts",
+            "import": "./dist/lib/index.js",
+            "default": "./dist/lib/index.js"
+        }
+    },
+    "types": "./dist/lib/index.d.ts",
     "version": "0.1.0",
     "description": "The best type generation library in the world.",
     "repository": {

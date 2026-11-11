@@ -1,20 +1,20 @@
-import { zenesisError } from "../errors"
+import { zenesisError } from "../errors.js"
 import {
     isGenericSelfref,
     isImport,
     isSelfref
-} from "../utils/check/is-reference"
+} from "../utils/check/is-reference.js"
 import {
     isForeignImport,
     isModuleDeclarableTypeLike
-} from "../utils/check/is-type"
-import { describeZenesisNode } from "../utils/describe"
-import { SchemaMap } from "../utils/schema-map"
+} from "../utils/check/is-type.js"
+import { describeZenesisNode } from "../utils/describe.js"
+import { SchemaMap } from "../utils/schema-map.js"
 import {
     ZsImport,
     ZsModuleDeclarableTypeLike,
     ZsReferableTypeLike
-} from "../utils/unions"
+} from "../utils/unions.js"
 
 export type ImportResolver = (node: ZsImport) => string
 

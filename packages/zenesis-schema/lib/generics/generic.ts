@@ -1,11 +1,11 @@
-import { ZsDeclKind } from "../core/declaration-kind"
-import { declarationIds } from "../core/id-provider"
-import { ZsDeclaration, ZsStructural } from "../core/misc-node"
-import { SchemaSubtypeOf } from "../core/operators"
-import { ZsGeneralizableType } from "../utils/unions"
-import { ZsInstantiated, createInstantiation } from "./made"
-import { ZsTypeVars } from "./type-var"
-import type { ZsDeclarationDef } from "../declarations/common"
+import { ZsDeclKind } from "../core/declaration-kind.js"
+import { declarationIds } from "../core/id-provider.js"
+import { ZsDeclaration, ZsStructural } from "../core/misc-node.js"
+import { SchemaSubtypeOf } from "../core/operators.js"
+import { ZsGeneralizableType } from "../utils/unions.js"
+import { ZsInstantiated, createInstantiation } from "./made.js"
+import { ZsTypeVars } from "./type-var.js"
+import type { ZsDeclarationDef } from "../declarations/common.js"
 
 export interface ZsGenericDef<
     Vars extends ZsTypeVars,

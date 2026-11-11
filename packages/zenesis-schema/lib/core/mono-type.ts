@@ -1,5 +1,5 @@
 import { ZodType, core } from "zod"
-import { Ref_SchemaDefOf, ZsTypeDef, type SchemaOf } from "./types"
+import { Ref_SchemaDefOf, ZsTypeDef, type SchemaOf } from "./types.js"
 
 export type ZsMonoLike<Type = any> = ZodType<Type, Type, any>
 

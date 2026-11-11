@@ -1,13 +1,13 @@
 import { output, ZodOptional, type ZodType } from "zod"
-import { ZsMonoLike } from "../core/mono-type"
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberNode, ZsStructural } from "../core/misc-node"
-import { ZsDeclCallSignatures } from "./call-signatures"
-import { Access, ZsMemberDef } from "./common"
-import type { ZsClassLike, ZsFunctionLike } from "../utils/unions"
-import { ZsTypeKind, type AnyTypeKind } from "../core/type-kind"
-import type { UnionToIntersection } from "../utils/type-manipulation"
-import type { getOverloadSignature, ZsOverloads } from "../core/types"
+import { ZsMonoLike } from "../core/mono-type.js"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
+import { ZsDeclCallSignatures } from "./call-signatures.js"
+import { Access, ZsMemberDef } from "./common.js"
+import type { ZsClassLike, ZsFunctionLike } from "../utils/unions.js"
+import { ZsTypeKind, type AnyTypeKind } from "../core/type-kind.js"
+import type { UnionToIntersection } from "../utils/type-manipulation.js"
+import type { getOverloadSignature, ZsOverloads } from "../core/types.js"
 
 export interface ZsMethodDef<
     Name extends string = string,

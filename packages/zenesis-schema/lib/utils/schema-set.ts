@@ -1,5 +1,5 @@
-import { SchemaMap } from "./schema-map"
-import type { ZsDeclarable } from "./unions"
+import { SchemaMap } from "./schema-map.js"
+import type { ZsDeclarable } from "./unions.js"
 
 export class SchemaSet<Schema extends ZsDeclarable>
     implements Iterable<Schema>

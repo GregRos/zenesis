@@ -1,5 +1,6 @@
 {
     "name": "@zenesis/demo",
+    "type": "module",
     "private": true,
     "version": "0.1.0",
     "description": "The best type generation library in the world.",

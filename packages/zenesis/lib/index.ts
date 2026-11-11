@@ -1,13 +1,14 @@
 export { zs }
 import {
-    ForallClause,
-    TypeVar,
+    ForallFunctionBuilder,
+    ZsTypeVar,
     ZsAstExpr,
     ZsFunction,
     ZsIf,
     ZsKeyof,
     ZsLookup,
-    ZsMapped
+    ZsMapped,
+    ZsWorld
 } from "@zenesis/schema"
 import { z } from "zod"
 function pick<T, K extends keyof T>(obj: T, ...keys: K[]): Pick<T, K> {
@@ -41,14 +42,14 @@ const zs = {
         "bigint",
         "symbol"
     ),
-    forall: ForallClause.create,
+    forall: ForallFunctionBuilder.create,
     lookup: ZsLookup.create,
-    typeVar: TypeVar.create,
+    typeVar: ZsTypeVar.create,
     if: ZsIf.create,
     function: ZsFunction.create,
     fun: ZsFunction.create,
     keyof: ZsKeyof.create,
     map: ZsMapped.create,
     ast: ZsAstExpr.create,
-    world: ZsWorld
+    world: ZsWorld.create
 }

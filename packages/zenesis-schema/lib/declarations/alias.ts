@@ -1,10 +1,10 @@
 import { doddle } from "doddle"
 import { output } from "zod"
-import { declarationIds } from "../core/id-provider"
-import { ZsExportableTypeDef } from "../core/types"
-import { ZsDeclKind } from "../core/declaration-kind"
-import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { declarationIds } from "../core/id-provider.js"
+import { ZsExportableTypeDef } from "../core/types.js"
+import { ZsDeclKind } from "../core/declaration-kind.js"
+import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsTypeAliasDef<Name extends string, Type extends ZsMonoLike>
     extends ZsExportableTypeDef {

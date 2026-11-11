@@ -1,6 +1,6 @@
 import { z, type ZodType } from "zod"
-import { ZsShape, type SchemaOf } from "./types"
-import type { ZsMonoLike, ZsMonoType } from "./mono-type"
+import { ZsShape, type SchemaOf } from "./types.js"
+import type { ZsMonoLike, ZsMonoType } from "./mono-type.js"
 
 export type SchemaSubtypeOf<Sub extends ZsMonoLike> = SchemaOf<
     string,

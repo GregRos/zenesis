@@ -1,7 +1,7 @@
-import { SchemaOf, ZsTypeDef } from "../core/types"
+import { SchemaOf, ZsTypeDef } from "../core/types.js"
 import { output, z } from "zod"
-import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsKeyofDef<Of extends ZsMonoLike> extends ZsTypeDef {
     type: ZsTypeKind.ZsKeyof

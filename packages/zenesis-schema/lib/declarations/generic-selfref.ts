@@ -1,12 +1,12 @@
-import { ZsRefKind } from "../core/ref-kind"
+import { ZsRefKind } from "../core/ref-kind.js"
 import {
     ZsReferenceDef,
     ZsReferenceInput,
     createReference
-} from "../core/reference"
-import { ZsGeneric } from "../generics/generic"
-import { ZsTypeVars } from "../generics/type-var"
-import { ZsGeneralizableType } from "../utils/unions"
+} from "../core/reference.js"
+import { ZsGeneric } from "../generics/generic.js"
+import { ZsTypeVars } from "../generics/type-var.js"
+import { ZsGeneralizableType } from "../utils/unions.js"
 
 export interface ZsGenericSelfrefDef<
     Instance extends ZsGeneralizableType,

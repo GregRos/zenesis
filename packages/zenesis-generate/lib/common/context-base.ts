@@ -1,6 +1,6 @@
 import { ZsTypeVar } from "@zenesis/schema"
-import { NodeMap } from "../utils/node-map"
-import { tf } from "../utils/tf"
+import { NodeMap } from "../utils/node-map.js"
+import { tf } from "../utils/tf.js"
 
 export abstract class BaseContext {
     constructor(protected readonly _refs: NodeMap) {}

@@ -1,7 +1,7 @@
 import { ZsClass, ZsClassBody, ZsDeclProperty } from "@lib/index"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "./d-helpers"
+import { zs_type_of } from "./d-helpers.js"
 
 declare.it("", expect => {
     const cls = ZsClass.create(

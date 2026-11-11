@@ -1,6 +1,6 @@
 import { SchemaOf, getTypeKind } from "@zenesis/schema"
 import { QuestionToken, ReadonlyKeyword } from "@typescript/native/ast"
-import { getOptional, getReadonly } from "./tokens"
+import { getOptional, getReadonly } from "./tokens.js"
 import { z } from "zod"
 
 export interface ExtractedType {

@@ -11,11 +11,11 @@ import {
     ZsTypeKind,
     ZsTypeNodeTable
 } from "@zenesis/schema"
-import { extractModifiers } from "../utils/extract-modifiers"
-import { tf } from "../utils/tf"
-import { getOptional, getReadonly } from "../utils/tokens"
-import { ZsTsTable } from "./table"
-import { TypeExprContext } from "./type-expr-context"
+import { extractModifiers } from "../utils/extract-modifiers.js"
+import { tf } from "../utils/tf.js"
+import { getOptional, getReadonly } from "../utils/tokens.js"
+import { ZsTsTable } from "./table.js"
+import { TypeExprContext } from "./type-expr-context.js"
 
 function getBoolean(
     value: boolean | undefined

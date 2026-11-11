@@ -1,8 +1,8 @@
 import { ZodTuple } from "zod"
-import { AnyZodTuple } from "../core/types"
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberNode, ZsStructural } from "../core/misc-node"
-import { ZsMemberDef } from "./common"
+import { AnyZodTuple } from "../core/types.js"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
+import { ZsMemberDef } from "./common.js"
 
 export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
     extends ZsMemberDef {

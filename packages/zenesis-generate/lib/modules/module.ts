@@ -16,9 +16,9 @@ import {
     VariableStatement,
     type ExportDeclaration
 } from "@typescript/native/ast"
-import { TypeDeclContext } from "../declarations/type-decl-context"
-import { NodeMap } from "../utils/node-map"
-import { tf } from "../utils/tf"
+import { TypeDeclContext } from "../declarations/type-decl-context.js"
+import { NodeMap } from "../utils/node-map.js"
+import { tf } from "../utils/tf.js"
 
 export type MixedDeclarations =
     | ClassDeclaration

@@ -1,4 +1,4 @@
-import { ZsTypeVars } from "./type-var"
+import { ZsTypeVars } from "./type-var.js"
 
 export function getTypeArgObject<Vars extends ZsTypeVars>(
     vars: Vars

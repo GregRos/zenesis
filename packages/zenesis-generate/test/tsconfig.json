@@ -18,5 +18,5 @@
             "@lib/*": ["../lib/*"]
         }
     },
-    "include": ["**/*.test.ts"]
+    "include": ["**/*.ts"]
 }

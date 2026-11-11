@@ -1,0 +1,12 @@
+{
+    "root": true,
+    "extends": ["@gregros/eslint-config"],
+    "parserOptions": {
+        "sourceType": "module",
+        "project": [
+            "packages/*/lib/tsconfig.json",
+            "packages/*/test/tsconfig.json",
+            "packages/demo/tsconfig.json"
+        ]
+    }
+}

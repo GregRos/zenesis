@@ -1,9 +1,9 @@
-import { type Ref_SchemaKind } from "../core/types"
-import { declarationIds } from "../core/id-provider"
-import { ZsDeclKind } from "../core/declaration-kind"
-import { ZsStructural } from "../core/misc-node"
-import type { ZsMonoLike } from "../core/mono-type"
-import type { ZsDeclarationDef } from "./common"
+import { type Ref_SchemaKind } from "../core/types.js"
+import { declarationIds } from "../core/id-provider.js"
+import { ZsDeclKind } from "../core/declaration-kind.js"
+import { ZsStructural } from "../core/misc-node.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
+import type { ZsDeclarationDef } from "./common.js"
 
 export enum ZsValueKind {
     const = "const",

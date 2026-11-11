@@ -1,4 +1,4 @@
-import { ZsModule, ZsModuleDef } from "./base-module"
+import { ZsModule, ZsModuleDef } from "./base-module.js"
 
 export abstract class ZsZenesisModule<
     ZDef extends ZsModuleDef = ZsModuleDef

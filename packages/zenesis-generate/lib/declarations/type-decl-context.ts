@@ -18,11 +18,11 @@ import {
     isMethodSignatureDeclaration,
     isPropertySignatureDeclaration
 } from "@typescript/native/ast"
-import { BaseContext } from "../common/context-base"
-import { TypeExprContext } from "../expressions/type-expr-context"
-import { MemberContext } from "../members/member-context"
-import { NodeMap } from "../utils/node-map"
-import { cases } from "./cases"
+import { BaseContext } from "../common/context-base.js"
+import { TypeExprContext } from "../expressions/type-expr-context.js"
+import { MemberContext } from "../members/member-context.js"
+import { NodeMap } from "../utils/node-map.js"
+import { cases } from "./cases.js"
 
 export class TypeDeclContext extends BaseContext {
     create(refs: NodeMap): this {

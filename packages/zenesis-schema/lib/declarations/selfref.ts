@@ -1,10 +1,10 @@
-import { ZsRefKind } from "../core/ref-kind"
+import { ZsRefKind } from "../core/ref-kind.js"
 import {
     ZsReferenceDef,
     ZsReferenceInput,
     createReference
-} from "../core/reference"
-import { ZsModuleDeclarableType } from "../utils/unions"
+} from "../core/reference.js"
+import { ZsModuleDeclarableType } from "../utils/unions.js"
 
 export interface ZsSelfrefDef<Referenced extends ZsModuleDeclarableType>
     extends ZsReferenceDef<Referenced> {

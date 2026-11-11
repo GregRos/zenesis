@@ -1,13 +1,13 @@
-import { ZsExportableTypeDef } from "../../core/types"
-import { declarationIds } from "../../core/id-provider"
-import { ZsDeclKind } from "../../core/declaration-kind"
-import { ZsMonoType } from "../../core/mono-type"
-import { getCombinedType } from "../../core/operators"
-import { ZsTypeKind } from "../../core/type-kind"
-import { ZsShapedRef } from "../../core/types"
-import { ZsDeclConstructor } from "../../members/constructor"
-import { ZsClassBody, type Ref_ZsClassBody } from "./class-body"
-import { ZsInterfaceItem } from "./interface"
+import { ZsExportableTypeDef } from "../../core/types.js"
+import { declarationIds } from "../../core/id-provider.js"
+import { ZsDeclKind } from "../../core/declaration-kind.js"
+import { ZsMonoType } from "../../core/mono-type.js"
+import { getCombinedType } from "../../core/operators.js"
+import { ZsTypeKind } from "../../core/type-kind.js"
+import { ZsShapedRef } from "../../core/types.js"
+import { ZsDeclConstructor } from "../../members/constructor.js"
+import { ZsClassBody, type Ref_ZsClassBody } from "./class-body.js"
+import { ZsInterfaceItem } from "./interface.js"
 
 export interface ZsClassDef<
     Name extends string,

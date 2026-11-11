@@ -1,8 +1,8 @@
-import { ZsExportable } from "../utils/unions"
-import { ZsFile, ZsFileContents } from "./file"
-import { ZsExternalModule } from "./foreign-module"
-import { ExportsRecord } from "./module-body"
-import { ZsModuleScope } from "./module-builder"
+import { ZsExportable } from "../utils/unions.js"
+import { ZsFile, ZsFileContents } from "./file.js"
+import { ZsExternalModule } from "./foreign-module.js"
+import { ExportsRecord } from "./module-body.js"
+import { ZsModuleScope } from "./module-builder.js"
 
 export interface ZsWorldDef {
     ctor: string

@@ -1,8 +1,8 @@
-import { AnyZodTuple, ZodTupleItems, ZsTypeDef } from "../core/types"
+import { AnyZodTuple, ZodTupleItems, ZsTypeDef } from "../core/types.js"
 import { z, ZodTuple, type ZodType } from "zod"
-import type { ZsMonoLike } from "../core/mono-type"
-import { ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import type { ZsMonoLike } from "../core/mono-type.js"
+import { ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 import type { $InferOuterFunctionType, $ZodFunctionArgs } from "zod/v4/core"
 
 function createTuple<

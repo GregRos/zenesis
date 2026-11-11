@@ -11,9 +11,9 @@ import {
     TypeParameterDeclaration,
     isHeritageClause
 } from "@typescript/native/ast"
-import { tf } from "../utils/tf"
-import { ZsToTsDeclTable } from "./table"
-import { TypeDeclContext } from "./type-decl-context"
+import { tf } from "../utils/tf.js"
+import { ZsToTsDeclTable } from "./table.js"
+import { TypeDeclContext } from "./type-decl-context.js"
 
 export const cases: {
     [Kind in keyof ZsToTsDeclTable]: (

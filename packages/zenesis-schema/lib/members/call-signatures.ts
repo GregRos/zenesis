@@ -1,9 +1,9 @@
-import { ZsMemberNode, ZsStructural } from "../core/misc-node"
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberDef } from "./common"
-import { ZsFunctionLike, ZsMember } from "../utils/unions"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberDef } from "./common.js"
+import { ZsFunctionLike, ZsMember } from "../utils/unions.js"
 import type { output } from "zod"
-import type { getOverloadSignature } from "../core/types"
+import type { getOverloadSignature } from "../core/types.js"
 
 export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
     extends ZsMemberDef {

@@ -1,10 +1,10 @@
-import { ZsDeclKind } from "../core/declaration-kind"
-import { ZsGeneric } from "../generics/generic"
-import { ZsTypeAlias } from "./alias"
-import { ZsClass } from "./classlike/class"
-import { ZsInterface } from "./classlike/interface"
-import { ZsEnum } from "./enum"
-import { ZsValue } from "./value"
+import { ZsDeclKind } from "../core/declaration-kind.js"
+import { ZsGeneric } from "../generics/generic.js"
+import { ZsTypeAlias } from "./alias.js"
+import { ZsClass } from "./classlike/class.js"
+import { ZsInterface } from "./classlike/interface.js"
+import { ZsEnum } from "./enum.js"
+import { ZsValue } from "./value.js"
 
 export abstract class ZsDeclarationNodeTable {
     [ZsDeclKind.Class]!: ZsClass;

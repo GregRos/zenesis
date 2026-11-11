@@ -12,7 +12,7 @@ import {
 } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "./d-helpers"
+import { zs_type_of } from "./d-helpers.js"
 
 declare.it("retains exact type discriminators and decoded outputs", expect => {
     const alias = ZsTypeAlias.create("Text", () => z.string())

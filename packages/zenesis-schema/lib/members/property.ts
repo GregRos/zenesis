@@ -1,8 +1,8 @@
 import { ZodOptional, type z, type ZodType } from "zod"
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberNode, ZsStructural } from "../core/misc-node"
-import { Access, ZsMemberDef } from "./common"
-import type { ZsMonoLike } from "../core/mono-type"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
+import { Access, ZsMemberDef } from "./common.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
 export interface ZsClassMemberDef<Name extends string, ZType extends ZsMonoLike>
     extends ZsMemberDef {
     type: ZsMemberKind.Property

@@ -1,7 +1,7 @@
 import { output, z } from "zod"
-import { SchemaOf, ZsTypeDef } from "../core/types"
-import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { SchemaOf, ZsTypeDef } from "../core/types.js"
+import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 export class ZsIf<
     ZSubject extends ZsMonoLike = SchemaOf,
     ZExtends extends ZsMonoLike = SchemaOf,

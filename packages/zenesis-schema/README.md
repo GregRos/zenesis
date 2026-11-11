@@ -147,14 +147,22 @@ declarations, name collisions, and escaped scoped nodes are rejected.
 Worlds do not generate or write source. Use `TsEmitter` from `@zenesis/generate`
 to emit a world.
 
+## ES modules
+
+This package is ESM-only. Use native `import`/`export`; its JavaScript and
+declaration entry points are exposed through the package exports map.
+Relative imports in TypeScript source use `.js` extensions so the compiled
+JavaScript and declarations resolve directly in Node.js with `NodeNext`.
+
 ## Tests
 
 From this package directory, run `yarn test` to execute the runtime tests,
 or `yarn test:watch` for watch mode. From the repository root, use
 `yarn workspace @zenesis/schema test`; `yarn test` runs tests across workspaces.
-The package Jest config requires shared defaults from `../../jest.root.cjs`.
-Jest discovers `test/**/*.test.ts` and transforms TypeScript with Babel;
-it does not type-check tests.
+The package Jest config imports shared defaults from `../../jest.root.mjs`.
+Jest discovers `test/**/*.test.ts` and transforms TypeScript to ESM with
+`ts-jest`. The test scripts enable Node's experimental VM modules; tests using
+the `jest` object import it from `@jest/globals`.
 
 From the repository root, run `yarn build:schema` before
 `yarn workspace @zenesis/schema test:types` to compile the library and its tests,

@@ -1,11 +1,11 @@
 import { seq, Seq } from "doddle"
-import { ZsValue } from "../declarations/value"
+import { ZsValue } from "../declarations/value.js"
 
-import { ZsExportable, ZsExportableTypeLike } from "../utils/unions"
-import { SchemaSet } from "../utils/schema-set"
-import { createImportReference } from "./zenesis-import"
-import { ZsZenesisModule } from "./zenesis-module"
-import { ModuleScopedFactory, type ZsModuleScope } from "./module-builder"
+import { ZsExportable, ZsExportableTypeLike } from "../utils/unions.js"
+import { SchemaSet } from "../utils/schema-set.js"
+import { createImportReference } from "./zenesis-import.js"
+import { ZsZenesisModule } from "./zenesis-module.js"
+import { ModuleScopedFactory, type ZsModuleScope } from "./module-builder.js"
 
 export type getExportName<Export extends ZsExportable> = Export extends {
     name: string

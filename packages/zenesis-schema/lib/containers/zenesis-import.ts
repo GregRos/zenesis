@@ -1,11 +1,11 @@
-import { ZsRefKind } from "../core/ref-kind"
+import { ZsRefKind } from "../core/ref-kind.js"
 import {
     ZsReferenceDef,
     ZsReferenceInput,
     createReference
-} from "../core/reference"
-import { ZsExportableTypeLike } from "../utils/unions"
-import { ZsZenesisModule } from "./zenesis-module"
+} from "../core/reference.js"
+import { ZsExportableTypeLike } from "../utils/unions.js"
+import { ZsZenesisModule } from "./zenesis-module.js"
 
 export interface ZsImportedReferenceDef<ZType extends ZsExportableTypeLike>
     extends ZsReferenceDef<ZType> {

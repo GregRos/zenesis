@@ -1,18 +1,18 @@
 import { ZodFunction, ZodType } from "zod"
-import { ZsExternalImport } from "../../containers/foreign-import"
+import { ZsExternalImport } from "../../containers/foreign-import.js"
 
-import { SchemaOf } from "../../core/types"
-import { ZsTypeAlias } from "../../declarations/alias"
-import { ZsClass } from "../../declarations/classlike/class"
-import { ZsInterface } from "../../declarations/classlike/interface"
-import { ZsEnum } from "../../declarations/enum"
-import { ZsValue } from "../../declarations/value"
-import { ZsFunction } from "../../expressions/function"
-import { ZsGenericFunction } from "../../expressions/generic-function"
-import { ZsMappedKeyRef } from "../../expressions/map-arg"
-import { ZsThis } from "../../expressions/this"
-import { ZsGeneric } from "../../generics/generic"
-import { ZsTypeArg } from "../../generics/type-arg"
+import { SchemaOf } from "../../core/types.js"
+import { ZsTypeAlias } from "../../declarations/alias.js"
+import { ZsClass } from "../../declarations/classlike/class.js"
+import { ZsInterface } from "../../declarations/classlike/interface.js"
+import { ZsEnum } from "../../declarations/enum.js"
+import { ZsValue } from "../../declarations/value.js"
+import { ZsFunction } from "../../expressions/function.js"
+import { ZsGenericFunction } from "../../expressions/generic-function.js"
+import { ZsMappedKeyRef } from "../../expressions/map-arg.js"
+import { ZsThis } from "../../expressions/this.js"
+import { ZsGeneric } from "../../generics/generic.js"
+import { ZsTypeArg } from "../../generics/type-arg.js"
 import {
     ZsClassLike,
     ZsDeclarable,
@@ -32,7 +32,7 @@ import {
     ZsOrZodFunctionLike,
     ZsReferableType,
     ZsReferableTypeLike
-} from "../unions"
+} from "../unions.js"
 
 export function isZodType(obj: any): obj is SchemaOf {
     return obj instanceof ZodType

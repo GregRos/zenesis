@@ -1,7 +1,7 @@
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsStructural } from "../core/misc-node"
-import { ZsShape, ZsShapedRef } from "../core/types"
-import { ZsMemberDef } from "./common"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsStructural } from "../core/misc-node.js"
+import { ZsShape, ZsShapedRef } from "../core/types.js"
+import { ZsMemberDef } from "./common.js"
 
 export type ZsImplementsKind = "auto implement" | "extend"
 

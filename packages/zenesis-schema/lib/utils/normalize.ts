@@ -1,7 +1,7 @@
 import { ZodFunction, ZodTuple } from "zod"
-import { ZsTypeKind } from "../core/type-kind"
-import { ZsFunction } from "../expressions/function"
-import type { ZsMonoLike } from "../core/mono-type"
+import { ZsTypeKind } from "../core/type-kind.js"
+import { ZsFunction } from "../expressions/function.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
 
 export function convertZodFunctionToZsFunction<
     Args extends ZodTuple<any, any>,

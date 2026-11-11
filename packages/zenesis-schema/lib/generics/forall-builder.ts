@@ -1,10 +1,10 @@
 import { ZodAny } from "zod"
-import { ZsStructural } from "../core/misc-node"
-import { ZsFunction } from "../expressions/function"
-import { ZsGenericFunction } from "../expressions/generic-function"
-import { ZsGeneralizable } from "../utils/unions"
-import { TypeVarRefsByName, getTypeArgObject } from "./ref-objects"
-import { ZsTypeVar, ZsTypeVars } from "./type-var"
+import { ZsStructural } from "../core/misc-node.js"
+import { ZsFunction } from "../expressions/function.js"
+import { ZsGenericFunction } from "../expressions/generic-function.js"
+import { ZsGeneralizable } from "../utils/unions.js"
+import { TypeVarRefsByName, getTypeArgObject } from "./ref-objects.js"
+import { ZsTypeVar, ZsTypeVars } from "./type-var.js"
 
 export interface ZsForallDef<Vars extends ZsTypeVars> {
     vars: Vars

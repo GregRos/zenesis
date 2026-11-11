@@ -1,9 +1,9 @@
-import { EnumLike, ZsExportableTypeDef } from "../core/types"
+import { EnumLike, ZsExportableTypeDef } from "../core/types.js"
 import { z } from "zod"
-import { declarationIds } from "../core/id-provider"
-import { ZsDeclKind } from "../core/declaration-kind"
-import { ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { declarationIds } from "../core/id-provider.js"
+import { ZsDeclKind } from "../core/declaration-kind.js"
+import { ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsEnumDef<Name extends string, Type extends EnumLike>
     extends ZsExportableTypeDef {

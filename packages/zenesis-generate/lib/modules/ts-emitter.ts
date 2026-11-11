@@ -9,8 +9,8 @@ import {
 import { mkdirSync, writeFileSync } from "fs"
 import { dirname, relative, resolve, sep } from "path"
 import { API } from "@typescript/native/sync"
-import { fromBlueprint } from "./generate"
-import { TsModuleContext } from "./module"
+import { fromBlueprint } from "./generate.js"
+import { TsModuleContext } from "./module.js"
 
 export interface TsEmitterOptions {
     root: string
@@ -29,7 +29,7 @@ export class TsEmitter {
             if (origin instanceof ZsZenesisModule) {
                 const path = relative(
                     dirname(filePath),
-                    resolve(this.options.root, origin.name)
+                    resolve(this.options.root, `${origin.name}.js`)
                 )
                     .split(sep)
                     .join("/")

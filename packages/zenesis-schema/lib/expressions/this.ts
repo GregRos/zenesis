@@ -1,7 +1,7 @@
 import { z } from "zod"
-import { ZsTypeDef } from "../core/types"
-import { ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { ZsTypeDef } from "../core/types.js"
+import { ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsThisDef extends ZsTypeDef {
     type: ZsTypeKind.ZsThis

@@ -38,6 +38,10 @@ Zenesis is a new way of generating TypeScript type declarations. `zenesis` is bu
 ```bash
 npm install zenesis
 ```
+
+The packages are ESM-only. Use `import`/`export`, and use `.js` extensions for
+relative imports in TypeScript targeting Node.js (`module: "NodeNext"`).
+
 ## Making a world
 First, we need a **World**. A **World** contains all generated files, modules, and other entities. You can create one using the `zs` namespace.
 

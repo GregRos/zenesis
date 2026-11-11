@@ -49,6 +49,11 @@ it("writes every world file and resolves local and external module imports", () 
             yield this.Property("other", entity.meta({ title: "Entity" }))
         })
     })
+    world.File("shared/consumer", function* () {
+        yield this.Interface("LocalConsumer", function* () {
+            yield this.Property("id", shared.Identifier)
+        })
+    })
     const emitter = new TsEmitter({ root: directory })
 
     emitter._emitWorld(world)
@@ -61,7 +66,7 @@ it("writes every world file and resolves local and external module imports", () 
     const consumerSource = readFileSync(consumerPath, "utf8")
     expect(sharedSource).toContain("export declare type Identifier = string;")
     expect(consumerSource).toContain(
-        'import { Identifier } from "../shared/models";'
+        'import { Identifier } from "../shared/models.js";'
     )
     expect(consumerSource).toContain(
         'import { Entity } from "external-library";'
@@ -69,6 +74,9 @@ it("writes every world file and resolves local and external module imports", () 
     expect(consumerSource).toContain("id: Identifier;")
     expect(consumerSource).toContain("entity: Entity;")
     expect(consumerSource).toContain("other: Entity;")
+    expect(
+        readFileSync(join(directory, "shared", "consumer.ts"), "utf8")
+    ).toContain('import { Identifier } from "./models.js";')
 
     emitter._emitWorld(world)
     expect(readFileSync(consumerPath, "utf8")).toBe(consumerSource)

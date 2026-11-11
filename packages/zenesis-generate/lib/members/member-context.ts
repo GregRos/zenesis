@@ -25,15 +25,15 @@ import {
     type PropertySignatureDeclaration
 } from "@typescript/native/ast"
 import { core, ZodUnknown, type ZodType } from "zod"
-import { BaseContext } from "../common/context-base"
-import { TypeExprContext } from "../expressions/type-expr-context"
-import { extractModifiers } from "../utils/extract-modifiers"
-import { getParamInfo } from "../utils/get-param-info"
-import { NodeMap } from "../utils/node-map"
-import { tf } from "../utils/tf"
-import { toVarianceToken } from "../utils/tokens"
-import { cases } from "./cases"
-import { ZsToTsMemberTable } from "./table"
+import { BaseContext } from "../common/context-base.js"
+import { TypeExprContext } from "../expressions/type-expr-context.js"
+import { extractModifiers } from "../utils/extract-modifiers.js"
+import { getParamInfo } from "../utils/get-param-info.js"
+import { NodeMap } from "../utils/node-map.js"
+import { tf } from "../utils/tf.js"
+import { toVarianceToken } from "../utils/tokens.js"
+import { cases } from "./cases.js"
+import { ZsToTsMemberTable } from "./table.js"
 
 export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(

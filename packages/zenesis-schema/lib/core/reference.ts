@@ -1,6 +1,6 @@
 import { doddle } from "doddle"
-import { zenesisError } from "../errors"
-import { ZsRefKind } from "./ref-kind"
+import { zenesisError } from "../errors.js"
+import { ZsRefKind } from "./ref-kind.js"
 
 export const symVia = Symbol("via")
 

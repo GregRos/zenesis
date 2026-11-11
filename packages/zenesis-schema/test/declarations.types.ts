@@ -11,7 +11,7 @@ import { z } from "zod"
 import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
 import { ZsFunction, ZsDeclMethod, ZsDeclCallSignatures } from "@lib"
 import { getOwnShape } from "@lib/declarations/classlike/class-body"
-import { zs_member_shape_of, zs_type_of } from "./d-helpers"
+import { zs_member_shape_of, zs_type_of } from "./d-helpers.js"
 
 declare.it(
     "exposes only yielded declarations through module exports",

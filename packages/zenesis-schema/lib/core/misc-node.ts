@@ -1,5 +1,5 @@
-import type { ZsDeclarationDef } from "../declarations/common"
-import type { ZsMemberDef } from "../members/common"
+import type { ZsDeclarationDef } from "../declarations/common.js"
+import type { ZsMemberDef } from "../members/common.js"
 
 export abstract class ZsStructural<ZDef = object> {
     constructor(readonly def: ZDef) {}

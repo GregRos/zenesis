@@ -1,7 +1,7 @@
-import type { ZsMemberKind } from "../core/member-kind"
-import type { ZsStructural } from "../core/misc-node"
-import type { ZsMonoLike } from "../core/mono-type"
-import type { ZsDeclMethod } from "./method"
+import type { ZsMemberKind } from "../core/member-kind.js"
+import type { ZsStructural } from "../core/misc-node.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
+import type { ZsDeclMethod } from "./method.js"
 
 export type Access = "public" | "protected" | "private"
 

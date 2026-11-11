@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
         "composite": true,
-        "module": "nodenext",
+        "module": "NodeNext",
         "target": "ESNext",
         "lib": ["ESNext"],
         "types": ["node"],

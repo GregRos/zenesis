@@ -11,7 +11,7 @@ import {
 import { z } from "zod"
 
 export * from "@zenesis/schema"
-export { TsEmitter, type TsEmitterOptions } from "./modules/ts-emitter"
+export { TsEmitter, type TsEmitterOptions } from "./modules/ts-emitter.js"
 export { zs }
 function pick<T, K extends keyof T>(obj: T, ...keys: K[]): Pick<T, K> {
     const result: any = {}

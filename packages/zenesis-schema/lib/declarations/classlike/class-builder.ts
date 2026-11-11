@@ -1,18 +1,18 @@
 import { ZodOptional } from "zod"
-import { AnyZodTuple, ZsShapedRef } from "../../core/types"
-import { ZsMonoLike } from "../../core/mono-type"
-import { ZsDeclCallSignatures } from "../../members/call-signatures"
-import { ZsThis } from "../../expressions/this"
-import { ZsDeclConstructor } from "../../members/constructor"
-import { ZsImplements } from "../../members/implements"
-import { ZsIndexer, type ZsIndexerKeyType } from "../../members/indexer"
-import { ZsDeclProperty } from "../../members/property"
-import { ZsDeclMethod } from "../../members/method"
+import { AnyZodTuple, ZsShapedRef } from "../../core/types.js"
+import { ZsMonoLike } from "../../core/mono-type.js"
+import { ZsDeclCallSignatures } from "../../members/call-signatures.js"
+import { ZsThis } from "../../expressions/this.js"
+import { ZsDeclConstructor } from "../../members/constructor.js"
+import { ZsImplements } from "../../members/implements.js"
+import { ZsIndexer, type ZsIndexerKeyType } from "../../members/indexer.js"
+import { ZsDeclProperty } from "../../members/property.js"
+import { ZsDeclMethod } from "../../members/method.js"
 import {
     ZsClassTypeLike,
     type ZsDeclarableTypeLike,
     type ZsFunctionLike
-} from "../../utils/unions"
+} from "../../utils/unions.js"
 
 export class ClasslikeContext<Self extends ZsClassTypeLike> {
     constructor(readonly self: Self) {}

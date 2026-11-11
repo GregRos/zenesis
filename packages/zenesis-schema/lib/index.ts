@@ -1,18 +1,18 @@
-import type { ZsStructural } from "./core/misc-node"
+import type { ZsStructural } from "./core/misc-node.js"
 
 export {
     ZsClassBody,
     ZsClassBodyDef
-} from "./declarations/classlike/class-body"
-export { ZsDeclConstructor, ZsConstructorDef } from "./members/constructor"
+} from "./declarations/classlike/class-body.js"
+export { ZsDeclConstructor, ZsConstructorDef } from "./members/constructor.js"
 export {
     ZsDeclConstructSignature,
     ZsNewSignatureDef
-} from "./members/construct-signature"
+} from "./members/construct-signature.js"
 
-export { ZsMonoLike, ZsMonoType } from "./core/mono-type"
-export { IdProvider } from "./core/id-provider"
-export { AnyTypeKind, ZsTypeKind } from "./core/type-kind"
+export { ZsMonoLike, ZsMonoType } from "./core/mono-type.js"
+export { IdProvider } from "./core/id-provider.js"
+export { AnyTypeKind, ZsTypeKind } from "./core/type-kind.js"
 export {
     getTypeKind,
     ZsTypeDef,
@@ -31,91 +31,91 @@ export {
     Ref_SchemaDefOf,
     ZsShape,
     getOverloadSignature
-} from "./core/types"
-export { ZsTypeAlias, ZsTypeAliasDef } from "./declarations/alias"
+} from "./core/types.js"
+export { ZsTypeAlias, ZsTypeAliasDef } from "./declarations/alias.js"
 export {
     ZsClass,
     ZsClassDef,
     ZsClassItem
-} from "./declarations/classlike/class"
-export { ZsInterface, ZsInterfaceDef } from "./declarations/classlike/interface"
-export { ZsEnum, ZsEnumDef } from "./declarations/enum"
-export { ZsValue, ZsValueDef } from "./declarations/value"
-export { ZsAstExpr, ZsAstExprDef } from "./expressions/ast-expr"
-export { ZsFunction, ZsFunctionDef } from "./expressions/function"
+} from "./declarations/classlike/class.js"
+export { ZsInterface, ZsInterfaceDef } from "./declarations/classlike/interface.js"
+export { ZsEnum, ZsEnumDef } from "./declarations/enum.js"
+export { ZsValue, ZsValueDef } from "./declarations/value.js"
+export { ZsAstExpr, ZsAstExprDef } from "./expressions/ast-expr.js"
+export { ZsFunction, ZsFunctionDef } from "./expressions/function.js"
 export {
     ZsGenericFunction,
     ZsGenericFunctionDef
-} from "./expressions/generic-function"
-export { ZsIf, ZsIfDef } from "./expressions/if"
-export { ZsKeyof, ZsKeyofDef } from "./expressions/keyof"
-export { ZsLookup, ZsLookupDef } from "./expressions/lookup"
-export { ZsMappedKeyRef, ZsMappedKeyRefDef } from "./expressions/map-arg"
-export { ZsMapped, ZsMappedDef } from "./expressions/mapped"
+} from "./expressions/generic-function.js"
+export { ZsIf, ZsIfDef } from "./expressions/if.js"
+export { ZsKeyof, ZsKeyofDef } from "./expressions/keyof.js"
+export { ZsLookup, ZsLookupDef } from "./expressions/lookup.js"
+export { ZsMappedKeyRef, ZsMappedKeyRefDef } from "./expressions/map-arg.js"
+export { ZsMapped, ZsMappedDef } from "./expressions/mapped.js"
 export {
     ZsDeclCallSignatures,
     ZsCallSignaturesDef
-} from "./members/call-signatures"
-export { ZsGeneric, ZsGenericDef } from "./generics/generic"
-export { ZsInstantiated, ZsInstantiatedDef } from "./generics/made"
-export { ZsImplements, ZsImplementsDef } from "./members/implements"
-export { ZsIndexer, ZsIndexerDef } from "./members/indexer"
-export { ZsClassMemberDef, ZsDeclProperty } from "./members/property"
-export { ZsDeclMethod, ZsMethodDef } from "./members/method"
+} from "./members/call-signatures.js"
+export { ZsGeneric, ZsGenericDef } from "./generics/generic.js"
+export { ZsInstantiated, ZsInstantiatedDef } from "./generics/made.js"
+export { ZsImplements, ZsImplementsDef } from "./members/implements.js"
+export { ZsIndexer, ZsIndexerDef } from "./members/indexer.js"
+export { ZsClassMemberDef, ZsDeclProperty } from "./members/property.js"
+export { ZsDeclMethod, ZsMethodDef } from "./members/method.js"
 
-export { ZsFile, type ZsFileContents, ZsFileDef } from "./containers/file"
-export { ZsWorld, type ZsWorldDef } from "./containers/world"
+export { ZsFile, type ZsFileContents, ZsFileDef } from "./containers/file.js"
+export { ZsWorld, type ZsWorldDef } from "./containers/world.js"
 export {
     ImportContext,
     type ImportResolver,
     type ZsModuleDeclaration
-} from "./containers/import-context"
-export { ZsForeignDef, ZsExternalImport } from "./containers/foreign-import"
+} from "./containers/import-context.js"
+export { ZsForeignDef, ZsExternalImport } from "./containers/foreign-import.js"
 export {
     ZsExternalModule,
     ZsExternalModuleDef
-} from "./containers/foreign-module"
+} from "./containers/foreign-module.js"
 export {
     GenericModuleScopedFactory,
     ModuleScopedFactory,
     ZsModuleScope
-} from "./containers/module-builder"
+} from "./containers/module-builder.js"
 
-export { ExportsRecord, ZsModuleBody } from "./containers/module-body"
+export { ExportsRecord, ZsModuleBody } from "./containers/module-body.js"
 export {
     ZsImportedReferenceDef,
     ZsImportedReference
-} from "./containers/zenesis-import"
-export { ZsZenesisModule } from "./containers/zenesis-module"
-export { ZsDeclKind } from "./core/declaration-kind"
-export { ZsMemberKind } from "./core/member-kind"
-export { ZsDeclarationNodeTable } from "./declarations/declaration-node-table"
+} from "./containers/zenesis-import.js"
+export { ZsZenesisModule } from "./containers/zenesis-module.js"
+export { ZsDeclKind } from "./core/declaration-kind.js"
+export { ZsMemberKind } from "./core/member-kind.js"
+export { ZsDeclarationNodeTable } from "./declarations/declaration-node-table.js"
 export {
     ZsGenericSelfref,
     ZsGenericSelfrefDef
-} from "./declarations/generic-selfref"
-export { ZsSelfrefDef, ZsTypeSelfref } from "./declarations/selfref"
-export * from "./errors"
-export { ZsModifierState } from "./expressions/mapped"
-export { ZsThis, ZsThisDef } from "./expressions/this"
+} from "./declarations/generic-selfref.js"
+export { ZsSelfrefDef, ZsTypeSelfref } from "./declarations/selfref.js"
+export * from "./errors.js"
+export { ZsModifierState } from "./expressions/mapped.js"
+export { ZsThis, ZsThisDef } from "./expressions/this.js"
 export {
     ZodTypeNodeTable,
     ZsTypeNodeTable
-} from "./expressions/type-node-table"
-export { ForallFunctionBuilder, ZsForallDef } from "./generics/forall-builder"
-export { ZsTypeArg, ZsTypeArgDef, ZsTypeArgs } from "./generics/type-arg"
+} from "./expressions/type-node-table.js"
+export { ForallFunctionBuilder, ZsForallDef } from "./generics/forall-builder.js"
+export { ZsTypeArg, ZsTypeArgDef, ZsTypeArgs } from "./generics/type-arg.js"
 export {
     ZsTypeVar,
     ZsTypeVarDef,
     ZsTypeVarVariance,
     ZsTypeVars
-} from "./generics/type-var"
-export { Access, ZsMemberDef } from "./members/common"
-export { ZsMemberNodeTable } from "./members/member-node-table"
-export * from "./utils/check/is-member"
-export * from "./utils/check/is-reference"
-export * from "./utils/check/is-type"
-export * from "./utils/describe"
-export { SchemaMap } from "./utils/schema-map"
-export { SchemaSet } from "./utils/schema-set"
-export * from "./utils/unions"
+} from "./generics/type-var.js"
+export { Access, ZsMemberDef } from "./members/common.js"
+export { ZsMemberNodeTable } from "./members/member-node-table.js"
+export * from "./utils/check/is-member.js"
+export * from "./utils/check/is-reference.js"
+export * from "./utils/check/is-type.js"
+export * from "./utils/describe.js"
+export { SchemaMap } from "./utils/schema-map.js"
+export { SchemaSet } from "./utils/schema-set.js"
+export * from "./utils/unions.js"

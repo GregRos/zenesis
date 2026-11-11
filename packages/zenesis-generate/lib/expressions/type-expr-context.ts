@@ -12,11 +12,11 @@ import {
     type Ref_SchemaKind
 } from "@zenesis/schema"
 
-import { BaseContext } from "../common/context-base"
-import { MemberContext } from "../members/member-context"
-import { NodeMap } from "../utils/node-map"
-import { cases } from "./cases"
-import { ZsTsTable } from "./table"
+import { BaseContext } from "../common/context-base.js"
+import { MemberContext } from "../members/member-context.js"
+import { NodeMap } from "../utils/node-map.js"
+import { cases } from "./cases.js"
+import { ZsTsTable } from "./table.js"
 
 type TypeNodesByKind = {
     [Kind in keyof ZsTsTable as `${Kind}`]: ZsTsTable[Kind]

@@ -6,11 +6,11 @@ import {
 } from "@zenesis/schema"
 import { Modifier, SyntaxKind } from "@typescript/native/ast"
 import { z } from "zod"
-import { extractModifiers } from "../utils/extract-modifiers"
-import { tf } from "../utils/tf"
-import { getAccess, getOptional } from "../utils/tokens"
-import { MemberContext } from "./member-context"
-import { ZsToTsMemberTable } from "./table"
+import { extractModifiers } from "../utils/extract-modifiers.js"
+import { tf } from "../utils/tf.js"
+import { getAccess, getOptional } from "../utils/tokens.js"
+import { MemberContext } from "./member-context.js"
+import { ZsToTsMemberTable } from "./table.js"
 
 export const cases: {
     [Kind in keyof ZsToTsMemberTable]: (

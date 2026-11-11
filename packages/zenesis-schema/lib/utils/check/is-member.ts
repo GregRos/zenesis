@@ -1,10 +1,10 @@
-import { ZsValue } from "../../declarations/value"
-import { ZsDeclConstructor } from "../../members/constructor"
-import { ZsImplements } from "../../members/implements"
-import { ZsIndexer } from "../../members/indexer"
-import { ZsDeclProperty } from "../../members/property"
-import { ZsDeclMethod } from "../../members/method"
-import { ZsDeclCallSignatures } from "../../members/call-signatures"
+import { ZsValue } from "../../declarations/value.js"
+import { ZsDeclConstructor } from "../../members/constructor.js"
+import { ZsImplements } from "../../members/implements.js"
+import { ZsIndexer } from "../../members/indexer.js"
+import { ZsDeclProperty } from "../../members/property.js"
+import { ZsDeclMethod } from "../../members/method.js"
+import { ZsDeclCallSignatures } from "../../members/call-signatures.js"
 
 export function isCallSignatures(
     input: unknown

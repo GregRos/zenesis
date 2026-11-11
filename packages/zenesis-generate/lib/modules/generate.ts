@@ -6,8 +6,8 @@ import {
     TokenFlags
 } from "@typescript/native/ast"
 import { CaseSensitivity, pathKey, toRootedFilePath } from "@typescript/native/path"
-import { tf } from "../utils/tf"
-import { FileBlueprint } from "./module"
+import { tf } from "../utils/tf.js"
+import { FileBlueprint } from "./module.js"
 function generateImportDeclaration(from: string, names: Set<string>) {
     let specifiers: ImportSpecifier[] = []
     for (const name of names) {

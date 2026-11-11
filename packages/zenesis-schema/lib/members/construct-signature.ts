@@ -1,9 +1,9 @@
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberNode, ZsStructural } from "../core/misc-node"
-import type { getOverloadSignature, ZsOverloads } from "../core/types"
-import type { ZOrderedIntersection } from "../utils/type-manipulation"
-import { ZsDeclCallSignatures } from "./call-signatures"
-import { ZsMemberDef } from "./common"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
+import type { getOverloadSignature, ZsOverloads } from "../core/types.js"
+import type { ZOrderedIntersection } from "../utils/type-manipulation.js"
+import { ZsDeclCallSignatures } from "./call-signatures.js"
+import { ZsMemberDef } from "./common.js"
 
 export interface ZsNewSignatureDef<Overloads extends ZsOverloads>
     extends ZsMemberDef {

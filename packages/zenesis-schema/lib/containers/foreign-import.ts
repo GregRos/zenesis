@@ -1,10 +1,10 @@
 import { z } from "zod"
-import { declarationIds } from "../core/id-provider"
-import { ZsExportableTypeDef } from "../core/types"
-import { ZsMonoType, type ZsMonoLike } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
-import { createInstantiation } from "../generics/made"
-import { ZsExternalModule } from "./foreign-module"
+import { declarationIds } from "../core/id-provider.js"
+import { ZsExportableTypeDef } from "../core/types.js"
+import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
+import { createInstantiation } from "../generics/made.js"
+import { ZsExternalModule } from "./foreign-module.js"
 
 export interface ZsForeignDef<As extends any> extends ZsExportableTypeDef {
     readonly type: ZsTypeKind.ZsExternalImport

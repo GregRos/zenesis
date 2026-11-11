@@ -1,10 +1,10 @@
 import { z } from "zod"
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsStructural } from "../core/misc-node"
-import { SchemaSubtypeOf } from "../core/operators"
-import { ZsMemberDef } from "../members/common"
-import { ZsTypeArg } from "./type-arg"
-import type { ZsMonoLike } from "../core/mono-type"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsStructural } from "../core/misc-node.js"
+import { SchemaSubtypeOf } from "../core/operators.js"
+import { ZsMemberDef } from "../members/common.js"
+import { ZsTypeArg } from "./type-arg.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
 
 export interface ZsTypeVarDef<
     Name extends string = string,

@@ -1,11 +1,11 @@
-import type { ZsMonoLike } from "../core/mono-type"
-import { ZsRefKind } from "../core/ref-kind"
+import type { ZsMonoLike } from "../core/mono-type.js"
+import { ZsRefKind } from "../core/ref-kind.js"
 import {
     ZsReferenceDef,
     ZsReferenceInput,
     createReference
-} from "../core/reference"
-import { ZsMakeResultType } from "../utils/unions"
+} from "../core/reference.js"
+import { ZsMakeResultType } from "../utils/unions.js"
 
 export interface ZsInstantiatedDef<Ref extends ZsMakeResultType>
     extends ZsReferenceDef<Ref> {

@@ -10,7 +10,7 @@ import {
 import { declare, type } from "declare-it"
 import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
-import { zs_type_of } from "../d-helpers"
+import { zs_type_of } from "../d-helpers.js"
 
 declare.it("decodes keys and indexed accesses", expect => {
     const target = z.object({ name: z.string(), count: z.number() })

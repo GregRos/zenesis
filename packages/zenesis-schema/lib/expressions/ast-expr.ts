@@ -1,8 +1,8 @@
 import { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
-import { ZsTypeDef } from "../core/types"
-import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { ZsTypeDef } from "../core/types.js"
+import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 export interface ZsAstExprDef<As> extends ZsTypeDef {
     type: ZsTypeKind.ZsAstExpr
     actsLike: ZsMonoLike<As>

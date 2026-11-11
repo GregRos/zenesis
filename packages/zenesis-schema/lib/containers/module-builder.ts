@@ -1,28 +1,28 @@
-import type { ZsMonoLike } from "../core/mono-type"
-import type { ZsModuleKind } from "../core/type-kind"
-import { ZsTypeAlias } from "../declarations/alias"
-import { ZsClass, ZsClassItem } from "../declarations/classlike/class"
-import { ZsClassBody } from "../declarations/classlike/class-body"
+import type { ZsMonoLike } from "../core/mono-type.js"
+import type { ZsModuleKind } from "../core/type-kind.js"
+import { ZsTypeAlias } from "../declarations/alias.js"
+import { ZsClass, ZsClassItem } from "../declarations/classlike/class.js"
+import { ZsClassBody } from "../declarations/classlike/class-body.js"
 import {
     ClassContext,
     InterfaceContext,
     TypeAliasContext
-} from "../declarations/classlike/class-builder"
+} from "../declarations/classlike/class-builder.js"
 import {
     ZsInterface,
     ZsInterfaceItem
-} from "../declarations/classlike/interface"
+} from "../declarations/classlike/interface.js"
 import {
     ZsGenericSelfref,
     createGenericSelfref
-} from "../declarations/generic-selfref"
-import { ZsTypeSelfref, createSelfref } from "../declarations/selfref"
-import { ZsValue, ZsValueKind } from "../declarations/value"
-import { ZsGeneric } from "../generics/generic"
-import { TypeVarRefsByName, getTypeArgObject } from "../generics/ref-objects"
-import { ZsTypeVar, ZsTypeVars } from "../generics/type-var"
-import { ZsExportable } from "../utils/unions"
-import { ZsModuleBody } from "./module-body"
+} from "../declarations/generic-selfref.js"
+import { ZsTypeSelfref, createSelfref } from "../declarations/selfref.js"
+import { ZsValue, ZsValueKind } from "../declarations/value.js"
+import { ZsGeneric } from "../generics/generic.js"
+import { TypeVarRefsByName, getTypeArgObject } from "../generics/ref-objects.js"
+import { ZsTypeVar, ZsTypeVars } from "../generics/type-var.js"
+import { ZsExportable } from "../utils/unions.js"
+import { ZsModuleBody } from "./module-body.js"
 
 class ScopedFactory {
     constructor(

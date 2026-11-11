@@ -1,8 +1,8 @@
 import { ZodOptional, type output, type ZodType } from "zod"
-import { ZsMemberKind } from "../core/member-kind"
-import { ZsMemberNode, ZsStructural } from "../core/misc-node"
-import { ZsMonoLike } from "../core/mono-type"
-import { ZsMemberDef } from "./common"
+import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
+import { ZsMonoLike } from "../core/mono-type.js"
+import { ZsMemberDef } from "./common.js"
 
 export interface ZsIndexerDef<
     Key extends ZsMonoLike<PropertyKey> | ZodOptional<ZsMonoLike<PropertyKey>>,

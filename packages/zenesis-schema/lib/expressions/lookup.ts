@@ -1,7 +1,7 @@
 import { output, z } from "zod"
-import { SchemaOf, ZsTypeDef } from "../core/types"
-import { ZsMonoLike, ZsMonoType } from "../core/mono-type"
-import { ZsTypeKind } from "../core/type-kind"
+import { SchemaOf, ZsTypeDef } from "../core/types.js"
+import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsLookupDef<
     ZTarget extends ZsMonoLike,
