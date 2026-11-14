@@ -25,7 +25,6 @@ import {
     ZsGeneralizableType,
     ZsImplementable,
     ZsMakable,
-    ZsMakeResultType,
     ZsModuleDeclarableType,
     ZsModuleDeclarableTypeLike,
     ZsOrZodFunction,
@@ -62,10 +61,6 @@ export function isGeneralizable(obj: any): obj is ZsGeneralizable {
 
 export function isGeneralizableType(obj: any): obj is ZsGeneralizableType {
     return isClassLike(obj) || obj instanceof ZsTypeAlias
-}
-
-export function isMakeResultType(obj: any): obj is ZsMakeResultType {
-    return isGeneralizableType(obj) || obj instanceof ZsExternalImport
 }
 
 export function isModuleDeclarableType(

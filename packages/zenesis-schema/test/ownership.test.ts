@@ -33,7 +33,10 @@ it("creates declarations and members without ownership metadata", () => {
     const contract = factory.Interface("Contract", function* () {})
     const body = ZsClassBody.create(() => [])
     const parent = ZsClass.create("Parent", body)
-    const child = parent.child("Child", body)
+    const child = ZsClass.create(
+        "Child",
+        body.add(ZsImplements.create(parent, "extend"))
+    )
     const overloads = ZsDeclCallSignatures.create([fn])
     const property = ZsDeclProperty.create("name", z.string())
     const method = ZsDeclMethod.create("run", [fn])
@@ -75,8 +78,10 @@ it("creates declarations and members without ownership metadata", () => {
 
     expect(parent.name).toBe("Parent")
     expect(parent.def.parent).toBeNull()
-    expect(child.def.parent).toBe(parent)
-    expect(child.body).toBe(body)
+    expect(child.def.parent).toBeNull()
+    expect([...child.body.declarations]).toMatchObject([
+        { def: { kind: "extend", implemented: parent } }
+    ])
     expect(child.abstract().def.abstract).toBe(true)
     expect(contract.parse({})).toEqual({})
     expect(parent.parse({})).toEqual({})
@@ -87,7 +92,7 @@ it("creates declarations and members without ownership metadata", () => {
     expect(construct.def.overloads).toBe(overloads.def.overloads)
     expect(implemented.def.implemented).toBe(contract)
     expect(value.annotation).toBeInstanceOf(z.ZodNumber)
-    expect(generic.make(z.string()).deref()).toBe(alias)
+    expect(generic.make(z.string()).def.generic).toBe(generic)
     expect(variable.arg.name).toBe("T")
     expect(() => ZsDeclCallSignatures.create([])).toThrow(
         "At least one overload is required."

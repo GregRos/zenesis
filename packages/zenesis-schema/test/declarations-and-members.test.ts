@@ -107,25 +107,10 @@ it("builds class bodies and combines inherited shapes", () => {
         yield ZsDeclProperty.create("enabled", z.boolean())
         yield ZsImplements.create(contract)
     })
-    const child = parent.child("Child", body)
     const extendedBody = body.add(ZsDeclProperty.create("active", z.boolean()))
 
     expect(contract).toBeInstanceOf(ZsInterface)
-    expect(child).toBeInstanceOf(ZsClass)
-    expect(child.shape).toEqual({
-        enabled: expect.any(z.ZodBoolean),
-        name: expect.any(z.ZodString)
-    })
-    expect(child.actsLike.parse({ enabled: true, name: "Ada", id: 1 })).toEqual(
-        {
-            enabled: true,
-            name: "Ada",
-            id: 1
-        }
-    )
-    expect(() => child.actsLike.parse({ enabled: true })).toThrow()
-    expect(child.abstract().def.abstract).toBe(true)
-    expect(child.abstract(false).def.abstract).toBe(false)
+
     expect([...body.declarations]).toHaveLength(2)
     expect(body.implements).toEqual([contract])
     expect(extendedBody.shape).toHaveProperty("active")

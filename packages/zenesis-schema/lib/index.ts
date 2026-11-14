@@ -38,7 +38,10 @@ export {
     ZsClassDef,
     ZsClassItem
 } from "./declarations/classlike/class.js"
-export { ZsInterface, ZsInterfaceDef } from "./declarations/classlike/interface.js"
+export {
+    ZsInterface,
+    ZsInterfaceDef
+} from "./declarations/classlike/interface.js"
 export { ZsEnum, ZsEnumDef } from "./declarations/enum.js"
 export { ZsValue, ZsValueDef } from "./declarations/value.js"
 export { ZsAstExpr, ZsAstExprDef } from "./expressions/ast-expr.js"
@@ -57,7 +60,11 @@ export {
     ZsCallSignaturesDef
 } from "./members/call-signatures.js"
 export { ZsGeneric, ZsGenericDef } from "./generics/generic.js"
-export { ZsInstantiated, ZsInstantiatedDef } from "./generics/made.js"
+export {
+    ZsInstantiation,
+    ZsInstantiationDef,
+    ZsShapedInstantiation
+} from "./generics/instantiation.js"
 export { ZsImplements, ZsImplementsDef } from "./members/implements.js"
 export { ZsIndexer, ZsIndexerDef } from "./members/indexer.js"
 export { ZsClassMemberDef, ZsDeclProperty } from "./members/property.js"
@@ -102,7 +109,10 @@ export {
     ZodTypeNodeTable,
     ZsTypeNodeTable
 } from "./expressions/type-node-table.js"
-export { ForallFunctionBuilder, ZsForallDef } from "./generics/forall-builder.js"
+export {
+    ForallFunctionBuilder,
+    ZsForallDef
+} from "./generics/forall-builder.js"
 export { ZsTypeArg, ZsTypeArgDef, ZsTypeArgs } from "./generics/type-arg.js"
 export {
     ZsTypeVar,

@@ -58,11 +58,6 @@ export type ZsGeneralizableType = ZsClassLike | ZsTypeAlias
 export type ZsGeneralizable = ZsGeneralizableType | ZsFunction
 
 /**
- * Any declaration or reference to a type that can be the result of `make`
- * to instantiate a generic. That is, a class, interface, type alias, or foreign import.
- */
-export type ZsMakeResultType = ZsGeneralizableType | ZsExternalImport
-/**
  * Any declaration or reference to a type that can be declared by a module. That is,
  * a class, interface, type alias, or enum.
  */

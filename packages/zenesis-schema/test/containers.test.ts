@@ -4,7 +4,6 @@ import { foreignShape, ZsExternalImport } from "@lib/containers/foreign-import"
 import { symActual, ZsModuleBody } from "@lib/containers/module-body"
 import { ModuleScopedFactory } from "@lib/containers/module-builder"
 import { ZsTypeAlias } from "@lib/declarations/alias"
-import { ZsInstantiated } from "@lib/generics/made"
 import { z } from "zod"
 import { declare } from "declare-it"
 import {
@@ -12,8 +11,11 @@ import {
     ZsMappedKeyRef,
     ZsTypeVar,
     ZsWorld,
-    isExportableTypeLike
+    isExportableTypeLike,
+    type ZsMonoLike
 } from "@lib"
+import { ZsInstantiation } from "@lib/generics/instantiation"
+import { isInstantiation, isImport } from "@lib/utils/check/is-reference"
 
 it("retains world files and external modules without evaluating file scopes", () => {
     const world = ZsWorld.create("models")
@@ -130,6 +132,7 @@ it("exports cloned declarations once without retaining their originals as locals
     expect(file.body.pull("Name")).toBe(declarations[0])
     expect([...file.body]).toEqual(declarations)
 })
+let zMonoLike: ZsMonoLike<{}> = z.string()
 
 it("retains local declarations and exports only yielded declarations lazily", () => {
     let executions = 0
@@ -221,9 +224,7 @@ it("creates foreign modules and imports", () => {
     const foreign = ZsExternalModule.create("external")
     const imported = foreign.import<{ id: number }>("Entity")
     const typeArgument = z.string()
-    const instance = imported.make(typeArgument) as ZsInstantiated<
-        typeof imported
-    >
+    const instance = imported.make(typeArgument)
 
     expect(foreign.name).toBe("external")
     expect(foreign.isZenesis).toBe(false)
@@ -231,13 +232,32 @@ it("creates foreign modules and imports", () => {
     expect(imported.origin).toBe(foreign)
     expect(imported.name).toBe("Entity")
     expect(imported.shape[foreignShape]).toBe(true)
-    expect(instance.typeArgs).toEqual([typeArgument])
-    expect(instance.deref()).toBe(imported)
+    expect(instance).toBeInstanceOf(ZsInstantiation)
+    expect(isInstantiation(instance)).toBe(true)
+    expect(isInstantiation(imported)).toBe(false)
+    expect(instance.def.generic).toBe(imported)
+    expect(instance.shape[foreignShape]).toBe(true)
+    expect(instance.def.typeArgs).toEqual([typeArgument])
     expect(() => Reflect.apply(imported.make, imported, [])).toThrow(
         "Empty type arguments provided."
     )
 })
 
+it("retains imported generic references as instantiation targets", () => {
+    const file = ZsFile.create("shared", function* () {
+        yield this.forall("T").TypeAlias("Box", args => z.array(args.T))
+    })
+    const imported = file.proxy.Box
+    const argument = z.string()
+    const instance = imported.make(argument)
+    const detachedMake = imported.make
+
+    expect(instance.def.generic).toBe(imported)
+    expect(isImport(instance.def.generic)).toBe(true)
+    expect(instance.def.typeArgs[0]).toBe(argument)
+    expect(detachedMake(argument).def.generic).toBe(imported)
+    expect(isInstantiation(instance)).toBe(true)
+})
 it("constructs module factories", () => {
     const factory = new ModuleScopedFactory()
     const type = factory.TypeAlias("Text", z.string())

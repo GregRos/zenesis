@@ -31,9 +31,7 @@ const f1 = W.File("hello", function* () {
             yield this.Property("a", A)
         })
 
-    const made = cl2
-        .make(zs.literal("a").or(zs.literal("b")), zs.literal("a"))
-        .deref()
+    const made = cl2.make(zs.literal("a").or(zs.literal("b")), zs.literal("a"))
     let aa: z.infer<typeof made>
     yield cl1
 })
@@ -44,7 +42,7 @@ const f2 = W.File("hello2", function* () {
         yield this.Method("hello", [
             zs.function(zs.string()).returns(zs.string())
         ])
-        yield this.Indexer(zs.string().optional(), zs.number())
+        yield this.Indexer(zs.string(), zs.number())
     })
     yield cl1
 

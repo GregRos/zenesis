@@ -20,7 +20,6 @@ export class TsEmitter {
     }
 
     _generateWorld(world: ZsWorld): void {
-        console.log("emitting world", world.name)
         for (const file of world.files) {
             this._generateFile(file)
         }

@@ -7,6 +7,7 @@ import { ZsClass } from "../declarations/classlike/class.js"
 import { ZsInterface } from "../declarations/classlike/interface.js"
 import { ZsEnum } from "../declarations/enum.js"
 import { ZsTypeArg } from "../generics/type-arg.js"
+import { ZsInstantiation } from "../generics/instantiation.js"
 import { ZsAstExpr } from "./ast-expr.js"
 import { ZsFunction } from "./function.js"
 import { ZsGenericFunction } from "./generic-function.js"
@@ -68,6 +69,7 @@ export abstract class ZodTypeNodeTable {
 export abstract class ZsTypeNodeTable extends ZodTypeNodeTable {
     [ZsTypeKind.ZsEnum]!: ZsEnum;
     [ZsTypeKind.ZsExternalImport]!: ZsExternalImport;
+    [ZsTypeKind.ZsInstantiation]!: ZsInstantiation;
     [ZsTypeKind.ZsThis]!: ZsThis;
 
     [ZsTypeKind.ZsClass]!: ZsClass;

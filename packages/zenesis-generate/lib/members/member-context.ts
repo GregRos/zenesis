@@ -1,9 +1,7 @@
 import {
-    ZsClass,
     ZsFunction,
     ZsGenericFunction,
     ZsImplements,
-    ZsInterface,
     ZsMemberNodeTable,
     ZsDeclCallSignatures,
     ZsTypeVar,
@@ -19,6 +17,7 @@ import {
     TypeNode,
     TypeParameterDeclaration,
     TypeReferenceNode,
+    isTypeReferenceNode,
     type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
 } from "@typescript/native/ast"
@@ -54,9 +53,10 @@ export class MemberContext extends BaseContext {
     }
     getTypeExprForHeritageClause(subject: ZsImplements) {
         const ctx = this.createExpressionContext()
-        const typeRefNode = ctx.recurse(
-            subject.def.implemented as ZsInterface | ZsClass
-        )
+        const typeRefNode = ctx.recurse(subject.def.implemented)
+        if (!isTypeReferenceNode(typeRefNode)) {
+            throw new Error("Heritage type must resolve to a type reference")
+        }
         return this.convertTypeRefToExpr(typeRefNode)
     }
 

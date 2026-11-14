@@ -19,6 +19,7 @@ import {
 import { TypeDeclContext } from "../declarations/type-decl-context.js"
 import { NodeMap } from "../utils/node-map.js"
 import { tf } from "../utils/tf.js"
+import { _createAmbientTypeNode } from "../utils/create-ambient-type.js"
 
 export type MixedDeclarations =
     | ClassDeclaration
@@ -55,9 +56,14 @@ export class TsModuleContext {
         )
         const declarations = new Map<string, MixedDeclarations>()
         for (const [name, { schema, exported }] of imports.declarations) {
+            refs.set(schema, _createAmbientTypeNode(name))
+        }
+
+        for (const [name, { schema, exported }] of imports.declarations) {
             const modifiers = exported
                 ? [tf.createToken(SyntaxKind.ExportKeyword)]
                 : []
+
             declarations.set(
                 name,
                 new TypeDeclContext(refs).convert(modifiers, schema)

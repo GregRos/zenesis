@@ -1,13 +1,15 @@
 import {
     ZsAstExpr,
     ZsExternalModule,
+    ModuleScopedFactory,
+    ZsTypeKind,
     ZsKeyof,
     ZsLookup,
     ZsMappedKeyRef,
     ZsMapped,
     ZsThis
 } from "@lib"
-import { declare, type } from "declare-it"
+import { declare, type, type_of } from "declare-it"
 import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
 import { zs_type_of } from "../d-helpers.js"
@@ -63,6 +65,48 @@ declare.it("preserves declared foreign types through instantiation", expect => {
         type<{ id: number; label?: string }>
     )
 })
+
+declare.it(
+    "decodes generic instantiations as values rather than schema instances",
+    expect => {
+        const factory = new ModuleScopedFactory()
+            .forall("T")
+            .where("T", variable => variable.extends(z.string()))
+        const alias = factory.TypeAlias("Value", args => args.T)
+        const instance = alias.make(z.literal("value"))
+        expect(zs_type_of(instance)).to_equal(type<string>)
+        expect(type_of(instance.def.type)).to_equal(
+            type<ZsTypeKind.ZsInstantiation>
+        )
+        expect(type_of(instance.def.typeArgs)).to_equal(
+            type<[z.ZodLiteral<"value">]>
+        )
+
+        const iface = factory.Interface("Box", function* (args) {
+            yield this.Property("value", args.T)
+        })
+        const shaped = iface.make(z.literal("value"))
+        expect(zs_type_of(shaped)).to_equal(type<{ value: string }>)
+        expect(type_of(shaped.shape.value)).to_equal(
+            type_of(iface.def.innerType.shape.value)
+        )
+        const inherited = new ModuleScopedFactory().Interface(
+            "Inherited",
+            function* () {
+                yield this.Extends(shaped)
+            }
+        )
+        expect(zs_type_of(inherited)).to_equal(type<{ value: string }>)
+        // @ts-expect-error Type arguments must match the declared constraints.
+        alias.make(z.number())
+        // @ts-expect-error Generic type arguments must match the variable count.
+        alias.make(z.string(), z.string())
+        new ModuleScopedFactory().Interface("Invalid", function* () {
+            // @ts-expect-error Type-alias instantiations are not shaped heritage types.
+            yield this.Extends(instance)
+        })
+    }
+)
 
 declare.it("retains the unrestricted decoded this type", expect => {
     const self = ZsThis.create()

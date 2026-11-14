@@ -58,7 +58,7 @@ it("allocates distinct identities for new declarations across factories", () => 
     const parent = factory.Class("Parent", function* () {})
     const declarations = [
         parent,
-        parent.child("Child", parent.body),
+        factory.Class("Child", function* () {}),
         factory.Interface("Interface", function* () {}),
         ZsTypeAlias.create("Text", () => z.string()),
         ZsTypeAlias.create("Text", () => z.string()),

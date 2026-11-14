@@ -57,17 +57,24 @@ export interface SchemaOf<
 export type getDefOf<ZSchema extends Ref_SchemaKind> = ZSchema["def"]
 export type getSchemaKindOf<ZSchema extends Ref_SchemaKind> =
     ZSchema["def"]["type"]
-
+export type getReferenceStyle<ZRef> = ZRef extends { def: { via: infer Via } }
+    ? Via
+    : never
 export function getTypeKind<Schema extends Ref_SchemaKind>(
     schema: Schema
 ): getSchemaKindOf<Schema> {
     return schema.def.type
 }
 
+export function getReferenceStyleOf<ZRef>(ref: ZRef): getReferenceStyle<ZRef> {
+    return (ref as any).def.via
+}
+
 export type ZsShapedRef<Shape extends ZsShape = ZsShape> = SchemaOf & {
     readonly shape: Shape
     readonly body: Ref_ZsClassBody<Shape>
 }
+
 export type ZsShape = Record<string, SchemaOf>
 export type ZsOverloads = ZsFunctionLike[]
 

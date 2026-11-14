@@ -3,6 +3,7 @@ import { core } from "zod"
 export enum ZsTypeKind {
     ZsLookup = "zs-lookup",
     ZsClass = "zs-class",
+    ZsInstantiation = "zs-instantiation",
     ZsInterface = "zs-interface",
     TypeAlias = "zs-type-alias",
     ZsFunction = "zs-function",

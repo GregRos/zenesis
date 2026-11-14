@@ -15,6 +15,7 @@ import {
 } from "../utils/tokens.js"
 import { MemberContext } from "./member-context.js"
 import { ZsToTsMemberTable } from "./table.js"
+import { getParamInfo } from "../utils/get-param-info.js"
 
 export const cases: {
     [Kind in keyof ZsToTsMemberTable]: (
@@ -69,13 +70,21 @@ export const cases: {
     },
     [ZsMemberKind.Indexer](indexer) {
         const ctx = this.createExpressionContext()
-        const keyParams = this.convertParamsToDeclarations(
-            z.tuple([indexer.def.keyType])
-        )
+        const keyType = indexer.def.keyType
+        const paramInfo = getParamInfo(0, keyType.meta())
         const valueType = ctx.recurse(indexer.def.valueType)
+
         return tf.createIndexSignatureDeclaration(
             undefined,
-            keyParams,
+            [
+                tf.createParameterDeclaration(
+                    undefined,
+                    undefined,
+                    tf.createIdentifier(paramInfo.name),
+                    undefined,
+                    ctx.recurse(keyType)
+                )
+            ],
             valueType
         )
     },

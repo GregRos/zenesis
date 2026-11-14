@@ -6,6 +6,8 @@ import { tf } from "@lib/utils/tf"
 import {
     ModuleScopedFactory,
     ZsFile,
+    ZsClass,
+    ZsImplements,
     ZsTypeAlias,
     ZsTypeVar
 } from "@zenesis/schema"
@@ -75,7 +77,10 @@ it("emits scoped local declarations without exporting them", () => {
 
 it("emits inherited classes without ownership metadata", () => {
     const parent = new ModuleScopedFactory().Class("Parent", function* () {})
-    const child = parent.child("Child", parent.body)
+    const child = ZsClass.create(
+        "Child",
+        parent.body.add(ZsImplements.create(parent, "extend"))
+    )
     const refs = NodeMap.create(() => {
         throw new Error("Unexpected declaration reference")
     }).set(
@@ -90,6 +95,6 @@ it("emits inherited classes without ownership metadata", () => {
     expect(generated.heritageClauses[0].token).toBe(SyntaxKind.ExtendsKeyword)
     expect(generated.heritageClauses[0].types[0].expression.text).toBe("Parent")
     expect(generated.members).toHaveLength(0)
-    expect(child.def.parent).toBe(parent)
-    expect([...child.body.declarations]).toHaveLength(0)
+    expect(child.def.parent).toBeNull()
+    expect([...child.body.declarations]).toHaveLength(1)
 })

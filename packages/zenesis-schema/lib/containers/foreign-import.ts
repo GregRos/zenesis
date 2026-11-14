@@ -3,8 +3,8 @@ import { declarationIds } from "../core/id-provider.js"
 import { ZsExportableTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
-import { createInstantiation } from "../generics/made.js"
 import { ZsExternalModule } from "./foreign-module.js"
+import { ZsInstantiation } from "../generics/instantiation.js"
 
 export interface ZsForeignDef<As extends any> extends ZsExportableTypeDef {
     readonly type: ZsTypeKind.ZsExternalImport
@@ -37,17 +37,13 @@ export class ZsExternalImport<As extends object = any> extends ZsMonoType<
      * @param typeArgs The type arguments to instantiate with.
      * @throws If no type arguments are provided.
      */
-    make(...typeArgs: [ZsMonoLike, ...ZsMonoLike[]]): ZsExternalImport<As> {
-        const values = Object.values(typeArgs) as any[]
-        if (values.length === 0) {
+    make(
+        ...typeArgs: [ZsMonoLike, ...ZsMonoLike[]]
+    ): ZsInstantiation<ZsExternalImport<As>, typeof typeArgs> {
+        if (typeArgs.length === 0) {
             throw new Error("Empty type arguments provided.")
         }
-        return createInstantiation({
-            deref: () => this,
-            text: `ZsForeignImport ${this.def.name}`,
-            typeArgs: typeArgs,
-            name: this.name
-        })
+        return ZsInstantiation.create(this, typeArgs)
     }
     static create<As extends object>(
         exporter: ZsExternalModule,

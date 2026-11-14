@@ -10,9 +10,12 @@ import { ZsDeclProperty } from "../../members/property.js"
 import { ZsDeclMethod } from "../../members/method.js"
 import {
     ZsClassTypeLike,
+    type ZsDeclarableType,
     type ZsDeclarableTypeLike,
-    type ZsFunctionLike
+    type ZsFunctionLike,
+    type ZsGeneralizableType
 } from "../../utils/unions.js"
+import type { ZsShapedInstantiation } from "../../generics/instantiation.js"
 
 export class ClasslikeContext<Self extends ZsClassTypeLike> {
     constructor(readonly self: Self) {}
@@ -34,10 +37,10 @@ export class ClasslikeContext<Self extends ZsClassTypeLike> {
         return ZsDeclMethod.create(name, Array.isArray(func) ? func : [func])
     }
 
-    Indexer<Key extends ZsIndexerKeyType, Value extends ZsMonoLike>(
-        keyType: Key,
+    Indexer<Key extends PropertyKey, Value extends ZsMonoLike>(
+        keyType: ZsMonoLike<Key>,
         valueType: Value
-    ): ZsIndexer<Key, Value> {
+    ): ZsIndexer<typeof keyType, Value> {
         return ZsIndexer.create(keyType, valueType)
     }
 }
@@ -50,8 +53,8 @@ export class ClassContext<
     Self extends ZsClassTypeLike
 > extends ClasslikeContext<Self> {
     AutoImplements<ZShaped extends ZsShapedRef>(
-        type: ZShaped
-    ): ZsImplements<ZShaped["shape"]> {
+        type: ZShaped | ZsShapedInstantiation<ZShaped>
+    ): ZsImplements<ZShaped> {
         return ZsImplements.create(type, "auto implement")
     }
 
@@ -64,8 +67,8 @@ export class InterfaceContext<
     Self extends ZsClassTypeLike
 > extends ClasslikeContext<Self> {
     Extends<ZShaped extends ZsShapedRef>(
-        type: ZShaped
-    ): ZsImplements<ZShaped["shape"]> {
+        type: ZShaped | ZsShapedInstantiation<ZShaped>
+    ): ZsImplements<ZShaped> {
         return ZsImplements.create(type, "extend")
     }
 }

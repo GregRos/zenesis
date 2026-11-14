@@ -55,6 +55,20 @@ is a function schema or an intersection of function schemas. To emit method
 declarations, use `ZsDeclMethod` instead. Callable properties still support
 property modifiers such as `.readonly()`.
 
+## Generic instantiations
+
+`ZsGeneric.make(...typeArgs)` and `ZsExternalImport.make(...typeArgs)` now return
+`ZsInstantiation` schemas rather than proxy references. Their definitions contain
+`type: ZsTypeKind.ZsInstantiation`, `generic`, and `typeArgs`; use `.def.generic`
+and `.def.typeArgs` instead of `.deref()` and `.typeArgs`.
+Instantiations are type expressions without declaration IDs. Metadata and
+refinement clones retain their generic target and arguments, and validation
+delegates to the generic's inner schema or the external import.
+Class/interface instantiations expose the inner declaration's `.shape` and
+`.body`, so they can be used with `Extends` and `AutoImplements`. Runtime validation
+and decoded types retain the inner schema's constraints; instantiation does not
+substitute argument schemas into that validation schema.
+
 ## Ownership-free declarations and members
 
 Declarations, members, and type variables no longer store `owner` or `ownerType`.
@@ -110,8 +124,9 @@ its ID. Module iteration and import tracking use that ID rather than object
 identity, so a yielded metadata clone exports the declaration once without
 emitting its original as a second local declaration. Separate factory calls
 produce distinct IDs even when their names match; name collisions still fail.
-Creating a child class gives it a new ID, while `.abstract()` preserves the
-existing declaration's ID.
+New class declarations receive new IDs, while `.abstract()` preserves the
+existing declaration's ID. Declare inheritance through an `"extend"`
+`ZsImplements` member instead of the removed `.child()` helper.
 
 ### Schema collections
 
@@ -163,6 +178,7 @@ The package Jest config imports shared defaults from `../../jest.root.mjs`.
 Jest discovers `test/**/*.test.ts` and transforms TypeScript to ESM with
 `ts-jest`. The test scripts enable Node's experimental VM modules; tests using
 the `jest` object import it from `@jest/globals`.
+The runners suppress `ExperimentalWarning` while leaving other Node warnings visible.
 
 From the repository root, run `yarn build:schema` before
 `yarn workspace @zenesis/schema test:types` to compile the library and its tests,

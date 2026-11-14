@@ -8,12 +8,19 @@ import {
     isMappedTypeNode,
     isNamedImports,
     isPropertyDeclaration,
+    isPropertySignatureDeclaration,
     isTupleTypeNode,
     isTypeAliasDeclaration,
     isTypeReferenceNode,
     isUnionTypeNode
 } from "@typescript/native/ast"
-import { ZsFile, ZsKeyof, ZsMapped, ZsTypeAlias, ZsWorld } from "@zenesis/schema"
+import {
+    ZsFile,
+    ZsKeyof,
+    ZsMapped,
+    ZsTypeAlias,
+    ZsWorld
+} from "@zenesis/schema"
 import { existsSync, mkdtempSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join, resolve } from "path"
@@ -73,10 +80,9 @@ it("builds blueprints with unexported local declarations", () => {
 
     expect([...blueprint.declarations.keys()]).toEqual(["Public", "Local"])
     expect(publicDeclaration.name.text).toBe("Public")
-    expect(publicDeclaration.modifiers?.map(modifier => modifier.kind)).toEqual([
-        SyntaxKind.ExportKeyword,
-        SyntaxKind.DeclareKeyword
-    ])
+    expect(publicDeclaration.modifiers?.map(modifier => modifier.kind)).toEqual(
+        [SyntaxKind.ExportKeyword, SyntaxKind.DeclareKeyword]
+    )
     expect(publicDeclaration.members.map(member => member)).toMatchObject([
         {
             name: { text: "name" },
@@ -89,10 +95,119 @@ it("builds blueprints with unexported local declarations", () => {
         type: { kind: SyntaxKind.StringKeyword }
     })
     expect(
-        blueprint.declarations.get("Local")?.modifiers?.map(modifier => modifier.kind)
+        blueprint.declarations
+            .get("Local")
+            ?.modifiers?.map(modifier => modifier.kind)
     ).toEqual([SyntaxKind.DeclareKeyword])
 })
 
+it("builds local, imported, and recursive generic instantiations with their type arguments", () => {
+    const world = ZsWorld.create("models")
+    const shared = world.File("shared", function* () {
+        yield this.forall("T").Interface("Remote", function* (args) {
+            yield this.Property("value", args.T)
+        })
+    })
+    const imported = world.Import("external-library").import("Container")
+    const file = ZsFile.create("consumer", function* () {
+        const local = this.forall("T").TypeAlias("Local", args =>
+            z.array(args.T)
+        )
+        yield this.forall("T").Interface("Recursive", function* (args) {
+            yield this.Property("next", this.self.make(args.T).optional())
+        })
+        yield this.TypeAlias(
+            "Result",
+            imported.make(
+                shared.Remote.make(local.make(z.string())),
+                local.make(z.number())
+            )
+        )
+        yield this.Interface("Extended", function* () {
+            yield this.Extends(shared.Remote.make(z.string()))
+        })
+    })
+    const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
+        file
+    )
+
+    expect([...blueprint.imports]).toEqual([
+        ["external-library", new Set(["Container"])],
+        ["./shared.js", new Set(["Remote"])]
+    ])
+    expect([...blueprint.declarations.keys()]).toEqual([
+        "Recursive",
+        "Result",
+        "Extended",
+        "Local"
+    ])
+    const result = blueprint.declarations.get("Result")
+    expect(result).toMatchObject({
+        kind: SyntaxKind.TypeAliasDeclaration,
+        type: { typeName: { text: "Container" } }
+    })
+    if (
+        result &&
+        isTypeAliasDeclaration(result) &&
+        isTypeReferenceNode(result.type)
+    ) {
+        expect(
+            result.type.typeArguments?.map(argument => argument)
+        ).toMatchObject([
+            {
+                typeName: { text: "Remote" },
+                typeArguments: expect.anything()
+            },
+            {
+                typeName: { text: "Local" },
+                typeArguments: expect.anything()
+            }
+        ])
+        const remote = result.type.typeArguments?.[0]
+        if (remote && isTypeReferenceNode(remote)) {
+            const local = remote.typeArguments?.[0]
+            expect(local).toMatchObject({ typeName: { text: "Local" } })
+            if (local && isTypeReferenceNode(local)) {
+                expect(local.typeArguments?.[0].kind).toBe(
+                    SyntaxKind.StringKeyword
+                )
+            }
+        }
+        const local = result.type.typeArguments?.[1]
+        if (local && isTypeReferenceNode(local)) {
+            expect(local.typeArguments?.[0].kind).toBe(SyntaxKind.NumberKeyword)
+        }
+    }
+    const recursive = blueprint.declarations.get("Recursive")
+    expect(recursive).toMatchObject({ kind: SyntaxKind.InterfaceDeclaration })
+    if (recursive && isInterfaceDeclaration(recursive)) {
+        const [property] = recursive.members.filter(
+            isPropertySignatureDeclaration
+        )
+        expect(property.type).toMatchObject({ typeName: { text: "Recursive" } })
+        expect(property.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
+        if (property.type && isTypeReferenceNode(property.type)) {
+            expect(property.type.typeArguments?.[0]).toMatchObject({
+                typeName: { text: "T" }
+            })
+        }
+    }
+    expect(blueprint.declarations.get("Extended")).toMatchObject({
+        kind: SyntaxKind.InterfaceDeclaration,
+        heritageClauses: expect.anything()
+    })
+    const extended = blueprint.declarations.get("Extended")
+    if (extended && isInterfaceDeclaration(extended)) {
+        expect(
+            extended.heritageClauses?.[0].types[0].typeArguments?.[0].kind
+        ).toBe(SyntaxKind.StringKeyword)
+    }
+    expect(
+        blueprint.declarations
+            .get("Local")
+            ?.modifiers?.map(modifier => modifier.kind)
+    ).toEqual([SyntaxKind.DeclareKeyword])
+})
 it("builds deduplicated local and external imports before declarations", () => {
     const world = ZsWorld.create("models")
     const shared = world.File("shared/models", function* () {
@@ -128,7 +243,9 @@ it("builds deduplicated local and external imports before declarations", () => {
         SyntaxKind.InterfaceDeclaration
     ])
     const imports = consumerSource.statements.filter(isImportDeclaration)
-    expect(imports.map(declaration => declaration.moduleSpecifier)).toMatchObject([
+    expect(
+        imports.map(declaration => declaration.moduleSpecifier)
+    ).toMatchObject([
         { text: "../shared/models.js" },
         { text: "external-library" }
     ])
@@ -187,14 +304,18 @@ it("builds discovered declaration dependencies once without exporting them", () 
         type: { typeName: { text: "Dependency" } }
     })
     expect(
-        blueprint.declarations.get("Public")?.modifiers?.map(modifier => modifier.kind)
+        blueprint.declarations
+            .get("Public")
+            ?.modifiers?.map(modifier => modifier.kind)
     ).toEqual([SyntaxKind.ExportKeyword, SyntaxKind.DeclareKeyword])
     expect(blueprint.declarations.get("Dependency")).toMatchObject({
         kind: SyntaxKind.TypeAliasDeclaration,
         type: { kind: SyntaxKind.StringKeyword }
     })
     expect(
-        blueprint.declarations.get("Dependency")?.modifiers?.map(modifier => modifier.kind)
+        blueprint.declarations
+            .get("Dependency")
+            ?.modifiers?.map(modifier => modifier.kind)
     ).toEqual([SyntaxKind.DeclareKeyword])
 })
 
@@ -222,7 +343,11 @@ it("builds cloned declarations and metadata references using their original iden
         .filter(isTypeAliasDeclaration)
         .find(declaration => declaration.name.text === "Generic")
 
-    expect([...blueprint.declarations.keys()]).toEqual(["Public", "Generic", "Local"])
+    expect([...blueprint.declarations.keys()]).toEqual([
+        "Public",
+        "Generic",
+        "Local"
+    ])
     expect(publicDeclaration.members.map(member => member)).toMatchObject([
         {
             name: { text: "name" },
@@ -237,10 +362,14 @@ it("builds cloned declarations and metadata references using their original iden
             type: { typeName: { text: "Local" } }
         }
     ])
-    expect(generic?.typeParameters?.map(parameter => parameter.name.text)).toEqual(["T"])
+    expect(
+        generic?.typeParameters?.map(parameter => parameter.name.text)
+    ).toEqual(["T"])
     expect(generic?.type).toMatchObject({ typeName: { text: "T" } })
     expect(
-        blueprint.declarations.get("Local")?.modifiers?.map(modifier => modifier.kind)
+        blueprint.declarations
+            .get("Local")
+            ?.modifiers?.map(modifier => modifier.kind)
     ).toEqual([SyntaxKind.DeclareKeyword])
 })
 
@@ -632,9 +761,7 @@ it.each([false, true])(
             yield values
             yield this.TypeAlias(
                 "Records",
-                partial
-                    ? z.partialRecord(keys, values)
-                    : z.record(keys, values)
+                partial ? z.partialRecord(keys, values) : z.record(keys, values)
             )
         })
         const blueprint = new TsSourceBuilder({
@@ -868,9 +995,7 @@ it("builds extends and implements clauses with their resolved expressions", () =
     expect(child?.heritageClauses?.[0].types[0]).toMatchObject({
         expression: { text: "Parent" }
     })
-    expect(worker.heritageClauses?.[0].token).toBe(
-        SyntaxKind.ImplementsKeyword
-    )
+    expect(worker.heritageClauses?.[0].token).toBe(SyntaxKind.ImplementsKeyword)
     expect(worker.heritageClauses?.[0].types[0]).toMatchObject({
         expression: { text: "Parent" }
     })

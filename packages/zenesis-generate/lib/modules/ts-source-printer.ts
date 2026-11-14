@@ -9,7 +9,6 @@ export class TsSourcePrinter {
         try {
             const text = api.printer.printFile(source)
             mkdirSync(dirname(source.fileName), { recursive: true })
-            console.log(`writing ${source.fileName}`)
             writeFileSync(source.fileName, text)
         } finally {
             api.close()

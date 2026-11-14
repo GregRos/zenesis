@@ -101,6 +101,11 @@ Declaration references use schema's `SchemaMap`, keyed by `def.id`, not by
 schema object identity.
 Metadata, description, and refinement clones therefore reference the same
 declaration instead of introducing duplicate declarations or name collisions.
+`ZsInstantiation` is dispatched through the type-expression cases. Its generic
+target is resolved as a declaration reference, and each `.def.typeArgs` schema
+is recursively resolved to construct `Target<Args...>`. Instantiations do not
+introduce declarations or imports of their own; their targets and arguments do.
+This also applies to generic self-references and heritage clauses.
 
 `ZsDeclMethod` emits method signatures in interfaces and method declarations in
 classes, with one signature per overload. `ZsDeclProperty` always emits a property,
@@ -124,12 +129,19 @@ These commands build the schema dependency first. The package Jest config
 imports shared defaults from `../../jest.root.mjs`, including the `ts-jest`
 ESM transform. The runner uses Node's experimental VM modules to load
 TypeScript's ESM AST API.
+The runners suppress `ExperimentalWarning` while leaving other Node warnings visible.
 
 Source-building behavior is tested directly through blueprints and ASTs.
 Printer tests use independently constructed ASTs to check filesystem output;
 emitter coverage is limited to composing the two stages for a world.
 Focused helper suites cover literal/ambient/general AST construction, modifier
 handling, heritage clauses, parameter metadata, and native function conversion.
+Direct `TypeExprContext` tests cover recursive resolution, shared declaration
+references, generic and mapped bindings, shape conversion, and explicit failures.
+Direct `MemberContext` tests cover parameter metadata, generic signature mapping,
+shared references, heritage resolution, empty class members, and explicit failures.
+Direct `TypeDeclContext` tests cover generic declarations, inheritance and
+auto-implementation, body ordering and caching, shared references, and failures.
 
 This package is ESM-only. Use native `import`/`export`; its JavaScript and
 declaration entry points are exposed through the package exports map.

@@ -48,20 +48,8 @@ export class ZsClass<
     }
 
     abstract(yes = true) {
-        return new ZsClass({
-            ...this.def,
-            abstract: yes
-        })
-    }
-
-    child<Name2 extends string, Body2 extends ZsClassBody>(
-        name: Name2,
-        body: Body2
-    ) {
-        return new ZsClass({
-            ...ZsClass.create(name, body).def,
-            parent: this
-        })
+        this.def.abstract = yes
+        return this
     }
 
     static create<Name extends string, Memberable extends ZsClassItem>(

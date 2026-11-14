@@ -39,6 +39,11 @@ export const cases: {
     [ZsTypeKind.ZsExternalImport](node) {
         return this.get(node)
     },
+    [ZsTypeKind.ZsInstantiation](node) {
+        const generic = this.get(node.def.generic)
+        const typeArgs = node.def.typeArgs.map(typeArg => this.recurse(typeArg))
+        return tf.createTypeReferenceNode(generic.typeName, typeArgs)
+    },
     [AnyTypeKind.ZodEnum](node) {
         return tf.createUnionTypeNode(
             node.options.map(value => _createLiteralNode(value))

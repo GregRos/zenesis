@@ -21,6 +21,7 @@ import { z } from "zod"
 
 it("uses zs-prefixed kebab-case values for every custom type kind", () => {
     expect(ZsTypeKind).toEqual({
+        ZsInstantiation: "zs-instantiation",
         ZsLookup: "zs-lookup",
         ZsClass: "zs-class",
         ZsInterface: "zs-interface",

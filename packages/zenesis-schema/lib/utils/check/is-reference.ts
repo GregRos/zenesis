@@ -4,6 +4,7 @@ import { symVia } from "../../core/reference.js"
 import { ZsGenericSelfref } from "../../declarations/generic-selfref.js"
 import { ZsTypeSelfref } from "../../declarations/selfref.js"
 import { ZsGeneric } from "../../generics/generic.js"
+import { ZsInstantiation } from "../../generics/instantiation.js"
 import { ZsExportableTypeLike, ZsModuleDeclarableType } from "../unions.js"
 
 export function isImport<Target extends ZsExportableTypeLike>(
@@ -26,9 +27,6 @@ export function isGenericSelfref<Generic extends ZsGeneric>(
     return obj[symVia] === ZsRefKind.GenericSelfRef
 }
 
-export function isInstantiation<Imported extends ZsExportableTypeLike>(
-    obj: any,
-    isRefTarget?: (x: ZsExportableTypeLike) => x is Imported
-): obj is ZsImportedReference {
-    return obj[symVia] === ZsRefKind.Instantiation
+export function isInstantiation(obj: unknown): obj is ZsInstantiation {
+    return obj instanceof ZsInstantiation
 }

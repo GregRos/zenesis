@@ -47,7 +47,7 @@ export function createReference<Ref extends ZsReferenceDef<{}>>(
             [symVia]: reference.via
         },
         {
-            get(target, prop) {
+            get(target, prop, receiver) {
                 if (prop === symVia) {
                     return reference.via
                 }
@@ -64,7 +64,8 @@ export function createReference<Ref extends ZsReferenceDef<{}>>(
                 }
                 const result = (inner as any)[prop]
                 if (typeof result === "function") {
-                    return result.bind(inner)
+                    // Instantiations must retain the import or self-reference as their target.
+                    return result.bind(prop === "make" ? receiver : inner)
                 }
                 return result
             },
