@@ -2,7 +2,7 @@ import type { ZsMonoLike } from "../core/mono-type.js"
 import type { ZsModuleKind } from "../core/type-kind.js"
 import { ZsTypeAlias } from "../declarations/alias.js"
 import { ZsClass, ZsClassItem } from "../declarations/classlike/class.js"
-import { ZsClassBody } from "../declarations/classlike/class-body.js"
+import { ZsMemberBody } from "../declarations/classlike/class-body.js"
 import {
     ClassContext,
     InterfaceContext,
@@ -82,7 +82,7 @@ export class GenericModuleScopedFactory<
         }) as ZsGenericSelfref<ZsInterface, Vars>
         const factory = new InterfaceContext(self)
         const args = this._typeArgsByName
-        const body = ZsClassBody.create(declarations.bind(factory, args))
+        const body = ZsMemberBody.create(declarations.bind(factory, args))
         const makeResult = ZsInterface.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
         return this._register(generic)
@@ -103,7 +103,7 @@ export class GenericModuleScopedFactory<
         }) as ZsGenericSelfref<ZsClass, Vars>
         const factory = new ClassContext(self)
         const args = this._typeArgsByName
-        const body = ZsClassBody.create(declarations.bind(factory, args))
+        const body = ZsMemberBody.create(declarations.bind(factory, args))
         const makeResult = ZsClass.create(name, body)
         const generic = ZsGeneric.create(makeResult, this._vars)
         return this._register(generic)
@@ -159,7 +159,7 @@ export class ModuleScopedFactory extends ScopedFactory {
             name: name,
             text: name
         }) as ZsTypeSelfref<ZsInterface>
-        const body = ZsClassBody.create(
+        const body = ZsMemberBody.create(
             declarations.bind(new InterfaceContext(selfref))
         )
         const result = ZsInterface.create(name, body)
@@ -178,7 +178,7 @@ export class ModuleScopedFactory extends ScopedFactory {
             text: name
         }) as ZsTypeSelfref<ZsClass>
         const ctx = new ClassContext(selfref)
-        const body = ZsClassBody.create(declarations.bind(ctx))
+        const body = ZsMemberBody.create(declarations.bind(ctx))
         const result = ZsClass.create(name, body)
         return this._register(result)
     }

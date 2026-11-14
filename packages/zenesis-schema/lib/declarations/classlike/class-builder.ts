@@ -1,9 +1,9 @@
 import { ZodOptional } from "zod"
 import { AnyZodTuple, ZsShapedRef } from "../../core/types.js"
 import { ZsMonoLike } from "../../core/mono-type.js"
-import { ZsDeclCallSignatures } from "../../members/call-signatures.js"
+import { ZsCall } from "../../members/call-signatures.js"
 import { ZsThis } from "../../expressions/this.js"
-import { ZsDeclConstructor } from "../../members/constructor.js"
+import { ZsConstructor } from "../../members/constructor.js"
 import { ZsImplements } from "../../members/implements.js"
 import { ZsIndexer, type ZsIndexerKeyType } from "../../members/indexer.js"
 import { ZsDeclProperty } from "../../members/property.js"
@@ -52,14 +52,14 @@ export class TypeAliasContext<Self extends ZsDeclarableTypeLike> {
 export class ClassContext<
     Self extends ZsClassTypeLike
 > extends ClasslikeContext<Self> {
-    AutoImplements<ZShaped extends ZsShapedRef>(
+    Implements<ZShaped extends ZsShapedRef>(
         type: ZShaped | ZsShapedInstantiation<ZShaped>
     ): ZsImplements<ZShaped> {
-        return ZsImplements.create(type, "auto implement")
+        return ZsImplements.create(type, "implements")
     }
 
     Constructor<ZTuple extends AnyZodTuple>(params: ZTuple) {
-        return ZsDeclConstructor.create(params)
+        return ZsConstructor.create(params)
     }
 }
 
@@ -69,6 +69,6 @@ export class InterfaceContext<
     Extends<ZShaped extends ZsShapedRef>(
         type: ZShaped | ZsShapedInstantiation<ZShaped>
     ): ZsImplements<ZShaped> {
-        return ZsImplements.create(type, "extend")
+        return ZsImplements.create(type, "extends")
     }
 }

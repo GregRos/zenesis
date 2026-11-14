@@ -15,8 +15,8 @@ import {
 import {
     ModuleScopedFactory,
     ZsClass,
-    ZsClassBody,
-    ZsDeclConstructor,
+    ZsMemberBody,
+    ZsConstructor,
     ZsDeclMethod,
     ZsDeclProperty,
     ZsEnum,
@@ -46,7 +46,7 @@ function createDeclaration(
     if (kind === "alias") {
         return ZsTypeAlias.create("Container", () => type)
     }
-    const body = ZsClassBody.create(() => [
+    const body = ZsMemberBody.create(() => [
         ZsDeclProperty.create("value", type)
     ])
     return kind === "class"
@@ -232,7 +232,7 @@ it("separates ordered interface heritage from its own member signatures", () => 
     expect(missing).not.toHaveBeenCalled()
 })
 
-it("collects inherited properties, methods, and indexers without constructors", () => {
+it("does not traverse implemented bodies to generate members", () => {
     const factory = new ModuleScopedFactory()
     const property = ZsDeclProperty.create("inherited", z.string())
     const method = ZsDeclMethod.create("run", [
@@ -240,7 +240,7 @@ it("collects inherited properties, methods, and indexers without constructors", 
     ])
     const indexer = ZsIndexer.create(z.string(), z.number())
     const base = factory.Class("Base", function* () {
-        yield ZsDeclConstructor.create(z.tuple([z.string()]))
+        yield ZsConstructor.create(z.tuple([z.string()]))
         yield property
         yield method
         yield indexer
@@ -251,11 +251,18 @@ it("collects inherited properties, methods, and indexers without constructors", 
         yield this.Extends(base)
     })
 
-    const inherited = [
-        ...context.getAutoProperties(ZsImplements.create(middle))
-    ]
+    const body = ZsMemberBody.create(() => [
+        ZsImplements.create(middle, "implements")
+    ])
+    const scoped = context.create(
+        NodeMap.create(missing).set(middle, reference("Middle"))
+    )
+    const converted: Node[] = [...scoped.convertClassBody(body)]
 
-    expect(inherited).toEqual([own, property, method, indexer])
+    expect(converted.map(node => node.kind)).toEqual([
+        SyntaxKind.HeritageClause
+    ])
+    expect([...body.declarations]).toHaveLength(1)
     expect(missing).not.toHaveBeenCalled()
 })
 
@@ -269,11 +276,11 @@ it("sorts heritage before members while retaining stable order within each group
     const second = factory.Interface("Second", function* () {
         yield this.Property("second", z.number())
     })
-    const body = ZsClassBody.create(() => [
+    const body = ZsMemberBody.create(() => [
         ZsDeclProperty.create("own", z.boolean()),
-        ZsImplements.create(first),
-        ZsImplements.create(base, "extend"),
-        ZsImplements.create(second),
+        ZsImplements.create(first, "implements"),
+        ZsImplements.create(base, "extends"),
+        ZsImplements.create(second, "implements"),
         ZsDeclMethod.create("finish", [ZsFunction.create().returns(z.void())])
     ])
     const scoped = context.create(
@@ -291,9 +298,6 @@ it("sorts heritage before members while retaining stable order within each group
         SyntaxKind.HeritageClause,
         SyntaxKind.HeritageClause,
         SyntaxKind.PropertyDeclaration,
-        SyntaxKind.PropertyDeclaration,
-        SyntaxKind.IndexSignature,
-        SyntaxKind.PropertyDeclaration,
         SyntaxKind.MethodDeclaration
     ])
     expect(heritage.map(clause => clause.token)).toEqual([
@@ -308,9 +312,6 @@ it("sorts heritage before members while retaining stable order within each group
     ])
     expect(converted.slice(3)).toMatchObject([
         { name: { text: "own" } },
-        { name: { text: "first" } },
-        { kind: SyntaxKind.IndexSignature },
-        { name: { text: "second" } },
         { name: { text: "finish" } }
     ])
     expect(missing).not.toHaveBeenCalled()
@@ -320,7 +321,7 @@ it("caches flattened member conversions across repeated body iteration", () => {
     const members = context.createMemberContext()
     jest.spyOn(context, "createMemberContext").mockReturnValue(members)
     const convert = jest.spyOn(members, "convert")
-    const body = ZsClassBody.create(() => [
+    const body = ZsMemberBody.create(() => [
         ZsDeclProperty.create("value", z.string()),
         ZsDeclMethod.create("run", [
             ZsFunction.create(z.string()).returns(z.number()),
@@ -342,7 +343,7 @@ it("caches flattened member conversions across repeated body iteration", () => {
     expect(convert).toHaveBeenCalledTimes(2)
 })
 
-it("deduplicates diamond inheritance and lets explicit methods override properties", () => {
+it("emits only explicit members for diamond-shaped implemented heritage", () => {
     const factory = new ModuleScopedFactory()
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const other = ZsFunction.create(z.number()).returns(z.string())
@@ -360,8 +361,8 @@ it("deduplicates diamond inheritance and lets explicit methods override properti
         yield this.Property("right", z.string())
     })
     const clss = factory.Class("Worker", function* () {
-        yield this.AutoImplements(left)
-        yield this.AutoImplements(right)
+        yield this.Implements(left)
+        yield this.Implements(right)
         yield this.Method("override", fn)
     })
     const scoped = context.create(
@@ -374,11 +375,6 @@ it("deduplicates diamond inheritance and lets explicit methods override properti
 
     expect(declaration.heritageClauses).toHaveLength(2)
     expect(declaration.members.map(member => member)).toMatchObject([
-        { kind: SyntaxKind.PropertyDeclaration, name: { text: "shared" } },
-        { kind: SyntaxKind.MethodDeclaration, name: { text: "inherited" } },
-        { kind: SyntaxKind.MethodDeclaration, name: { text: "inherited" } },
-        { kind: SyntaxKind.PropertyDeclaration, name: { text: "left" } },
-        { kind: SyntaxKind.PropertyDeclaration, name: { text: "right" } },
         { kind: SyntaxKind.MethodDeclaration, name: { text: "override" } }
     ])
     expect(missing).not.toHaveBeenCalled()

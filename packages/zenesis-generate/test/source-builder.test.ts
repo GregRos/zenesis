@@ -806,10 +806,10 @@ it.each([
     ({ access, accessKind }) => {
         const file = ZsFile.create("properties", function* () {
             yield this.Class("Worker", function* () {
-                yield this.Property("value", z.string())
-                    .access(access)
-                    .readonly()
-                    .optional()
+                yield this.Property(
+                    "value",
+                    z.string().readonly().optional()
+                ).access(access)
                 yield this.Property("plain", z.number())
             })
         })
@@ -979,7 +979,7 @@ it("builds extends and implements clauses with their resolved expressions", () =
             yield this.Extends(parent)
         })
         yield this.Class("Worker", function* () {
-            yield this.AutoImplements(parent)
+            yield this.Implements(parent)
         })
     })
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(

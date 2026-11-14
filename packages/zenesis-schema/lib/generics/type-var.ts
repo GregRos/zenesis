@@ -5,6 +5,7 @@ import { SchemaSubtypeOf } from "../core/operators.js"
 import { ZsMemberDef } from "../members/common.js"
 import { ZsTypeArg } from "./type-arg.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
+import { declarationIds } from "../core/id-provider.js"
 
 export interface ZsTypeVarDef<
     Name extends string = string,
@@ -84,3 +85,46 @@ export class ZsTypeVar<
         })
     }
 }
+
+/*
+.Property({
+    name: "Hello",
+    type: ...,
+    access: "public",
+    optional: true,
+})
+
+.Method("Method", [
+    ...
+]).readonly().access("public")
+
+
+
+.forall("T").where(T => T.default(z.string()))
+.Property("Hello", zs.string())
+.Method("Method", [
+    ...
+], {
+})
+.Interface("Hello", {
+    extends: [A, B, C],
+    members$() {
+        yield this.Property("Hello", z.string()).readonly().optional()
+        yield this.Call(
+            zs.function().args(...)
+        )
+        yield this.Extends(A, B)
+
+    }
+})
+
+.Class("Hello", {
+    extends: A,
+    implements: [...],
+    abstract: true,
+    *members$() {
+        
+    }
+})
+
+*/

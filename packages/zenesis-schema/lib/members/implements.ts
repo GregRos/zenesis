@@ -1,10 +1,12 @@
+import { declarationIds } from "../core/id-provider.js"
 import { ZsMemberKind } from "../core/member-kind.js"
 import { ZsStructural } from "../core/misc-node.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
 import { ZsShape, ZsShapedRef } from "../core/types.js"
 import type { ZsShapedInstantiation } from "../generics/instantiation.js"
 import { ZsMemberDef } from "./common.js"
 
-export type ZsImplementsKind = "auto implement" | "extend"
+export type ZsImplementsKind = "implements" | "extends"
 
 export interface ZsImplementsDef<ShapedRef extends ZsShapedRef>
     extends ZsMemberDef {
@@ -24,7 +26,7 @@ export class ZsImplements<
     }
     static create<ShapeRef extends ZsShapedRef>(
         shaped: ShapeRef | ZsShapedInstantiation<ShapeRef>,
-        kind: ZsImplementsKind = "auto implement"
+        kind: ZsImplementsKind
     ) {
         return new ZsImplements<ShapeRef>({
             zsType: ZsMemberKind.Implements,

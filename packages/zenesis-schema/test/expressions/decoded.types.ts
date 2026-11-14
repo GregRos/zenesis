@@ -96,6 +96,7 @@ declare.it(
                 yield this.Extends(shaped)
             }
         )
+
         expect(zs_type_of(inherited)).to_equal(type<{ value: string }>)
         // @ts-expect-error Type arguments must match the declared constraints.
         alias.make(z.number())

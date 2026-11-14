@@ -5,14 +5,14 @@ import { ZsMonoType } from "../../core/mono-type.js"
 import { getCombinedType } from "../../core/operators.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 import { ZsShapedRef } from "../../core/types.js"
-import { ZsDeclConstructor } from "../../members/constructor.js"
-import { ZsClassBody, type Ref_ZsClassBody } from "./class-body.js"
-import { ZsInterfaceItem } from "./interface.js"
+import { ZsConstructor } from "../../members/constructor.js"
+import { ZsMemberBody, type Ref_ZsClassBody } from "./class-body.js"
+import { ZsInterfaceItem, type ZsClasslikeItem } from "./interface.js"
 
 export interface ZsClassDef<
     Name extends string,
     Parent extends ZsShapedRef | null,
-    Body extends ZsClassBody
+    Body extends ZsMemberBody
 > extends ZsExportableTypeDef {
     name: Name
     zsType: ZsTypeKind.ZsClass
@@ -20,12 +20,12 @@ export interface ZsClassDef<
     parent: Parent
     abstract: boolean
 }
-export type ZsClassItem = ZsInterfaceItem | ZsDeclConstructor
+export type ZsClassItem = ZsClasslikeItem | ZsConstructor
 
 export class ZsClass<
     Name extends string = string,
     Parent extends ZsShapedRef | null = ZsShapedRef | null,
-    Body extends ZsClassBody = ZsClassBody
+    Body extends ZsMemberBody = ZsMemberBody
 > extends ZsMonoType<
     getCombinedType<
         Body["shape"],
@@ -54,7 +54,7 @@ export class ZsClass<
 
     static create<Name extends string, Memberable extends ZsClassItem>(
         name: Name,
-        body: ZsClassBody<Memberable>
+        body: ZsMemberBody<Memberable>
     ) {
         const result = new ZsClass({
             id: declarationIds.next(),

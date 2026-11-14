@@ -1,10 +1,10 @@
-import { ZsClass, ZsClassBody, ZsDeclProperty } from "@lib/index"
+import { ZsClass, ZsMemberBody, ZsDeclProperty } from "@lib/index"
 import { z } from "zod"
 
 it("works", () => {
     const cls = ZsClass.create(
         "abc",
-        ZsClassBody.create(function* () {
+        ZsMemberBody.create(function* () {
             yield ZsDeclProperty.create("a", z.string())
         })
     )

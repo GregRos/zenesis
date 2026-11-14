@@ -10,9 +10,9 @@ export function _getHeritageClause(
     subject: ZsImplements,
     typeExpr: ExpressionWithTypeArguments
 ): HeritageClause {
-    if (subject.def.kind === "extend") {
+    if (subject.def.kind === "extends") {
         return tf.createHeritageClause(SyntaxKind.ExtendsKeyword, [typeExpr])
-    } else if (subject.def.kind === "auto implement") {
+    } else if (subject.def.kind === "implements") {
         return tf.createHeritageClause(SyntaxKind.ImplementsKeyword, [typeExpr])
     }
     throw zenesisError({

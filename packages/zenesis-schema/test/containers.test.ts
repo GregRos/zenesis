@@ -132,7 +132,6 @@ it("exports cloned declarations once without retaining their originals as locals
     expect(file.body.pull("Name")).toBe(declarations[0])
     expect([...file.body]).toEqual(declarations)
 })
-let zMonoLike: ZsMonoLike<{}> = z.string()
 
 it("retains local declarations and exports only yielded declarations lazily", () => {
     let executions = 0

@@ -48,7 +48,7 @@ export const zsCases: {
     },
     [ZsTypeKind.ZsLookup](node) {
         const targetType = this.recurse(node.def.target)
-        const indexType = this.recurse(node.def.index)
+        const indexType = this.recurse(node.def.key)
         return tf.createIndexedAccessTypeNode(targetType, indexType)
     },
     [ZsTypeKind.ZsFunction](node) {
@@ -78,8 +78,8 @@ export const zsCases: {
         return tf.createConditionalTypeNode(
             this.recurse(node.def.subject),
             this.recurse(node.def.extends),
-            this.recurse(node.def.then),
-            this.recurse(node.def.else)
+            this.recurse(node.def.true),
+            this.recurse(node.def.false)
         )
     },
     [ZsTypeKind.ZsGenericFunction](node) {

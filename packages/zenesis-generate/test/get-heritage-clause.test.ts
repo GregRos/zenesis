@@ -9,8 +9,8 @@ const contract = new ModuleScopedFactory().Interface(
 )
 
 it.each([
-    { kind: "extend", token: SyntaxKind.ExtendsKeyword },
-    { kind: "auto implement", token: SyntaxKind.ImplementsKeyword }
+    { kind: "extends", token: SyntaxKind.ExtendsKeyword },
+    { kind: "implements", token: SyntaxKind.ImplementsKeyword }
 ] as const)(
     "builds $kind clauses without rebuilding resolved expressions",
     ({ kind, token }) => {
@@ -30,7 +30,7 @@ it.each([
 )
 
 it("rejects unknown heritage kinds", () => {
-    const subject = ZsImplements.create(contract)
+    const subject = ZsImplements.create(contract, "implements")
     // @ts-expect-error Simulate an invalid external definition at runtime.
     subject.def.kind = "unknown"
     const expression = tf.createExpressionWithTypeArguments(

@@ -1,6 +1,6 @@
 import { z, type ZodType } from "zod"
 import {
-    ZsClassBody,
+    ZsMemberBody,
     type Ref_ZsClassBody
 } from "../declarations/classlike/class-body.js"
 import type { ZsFunctionLike } from "../utils/unions.js"

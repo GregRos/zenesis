@@ -1,14 +1,9 @@
 import { ZsMemberKind, ZsMemberNodeTable } from "@zenesis/schema"
 import { Modifier } from "@typescript/native/ast"
-import { z } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers.js"
 import { _getHeritageClause } from "../utils/get-heritage-clause.js"
 import { tf } from "../utils/tf.js"
-import {
-    getAccess,
-    getOptional,
-    getPropertyModifiers
-} from "../utils/tokens.js"
+import { getAccess, getPropertyModifiers } from "../utils/tokens.js"
 import { MemberContext } from "./member-context.js"
 import { ZsToTsMemberTable } from "./table.js"
 import { getParamInfo } from "../utils/get-param-info.js"
@@ -27,7 +22,6 @@ export const cases: {
     },
     [ZsMemberKind.Property](member) {
         const ctx = this.createExpressionContext()
-        z
         const name = member.name
         const type = member.def.innerType
         const { optional, readonly, innerType } = extractModifiers(
@@ -56,7 +50,7 @@ export const cases: {
                 tf.createMethodSignatureDeclaration(
                     modifiers,
                     tf.createIdentifier(member.name),
-                    member.def.optional ? getOptional("normal") : undefined,
+                    undefined,
                     typeVars,
                     args,
                     returns

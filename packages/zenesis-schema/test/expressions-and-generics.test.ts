@@ -8,7 +8,7 @@ import { ZsKeyof } from "@lib/expressions/keyof"
 import { ZsLookup } from "@lib/expressions/lookup"
 import { ZsMappedKeyRef } from "@lib/expressions/map-arg"
 import { ZsMapped } from "@lib/expressions/mapped"
-import { ZsDeclCallSignatures } from "@lib/members/call-signatures"
+import { ZsCall } from "@lib/members/call-signatures"
 import { ZsThis } from "@lib/expressions/this"
 import { ZsTypeAlias } from "@lib/declarations/alias"
 import { ZsGeneric } from "@lib/generics/generic"
@@ -37,7 +37,7 @@ it("creates generic functions and structural call signatures", () => {
     const variable = ZsTypeVar.create("T")
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const generic = ZsGenericFunction.create([variable], fn)
-    const overloads = ZsDeclCallSignatures.create([fn])
+    const overloads = ZsCall.create([fn])
 
     expect(generic.actsLike).toBe(fn)
     expect(generic.def.vars).toEqual([variable])
@@ -48,7 +48,7 @@ it("creates generic functions and structural call signatures", () => {
     expect(overloads).not.toBeInstanceOf(z.ZodType)
     expect(overloads).not.toHaveProperty("parse")
     expect(overloads.def).not.toHaveProperty("member")
-    expect(() => ZsDeclCallSignatures.create([])).toThrow(
+    expect(() => ZsCall.create([])).toThrow(
         "At least one overload is required."
     )
 })
@@ -128,8 +128,8 @@ it.each(["class", "interface"] as const)(
 it("builds conditional, keyof, lookup, and mapping expressions", () => {
     const conditional = ZsIf.create(z.string())
         .extends(() => z.string())
-        .then(() => z.boolean())
-        .else(z.number())
+        .true(() => z.boolean())
+        .false(z.number())
     const object = z.object({ name: z.string(), count: z.number() })
     const keyof = ZsKeyof.create(object)
     const lookup = ZsLookup.create(object, z.literal("name"))
@@ -145,7 +145,7 @@ it("builds conditional, keyof, lookup, and mapping expressions", () => {
     expect(conditional.safeParse("no").success).toBe(false)
     expect(keyof.of).toBe(object)
     expect(lookup.def.target).toBe(object)
-    expect(lookup.def.index).toBeInstanceOf(z.ZodLiteral)
+    expect(lookup.def.key).toBeInstanceOf(z.ZodLiteral)
     expect(mappedRef.name).toBe("K")
     expect(conditional).toBeInstanceOf(ZsIf)
     expect(keyof).toBeInstanceOf(ZsKeyof)

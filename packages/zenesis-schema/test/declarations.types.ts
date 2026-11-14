@@ -9,7 +9,7 @@ import {
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
-import { ZsFunction, ZsDeclMethod, ZsDeclCallSignatures } from "@lib"
+import { ZsFunction, ZsDeclMethod, ZsCall } from "@lib"
 import { getOwnShape } from "@lib/declarations/classlike/class-body"
 import { zs_member_shape_of, zs_type_of } from "./d-helpers.js"
 
@@ -66,7 +66,7 @@ declare.it("decodes string and numeric enum declarations", expect => {
     expect(zs_type_of(numbers)).to_equal(type<0 | 1>)
 })
 
-declare.it("preserves property types through each modifier", expect => {
+declare.it("preserves property types through mutable access", expect => {
     const property = ZsDeclProperty.create(
         "value",
         z.object({ id: z.number() })
@@ -75,78 +75,79 @@ declare.it("preserves property types through each modifier", expect => {
         type<{ value: { id: number } }>
     )
 
-    const optional = property.optional()
-    expect(zs_member_shape_of(optional)).to_equal(
-        type<{ value?: { id: number } }>
-    )
-
-    const protectedProperty = optional.access("protected")
+    const protectedProperty = property.access("protected")
     expect(zs_member_shape_of(protectedProperty)).to_equal(
-        type<{ value?: { id: number } }>
+        type<{ value: { id: number } }>
     )
 
-    const readonlyProperty = protectedProperty.readonly()
-    expect(zs_member_shape_of(readonlyProperty)).to_equal(
+    const optional = ZsDeclProperty.create(
+        "value",
+        z.object({ id: z.number() }).readonly().optional()
+    )
+    expect(zs_member_shape_of(optional.access("private"))).to_equal(
         type<{ value?: { readonly id: number } }>
     )
 })
 
-declare.it("preserves method signatures and optional shape entries", expect => {
-    const fn = ZsFunction.create(z.string()).returns(z.number())
-    const method = ZsDeclMethod.create("run", [fn])
-    expect(type_of(method.def.zsType)).to_equal(type<ZsMemberKind.Method>)
-    expect(type_of(method.def.optional)).to_equal(type<false>)
-    expect(type_of(method.name)).to_equal(type<"run">)
-    expect(zs_member_shape_of(method)).to_equal(
-        type<{ run: (arg: string) => number }>
-    )
-    expect(zs_member_shape_of(ZsDeclCallSignatures.create([fn]))).to_equal(
-        type<(arg: string) => number>
-    )
+declare.it(
+    "preserves required method signatures through mutable access",
+    expect => {
+        const fn = ZsFunction.create(z.string()).returns(z.number())
+        const method = ZsDeclMethod.create("run", [fn])
+        expect(type_of(method.def.zsType)).to_equal(type<ZsMemberKind.Method>)
+        expect(type_of(method.name)).to_equal(type<"run">)
+        expect(zs_member_shape_of(method)).to_equal(
+            type<{ run: (arg: string) => number }>
+        )
+        expect(zs_member_shape_of(ZsCall.create([fn]))).to_equal(
+            type<(arg: string) => number>
+        )
 
-    const optional = method.optional().access("private")
-    expect(zs_member_shape_of(optional)).to_equal(
-        type<{ run?: ((arg: string) => number) | undefined }>
-    )
+        const privateMethod = method.access("private")
+        expect(type_of(privateMethod)).to_equal(type<typeof method>)
+        expect(zs_member_shape_of(privateMethod)).to_equal(
+            type<{ run: (arg: string) => number }>
+        )
 
-    const maybe = ZsDeclMethod.create("maybe", [fn]).optional()
-    const property = ZsDeclProperty.create("callback", fn)
-    type Shape = getOwnShape<typeof method | typeof maybe | typeof property>
-    expect(type<Shape>).to_equal(
-        type<{
-            run: (arg: string) => number
-            maybe?: ((arg: string) => number) | undefined
-            callback: (arg: string) => number
-        }>
-    )
-})
+        const other = ZsDeclMethod.create("other", [fn])
+        const property = ZsDeclProperty.create("callback", fn)
+        type Shape = getOwnShape<typeof method | typeof other | typeof property>
+        expect(type<Shape>).to_equal(
+            type<{
+                run: (arg: string) => number
+                other: (arg: string) => number
+                callback: (arg: string) => number
+            }>
+        )
+    }
+)
 
 declare.it("decodes composed member shapes and implemented bodies", expect => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const factory = new ModuleScopedFactory()
     const contract = factory.Interface("Contract", function* () {
         yield this.Property("name", z.string())
-        yield this.Method("run", fn).optional()
+        yield this.Method("run", fn)
     })
     const implementation = factory.Class("Worker", function* () {
-        yield this.AutoImplements(contract)
+        yield this.Implements(contract)
         yield this.Property("enabled", z.boolean())
         yield this.Constructor(z.tuple([]))
     })
     expect(zs_type_of(contract)).to_equal(
-        type<{ name: string; run?: ((arg: string) => number) | undefined }>
+        type<{ name: string; run: (arg: string) => number }>
     )
     expect(zs_type_of(implementation)).to_equal(
         type<{
             name: string
-            run?: ((arg: string) => number) | undefined
+            run: (arg: string) => number
             enabled: boolean
         }>
     )
     expect(zs_type_of(implementation.body.schema)).to_equal(
         type<{
             name: string
-            run?: ((arg: string) => number) | undefined
+            run: (arg: string) => number
             enabled: boolean
         }>
     )

@@ -1,15 +1,13 @@
 import { ZsValue } from "../../declarations/value.js"
-import { ZsDeclConstructor } from "../../members/constructor.js"
+import { ZsConstructor } from "../../members/constructor.js"
 import { ZsImplements } from "../../members/implements.js"
 import { ZsIndexer } from "../../members/indexer.js"
 import { ZsDeclProperty } from "../../members/property.js"
 import { ZsDeclMethod } from "../../members/method.js"
-import { ZsDeclCallSignatures } from "../../members/call-signatures.js"
+import { ZsCall } from "../../members/call-signatures.js"
 
-export function isCallSignatures(
-    input: unknown
-): input is ZsDeclCallSignatures {
-    return input instanceof ZsDeclCallSignatures
+export function isCallSignatures(input: unknown): input is ZsCall {
+    return input instanceof ZsCall
 }
 
 export function isProperty(input: any): input is ZsDeclProperty {
@@ -24,8 +22,8 @@ export function isImplements(input: any): input is ZsImplements {
     return input instanceof ZsImplements
 }
 
-export function isConstructor(input: any): input is ZsDeclConstructor {
-    return input instanceof ZsDeclConstructor
+export function isConstructor(input: any): input is ZsConstructor {
+    return input instanceof ZsConstructor
 }
 
 export function isIndexer(input: any): input is ZsIndexer {
@@ -50,7 +48,7 @@ export function isClassMember(
     | ZsDeclMethod
     | ZsIndexer
     | ZsImplements
-    | ZsDeclConstructor {
+    | ZsConstructor {
     return isInterfaceMember(input) || isConstructor(input)
 }
 

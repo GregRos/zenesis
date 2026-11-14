@@ -43,7 +43,7 @@ it("always emits callable properties as properties", () => {
         )
     }
     const generated = members.convert(
-        ZsDeclProperty.create("callback", callable).optional().readonly()
+        ZsDeclProperty.create("callback", callable.optional().readonly())
     )
     expect(generated[0].kind).toBe(SyntaxKind.PropertySignature)
     expect(generated[0].postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
@@ -77,9 +77,9 @@ it("emits one method signature per overload with method modifiers", () => {
     expect(generated[0].postfixToken).toBeUndefined()
     expect(generated[0].modifiers).toHaveLength(0)
 
-    const optional = members.convert(method.optional().access("protected"))
-    for (const signature of optional) {
-        expect(signature.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
+    const protectedSignatures = members.convert(method.access("protected"))
+    for (const signature of protectedSignatures) {
+        expect(signature.postfixToken).toBeUndefined()
         expect(signature.modifiers?.map(modifier => modifier.kind)).toEqual([
             SyntaxKind.ProtectedKeyword
         ])
@@ -114,11 +114,11 @@ it("preserves generic method type parameters and rest parameters", () => {
 it("preserves the distinction in class and interface declarations", () => {
     const factory = new ModuleScopedFactory()
     const clss = factory.Class("Worker", function* () {
-        yield this.Method("run", [fn, second]).optional()
+        yield this.Method("run", [fn, second])
         yield this.Property("callback", callable)
     })
     const iface = factory.Interface("Contract", function* () {
-        yield this.Method("run", [fn, second]).optional()
+        yield this.Method("run", [fn, second])
         yield this.Property("callback", callable)
     })
     for (const [node, methodKind, propertyKind] of [
@@ -131,13 +131,11 @@ it("preserves the distinction in class and interface declarations", () => {
             methodKind,
             propertyKind
         ])
-        expect(generated.members[0].postfixToken?.kind).toBe(
-            SyntaxKind.QuestionToken
-        )
+        expect(generated.members[0].postfixToken).toBeUndefined()
     }
 })
 
-it("auto-implements methods and properties without duplicating overrides", () => {
+it("emits implemented heritage without generating inherited members", () => {
     const factory = new ModuleScopedFactory()
     const parent = factory.Interface("Parent", function* () {
         yield this.Method("inherited", fn)
@@ -148,8 +146,8 @@ it("auto-implements methods and properties without duplicating overrides", () =>
         yield this.Property("callback", callable)
     })
     const clss = factory.Class("Worker", function* () {
-        yield this.AutoImplements(contract)
-        yield this.AutoImplements(contract)
+        yield this.Implements(contract)
+        yield this.Implements(contract)
         yield this.Property("run", z.string())
     })
     const scoped = new TypeDeclContext(
@@ -164,8 +162,8 @@ it("auto-implements methods and properties without duplicating overrides", () =>
     const converted = [...scoped.convertClassBody(clss.body)]
     const named = converted.filter(member => member.name)
     expect(named.map(member => [member.name.text, member.kind])).toEqual([
-        ["inherited", SyntaxKind.MethodDeclaration],
-        ["callback", SyntaxKind.PropertyDeclaration],
         ["run", SyntaxKind.PropertyDeclaration]
     ])
+    expect(converted.filter(member => member.kind === SyntaxKind.HeritageClause))
+        .toHaveLength(2)
 })

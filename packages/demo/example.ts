@@ -13,7 +13,7 @@ const f1 = W.File("hello", function* () {
         yield this.Property("thisType", this.this)
         yield this.Method("hello", zs.fun(zs.string()).returns(zs.string()))
 
-        yield this.AutoImplements(iface1)
+        yield this.Implements(iface1)
     })
 
     const cl2 = this.forall("A", "B")
@@ -44,7 +44,6 @@ const f2 = W.File("hello2", function* () {
         ])
         yield this.Indexer(zs.string(), zs.number())
     })
-    yield cl1
 
     yield this.Interface("Iface1", function* () {
         yield this.Property("value", zs.string())

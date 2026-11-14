@@ -3,7 +3,7 @@ import {
     ZsFunction,
     ZsGenericFunction,
     ZsMapped,
-    ZsDeclCallSignatures,
+    ZsCall,
     ZsTypeAlias,
     ZsEnum,
     ZsExternalModule,
@@ -173,8 +173,8 @@ it("distinguishes custom schema classes from native schemas and each other", () 
     expect(alias).not.toBeInstanceOf(ZsFunction)
     expect(fn).toBeInstanceOf(ZsFunction)
     expect(fn).not.toBeInstanceOf(ZsGenericFunction)
-    expect(fn).not.toBeInstanceOf(ZsDeclCallSignatures)
-    expect(z.string()).not.toBeInstanceOf(ZsDeclCallSignatures)
+    expect(fn).not.toBeInstanceOf(ZsCall)
+    expect(z.string()).not.toBeInstanceOf(ZsCall)
     expect(z.string()).not.toBeInstanceOf(ZsTypeAlias)
 })
 

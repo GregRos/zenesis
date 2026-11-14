@@ -79,7 +79,7 @@ it("emits inherited classes without ownership metadata", () => {
     const parent = new ModuleScopedFactory().Class("Parent", function* () {})
     const child = ZsClass.create(
         "Child",
-        parent.body.add(ZsImplements.create(parent, "extend"))
+        parent.body.add(ZsImplements.create(parent, "extends"))
     )
     const refs = NodeMap.create(() => {
         throw new Error("Unexpected declaration reference")

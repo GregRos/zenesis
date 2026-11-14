@@ -1,5 +1,5 @@
 import {
-    ZsDeclCallSignatures,
+    ZsCall,
     ZsMemberKind,
     ZsDeclProperty,
     ZsFunction,
@@ -48,7 +48,7 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     expect(type_of(fn.def.zsType)).to_equal(type<ZsTypeKind.ZsFunction>)
     expect(zs_type_of(fn)).to_equal(type<(text: string) => number>)
 
-    const signatures = ZsDeclCallSignatures.create([fn])
+    const signatures = ZsCall.create([fn])
     expect(type_of(signatures.def.zsType)).to_equal(
         type<ZsMemberKind.CallSignature>
     )

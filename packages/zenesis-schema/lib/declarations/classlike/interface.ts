@@ -8,9 +8,11 @@ import { ZsImplements } from "../../members/implements.js"
 import { ZsIndexer } from "../../members/indexer.js"
 import { ZsDeclProperty } from "../../members/property.js"
 import { ZsDeclMethod } from "../../members/method.js"
-import { ZsClassBody } from "./class-body.js"
+import { ZsMemberBody } from "./class-body.js"
+import type { ZsCall } from "../../members/call-signatures.js"
+import type { ZsConstruct } from "../../members/construct-signature.js"
 
-export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
+export interface ZsInterfaceDef<Name extends string, Body extends ZsMemberBody>
     extends ZsExportableTypeDef {
     name: Name
     zsType: ZsTypeKind.ZsInterface
@@ -21,10 +23,10 @@ export type ZsClasslikeItem =
     | ZsDeclProperty
     | ZsDeclMethod
     | ZsIndexer
-export type ZsInterfaceItem = ZsClasslikeItem
+export type ZsInterfaceItem = ZsClasslikeItem | ZsCall | ZsConstruct
 export class ZsInterface<
     Name extends string = string,
-    Body extends ZsClassBody<ZsInterfaceItem> = ZsClassBody<ZsInterfaceItem>
+    Body extends ZsMemberBody<ZsInterfaceItem> = ZsMemberBody<ZsInterfaceItem>
 > extends ZsMonoType<
     getCombinedType<Body["shape"]>,
     ZsInterfaceDef<Name, Body>
@@ -39,9 +41,9 @@ export class ZsInterface<
         return this.def.body.shape
     }
 
-    static create<Name extends string, Memberable extends ZsClasslikeItem>(
+    static create<Name extends string, Memberable extends ZsInterfaceItem>(
         name: Name,
-        body: ZsClassBody<Memberable>
+        body: ZsMemberBody<Memberable>
     ) {
         const result = new ZsInterface({
             id: declarationIds.next(),

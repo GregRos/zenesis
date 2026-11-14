@@ -15,9 +15,9 @@ import {
 } from "@typescript/native/ast"
 import {
     ModuleScopedFactory,
-    ZsDeclCallSignatures,
-    ZsDeclConstructSignature,
-    ZsDeclConstructor,
+    ZsCall,
+    ZsConstruct,
+    ZsConstructor,
     ZsDeclMethod,
     ZsDeclProperty,
     ZsFunction,
@@ -206,8 +206,8 @@ it.each(["call", "construct"] as const)(
         ]
         const member =
             kind === "call"
-                ? ZsDeclCallSignatures.create(overloads)
-                : ZsDeclConstructSignature.create(overloads)
+                ? ZsCall.create(overloads)
+                : ZsConstruct.create(overloads)
 
         const signatures = context.convert(member)
 
@@ -258,7 +258,7 @@ it("handles constructors with only an unnamed rest parameter", () => {
     missing.mockReturnValue(resolved)
 
     const constructor = context.convert(
-        ZsDeclConstructor.create(z.tuple([]).rest(schema))
+        ZsConstructor.create(z.tuple([]).rest(schema))
     )
 
     expect(constructor.parameters).toHaveLength(1)
@@ -283,7 +283,7 @@ it("resolves heritage references without rebuilding their type arguments", () =>
     const scoped = context.create(
         NodeMap.create(missing).set(contract, resolved)
     )
-    const subject = ZsImplements.create(contract, "extend")
+    const subject = ZsImplements.create(contract, "extends")
 
     const expression = scoped.getTypeExprForHeritageClause(subject)
     const clause = scoped.convert(subject)
@@ -309,7 +309,7 @@ it("resolves generic heritage through instantiation expression cases", () => {
         NodeMap.create(missing).set(generic, resolved)
     )
     const instance = generic.make(z.array(z.string()))
-    const subject = ZsImplements.create(instance, "extend")
+    const subject = ZsImplements.create(instance, "extends")
 
     const clause = scoped.convert(subject)
 
@@ -332,10 +332,9 @@ it("converts property signatures to empty declarations without losing flags", ()
     const resolved = reference("Resolved")
     missing.mockReturnValue(resolved)
     const [signature] = context.convert(
-        ZsDeclProperty.create("value", schema)
-            .optional()
-            .readonly()
-            .access("private")
+        ZsDeclProperty.create("value", schema.optional().readonly()).access(
+            "private"
+        )
     )
 
     const declaration = context.convertSignatureToEmptyDeclaration(signature)
@@ -343,6 +342,7 @@ it("converts property signatures to empty declarations without losing flags", ()
     expect(declaration.kind).toBe(SyntaxKind.PropertyDeclaration)
     expect(declaration.name).toBe(signature.name)
     expect(declaration.postfixToken).toBe(signature.postfixToken)
+    expect(declaration.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
     expect(declaration.type).toBe(resolved)
     expect(declaration.modifiers?.map(modifier => modifier.kind)).toEqual([
         SyntaxKind.PrivateKeyword,
@@ -363,7 +363,7 @@ it("converts generic method signatures to declarations without a body", () => {
         ZsFunction.create(variable.arg).rest(variable.arg).returns(schema)
     )
     const [signature] = context.convert(
-        ZsDeclMethod.create("run", [generic]).optional().access("protected")
+        ZsDeclMethod.create("run", [generic]).access("protected")
     )
 
     const declaration = context.convertSignatureToEmptyDeclaration(signature)
@@ -371,6 +371,7 @@ it("converts generic method signatures to declarations without a body", () => {
     expect(declaration.kind).toBe(SyntaxKind.MethodDeclaration)
     expect(declaration.name).toBe(signature.name)
     expect(declaration.postfixToken).toBe(signature.postfixToken)
+    expect(declaration.postfixToken).toBeUndefined()
     expect(declaration.type).toBe(resolved)
     expect(declaration.modifiers?.map(modifier => modifier.kind)).toEqual([
         SyntaxKind.ProtectedKeyword

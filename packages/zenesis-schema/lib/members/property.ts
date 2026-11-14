@@ -1,14 +1,17 @@
-import { ZodOptional, type z, type ZodType } from "zod"
+import { z, ZodOptional, type ZodType } from "zod"
 import { ZsMemberKind } from "../core/member-kind.js"
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import { Access, ZsMemberDef } from "./common.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
+import { declarationIds } from "../core/id-provider.js"
+import { ZsLookup } from "../expressions/lookup.js"
+
 export interface ZsClassMemberDef<Name extends string, ZType extends ZsMonoLike>
     extends ZsMemberDef {
     zsType: ZsMemberKind.Property
-    access?: Access
     name: Name
     innerType: ZType
+    access?: Access
 }
 
 /**
@@ -31,35 +34,13 @@ export class ZsDeclProperty<
     ) {
         return new ZsDeclProperty({
             zsType: ZsMemberKind.Property,
-            access: "public",
             name,
             innerType: type
         })
     }
 
-    optional() {
-        return new ZsDeclProperty({
-            ...this.def,
-            innerType: this.def.innerType.optional()
-        })
-    }
-
-    /**
-     * ⚠️ Access modifiers only work for class properties
-     * @param access
-     * @returns
-     */
-    access<V extends Access>(access: V) {
-        return new ZsDeclProperty<Name, Type>({
-            ...this.def,
-            access: access
-        })
-    }
-
-    readonly() {
-        return new ZsDeclProperty({
-            ...this.def,
-            innerType: this.def.innerType.readonly()
-        })
+    access(access: Access) {
+        this.def.access = access
+        return this
     }
 }

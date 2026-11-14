@@ -40,7 +40,7 @@ objects, arrays, unions, and refinements.
     their `def.type` module discriminator.
 -   Members expose a type-only `__MEMBER_SHAPE__` describing their contribution
     to an object, replacing `__MEMBER_TYPE__`. For example, a property contributes
-    `{ name: string }`, and an optional method contributes `{ run?: () => void }`.
+    `{ name: string }`, and a method contributes `{ run: () => void }`.
     Runtime class and interface `.shape` maps still contain validation schemas.
 
 ## Methods and callable properties
@@ -54,14 +54,34 @@ They cannot be passed directly as a property's schema.
 
 `ZsDeclMethod.create(name, overloads)` represents a method. Class and interface
 builders return this node from `this.Method(name, fn)` or
-`this.Method(name, [fn, otherFn])`. Methods support `.optional()` and
-`.access("protected")`, and remain part of the inferred and runtime object shape.
+`this.Method(name, [fn, otherFn])`. Methods are required and support
+`.access("protected")`, remaining part of the inferred and runtime object shape.
 Access modifiers only apply to class methods.
 
 `ZsDeclProperty.create(name, type)` always represents a property, even when `type`
 is a function schema or an intersection of function schemas. To emit method
-declarations, use `ZsDeclMethod` instead. Callable properties still support
-property modifiers such as `.readonly()`.
+declarations, use `ZsDeclMethod` instead. Apply optional and readonly modifiers
+to the property's schema before creating the member, for example
+`this.Property("callback", fn.optional().readonly())`. Member declarations do not
+have `.optional()` or `.readonly()` methods.
+
+Property and method `.access(...)` calls mutate the existing member and return
+that same instance, preserving its identity in class and interface bodies.
+
+`this.Implements(contract)` emits only an `implements` clause; it does not
+generate member implementations. Declare class members explicitly. Interface
+`this.Extends(parent)` emits an `extends` clause. Both still contribute inherited
+shapes to runtime validation and decoded types.
+
+## Construct signatures
+
+`ZsConstruct.create([fn, otherFn])` infers the intersection of the functions'
+construct signatures, using their decoded parameter and return types. For
+example, a schema for `(name: string) => { name: string }` contributes
+`new (name: string) => { name: string }`. Inline overload lists and tuples
+preserve their declared order; generic function constraints and optional/rest
+parameters are retained. Construct signatures remain structural members, not
+standalone parsing schemas.
 
 ## Generic instantiations
 
@@ -73,7 +93,7 @@ Instantiations are type expressions without declaration IDs. Metadata and
 refinement clones retain their generic target and arguments, and validation
 delegates to the generic's inner schema or the external import.
 Class/interface instantiations expose the inner declaration's `.shape` and
-`.body`, so they can be used with `Extends` and `AutoImplements`. Runtime validation
+`.body`, so they can be used with `Extends` and `Implements`. Runtime validation
 and decoded types retain the inner schema's constraints; instantiation does not
 substitute argument schemas into that validation schema.
 
@@ -134,7 +154,7 @@ identity, so a yielded metadata clone exports the declaration once without
 emitting its original as a second local declaration. Separate factory calls
 produce distinct IDs even when their names match; name collisions still fail.
 New class declarations receive new IDs, while `.abstract()` preserves the
-existing declaration's ID. Declare inheritance through an `"extend"`
+existing declaration's ID. Declare inheritance through an `"extends"`
 `ZsImplements` member instead of the removed `.child()` helper.
 
 ### Schema collections
@@ -188,6 +208,22 @@ Jest discovers `test/**/*.test.ts` and transforms TypeScript to ESM with
 `ts-jest`. The test scripts enable Node's experimental VM modules; tests using
 the `jest` object import it from `@jest/globals`.
 The runners suppress `ExperimentalWarning` while leaving other Node warnings visible.
+
+The per-schema suites live separately from the existing integration tests in
+`test/schemas/expressions`, `test/schemas/members`, `test/schemas/declarations`,
+and `test/schemas/generics`. Each node has its own `.test.ts` file containing
+runtime cases and colocated `declare.it` inference cases. Run just these suites
+from the repository root with:
+
+```sh
+npm test --workspace=@zenesis/schema -- --runInBand test/schemas
+```
+
+These suites cover the unambiguous requirements in `test/expression-tests.md`.
+Unsupported-member parse errors, readonly property modifiers, mapped modifier
+inference, and indexer integration are deferred
+where the specification conflicts with existing behavior or APIs. Lookup
+runtime validation is also deferred: its current validator is `z.any()`.
 
 From the repository root, run `yarn build:schema` before
 `yarn workspace @zenesis/schema test:types` to compile the library and its tests,

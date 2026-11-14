@@ -3,7 +3,7 @@ import {
     ZsImplements,
     ZsDeclKind,
     zenesisError,
-    type ZsClassBody
+    type ZsMemberBody
 } from "@zenesis/schema"
 import {
     Modifier,
@@ -36,9 +36,9 @@ export const cases: {
         if (clss.def.abstract) {
             modifiers.push(tf.createToken(SyntaxKind.AbstractKeyword))
         }
-        let body = clss.def.body as ZsClassBody
+        let body = clss.def.body as ZsMemberBody
         if (clss.def.parent) {
-            body = body.add(ZsImplements.create(clss.def.parent, "extend"))
+            body = body.add(ZsImplements.create(clss.def.parent, "extends"))
         }
         let all = this.convertClassBody(body)
         const heritages = all

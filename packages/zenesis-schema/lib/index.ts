@@ -1,12 +1,13 @@
 import type { ZsStructural } from "./core/misc-node.js"
 
 export {
-    ZsClassBody,
+    ZsMemberBody,
+    ZsMemberBodyItem,
     ZsClassBodyDef
 } from "./declarations/classlike/class-body.js"
-export { ZsDeclConstructor, ZsConstructorDef } from "./members/constructor.js"
+export { ZsConstructor, ZsConstructorDef } from "./members/constructor.js"
 export {
-    ZsDeclConstructSignature,
+    ZsConstruct,
     ZsNewSignatureDef
 } from "./members/construct-signature.js"
 
@@ -55,10 +56,7 @@ export { ZsKeyof, ZsKeyofDef } from "./expressions/keyof.js"
 export { ZsLookup, ZsLookupDef } from "./expressions/lookup.js"
 export { ZsMappedKeyRef, ZsMappedKeyRefDef } from "./expressions/map-arg.js"
 export { ZsMapped, ZsMappedDef } from "./expressions/mapped.js"
-export {
-    ZsDeclCallSignatures,
-    ZsCallSignaturesDef
-} from "./members/call-signatures.js"
+export { ZsCall, ZsCallSignaturesDef } from "./members/call-signatures.js"
 export { ZsGeneric, ZsGenericDef } from "./generics/generic.js"
 export {
     ZsInstantiation,

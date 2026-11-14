@@ -399,8 +399,8 @@ it("resolves all conditional branches within the current variable bindings", () 
     const variable = ZsTypeVar.create("T")
     const schema = ZsIf.create(variable.arg)
         .extends(() => z.string())
-        .then(() => z.array(variable.arg))
-        .else(z.number())
+        .true(() => z.array(variable.arg))
+        .false(z.number())
 
     const generated = context.withTypeVars([variable]).recurse(schema)
 

@@ -2,7 +2,7 @@ import {
     AnyZodTuple,
     ModuleScopedFactory,
     ZsClass,
-    ZsDeclCallSignatures,
+    ZsCall,
     ZsDeclMethod,
     ZsDeclProperty,
     ZsFunction,
@@ -56,14 +56,16 @@ declare.it(
             args: z.tuple([z.string()]),
             returns: z.number()
         })
-        const method: ZsDeclMethod<"run", [typeof fn], false> =
-            ZsDeclMethod.create("run", [fn])
+        const method: ZsDeclMethod<"run", [typeof fn]> = ZsDeclMethod.create(
+            "run",
+            [fn]
+        )
         expect(type_of(namedClass.name)).to_equal(type<"Box">)
         expect(type_of(namedInterface.name)).to_equal(type<"Contract">)
         expect(type_of(namedVariable.name)).to_equal(type<"T">)
         expect(type_of(namedProperty.name)).to_equal(type<"count">)
         expect(type_of(method.name)).to_equal(type<"run">)
-        const overloads = ZsDeclCallSignatures.create([fn])
+        const overloads = ZsCall.create([fn])
         expect(type<OwnershipKeys<typeof overloads.def>>).to_equal(type<never>)
     }
 )

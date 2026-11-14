@@ -2,9 +2,9 @@ import {
     AnyZodTuple,
     ModuleScopedFactory,
     ZsClass,
-    ZsClassBody,
-    ZsDeclCallSignatures,
-    ZsDeclConstructor,
+    ZsMemberBody,
+    ZsCall,
+    ZsConstructor,
     ZsDeclMethod,
     ZsDeclProperty,
     ZsEnum,
@@ -18,7 +18,7 @@ import {
     ZsTypeVar,
     ZsValue
 } from "@lib"
-import { ZsDeclConstructSignature } from "@lib/members/construct-signature"
+import { ZsConstruct } from "@lib/members/construct-signature"
 import { ZsValueKind } from "@lib/declarations/value"
 import { z } from "zod"
 
@@ -31,22 +31,24 @@ const fn = new ZsFunction<AnyZodTuple>({
 it("creates declarations and members without ownership metadata", () => {
     const factory = new ModuleScopedFactory()
     const contract = factory.Interface("Contract", function* () {})
-    const body = ZsClassBody.create(() => [])
+    const body = ZsMemberBody.create(() => []).add(
+        ZsImplements.create(contract, "implements")
+    )
     const parent = ZsClass.create("Parent", body)
     const child = ZsClass.create(
         "Child",
-        body.add(ZsImplements.create(parent, "extend"))
+        body.add(ZsImplements.create(parent, "extends"))
     )
-    const overloads = ZsDeclCallSignatures.create([fn])
+    const overloads = ZsCall.create([fn])
     const property = ZsDeclProperty.create("name", z.string())
     const method = ZsDeclMethod.create("run", [fn])
     const variable = ZsTypeVar.create("T")
     const alias = ZsTypeAlias.create("Text", () => z.string())
     const generic = ZsGeneric.create(alias, [variable])
     const indexer = ZsIndexer.create(z.string(), z.number())
-    const constructor = ZsDeclConstructor.create(z.tuple([z.string()]))
-    const construct = ZsDeclConstructSignature.create(overloads.def.overloads)
-    const implemented = ZsImplements.create(contract)
+    const constructor = ZsConstructor.create(z.tuple([z.string()]))
+    const construct = ZsConstruct.create(overloads.def.overloads)
+    const implemented = ZsImplements.create(contract, "implements")
     const value = ZsValue.create("count", ZsValueKind.const, z.number())
 
     for (const node of [
@@ -63,9 +65,9 @@ it("creates declarations and members without ownership metadata", () => {
         variable.extends(z.string()),
         variable.default(z.literal("fallback")).const(true).variance("out"),
         property,
-        property.optional().access("protected").readonly(),
+        property.access("protected"),
         method,
-        method.optional().access("private"),
+        method.access("private"),
         indexer,
         constructor,
         construct,
@@ -80,7 +82,7 @@ it("creates declarations and members without ownership metadata", () => {
     expect(parent.def.parent).toBeNull()
     expect(child.def.parent).toBeNull()
     expect([...child.body.declarations]).toMatchObject([
-        { def: { kind: "extend", implemented: parent } }
+        { def: { kind: "extends", implemented: parent } }
     ])
     expect(child.abstract().def.abstract).toBe(true)
     expect(contract.parse({})).toEqual({})
@@ -94,7 +96,7 @@ it("creates declarations and members without ownership metadata", () => {
     expect(value.annotation).toBeInstanceOf(z.ZodNumber)
     expect(generic.make(z.string()).def.generic).toBe(generic)
     expect(variable.arg.name).toBe("T")
-    expect(() => ZsDeclCallSignatures.create([])).toThrow(
+    expect(() => ZsCall.create([])).toThrow(
         "At least one overload is required."
     )
 })
@@ -108,7 +110,7 @@ it("builds owner-free declarations in ordinary and generic module scopes", () =>
         yield this.Indexer(z.string(), z.number())
     })
     const implementation = factory.Class("Implementation", function* () {
-        yield this.AutoImplements(baseContract)
+        yield this.Implements(baseContract)
         yield this.Constructor(z.tuple([]))
         yield this.Property("enabled", z.boolean())
         yield this.Method("run", [fn])

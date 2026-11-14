@@ -1,5 +1,5 @@
 import { ZodFunction, type ZodType } from "zod"
-import { ZsDeclCallSignatures } from "../members/call-signatures.js"
+import { ZsCall } from "../members/call-signatures.js"
 import { AnyZodTuple, type Ref_SchemaDefKind } from "../core/types.js"
 import { ZsExternalImport } from "../containers/foreign-import.js"
 import { ZsImportedReference } from "../containers/zenesis-import.js"
@@ -13,8 +13,8 @@ import { ZsGenericFunction } from "../expressions/generic-function.js"
 import { ZsMappedKeyRef } from "../expressions/map-arg.js"
 import { ZsGeneric } from "../generics/generic.js"
 import { ZsTypeArg } from "../generics/type-arg.js"
-import { ZsDeclConstructSignature } from "../members/construct-signature.js"
-import { ZsDeclConstructor } from "../members/constructor.js"
+import { ZsConstruct } from "../members/construct-signature.js"
+import { ZsConstructor } from "../members/constructor.js"
 import { ZsImplements } from "../members/implements.js"
 import { ZsIndexer } from "../members/indexer.js"
 import { ZsDeclProperty } from "../members/property.js"
@@ -126,14 +126,14 @@ export type InterfaceMember =
     | ZsImplements
     | ZsIndexer
 
-export type ClassMember = InterfaceMember | ZsDeclConstructor
+export type ClassMember = InterfaceMember | ZsConstructor
 
 export type ObjectTypeLiteralMember =
-    | ZsDeclCallSignatures
+    | ZsCall
     | ZsDeclProperty
     | ZsDeclMethod
     | ZsIndexer
-    | ZsDeclConstructSignature
+    | ZsConstruct
 
 export type ZsMember = ObjectTypeLiteralMember | ClassMember
 export type Ctor<Schema extends ZsMonoLike> = {

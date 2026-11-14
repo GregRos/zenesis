@@ -15,7 +15,6 @@ export class ZsMappedKeyRef<
     ZIn extends ZsMonoLike = ZsMonoLike
 > extends ZsMonoType<output<ZIn>, ZsMappedKeyRefDef<ZIn>> {
     readonly actsLike = this.def.in
-    readonly declaration = "mappingVar"
     readonly name = this.def.name
     static create<In extends ZsMonoLike>(name: string, in_: In) {
         return new ZsMappedKeyRef<In>({

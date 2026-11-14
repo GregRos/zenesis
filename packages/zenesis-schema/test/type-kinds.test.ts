@@ -72,8 +72,8 @@ it("stores native custom types and Zenesis discriminators across definitions and
         [
             ZsIf.create(z.string())
                 .extends(() => z.string())
-                .then(() => z.boolean())
-                .else(z.number()),
+                .true(() => z.boolean())
+                .false(z.number()),
             ZsTypeKind.ZsIf
         ],
         [ZsKeyof.create(object), ZsTypeKind.ZsKeyof],

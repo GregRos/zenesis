@@ -3,7 +3,7 @@ import {
     ZsGenericFunction,
     ZsImplements,
     ZsMemberNodeTable,
-    ZsDeclCallSignatures,
+    ZsCall,
     ZsTypeVar,
     type ZsOverloads
 } from "@zenesis/schema"

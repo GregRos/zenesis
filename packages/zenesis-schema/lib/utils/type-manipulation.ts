@@ -17,11 +17,15 @@ export type UnionToIntersection<U> = (
     ? I
     : never
 
-export type ZOrderedIntersection<T extends any[]> = T extends [
+export type OrderedIntersection<T extends unknown[]> = T extends [
     infer First,
     ...infer Rest
 ]
-    ? z.infer<First> & ZOrderedIntersection<Rest>
+    ? First & OrderedIntersection<Rest>
     : T extends (infer Element)[]
-      ? UnionToIntersection<z.infer<Element>>
+      ? UnionToIntersection<Element>
       : unknown
+
+export type ZOrderedIntersection<T extends any[]> = OrderedIntersection<{
+    [K in keyof T]: z.infer<T[K]>
+}>

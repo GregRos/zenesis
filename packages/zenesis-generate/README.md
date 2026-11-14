@@ -114,6 +114,10 @@ including when its schema is a function or an intersection of functions.
 and is converted by member generation rather than type-expression generation.
 Methods and construct signatures also take overload arrays directly; use
 `ZsDeclConstructSignature.create([fn])` for a construct-signature member.
+Methods are always required. Optional and readonly property modifiers come from
+the property's schema, not member-level modifier methods.
+`Implements` and `Extends` emit heritage clauses without generating inherited
+members; class members must be declared explicitly.
 
 The generator uses the `typescript/ast` API. Type-expression dispatch is split
 into `zodCases`, keyed by native `def.type`, and `zsCases`, keyed by `def.zsType`
@@ -146,8 +150,9 @@ Direct `TypeExprContext` tests cover recursive resolution, shared declaration
 references, generic and mapped bindings, shape conversion, and explicit failures.
 Direct `MemberContext` tests cover parameter metadata, generic signature mapping,
 shared references, heritage resolution, empty class members, and explicit failures.
-Direct `TypeDeclContext` tests cover generic declarations, inheritance and
-auto-implementation, body ordering and caching, shared references, and failures.
+Direct `TypeDeclContext` tests cover generic declarations, heritage without
+automatic member generation, body ordering and caching, shared references, and
+failures.
 
 This package is ESM-only. Use native `import`/`export`; its JavaScript and
 declaration entry points are exposed through the package exports map.
