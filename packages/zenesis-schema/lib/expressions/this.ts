@@ -4,12 +4,12 @@ import { ZsMonoType } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsThisDef extends ZsTypeDef {
-    type: ZsTypeKind.ZsThis
+    zsType: ZsTypeKind.ZsThis
 }
 
 export class ZsThis extends ZsMonoType<any, ZsThisDef> {
     readonly actsLike = z.any()
     static create() {
-        return new ZsThis({ type: ZsTypeKind.ZsThis })
+        return new ZsThis({ zsType: ZsTypeKind.ZsThis })
     }
 }

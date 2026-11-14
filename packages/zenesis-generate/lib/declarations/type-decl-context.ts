@@ -33,7 +33,7 @@ export class TypeDeclContext extends BaseContext {
         decl: ZsDeclarationNodeTable[keyof ZsDeclarationNodeTable],
         typeVars?: TypeParameterDeclaration[] | undefined
     ) {
-        return (cases as any)[decl.def.type].call(
+        return (cases as any)[decl.def.zsType].call(
             this,
             modifiers,
             decl,

@@ -8,7 +8,7 @@ export type ZsImplementsKind = "auto implement" | "extend"
 
 export interface ZsImplementsDef<ShapedRef extends ZsShapedRef>
     extends ZsMemberDef {
-    type: ZsMemberKind.Implements
+    zsType: ZsMemberKind.Implements
     kind: ZsImplementsKind
     implemented: ShapedRef | ZsShapedInstantiation<ShapedRef>
 }
@@ -27,7 +27,7 @@ export class ZsImplements<
         kind: ZsImplementsKind = "auto implement"
     ) {
         return new ZsImplements<ShapeRef>({
-            type: ZsMemberKind.Implements,
+            zsType: ZsMemberKind.Implements,
             implemented: shaped,
             kind
         })

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { ZsExternalImport } from "../containers/foreign-import.js"
-import { AnyTypeKind, ZsTypeKind } from "../core/type-kind.js"
+import { ZodTypeKind, ZsTypeKind } from "../core/type-kind.js"
 import { SchemaOf } from "../core/types.js"
 import { ZsTypeAlias } from "../declarations/alias.js"
 import { ZsClass } from "../declarations/classlike/class.js"
@@ -25,48 +25,48 @@ import { ZsThis } from "./this.js"
  * You will never need to make instances of this class.
  */
 export abstract class ZodTypeNodeTable {
-    [AnyTypeKind.ZodTransform]!: z.ZodTransform;
-    [AnyTypeKind.ZodPipeline]!: z.ZodPipe<z.ZodType, z.ZodType>;
-    [AnyTypeKind.ZodEnum]!: z.ZodEnum;
-    [AnyTypeKind.ZodDate]!: z.ZodDate;
-    [AnyTypeKind.ZodPromise]!: z.ZodPromise<SchemaOf>;
-    [AnyTypeKind.ZodReadonly]!: z.ZodReadonly<SchemaOf>;
-    [AnyTypeKind.ZodMap]!: z.ZodMap<SchemaOf, SchemaOf>;
-    [AnyTypeKind.ZodSet]!: z.ZodSet<SchemaOf>;
-    [AnyTypeKind.ZodRecord]!: z.ZodRecord<z.ZodType<PropertyKey>, SchemaOf>;
-    [AnyTypeKind.ZodLiteral]!: z.ZodLiteral;
-    [AnyTypeKind.ZodNull]!: z.ZodNull;
-    [AnyTypeKind.ZodNaN]!: z.ZodNaN;
-    [AnyTypeKind.ZodUndefined]!: z.ZodUndefined;
-    [AnyTypeKind.ZodBoolean]!: z.ZodBoolean;
-    [AnyTypeKind.ZodString]!: z.ZodString;
-    [AnyTypeKind.ZodNumber]!: z.ZodNumber;
-    [AnyTypeKind.ZodBigInt]!: z.ZodBigInt;
-    [AnyTypeKind.ZodAny]!: z.ZodAny;
-    [AnyTypeKind.ZodUnknown]!: z.ZodUnknown;
-    [AnyTypeKind.ZodNever]!: z.ZodNever;
-    [AnyTypeKind.ZodVoid]!: z.ZodVoid;
-    [AnyTypeKind.ZodSymbol]!: z.ZodSymbol;
-    [AnyTypeKind.ZodLazy]!: z.ZodLazy<SchemaOf>;
-    [AnyTypeKind.ZodCatch]!: z.ZodCatch<SchemaOf>;
-    [AnyTypeKind.ZodDefault]!: z.ZodDefault<SchemaOf>;
-    [AnyTypeKind.ZodPrefault]!: z.ZodPrefault<SchemaOf>;
-    [AnyTypeKind.ZodNonOptional]!: z.ZodNonOptional<SchemaOf>;
-    [AnyTypeKind.ZodExactOptional]!: z.ZodExactOptional<SchemaOf>;
-    [AnyTypeKind.ZodOptional]!: z.ZodOptional<SchemaOf>;
-    [AnyTypeKind.ZodUnion]!: z.ZodUnion<SchemaOf[]>;
-    [AnyTypeKind.ZodNullable]!: z.ZodNullable<SchemaOf>;
-    [AnyTypeKind.ZodFunction]!: z.ZodFunction<
+    [ZodTypeKind.ZodTransform]!: z.ZodTransform;
+    [ZodTypeKind.ZodPipeline]!: z.ZodPipe<z.ZodType, z.ZodType>;
+    [ZodTypeKind.ZodEnum]!: z.ZodEnum;
+    [ZodTypeKind.ZodDate]!: z.ZodDate;
+    [ZodTypeKind.ZodPromise]!: z.ZodPromise<SchemaOf>;
+    [ZodTypeKind.ZodReadonly]!: z.ZodReadonly<SchemaOf>;
+    [ZodTypeKind.ZodMap]!: z.ZodMap<SchemaOf, SchemaOf>;
+    [ZodTypeKind.ZodSet]!: z.ZodSet<SchemaOf>;
+    [ZodTypeKind.ZodRecord]!: z.ZodRecord<z.ZodType<PropertyKey>, SchemaOf>;
+    [ZodTypeKind.ZodLiteral]!: z.ZodLiteral;
+    [ZodTypeKind.ZodNull]!: z.ZodNull;
+    [ZodTypeKind.ZodNaN]!: z.ZodNaN;
+    [ZodTypeKind.ZodUndefined]!: z.ZodUndefined;
+    [ZodTypeKind.ZodBoolean]!: z.ZodBoolean;
+    [ZodTypeKind.ZodString]!: z.ZodString;
+    [ZodTypeKind.ZodNumber]!: z.ZodNumber;
+    [ZodTypeKind.ZodBigInt]!: z.ZodBigInt;
+    [ZodTypeKind.ZodAny]!: z.ZodAny;
+    [ZodTypeKind.ZodUnknown]!: z.ZodUnknown;
+    [ZodTypeKind.ZodNever]!: z.ZodNever;
+    [ZodTypeKind.ZodVoid]!: z.ZodVoid;
+    [ZodTypeKind.ZodSymbol]!: z.ZodSymbol;
+    [ZodTypeKind.ZodLazy]!: z.ZodLazy<SchemaOf>;
+    [ZodTypeKind.ZodCatch]!: z.ZodCatch<SchemaOf>;
+    [ZodTypeKind.ZodDefault]!: z.ZodDefault<SchemaOf>;
+    [ZodTypeKind.ZodPrefault]!: z.ZodPrefault<SchemaOf>;
+    [ZodTypeKind.ZodNonOptional]!: z.ZodNonOptional<SchemaOf>;
+    [ZodTypeKind.ZodExactOptional]!: z.ZodExactOptional<SchemaOf>;
+    [ZodTypeKind.ZodOptional]!: z.ZodOptional<SchemaOf>;
+    [ZodTypeKind.ZodUnion]!: z.ZodUnion<SchemaOf[]>;
+    [ZodTypeKind.ZodNullable]!: z.ZodNullable<SchemaOf>;
+    [ZodTypeKind.ZodFunction]!: z.ZodFunction<
         z.ZodTuple<z.ZodType[], z.ZodType | null>,
         z.ZodType
     >;
-    [AnyTypeKind.ZodObject]!: z.ZodObject<Record<string, SchemaOf>>;
-    [AnyTypeKind.ZodTuple]!: z.ZodTuple<z.ZodType[], z.ZodType | null>;
-    [AnyTypeKind.ZodIntersection]!: z.ZodIntersection<SchemaOf, SchemaOf>;
-    [AnyTypeKind.ZodArray]!: z.ZodArray<SchemaOf>
+    [ZodTypeKind.ZodObject]!: z.ZodObject<Record<string, SchemaOf>>;
+    [ZodTypeKind.ZodTuple]!: z.ZodTuple<z.ZodType[], z.ZodType | null>;
+    [ZodTypeKind.ZodIntersection]!: z.ZodIntersection<SchemaOf, SchemaOf>;
+    [ZodTypeKind.ZodArray]!: z.ZodArray<SchemaOf>
 }
 
-export abstract class ZsTypeNodeTable extends ZodTypeNodeTable {
+export abstract class ZsTypeNodeTable {
     [ZsTypeKind.ZsEnum]!: ZsEnum;
     [ZsTypeKind.ZsExternalImport]!: ZsExternalImport;
     [ZsTypeKind.ZsInstantiation]!: ZsInstantiation;

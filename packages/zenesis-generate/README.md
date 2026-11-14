@@ -115,8 +115,14 @@ and is converted by member generation rather than type-expression generation.
 Methods and construct signatures also take overload arrays directly; use
 `ZsDeclConstructSignature.create([fn])` for a construct-signature member.
 
-The generator uses the `typescript/ast` API. Type-expression dispatch matches
-both native string kinds and Zenesis enum kinds to their precise AST node types.
+The generator uses the `typescript/ast` API. Type-expression dispatch is split
+into `zodCases`, keyed by native `def.type`, and `zsCases`, keyed by `def.zsType`
+on Zenesis `type: "custom"` schemas. `getZsType` resolves the effective kind;
+both tables preserve precise AST result types. Structural declaration and member
+dispatch also use `def.zsType`.
+Schema node tables (`ZodTypeNodeTable` and `ZsTypeNodeTable`) and AST-result tables
+(`ZodTsTable` and `ZsTsTable`) are separate, with no cross-table inheritance.
+Declaration and member tables contain only Zenesis nodes with `zsType`.
 
 Transforms and pipelines remain explicitly unsupported: their output types
 cannot generally be recovered from runtime schemas. Nonoptional wrappers

@@ -11,7 +11,7 @@ export interface ZsGenericDef<
     Vars extends ZsTypeVars,
     Instance extends ZsGeneralizableType
 > extends ZsDeclarationDef {
-    type: ZsDeclKind.Generic
+    zsType: ZsDeclKind.Generic
     vars: Vars
     innerType: Instance
 }
@@ -44,7 +44,7 @@ export class ZsGeneric<
     >(innerType: Instance, vars: Vars): ZsGeneric<Instance, Vars> {
         return new ZsGeneric({
             id: declarationIds.next(),
-            type: ZsDeclKind.Generic,
+            zsType: ZsDeclKind.Generic,
             innerType,
             vars
         })

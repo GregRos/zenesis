@@ -9,7 +9,7 @@ export interface ZsGenericFunctionDef<
     Vars extends ZsTypeVars,
     Func extends ZsFunction
 > extends ZsTypeDef {
-    type: ZsTypeKind.ZsGenericFunction
+    zsType: ZsTypeKind.ZsGenericFunction
     vars: Vars
     innerType: Func
 }
@@ -25,13 +25,9 @@ export class ZsGenericFunction<
         func: Func
     ): ZsGenericFunction<Vars, Func> {
         return new ZsGenericFunction({
-            type: ZsTypeKind.ZsGenericFunction,
+            zsType: ZsTypeKind.ZsGenericFunction,
             vars,
             innerType: func
         })
     }
 }
-const a = z.function({
-    input: z.tuple([z.number()])
-})
-declare let aa: z.infer<typeof a>

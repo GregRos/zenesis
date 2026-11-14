@@ -4,7 +4,7 @@ import { ZsTypeDef } from "../core/types.js"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 export interface ZsAstExprDef<As> extends ZsTypeDef {
-    type: ZsTypeKind.ZsAstExpr
+    zsType: ZsTypeKind.ZsAstExpr
     actsLike: ZsMonoLike<As>
     astNode: TypeNode
     staticType: () => As
@@ -19,7 +19,7 @@ export class ZsAstExpr<As = any> extends ZsMonoType<As, ZsAstExprDef<As>> {
         actsLike: z.ZodType<As, As> = z.any()
     ) {
         return new ZsAstExpr<As>({
-            type: ZsTypeKind.ZsAstExpr,
+            zsType: ZsTypeKind.ZsAstExpr,
             astNode: typeNode,
             actsLike,
             staticType() {

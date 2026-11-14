@@ -10,7 +10,7 @@ export interface ZsMappedDef<
     As extends ZsMonoLike<PropertyKey>,
     Mapping extends ZsMonoLike
 > extends ZsTypeDef {
-    type: ZsTypeKind.ZsMapped
+    zsType: ZsTypeKind.ZsMapped
     var: ZsMappedKeyRef<In>
     keyType: As
     value: Mapping
@@ -70,7 +70,7 @@ export class ZsMapped<
                 : ZsMappedBuilderRequireAs<In> {
                 const var_ = ZsMappedKeyRef.create(name, in_)
                 return new ZsMapped<In, In, In>({
-                    type: ZsTypeKind.ZsMapped,
+                    zsType: ZsTypeKind.ZsMapped,
                     var: var_,
                     keyType: var_ as any,
                     value: z.never() as any,

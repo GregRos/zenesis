@@ -44,7 +44,7 @@ export class ZsIf<
         subject: ZSubject
     ): ZsConditionalExtends<ZSubject> {
         return new ZsIf({
-            type: ZsTypeKind.ZsIf,
+            zsType: ZsTypeKind.ZsIf,
             subject: subject,
             extends: z.unknown(),
             then: z.never(),
@@ -59,7 +59,7 @@ export interface ZsIfDef<
     ZThen extends ZsMonoLike,
     ZElse extends ZsMonoLike
 > extends ZsTypeDef {
-    type: ZsTypeKind.ZsIf
+    zsType: ZsTypeKind.ZsIf
     subject: ZSubject
     extends: ZExtends
     then: ZThen

@@ -5,7 +5,7 @@ export function zodToZsFunction(
     zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodType>
 ): ZsFunction {
     return new ZsFunction({
-        type: AnyTypeKind.ZsFunction,
+        zsType: AnyTypeKind.ZsFunction,
         args: zodFunction.input,
         returns: zodFunction.output
     })

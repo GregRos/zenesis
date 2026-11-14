@@ -7,7 +7,7 @@ import { ZsMemberDef } from "./common.js"
 
 export interface ZsNewSignatureDef<Overloads extends ZsOverloads>
     extends ZsMemberDef {
-    type: ZsMemberKind.ConstructSignature
+    zsType: ZsMemberKind.ConstructSignature
     overloads: Overloads
 }
 export type getConstructSignatureType<F> = F extends (
@@ -38,7 +38,7 @@ export class ZsDeclConstructSignature<
     ) {
         return new ZsDeclConstructSignature({
             overloads: params,
-            type: ZsMemberKind.ConstructSignature
+            zsType: ZsMemberKind.ConstructSignature
         })
     }
 }

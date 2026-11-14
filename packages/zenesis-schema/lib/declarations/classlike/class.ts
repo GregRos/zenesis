@@ -15,7 +15,7 @@ export interface ZsClassDef<
     Body extends ZsClassBody
 > extends ZsExportableTypeDef {
     name: Name
-    type: ZsTypeKind.ZsClass
+    zsType: ZsTypeKind.ZsClass
     body: Body
     parent: Parent
     abstract: boolean
@@ -59,7 +59,7 @@ export class ZsClass<
         const result = new ZsClass({
             id: declarationIds.next(),
             name,
-            type: ZsTypeKind.ZsClass,
+            zsType: ZsTypeKind.ZsClass,
             abstract: false,
             body,
             parent: null

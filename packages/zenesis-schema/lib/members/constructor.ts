@@ -6,7 +6,7 @@ import { ZsMemberDef } from "./common.js"
 
 export interface ZsConstructorDef<ZArgs extends AnyZodTuple>
     extends ZsMemberDef {
-    type: ZsMemberKind.Constructor
+    zsType: ZsMemberKind.Constructor
     args: ZArgs
 }
 
@@ -18,7 +18,7 @@ export class ZsDeclConstructor<
 > extends ZsMemberNode<{}, ZsConstructorDef<ZArgs>> {
     static create<ZTuple extends AnyZodTuple>(params: ZTuple) {
         return new ZsDeclConstructor({
-            type: ZsMemberKind.Constructor,
+            zsType: ZsMemberKind.Constructor,
             args: params
         })
     }

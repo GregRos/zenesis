@@ -9,7 +9,7 @@ import { ZsTypeKind } from "../core/type-kind.js"
 export interface ZsTypeAliasDef<Name extends string, Type extends ZsMonoLike>
     extends ZsExportableTypeDef {
     name: Name
-    type: ZsTypeKind.TypeAlias
+    zsType: ZsTypeKind.TypeAlias
     definition: () => Type
 }
 
@@ -29,7 +29,7 @@ export class ZsTypeAlias<
     ) {
         return new ZsTypeAlias({
             id: declarationIds.next(),
-            type: ZsTypeKind.TypeAlias,
+            zsType: ZsTypeKind.TypeAlias,
             name,
             definition: doddle(definition).pull as () => T
         })

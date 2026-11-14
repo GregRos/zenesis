@@ -13,7 +13,7 @@ import { ZsClassBody } from "./class-body.js"
 export interface ZsInterfaceDef<Name extends string, Body extends ZsClassBody>
     extends ZsExportableTypeDef {
     name: Name
-    type: ZsTypeKind.ZsInterface
+    zsType: ZsTypeKind.ZsInterface
     body: Body
 }
 export type ZsClasslikeItem =
@@ -46,7 +46,7 @@ export class ZsInterface<
         const result = new ZsInterface({
             id: declarationIds.next(),
             name,
-            type: ZsTypeKind.ZsInterface,
+            zsType: ZsTypeKind.ZsInterface,
             body
         })
         return result

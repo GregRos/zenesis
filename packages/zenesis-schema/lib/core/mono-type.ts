@@ -1,22 +1,16 @@
-import { ZodType, core } from "zod"
-import { Ref_SchemaDefOf, ZsTypeDef, type SchemaOf } from "./types.js"
+import { ZodType, core, z } from "zod"
+import { ZsTypeDef } from "./types.js"
 
-export type ZsMonoLike<Type = any> = SchemaOf<any, Type, Type>
+export type ZsMonoLike<Type = any> = ZodType<Type, Type>
 
 // Zod 4's runtime constructor is not generic; reify our custom internals here.
 const MonoBase = ZodType as new <Type, Def extends ZsTypeDef>(
     def: Def
-) => ZodType<Type, Type, any>
-
+) => ZodType<Type, Type, core.$ZodTypeInternals<Type, Type> & { def: Def }>
 export abstract class ZsMonoType<
     Monotype = any,
     Def extends ZsTypeDef = ZsTypeDef
 > extends MonoBase<Monotype, Def> {
-    declare readonly def: Def
-    declare readonly type: Def["type"]
-    // Zod containers require native internals; public definitions retain our kind.
-    declare readonly _zod: core.$ZodTypeInternals<Monotype, Monotype>
-
     static [Symbol.hasInstance](value: unknown): boolean {
         return (
             typeof value === "object" &&
@@ -25,8 +19,8 @@ export abstract class ZsMonoType<
         )
     }
 
-    constructor(def: Def) {
-        super(def)
+    constructor(def: Omit<Def, "type"> & { type?: "custom" }) {
+        super({ ...def, type: "custom" } as Def)
         this._zod.constr = this.constructor as typeof this._zod.constr
         this._zod.parse = (payload, context) =>
             this.actsLike._zod.run(payload, context)
@@ -42,5 +36,5 @@ export abstract class ZsMonoType<
         }
     }
 
-    abstract readonly actsLike: ZsMonoLike<Monotype>
+    abstract readonly actsLike: ZodType
 }

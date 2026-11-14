@@ -4,23 +4,34 @@ import {
 } from "@typescript/native/ast"
 
 import {
-    getTypeKind,
+    getZsType,
     getSchemaKindOf,
     SchemaOf,
     ZsDeclProperty,
     ZsReferableTypeLike,
-    type Ref_SchemaKind
+    type Ref_SchemaKind,
+    type ZsTypeKind,
+    ZodTypeKind
 } from "@zenesis/schema"
 
 import { BaseContext } from "../common/context-base.js"
 import { MemberContext } from "../members/member-context.js"
 import { NodeMap } from "../utils/node-map.js"
-import { cases } from "./cases.js"
-import { ZsTsTable } from "./table.js"
-
-type TypeNodesByKind = {
+import { zodCases } from "./zod-cases.js"
+import { ZodTsTable, ZsTsTable } from "./table.js"
+import { zsCases } from "./zs-cases.js"
+type ZsTypeNodesByKind = {
     [Kind in keyof ZsTsTable as `${Kind}`]: ZsTsTable[Kind]
 }
+type ZodTypeNodesByKind = {
+    [Kind in keyof ZodTsTable as `${Kind}`]: ZodTsTable[Kind]
+}
+
+type TypeExprResult<Kind extends string> = Kind extends keyof ZsTypeNodesByKind
+    ? ZsTypeNodesByKind[Kind]
+    : Kind extends keyof ZodTypeNodesByKind
+      ? ZodTypeNodesByKind[Kind]
+      : ZsTsTable[keyof ZsTsTable] | ZodTsTable[keyof ZodTsTable]
 
 export class TypeExprContext extends BaseContext {
     create(refs: NodeMap): this {
@@ -33,10 +44,10 @@ export class TypeExprContext extends BaseContext {
 
     recurse<Node extends Ref_SchemaKind>(
         node: Node
-    ): getSchemaKindOf<Node> extends keyof TypeNodesByKind
-        ? TypeNodesByKind[getSchemaKindOf<Node>]
-        : TypeNodesByKind[keyof TypeNodesByKind] {
-        const kind = getTypeKind(node)
+    ): TypeExprResult<getSchemaKindOf<Node>> {
+        const kind = getZsType(node)
+        const cases =
+            node.def.type === "custom" && node.def.zsType ? zsCases : zodCases
         if (kind in cases) {
             return (cases as any)[kind].call(this, node) as any
         }

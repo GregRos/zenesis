@@ -6,7 +6,7 @@ import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsMappedKeyRefDef<In extends ZsMonoLike<any>>
     extends ZsDeclarableTypeDef {
-    type: ZsTypeKind.ZsMappingKeyRef
+    zsType: ZsTypeKind.ZsMappingKeyRef
     name: string
     in: In
 }
@@ -20,7 +20,7 @@ export class ZsMappedKeyRef<
     static create<In extends ZsMonoLike>(name: string, in_: In) {
         return new ZsMappedKeyRef<In>({
             id: declarationIds.next(),
-            type: ZsTypeKind.ZsMappingKeyRef,
+            zsType: ZsTypeKind.ZsMappingKeyRef,
             name,
             in: in_
         })

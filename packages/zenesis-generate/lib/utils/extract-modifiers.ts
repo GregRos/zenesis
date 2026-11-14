@@ -1,4 +1,4 @@
-import { SchemaOf, getTypeKind } from "@zenesis/schema"
+import { SchemaOf, getZsType } from "@zenesis/schema"
 import { QuestionToken, ReadonlyKeyword } from "@typescript/native/ast"
 import { getOptional, getReadonly } from "./tokens.js"
 import { z } from "zod"
@@ -25,10 +25,10 @@ export function extractModifiers(
         nodes.push(node)
     }
     for (const node of nodes) {
-        if (getTypeKind(node) === "optional" && onlyTypes.has("optional")) {
+        if (getZsType(node) === "optional" && onlyTypes.has("optional")) {
             extracted.optional = getOptional("normal")
         } else if (
-            getTypeKind(node) === "readonly" &&
+            getZsType(node) === "readonly" &&
             onlyTypes.has("readonly")
         ) {
             extracted.readonly = getReadonly("normal")

@@ -10,7 +10,7 @@ import {
     ZsMappedKeyRef,
     ZsTypeVar,
     ModuleScopedFactory,
-    getTypeKind
+    getZsType
 } from "@lib"
 import { z } from "zod"
 
@@ -21,8 +21,8 @@ it("parses custom schemas inside native Zod 4 containers", () => {
         optional: alias.optional()
     })
 
-    expect(getTypeKind(alias)).toBe("zs-type-alias")
-    expect(getTypeKind(z.string())).toBe("string")
+    expect(getZsType(alias)).toBe("zs-type-alias")
+    expect(getZsType(z.string())).toBe("string")
     expect(schema.parse({ values: [1, 2] })).toEqual({ values: [1, 2] })
     const invalid = schema.safeParse({ values: [-1] })
     expect(invalid.success).toBe(false)
@@ -45,8 +45,8 @@ it("preserves custom schema cloning, metadata, and refinements", () => {
     expect(refined.safeParse("x").success).toBe(false)
     expect(alias.parse("x")).toBe("x")
     expect(refined.clone().safeParse("x").success).toBe(false)
-    expect(getTypeKind(described)).toBe("zs-type-alias")
-    expect(getTypeKind(refined)).toBe("zs-type-alias")
+    expect(getZsType(described)).toBe("zs-type-alias")
+    expect(getZsType(refined)).toBe("zs-type-alias")
     for (const schema of [described, refined, annotated, cloned]) {
         expect(schema).not.toBe(alias)
         expect(schema.def.id).toBe(alias.def.id)
@@ -99,6 +99,47 @@ it("forwards optional and default metadata to native objects", () => {
         optional: "value",
         defaulted: "text"
     })
+})
+
+it("applies custom refinements to values transformed by the delegate", () => {
+    const delegate = z
+        .string()
+        .trim()
+        .transform(value => value.length)
+    const alias = ZsTypeAlias.create("Length", () => delegate)
+    const refined = alias.refine(value => value > 2, "Too short")
+
+    expect(alias.parse("  word  ")).toBe(4)
+    expect(refined.clone().parse("  word  ")).toBe(4)
+    expect(refined.safeParse(" x ").success).toBe(false)
+    expect(alias.parse(" x ")).toBe(1)
+    const input = { length: 1 }
+    const native = z.object({ length: delegate }).safeParse(input)
+    const custom = z.object({ length: alias }).safeParse(input)
+    expect(native.success).toBe(false)
+    expect(custom.success).toBe(false)
+    if (!native.success && !custom.success) {
+        expect(custom.error.issues).toEqual(native.error.issues)
+    }
+})
+
+it("forwards literal discriminator values from a custom schema to native unions", () => {
+    const kind = ZsTypeAlias.create("Kind", () => z.literal("text"))
+    const schema = z.discriminatedUnion("kind", [
+        z.object({ kind, value: z.string() }),
+        z.object({ kind: z.literal("number"), value: z.number() })
+    ])
+
+    expect(schema.parse({ kind: "text", value: "value" })).toEqual({
+        kind: "text",
+        value: "value"
+    })
+    expect(schema.parse({ kind: "number", value: 42 })).toEqual({
+        kind: "number",
+        value: 42
+    })
+    expect(schema.safeParse({ kind: "text", value: 42 }).success).toBe(false)
+    expect(schema.safeParse({ kind: "other", value: 42 }).success).toBe(false)
 })
 
 it("preserves recursive alias definitions", () => {

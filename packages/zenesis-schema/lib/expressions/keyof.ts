@@ -4,7 +4,7 @@ import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsKeyofDef<Of extends ZsMonoLike> extends ZsTypeDef {
-    type: ZsTypeKind.ZsKeyof
+    zsType: ZsTypeKind.ZsKeyof
     of: Of
 }
 
@@ -22,7 +22,7 @@ export class ZsKeyof<ZOf extends ZsMonoLike = SchemaOf> extends ZsMonoType<
 
     static create<Container extends ZsMonoLike>(what: Container) {
         return new ZsKeyof<Container>({
-            type: ZsTypeKind.ZsKeyof,
+            zsType: ZsTypeKind.ZsKeyof,
             of: what
         })
     }

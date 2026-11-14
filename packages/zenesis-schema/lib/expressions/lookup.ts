@@ -7,7 +7,7 @@ export interface ZsLookupDef<
     ZTarget extends ZsMonoLike,
     TKey extends ZsMonoLike<keyof output<ZTarget>>
 > extends ZsTypeDef {
-    type: ZsTypeKind.ZsLookup
+    zsType: ZsTypeKind.ZsLookup
     target: ZTarget
     index: TKey
 }
@@ -28,7 +28,7 @@ export class ZsLookup<
         ZKey extends ZsMonoLike<keyof output<ZTarget>>
     >(what: ZTarget, key: ZKey) {
         return new ZsLookup<ZTarget, ZKey>({
-            type: ZsTypeKind.ZsLookup,
+            zsType: ZsTypeKind.ZsLookup,
             target: what,
             index: key
         })

@@ -12,9 +12,9 @@ export {
 
 export { ZsMonoLike, ZsMonoType } from "./core/mono-type.js"
 export { IdProvider } from "./core/id-provider.js"
-export { AnyTypeKind, ZsTypeKind } from "./core/type-kind.js"
+export { AnyTypeKind, ZodTypeKind, ZsTypeKind } from "./core/type-kind.js"
 export {
-    getTypeKind,
+    getZsType,
     ZsTypeDef,
     type ZsDeclarableTypeDef,
     ZsExportableTypeDef,

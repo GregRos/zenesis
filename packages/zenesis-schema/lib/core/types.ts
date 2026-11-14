@@ -7,9 +7,11 @@ import type { ZsFunctionLike } from "../utils/unions.js"
 import type { ZOrderedIntersection } from "../utils/type-manipulation.js"
 import type { ZsMonoLike } from "./mono-type.js"
 import type { ZsMemberDef } from "../members/common.js"
+import type { ZsTypeKind } from "./type-kind.js"
 
-export interface ZsTypeDef extends Omit<z.core.$ZodTypeDef, "type"> {
-    type: string
+export interface ZsTypeDef extends z.core.$ZodTypeDef {
+    type: "custom"
+    zsType: ZsTypeKind
 }
 
 export interface ZsDeclarableTypeDef extends ZsTypeDef {
@@ -24,9 +26,10 @@ export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
 export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
 export type EnumLike = Record<string, string | number>
 
-export type Ref_SchemaDefKind<Kind extends string = string> = {
-    type: Kind
-}
+export type Ref_SchemaDefKind<Kind extends string = string> =
+    Kind extends ZsTypeKind
+        ? { type: "custom"; zsType: Kind }
+        : { type: Kind; zsType?: ZsTypeKind }
 
 export type Ref_SchemaKind<Kind extends string = string> = {
     def: Ref_SchemaDefKind<Kind>
@@ -40,7 +43,6 @@ export type Ref_SchemaDefOf<Def extends Ref_SchemaDefKind = Ref_SchemaDefKind> =
         readonly def: Def
     }
 
-// Zod's internals close the kind union to native schemas; widen only that boundary.
 export interface SchemaOf<
     Kind extends string = string,
     Output = any,
@@ -48,22 +50,31 @@ export interface SchemaOf<
 > extends z.ZodType<
         Output,
         Input,
-        z.core.$ZodTypeInternals<Output, Input> & { def: any }
-    > {
-    readonly def: Ref_SchemaDefKind<Kind>
-    readonly type: Kind
-}
+        z.core.$ZodTypeInternals<Output, Input> & {
+            def: z.core.$ZodTypeDef & Ref_SchemaDefKind<Kind>
+        }
+    > {}
 
-export type getDefOf<ZSchema extends Ref_SchemaKind> = ZSchema["def"]
-export type getSchemaKindOf<ZSchema extends Ref_SchemaKind> =
-    ZSchema["def"]["type"]
+export type getDefOf<ZSchema extends { def: object }> = ZSchema["def"]
+export type getSchemaKindOf<ZSchema extends { def: object }> = ZSchema extends {
+    def: { zsType: infer Kind extends string }
+}
+    ? Kind
+    : ZSchema extends { def: { type: infer Kind extends string } }
+      ? Kind
+      : never
 export type getReferenceStyle<ZRef> = ZRef extends { def: { via: infer Via } }
     ? Via
     : never
-export function getTypeKind<Schema extends Ref_SchemaKind>(
-    schema: Schema
-): getSchemaKindOf<Schema> {
-    return schema.def.type
+export function getZsType<
+    Schema extends { def: { zsType: string } | { type: string } }
+>(schema: Schema): getSchemaKindOf<Schema> {
+    const def: { zsType?: string; type?: string } = schema.def
+    const kind = def.zsType ?? def.type
+    if (kind === undefined) {
+        throw new Error("Definition has no type discriminator")
+    }
+    return kind as getSchemaKindOf<Schema>
 }
 
 export function getReferenceStyleOf<ZRef>(ref: ZRef): getReferenceStyle<ZRef> {

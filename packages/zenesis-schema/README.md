@@ -17,19 +17,27 @@ objects, arrays, unions, and refinements.
 -   Optional tuple elements now infer optional function parameters.
 -   Enum-keyed mapped records require every enum key, matching Zod 4's exhaustive
     record behavior. Use `z.partialRecord` directly when partial records are needed.
--   Custom and native definitions both use `type`. Custom kinds use `zs-`-prefixed
-    kebab-case values, such as `"zs-lookup"`, `"zs-function"`, and `"zs-type-alias"`.
-    `getTypeKind(schema)` reads this shared discriminator; `typeName` is no longer
-    used for schema definitions.
+-   Zenesis schemas use Zod's native `type: "custom"` discriminator. Their
+    `def.zsType` contains a `ZsTypeKind`, such as `"zs-lookup"`, `"zs-function"`,
+    or `"zs-type-alias"`. `ZsTypeDef` extends the native Zod definition rather
+    than widening its `type` field.
+-   `getZsType(schema)` returns `def.zsType` when present, otherwise the native
+    `def.type`. It replaces `getTypeKind`; schema `.type` remains `"custom"`.
+    `getSchemaKindOf` provides the corresponding type-level discriminator.
+-   `ZodTypeNodeTable` contains native nodes without `zsType`;
+    `ZsTypeNodeTable` contains only Zenesis nodes with `zsType`. Neither table
+    inherits the other.
 -   `AnyTypeKind` retains named constants such as `ZodString`, whose values now
     match native Zod 4 kinds (`"string"`). Removed Zod 3-only kinds are not exposed.
 -   Read schema and structural-node definitions through `.def`.
-    `getTypeKind`, `ZodDefOf`, and `ZodKindOf` use `.def` as well.
+    `getZsType`, `getDefOf`, and `getSchemaKindOf` use `.def` as well.
     Use `z.input<Schema>` and `z.output<Schema>` for input/output
     types instead of deprecated fields or `TypeOf`.
--   Member definitions extend `ZsMemberDef` and use `.def.type` as their
+-   Member definitions extend `ZsMemberDef` and use `.def.zsType` as their
     discriminator, including type variables. The former `memberName` field has
-    been replaced by `type`.
+    been replaced by `zsType`. Structural members and generic/value declarations
+    are not Zod schemas and do not have a native `type` field. Modules retain
+    their `def.type` module discriminator.
 -   Members expose a type-only `__MEMBER_SHAPE__` describing their contribution
     to an object, replacing `__MEMBER_TYPE__`. For example, a property contributes
     `{ name: string }`, and an optional method contributes `{ run?: () => void }`.
@@ -38,7 +46,7 @@ objects, arrays, unions, and refinements.
 ## Methods and callable properties
 
 `ZsDeclCallSignatures.create([fn, otherFn])` is a structural member containing
-one or more call signatures, with `.def.type === "zs-call-signatures"`.
+one or more call signatures, with `.def.zsType === "zs-call-signatures"`.
 It is not a Zod schema and has no parsing or schema-modifier APIs.
 
 Call signatures are converted as members, not as standalone type expressions.
@@ -59,7 +67,7 @@ property modifiers such as `.readonly()`.
 
 `ZsGeneric.make(...typeArgs)` and `ZsExternalImport.make(...typeArgs)` now return
 `ZsInstantiation` schemas rather than proxy references. Their definitions contain
-`type: ZsTypeKind.ZsInstantiation`, `generic`, and `typeArgs`; use `.def.generic`
+`type: "custom"`, `zsType: ZsTypeKind.ZsInstantiation`, `generic`, and `typeArgs`; use `.def.generic`
 and `.def.typeArgs` instead of `.deref()` and `.typeArgs`.
 Instantiations are type expressions without declaration IDs. Metadata and
 refinement clones retain their generic target and arguments, and validation
@@ -84,15 +92,16 @@ can be constructed with `new ModuleScopedFactory(body)` or
 `new GenericModuleScopedFactory(vars, body)`; omitting the body creates an empty
 one. Class bodies still contain their members, and class parents and
 self-references are unchanged. The common member definition contains only its
-`type` discriminator; named members define their own `name`.
+`zsType` discriminator; named members define their own `name`.
 
 ## Module declarations and exports
 
 Every declaration created through a module scope is registered with its owning
 body by the scope's shared `_register` method. Generic scopes, including those
 returned by `.forall()` and `.where()`, register with the same body.
-Export metadata belongs to `ZsExportableTypeDef`, which is extended only by
-exportable definitions; ordinary `ZsTypeDef` definitions have no export flag.
+Export metadata belongs to `ZsExportableTypeDef` for exportable schemas and
+`ZsDeclarationDef` for structural declarations; ordinary `ZsTypeDef` definitions
+have no export flag.
 
 Module scope callbacks run lazily on first iteration and their yielded results
 are cached. Yielding a declaration registers it if necessary and mutates

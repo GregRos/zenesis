@@ -7,7 +7,7 @@ import { ZsTypeVar } from "./type-var.js"
 
 export interface ZsTypeArgDef<Name extends string, Extends extends ZsMonoLike>
     extends ZsDeclarableTypeDef {
-    readonly type: ZsTypeKind.ZsTypeArg
+    readonly zsType: ZsTypeKind.ZsTypeArg
     readonly var: ZsTypeVar<Name, Extends>
 }
 export class ZsTypeArg<
@@ -22,7 +22,7 @@ export class ZsTypeArg<
     ) {
         return new ZsTypeArg({
             id: declarationIds.next(),
-            type: ZsTypeKind.ZsTypeArg,
+            zsType: ZsTypeKind.ZsTypeArg,
             var: typeVar
         })
     }

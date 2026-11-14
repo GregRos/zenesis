@@ -5,7 +5,8 @@ it("creates a function schema with default arguments and return type", () => {
     const fn = ZsFunction.create().returns(z.unknown())
 
     expect(fn).toBeInstanceOf(ZsFunction)
-    expect(fn.def.type).toBe(ZsTypeKind.ZsFunction)
+    expect(fn.def.type).toBe("custom")
+    expect(fn.def.zsType).toBe(ZsTypeKind.ZsFunction)
     expect(fn.def.args).toBeInstanceOf(z.ZodTuple)
     expect(fn.def.args.def.items).toHaveLength(0)
     expect(fn.def.returns).toBeInstanceOf(z.ZodUnknown)

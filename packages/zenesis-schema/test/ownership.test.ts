@@ -23,7 +23,7 @@ import { ZsValueKind } from "@lib/declarations/value"
 import { z } from "zod"
 
 const fn = new ZsFunction<AnyZodTuple>({
-    type: ZsTypeKind.ZsFunction,
+    zsType: ZsTypeKind.ZsFunction,
     args: z.tuple([z.string()]),
     returns: z.number()
 })
@@ -156,7 +156,7 @@ it("builds owner-free declarations in ordinary and generic module scopes", () =>
         expect(declaration.def).not.toHaveProperty("ownerType")
     }
     expect(
-        [...contract.body.declarations].map(member => member.def.type)
+        [...contract.body.declarations].map(member => member.def.zsType)
     ).toEqual(["zs-property", "zs-method", "zs-indexer"])
     expect(genericClass.vars[0].name).toBe("T")
     expect(genericClass.vars[0].def.const).toBe(true)

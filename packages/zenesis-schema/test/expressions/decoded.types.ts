@@ -75,7 +75,7 @@ declare.it(
         const alias = factory.TypeAlias("Value", args => args.T)
         const instance = alias.make(z.literal("value"))
         expect(zs_type_of(instance)).to_equal(type<string>)
-        expect(type_of(instance.def.type)).to_equal(
+        expect(type_of(instance.def.zsType)).to_equal(
             type<ZsTypeKind.ZsInstantiation>
         )
         expect(type_of(instance.def.typeArgs)).to_equal(

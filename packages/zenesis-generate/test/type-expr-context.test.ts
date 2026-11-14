@@ -26,6 +26,7 @@ import {
     ZsMappedKeyRef,
     ZsThis,
     ZsTypeAlias,
+    ZsTypeKind,
     ZsTypeVar,
     type ZsReferableTypeLike
 } from "@zenesis/schema"
@@ -438,6 +439,12 @@ it("resolves declaration targets in keyof and indexed access expressions", () =>
 
 it.each([
     { schema: z.custom(), kind: "custom" },
+    {
+        schema: {
+            def: { type: "custom", zsType: ZsTypeKind.ZsInferredTypeRef }
+        },
+        kind: ZsTypeKind.ZsInferredTypeRef
+    },
     { schema: { def: { type: "unhandled" } }, kind: "unhandled" }
 ])("rejects unhandled schema kind $kind", ({ schema, kind }) => {
     expect(() => context.recurse(schema)).toThrow(

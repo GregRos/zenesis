@@ -16,7 +16,7 @@ export interface ZsFunctionDef<
     ZParams extends ZodTuple<any, any>,
     ZReturns extends ZsMonoLike
 > extends ZsTypeDef {
-    type: ZsTypeKind.ZsFunction
+    zsType: ZsTypeKind.ZsFunction
     args: ZParams
     returns: ZReturns
 }
@@ -70,7 +70,7 @@ export class ZsFunction<
         ...args: StrictArgs
     ): ZsFunctionBuilder<StrictArgs, null> {
         return new ZsFunction({
-            type: ZsTypeKind.ZsFunction,
+            zsType: ZsTypeKind.ZsFunction,
             args: createTuple(args, null),
             returns: z.unknown()
         })

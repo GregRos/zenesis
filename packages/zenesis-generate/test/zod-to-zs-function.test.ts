@@ -12,7 +12,8 @@ it("retains the input tuple and output schema when converting a native function"
     const converted = zodToZsFunction(native.def)
 
     expect(converted).toBeInstanceOf(ZsFunction)
-    expect(converted.def.type).toBe(AnyTypeKind.ZsFunction)
+    expect(converted.def.type).toBe("custom")
+    expect(converted.def.zsType).toBe(AnyTypeKind.ZsFunction)
     expect(converted.def.args).toBe(input)
     expect(converted.def.returns).toBe(output)
 })

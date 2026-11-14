@@ -8,7 +8,7 @@ export function convertZodFunctionToZsFunction<
     Returns extends ZsMonoLike
 >(zodFunction: ZodFunction<Args, Returns>): ZsFunction<Args, Returns> {
     const zsFunction = new ZsFunction({
-        type: ZsTypeKind.ZsFunction,
+        zsType: ZsTypeKind.ZsFunction,
         args: zodFunction.def.input,
         returns: zodFunction.def.output
     })

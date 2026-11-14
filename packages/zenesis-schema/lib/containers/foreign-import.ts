@@ -7,7 +7,7 @@ import { ZsExternalModule } from "./foreign-module.js"
 import { ZsInstantiation } from "../generics/instantiation.js"
 
 export interface ZsForeignDef<As extends any> extends ZsExportableTypeDef {
-    readonly type: ZsTypeKind.ZsExternalImport
+    readonly zsType: ZsTypeKind.ZsExternalImport
     readonly name: string
     readonly origin: ZsExternalModule
     staticType(): As
@@ -51,7 +51,7 @@ export class ZsExternalImport<As extends object = any> extends ZsMonoType<
     ): ZsExternalImport<As> {
         return new ZsExternalImport<As>({
             id: declarationIds.next(),
-            type: ZsTypeKind.ZsExternalImport,
+            zsType: ZsTypeKind.ZsExternalImport,
             origin: exporter,
             name,
             staticType() {

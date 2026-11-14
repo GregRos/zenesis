@@ -16,7 +16,7 @@ import { ZsFunction } from "@lib/expressions/function"
 import { ZsDeclCallSignatures } from "@lib/members/call-signatures"
 import { ZsMemberKind, ZsDeclMethod, ZsTypeVar } from "@lib"
 
-it("uses type consistently for every member definition", () => {
+it("uses zsType consistently for every structural member definition", () => {
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const overloads = [fn]
     const contract = new ModuleScopedFactory().Interface(
@@ -40,9 +40,10 @@ it("uses type consistently for every member definition", () => {
     ] as const
 
     for (const [node, kind] of cases) {
-        expect(node.def.type).toBe(kind)
+        expect(node.def.zsType).toBe(kind)
+        expect(node.def).not.toHaveProperty("type")
     }
-    expect(new Set(cases.map(([node]) => node.def.type))).toEqual(
+    expect(new Set(cases.map(([node]) => node.def.zsType))).toEqual(
         new Set(Object.values(ZsMemberKind))
     )
 })
@@ -124,11 +125,11 @@ it("creates member definitions and overload signatures", () => {
     const overloads = [overload]
     const combinedOverloads = ZsDeclCallSignatures.create([overload, overload])
     const constructor = ZsDeclConstructor.create(args)
-    const indexer = ZsIndexer.create(z.string().optional(), z.number())
+    const indexer = ZsIndexer.create(z.string(), z.number())
     const construct = ZsDeclConstructSignature.create(overloads)
 
     expect(constructor.def.args).toBe(args)
-    expect(indexer.def.keyType).toBeInstanceOf(z.ZodOptional)
+    expect(indexer.def.keyType).toBeInstanceOf(z.ZodString)
     expect(indexer.def.valueType).toBeInstanceOf(z.ZodNumber)
     expect(construct.def.overloads).toBe(overloads)
     expect(combinedOverloads.def.overloads).toEqual([overload, overload])

@@ -10,7 +10,7 @@ export interface ZsInstantiationDef<
     ZInner extends ZsMakable,
     ZTypeArgs extends [ZsMonoLike, ...ZsMonoLike[]]
 > extends ZsTypeDef {
-    type: ZsTypeKind.ZsInstantiation
+    zsType: ZsTypeKind.ZsInstantiation
     generic: ZInner
     typeArgs: ZTypeArgs
 }
@@ -69,7 +69,7 @@ export class ZsInstantiation<
         ZTypeArgs extends [ZsMonoLike, ...ZsMonoLike[]]
     >(generic: ZType, typeArgs: ZTypeArgs): ZsInstantiation<ZType, ZTypeArgs> {
         return new ZsInstantiation({
-            type: ZsTypeKind.ZsInstantiation,
+            zsType: ZsTypeKind.ZsInstantiation,
             generic,
             typeArgs
         })
@@ -80,5 +80,4 @@ export type ZsShapedInstantiation<ShapedRef extends ZsShapedRef> = ZsShapedRef<
     ShapedRef["shape"]
 > & {
     readonly def: ZsInstantiationDef<ZsMakable, [ZsMonoLike, ...ZsMonoLike[]]>
-    readonly type: ZsTypeKind.ZsInstantiation
 }

@@ -8,7 +8,7 @@ export interface ZsIndexerDef<
     Key extends ZsMonoLike<PropertyKey>,
     Value extends ZsMonoLike
 > extends ZsMemberDef {
-    type: ZsMemberKind.Indexer
+    zsType: ZsMemberKind.Indexer
     keyType: Key
     valueType: Value
 }
@@ -32,7 +32,7 @@ export class ZsIndexer<
         valueType: Value
     ) {
         return new ZsIndexer<Key, Value>({
-            type: ZsMemberKind.Indexer,
+            zsType: ZsMemberKind.Indexer,
             keyType,
             valueType
         })

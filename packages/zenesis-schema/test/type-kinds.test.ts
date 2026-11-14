@@ -13,7 +13,7 @@ import {
     ZsTypeKind,
     ZsTypeVar,
     ZsEnum,
-    getTypeKind
+    getZsType
 } from "@lib"
 import { ModuleScopedFactory } from "@lib/containers/module-builder"
 import type { TypeNode } from "@typescript/native/ast"
@@ -44,7 +44,7 @@ it("uses zs-prefixed kebab-case values for every custom type kind", () => {
     )
 })
 
-it("stores the custom kind in type across schema definitions and clones", () => {
+it("stores native custom types and Zenesis discriminators across definitions and clones", () => {
     const factory = new ModuleScopedFactory()
     const variable = ZsTypeVar.create("T")
     const fn = ZsFunction.create(z.string()).returns(z.number())
@@ -98,14 +98,16 @@ it("stores the custom kind in type across schema definitions and clones", () => 
     ] as const
 
     for (const [schema, kind] of cases) {
-        expect(getTypeKind(schema)).toBe(kind)
-        expect(schema.def.type).toBe(kind)
-        expect(schema.type).toBe(kind)
+        expect(getZsType(schema)).toBe(kind)
+        expect(schema.def.zsType).toBe(kind)
+        expect(schema.type).toBe("custom")
+        expect(schema.def.type).toBe("custom")
         expect(schema._zod.def).toBe(schema.def)
         expect(schema.def).not.toHaveProperty("typeName")
-        expect(schema.clone().def.type).toBe(kind)
+        expect(schema.clone().def.zsType).toBe(kind)
+        expect(schema.clone().def.type).toBe("custom")
     }
 
-    expect(getTypeKind(z.string())).toBe("string")
-    expect(getTypeKind({ def: { type: "zs-lookup" } })).toBe("zs-lookup")
+    expect(getZsType(z.string())).toBe("string")
+    expect(getZsType({ def: { zsType: "zs-lookup" } })).toBe("zs-lookup")
 })

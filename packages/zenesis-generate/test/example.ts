@@ -15,7 +15,7 @@ W.File("hello2", function* () {
         const m = this.Method("hello", [
             zs.function(zs.string()).returns(zs.string())
         ])
-        yield this.Indexer(zs.string().optional(), zs.number())
+        yield this.Indexer(zs.string(), zs.number())
         yield m
     })
 

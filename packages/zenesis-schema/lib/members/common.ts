@@ -6,11 +6,11 @@ import type { ZsDeclMethod } from "./method.js"
 export type Access = "public" | "protected" | "private"
 
 export interface ZsMemberDef {
-    type: ZsMemberKind
+    zsType: ZsMemberKind
 }
 
 export type Ref_MemberOf<Kind extends ZsMemberKind = ZsMemberKind> = {
-    def: ZsMemberDef & { type: Kind }
+    def: ZsMemberDef & { zsType: Kind }
 }
 
 export type ZsMemberShapeOf<T> = T extends {

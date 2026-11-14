@@ -8,7 +8,7 @@ import { ZsTypeKind } from "../core/type-kind.js"
 export interface ZsEnumDef<Name extends string, Type extends EnumLike>
     extends ZsExportableTypeDef {
     name: Name
-    type: ZsTypeKind.ZsEnum
+    zsType: ZsTypeKind.ZsEnum
     definition: Type
 }
 
@@ -25,7 +25,7 @@ export class ZsEnum<
     ) {
         return new ZsEnum({
             id: declarationIds.next(),
-            type: ZsTypeKind.ZsEnum,
+            zsType: ZsTypeKind.ZsEnum,
             name,
             definition
         })

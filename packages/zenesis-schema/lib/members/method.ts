@@ -14,7 +14,7 @@ export interface ZsMethodDef<
     Overloads extends ZsOverloads = ZsOverloads,
     Optional extends boolean = boolean
 > extends ZsMemberDef {
-    type: ZsMemberKind.Method
+    zsType: ZsMemberKind.Method
     name: Name
     overloads: Overloads
     optional: Optional
@@ -45,7 +45,7 @@ export class ZsDeclMethod<
         overloads: Overloads
     ) {
         return new ZsDeclMethod({
-            type: ZsMemberKind.Method,
+            zsType: ZsMemberKind.Method,
             name,
             overloads,
             optional: false,

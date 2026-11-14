@@ -52,7 +52,7 @@ declare.it(
         const namedProperty: ZsDeclProperty<"count", z.ZodNumber> =
             ZsDeclProperty.create("count", z.number())
         const fn = new ZsFunction<AnyZodTuple>({
-            type: ZsTypeKind.ZsFunction,
+            zsType: ZsTypeKind.ZsFunction,
             args: z.tuple([z.string()]),
             returns: z.number()
         })

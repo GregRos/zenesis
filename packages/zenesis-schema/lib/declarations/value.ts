@@ -13,7 +13,7 @@ export enum ZsValueKind {
 }
 export interface ZsValueDef<Annotation extends Ref_SchemaKind>
     extends ZsDeclarationDef {
-    type: ZsDeclKind.Value
+    zsType: ZsDeclKind.Value
     name: string
     style: ZsValueKind
     annotation: Annotation
@@ -34,7 +34,7 @@ export class ZsValue<
     ) {
         return new ZsValue({
             id: declarationIds.next(),
-            type: ZsDeclKind.Value,
+            zsType: ZsDeclKind.Value,
             name,
             style: kind,
             annotation

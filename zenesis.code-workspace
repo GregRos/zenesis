@@ -26,7 +26,6 @@
         "jest.disabledWorkspaceFolders": ["root"],
         "js/ts.experimental.useTsgo": true,
         "js/ts.tsdk.path": "root\\node_modules\\typescript",
-        "jest.jestCommandLine": "jest",
         "files.exclude": {
             "packages/k8ts": true,
             "packages/instruments": true,

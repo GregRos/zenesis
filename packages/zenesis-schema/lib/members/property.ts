@@ -5,7 +5,7 @@ import { Access, ZsMemberDef } from "./common.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 export interface ZsClassMemberDef<Name extends string, ZType extends ZsMonoLike>
     extends ZsMemberDef {
-    type: ZsMemberKind.Property
+    zsType: ZsMemberKind.Property
     access?: Access
     name: Name
     innerType: ZType
@@ -30,7 +30,7 @@ export class ZsDeclProperty<
         type: ZType
     ) {
         return new ZsDeclProperty({
-            type: ZsMemberKind.Property,
+            zsType: ZsMemberKind.Property,
             access: "public",
             name,
             innerType: type

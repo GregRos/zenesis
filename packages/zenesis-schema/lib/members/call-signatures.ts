@@ -7,7 +7,7 @@ import type { getOverloadSignature } from "../core/types.js"
 
 export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
     extends ZsMemberDef {
-    type: ZsMemberKind.CallSignature
+    zsType: ZsMemberKind.CallSignature
     overloads: ZOverloads
 }
 
@@ -30,7 +30,7 @@ export class ZsDeclCallSignatures<
 
     static create<ZOverloads extends ZsFunctionLike[]>(overloads: ZOverloads) {
         return new ZsDeclCallSignatures<ZOverloads>({
-            type: ZsMemberKind.CallSignature,
+            zsType: ZsMemberKind.CallSignature,
             overloads: overloads
         })
     }

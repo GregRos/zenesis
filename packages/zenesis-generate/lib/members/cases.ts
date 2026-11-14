@@ -1,8 +1,4 @@
-import {
-    ZsMemberKind,
-    ZsMemberNodeTable,
-    ZsTypeNodeTable
-} from "@zenesis/schema"
+import { ZsMemberKind, ZsMemberNodeTable } from "@zenesis/schema"
 import { Modifier } from "@typescript/native/ast"
 import { z } from "zod"
 import { extractModifiers } from "../utils/extract-modifiers.js"
@@ -33,8 +29,7 @@ export const cases: {
         const ctx = this.createExpressionContext()
         z
         const name = member.name
-        const type = member.def
-            .innerType as ZsTypeNodeTable[keyof ZsTypeNodeTable]
+        const type = member.def.innerType
         const { optional, readonly, innerType } = extractModifiers(
             type,
             "optional",
