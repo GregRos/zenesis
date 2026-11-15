@@ -1,7 +1,7 @@
 import { ZsRefKind } from "../core/ref-kind.js"
 import {
     ZsReferenceDef,
-    ZsReferenceInput,
+    ZsRefInput,
     createReference
 } from "../core/reference.js"
 import { ZsModuleDeclarableType } from "../utils/unions.js"
@@ -15,7 +15,7 @@ export type ZsTypeSelfref<
 > = Referenced & ZsSelfrefDef<Referenced>
 
 export function createSelfref<As extends ZsModuleDeclarableType>(
-    def: ZsReferenceInput<ZsSelfrefDef<As>>
+    def: ZsRefInput<ZsSelfrefDef<As>>
 ): ZsTypeSelfref<As> {
     return createReference(ZsRefKind.SelfRef, def)
 }

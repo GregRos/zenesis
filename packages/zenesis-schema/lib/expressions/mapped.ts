@@ -1,4 +1,4 @@
-import { SchemaOf, ZsTypeDef } from "../core/types.js"
+import { ZsTypeDef } from "../core/types.js"
 import { output, z } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"

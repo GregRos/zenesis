@@ -1,7 +1,7 @@
 import { ZodFunction, ZodType } from "zod"
 import { ZsExternalImport } from "../../containers/foreign-import.js"
 
-import { SchemaOf } from "../../core/types.js"
+import type { ZsMonoLike } from "../../core/mono-type.js"
 import { ZsTypeAlias } from "../../declarations/alias.js"
 import { ZsClass } from "../../declarations/classlike/class.js"
 import { ZsInterface } from "../../declarations/classlike/interface.js"
@@ -33,7 +33,7 @@ import {
     ZsReferableTypeLike
 } from "../unions.js"
 
-export function isZodType(obj: any): obj is SchemaOf {
+export function isZodType(obj: any): obj is ZsMonoLike {
     return obj instanceof ZodType
 }
 

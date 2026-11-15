@@ -12,6 +12,10 @@ This package uses native Zod 4 schemas (not `zod/v3`). Custom nodes delegate
 validation through Zod 4's parsing internals and remain usable inside native
 objects, arrays, unions, and refinements.
 
+-   `ZsMonoLike<Type>` is the shared type for native and Zenesis schemas with
+    matching input and output types. Generic constraints that restrict only
+    inputs use native `z.ZodType<Output, Input>` so transformed outputs remain
+    supported.
 -   Native functions use `z.function({ input, output })`; Zenesis functions retain
     their `.args()`, `.rest()`, and `.returns()` builder API.
 -   Optional tuple elements now infer optional function parameters.

@@ -12,15 +12,14 @@ export interface ZsReferenceDef<Referenced> {
     deref(): Referenced
 }
 
-export type ZsReferenceInput<Ref extends ZsReferenceDef<unknown>> = Omit<
+export type ZsRefInput<Ref extends ZsReferenceDef<unknown>> = Omit<
     Ref,
     "via" | "isResolved"
 >
 
-export type ZsBaseReference<T> = T & ZsReferenceDef<T>
 export function createReference<Ref extends ZsReferenceDef<{}>>(
     kind: ZsRefKind,
-    referenceInput: ZsReferenceInput<Ref>
+    referenceInput: ZsRefInput<Ref>
 ): Ref & ReturnType<Ref["deref"]> {
     const refTarget = doddle(referenceInput.deref)
     const reference = {

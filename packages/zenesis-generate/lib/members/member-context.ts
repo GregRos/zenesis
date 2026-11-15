@@ -7,7 +7,7 @@ import {
     ZsTypeVar,
     type ZsOverloads
 } from "@zenesis/schema"
-import { AnyZodTuple, SchemaOf } from "@zenesis/schema"
+import { AnyZodTuple, ZsMonoLike } from "@zenesis/schema"
 import {
     Identifier,
     MethodDeclaration,
@@ -127,7 +127,7 @@ export class MemberContext extends BaseContext {
 
     convertParamsToDeclarations(tuple: AnyZodTuple) {
         const exprContext = this.createExpressionContext()
-        const params = tuple.def.items.map((param: SchemaOf, i: number) => {
+        const params = tuple.def.items.map((param: ZsMonoLike, i: number) => {
             const { optional, innerType } = extractModifiers(param, "optional")
             const info = getParamInfo(i, param.meta())
             const paramType = exprContext.recurse(innerType)

@@ -1,12 +1,12 @@
 import { output, z } from "zod"
-import { SchemaOf, ZsTypeDef } from "../core/types.js"
+import { ZsTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 export class ZsIf<
-    ZSubject extends ZsMonoLike = SchemaOf,
-    ZExtends extends ZsMonoLike = SchemaOf,
-    Then extends ZsMonoLike = SchemaOf,
-    Else extends ZsMonoLike = SchemaOf
+    ZSubject extends ZsMonoLike = ZsMonoLike,
+    ZExtends extends ZsMonoLike = ZsMonoLike,
+    Then extends ZsMonoLike = ZsMonoLike,
+    Else extends ZsMonoLike = ZsMonoLike
 > extends ZsMonoType<
     output<Then> | output<Else>,
     ZsIfDef<ZSubject, ZExtends, Then, Else>

@@ -24,7 +24,6 @@ export {
     Ref_SchemaKind,
     getDefOf,
     $ZsTypeOf,
-    SchemaOf,
     Ref_SchemaDefKind,
     ZsShapedRef,
     ZsOverloads,
@@ -90,10 +89,7 @@ export {
 } from "./containers/module-builder.js"
 
 export { $ExportsShape, ZsModuleBody } from "./containers/module-body.js"
-export {
-    ZsImportedReferenceDef,
-    ZsImportedReference
-} from "./containers/zenesis-import.js"
+export { ZsImportRefDef, $ZsImportRef } from "./containers/zenesis-import.js"
 export { ZsZenesisModule } from "./containers/zenesis-module.js"
 export { ZsDeclKind } from "./core/declaration-kind.js"
 export { ZsMemberKind } from "./core/member-kind.js"

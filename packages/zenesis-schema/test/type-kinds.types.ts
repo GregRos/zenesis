@@ -6,7 +6,6 @@ import {
     ZsTypeAlias,
     ZsTypeKind,
     ZsMonoLike,
-    SchemaOf,
     ZodTypeNodeTable,
     ZsTypeNodeTable,
     getDefOf,
@@ -27,9 +26,9 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
         type<typeof alias.def extends z.core.$ZodTypeDef ? true : false>
     ).to_equal(type<true>)
     expect(type<$ZsTypeOf<typeof alias>>).to_equal(type<ZsTypeKind.TypeAlias>)
-    expect(type<$ZsTypeOf<SchemaOf<ZsTypeKind.TypeAlias>>>).to_equal(
-        type<ZsTypeKind.TypeAlias>
-    )
+    expect(
+        type<$ZsTypeOf<ZsMonoLike & { def: { zsType: ZsTypeKind.TypeAlias } }>>
+    ).to_equal(type<ZsTypeKind.TypeAlias>)
     expect(zs_type_of(alias)).to_equal(type<string>)
 
     const aliasKind = getZsType(alias)

@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { ZsMemberKind } from "../core/member-kind.js"
 import { ZsStructural } from "../core/misc-node.js"
-import { SchemaSubtypeOf } from "../core/operators.js"
+import { $SchemaSubtypeOf } from "../core/operators.js"
 import { ZsMemberDef } from "../members/common.js"
 import { ZsTypeArg } from "./type-arg.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
@@ -11,7 +11,7 @@ export interface ZsTypeVarDef<
     Name extends string = string,
     Extends extends ZsMonoLike = ZsMonoLike,
     Default extends
-        SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
+        $SchemaSubtypeOf<Extends> | null = $SchemaSubtypeOf<Extends> | null
 > extends ZsMemberDef {
     readonly zsType: ZsMemberKind.TypeVar
     readonly name: Name
@@ -28,11 +28,11 @@ export class ZsTypeVar<
     Name extends string = string,
     Extends extends ZsMonoLike = ZsMonoLike,
     Default extends
-        SchemaSubtypeOf<Extends> | null = SchemaSubtypeOf<Extends> | null
+        $SchemaSubtypeOf<Extends> | null = $SchemaSubtypeOf<Extends> | null
 > extends ZsStructural<ZsTypeVarDef<Name, Extends, Default>> {
     readonly name = this.def.name
     readonly arg = ZsTypeArg.create(this)
-    default<NewDefault extends SchemaSubtypeOf<Extends> | null>(
+    default<NewDefault extends $SchemaSubtypeOf<Extends> | null>(
         newDefault: NewDefault
     ) {
         return new ZsTypeVar({
@@ -51,7 +51,7 @@ export class ZsTypeVar<
     ): ZsTypeVar<
         Name,
         NewExtends,
-        Default & (SchemaSubtypeOf<NewExtends> | null)
+        Default & ($SchemaSubtypeOf<NewExtends> | null)
     >
     extends(extends_: ZsMonoLike) {
         return new ZsTypeVar({

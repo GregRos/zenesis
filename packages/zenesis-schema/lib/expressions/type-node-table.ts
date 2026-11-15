@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { ZsExternalImport } from "../containers/foreign-import.js"
 import { ZodTypeKind, ZsTypeKind } from "../core/type-kind.js"
-import { SchemaOf } from "../core/types.js"
+import type { ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeAlias } from "../declarations/alias.js"
 import { ZsClass } from "../declarations/classlike/class.js"
 import { ZsInterface } from "../declarations/classlike/interface.js"
@@ -29,11 +29,11 @@ export abstract class ZodTypeNodeTable {
     [ZodTypeKind.ZodPipeline]!: z.ZodPipe<z.ZodType, z.ZodType>;
     [ZodTypeKind.ZodEnum]!: z.ZodEnum;
     [ZodTypeKind.ZodDate]!: z.ZodDate;
-    [ZodTypeKind.ZodPromise]!: z.ZodPromise<SchemaOf>;
-    [ZodTypeKind.ZodReadonly]!: z.ZodReadonly<SchemaOf>;
-    [ZodTypeKind.ZodMap]!: z.ZodMap<SchemaOf, SchemaOf>;
-    [ZodTypeKind.ZodSet]!: z.ZodSet<SchemaOf>;
-    [ZodTypeKind.ZodRecord]!: z.ZodRecord<z.ZodType<PropertyKey>, SchemaOf>;
+    [ZodTypeKind.ZodPromise]!: z.ZodPromise<ZsMonoLike>;
+    [ZodTypeKind.ZodReadonly]!: z.ZodReadonly<ZsMonoLike>;
+    [ZodTypeKind.ZodMap]!: z.ZodMap<ZsMonoLike, ZsMonoLike>;
+    [ZodTypeKind.ZodSet]!: z.ZodSet<ZsMonoLike>;
+    [ZodTypeKind.ZodRecord]!: z.ZodRecord<z.ZodType<PropertyKey>, ZsMonoLike>;
     [ZodTypeKind.ZodLiteral]!: z.ZodLiteral;
     [ZodTypeKind.ZodNull]!: z.ZodNull;
     [ZodTypeKind.ZodNaN]!: z.ZodNaN;
@@ -47,23 +47,23 @@ export abstract class ZodTypeNodeTable {
     [ZodTypeKind.ZodNever]!: z.ZodNever;
     [ZodTypeKind.ZodVoid]!: z.ZodVoid;
     [ZodTypeKind.ZodSymbol]!: z.ZodSymbol;
-    [ZodTypeKind.ZodLazy]!: z.ZodLazy<SchemaOf>;
-    [ZodTypeKind.ZodCatch]!: z.ZodCatch<SchemaOf>;
-    [ZodTypeKind.ZodDefault]!: z.ZodDefault<SchemaOf>;
-    [ZodTypeKind.ZodPrefault]!: z.ZodPrefault<SchemaOf>;
-    [ZodTypeKind.ZodNonOptional]!: z.ZodNonOptional<SchemaOf>;
-    [ZodTypeKind.ZodExactOptional]!: z.ZodExactOptional<SchemaOf>;
-    [ZodTypeKind.ZodOptional]!: z.ZodOptional<SchemaOf>;
-    [ZodTypeKind.ZodUnion]!: z.ZodUnion<SchemaOf[]>;
-    [ZodTypeKind.ZodNullable]!: z.ZodNullable<SchemaOf>;
+    [ZodTypeKind.ZodLazy]!: z.ZodLazy<ZsMonoLike>;
+    [ZodTypeKind.ZodCatch]!: z.ZodCatch<ZsMonoLike>;
+    [ZodTypeKind.ZodDefault]!: z.ZodDefault<ZsMonoLike>;
+    [ZodTypeKind.ZodPrefault]!: z.ZodPrefault<ZsMonoLike>;
+    [ZodTypeKind.ZodNonOptional]!: z.ZodNonOptional<ZsMonoLike>;
+    [ZodTypeKind.ZodExactOptional]!: z.ZodExactOptional<ZsMonoLike>;
+    [ZodTypeKind.ZodOptional]!: z.ZodOptional<ZsMonoLike>;
+    [ZodTypeKind.ZodUnion]!: z.ZodUnion<ZsMonoLike[]>;
+    [ZodTypeKind.ZodNullable]!: z.ZodNullable<ZsMonoLike>;
     [ZodTypeKind.ZodFunction]!: z.ZodFunction<
         z.ZodTuple<z.ZodType[], z.ZodType | null>,
         z.ZodType
     >;
-    [ZodTypeKind.ZodObject]!: z.ZodObject<Record<string, SchemaOf>>;
+    [ZodTypeKind.ZodObject]!: z.ZodObject<Record<string, ZsMonoLike>>;
     [ZodTypeKind.ZodTuple]!: z.ZodTuple<z.ZodType[], z.ZodType | null>;
-    [ZodTypeKind.ZodIntersection]!: z.ZodIntersection<SchemaOf, SchemaOf>;
-    [ZodTypeKind.ZodArray]!: z.ZodArray<SchemaOf>
+    [ZodTypeKind.ZodIntersection]!: z.ZodIntersection<ZsMonoLike, ZsMonoLike>;
+    [ZodTypeKind.ZodArray]!: z.ZodArray<ZsMonoLike>
 }
 
 export abstract class ZsTypeNodeTable {

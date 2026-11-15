@@ -1,7 +1,7 @@
 import { ZsRefKind } from "../core/ref-kind.js"
 import {
     ZsReferenceDef,
-    ZsReferenceInput,
+    ZsRefInput,
     createReference
 } from "../core/reference.js"
 import { ZsGeneric } from "../generics/generic.js"
@@ -24,7 +24,7 @@ export function createGenericSelfref<
     Instance extends ZsGeneralizableType,
     Vars extends ZsTypeVars
 >(
-    def: ZsReferenceInput<ZsGenericSelfrefDef<Instance, Vars>>
+    def: ZsRefInput<ZsGenericSelfrefDef<Instance, Vars>>
 ): ZsGenericSelfref<Instance, Vars> {
     return createReference(ZsRefKind.GenericSelfRef, def)
 }

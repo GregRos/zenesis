@@ -1,7 +1,7 @@
 import { ZsDeclKind } from "../core/declaration-kind.js"
 import { declarationIds } from "../core/id-provider.js"
 import { ZsDeclaration, ZsStructural } from "../core/misc-node.js"
-import { SchemaSubtypeOf } from "../core/operators.js"
+import { $SchemaSubtypeOf } from "../core/operators.js"
 import { ZsGeneralizableType } from "../utils/unions.js"
 import { ZsTypeVars } from "./type-var.js"
 import type { ZsDeclarationDef } from "../declarations/common.js"
@@ -31,7 +31,7 @@ export class ZsGeneric<
     make<
         Args extends [
             ...{
-                [I in keyof Vars]: SchemaSubtypeOf<Vars[I]["def"]["extends"]>
+                [I in keyof Vars]: $SchemaSubtypeOf<Vars[I]["def"]["extends"]>
             }
         ]
     >(...args: Args): ZsInstantiation<this, Args> {

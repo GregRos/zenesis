@@ -6,7 +6,7 @@ import {
 import {
     getZsType,
     $ZsTypeOf,
-    SchemaOf,
+    ZsMonoLike,
     ZsDeclProperty,
     ZsReferableTypeLike,
     type Ref_SchemaKind,
@@ -58,7 +58,7 @@ export class TypeExprContext extends BaseContext {
         return new MemberContext(this._refs)
     }
 
-    convertZodShape(shape: Record<string, SchemaOf>) {
+    convertZodShape(shape: Record<string, ZsMonoLike>) {
         const memberContext = this.createMemberContext()
         return Object.entries(shape).flatMap(
             ([name, schema]): PropertySignatureDeclaration[] => {

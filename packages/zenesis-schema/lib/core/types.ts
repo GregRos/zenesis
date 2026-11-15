@@ -43,18 +43,6 @@ export type Ref_SchemaDefOf<Def extends Ref_SchemaDefKind = Ref_SchemaDefKind> =
         readonly def: Def
     }
 
-export interface SchemaOf<
-    Kind extends string = string,
-    Output = any,
-    Input = Output
-> extends z.ZodType<
-        Output,
-        Input,
-        z.core.$ZodTypeInternals<Output, Input> & {
-            def: z.core.$ZodTypeDef & Ref_SchemaDefKind<Kind>
-        }
-    > {}
-
 export type $ZsTypeOf<ZSchema extends { def: object }> = ZSchema extends {
     def: { zsType: infer Kind extends string }
 }
@@ -74,12 +62,12 @@ export function getZsType<
     return kind as $ZsTypeOf<Schema>
 }
 
-export type ZsShapedRef<Shape extends ZsShape = ZsShape> = SchemaOf & {
+export type ZsShapedRef<Shape extends ZsShape = ZsShape> = ZsMonoLike & {
     readonly shape: Shape
     readonly body: Ref_ZsClassBody<Shape>
 }
 
-export type ZsShape = Record<string, SchemaOf>
+export type ZsShape = Record<string, ZsMonoLike>
 export type ZsOverloads = ZsFunctionLike[]
 
 export type getOverloadSignature<ZOverloads extends ZsOverloads> =
