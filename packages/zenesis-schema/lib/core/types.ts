@@ -55,30 +55,23 @@ export interface SchemaOf<
         }
     > {}
 
-export type getDefOf<ZSchema extends { def: object }> = ZSchema["def"]
-export type getSchemaKindOf<ZSchema extends { def: object }> = ZSchema extends {
+export type $ZsTypeOf<ZSchema extends { def: object }> = ZSchema extends {
     def: { zsType: infer Kind extends string }
 }
     ? Kind
     : ZSchema extends { def: { type: infer Kind extends string } }
       ? Kind
       : never
-export type getReferenceStyle<ZRef> = ZRef extends { def: { via: infer Via } }
-    ? Via
-    : never
+
 export function getZsType<
     Schema extends { def: { zsType: string } | { type: string } }
->(schema: Schema): getSchemaKindOf<Schema> {
+>(schema: Schema): $ZsTypeOf<Schema> {
     const def: { zsType?: string; type?: string } = schema.def
     const kind = def.zsType ?? def.type
     if (kind === undefined) {
         throw new Error("Definition has no type discriminator")
     }
-    return kind as getSchemaKindOf<Schema>
-}
-
-export function getReferenceStyleOf<ZRef>(ref: ZRef): getReferenceStyle<ZRef> {
-    return (ref as any).def.via
+    return kind as $ZsTypeOf<Schema>
 }
 
 export type ZsShapedRef<Shape extends ZsShape = ZsShape> = SchemaOf & {

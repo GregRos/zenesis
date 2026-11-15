@@ -10,7 +10,7 @@ import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { ZsMemberDef, ZsMemberKind, ZsMemberNodeTable } from "@lib"
 import { ZsFunction, ZsDeclMethod, ZsCall } from "@lib"
-import { getOwnShape } from "@lib/declarations/classlike/class-body"
+import { $OwnShape } from "@lib/declarations/classlike/class-body"
 import { zs_member_shape_of, zs_type_of } from "./d-helpers.js"
 
 declare.it(
@@ -111,7 +111,7 @@ declare.it(
 
         const other = ZsDeclMethod.create("other", [fn])
         const property = ZsDeclProperty.create("callback", fn)
-        type Shape = getOwnShape<typeof method | typeof other | typeof property>
+        type Shape = $OwnShape<typeof method | typeof other | typeof property>
         expect(type<Shape>).to_equal(
             type<{
                 run: (arg: string) => number

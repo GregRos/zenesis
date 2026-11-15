@@ -14,7 +14,6 @@ export interface ZsMappedDef<
     var: ZsMappedKeyRef<In>
     keyType: As
     value: Mapping
-    modifiers: ZsMappedTypeModifiers
 }
 
 export class ZsMapped<
@@ -48,19 +47,6 @@ export class ZsMapped<
         })
     }
 
-    modify<M extends keyof ZsMappedTypeModifiers>(
-        modifier: keyof ZsMappedTypeModifiers,
-        state: ZsMappedTypeModifiers[M]
-    ) {
-        return new ZsMapped<ZIn, ZAs, ZMapping>({
-            ...this.def,
-            modifiers: {
-                ...this.def.modifiers,
-                [modifier]: state
-            }
-        })
-    }
-
     static create(name: string) {
         return {
             in<In extends ZsMonoLike<PropertyKey>>(
@@ -73,11 +59,7 @@ export class ZsMapped<
                     zsType: ZsTypeKind.ZsMapped,
                     var: var_,
                     keyType: var_ as any,
-                    value: z.never() as any,
-                    modifiers: {
-                        readonly: null,
-                        optional: null
-                    }
+                    value: z.never() as any
                 }) as any
             }
         }
@@ -100,8 +82,3 @@ export interface ZsMappedBuilderRequireAs<In extends ZsMonoLike<PropertyKey>> {
         mapping: (var_: ZsMappedKeyRef<In>) => As
     ): ZsMappedBuilderValue<In, As>
 }
-export interface ZsMappedTypeModifiers {
-    readonly: ZsModifierState
-    optional: ZsModifierState
-}
-export type ZsModifierState = "+" | "-" | "normal" | null

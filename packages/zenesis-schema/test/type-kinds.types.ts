@@ -10,7 +10,7 @@ import {
     ZodTypeNodeTable,
     ZsTypeNodeTable,
     getDefOf,
-    getSchemaKindOf,
+    $ZsTypeOf,
     getZsType
 } from "@lib"
 import { declare, type, type_of } from "declare-it"
@@ -26,10 +26,8 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     expect(
         type<typeof alias.def extends z.core.$ZodTypeDef ? true : false>
     ).to_equal(type<true>)
-    expect(type<getSchemaKindOf<typeof alias>>).to_equal(
-        type<ZsTypeKind.TypeAlias>
-    )
-    expect(type<getSchemaKindOf<SchemaOf<ZsTypeKind.TypeAlias>>>).to_equal(
+    expect(type<$ZsTypeOf<typeof alias>>).to_equal(type<ZsTypeKind.TypeAlias>)
+    expect(type<$ZsTypeOf<SchemaOf<ZsTypeKind.TypeAlias>>>).to_equal(
         type<ZsTypeKind.TypeAlias>
     )
     expect(zs_type_of(alias)).to_equal(type<string>)
@@ -40,7 +38,7 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     const native = z.string()
     const nativeKind = getZsType(native)
     expect(type_of(nativeKind)).to_equal(type<"string">)
-    expect(type<getSchemaKindOf<typeof native>>).to_equal(type<"string">)
+    expect(type<$ZsTypeOf<typeof native>>).to_equal(type<"string">)
     expect(type<getDefOf<typeof native>>).to_equal(type_of(native.def))
 
     const builder = ZsFunction.create(alias)

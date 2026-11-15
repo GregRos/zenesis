@@ -13,7 +13,7 @@ export type combineClassShape<
     InheritedShape extends ZsShape,
     RequiredShape extends ZsShape
 > = InheritedShape & RequiredShape & OwnShape
-export type getCombinedType<
+export type $CombinedObjectType<
     OwnShape extends ZsShape = ZsShape,
     InheritedShape extends ZsShape = {},
     RequiredShape extends ZsShape = {}

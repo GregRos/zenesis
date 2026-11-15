@@ -5,7 +5,7 @@ import {
 
 import {
     getZsType,
-    getSchemaKindOf,
+    $ZsTypeOf,
     SchemaOf,
     ZsDeclProperty,
     ZsReferableTypeLike,
@@ -44,7 +44,7 @@ export class TypeExprContext extends BaseContext {
 
     recurse<Node extends Ref_SchemaKind>(
         node: Node
-    ): TypeExprResult<getSchemaKindOf<Node>> {
+    ): TypeExprResult<$ZsTypeOf<Node>> {
         const kind = getZsType(node)
         const cases =
             node.def.type === "custom" && node.def.zsType ? zsCases : zodCases

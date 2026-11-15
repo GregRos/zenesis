@@ -1,7 +1,7 @@
 import { ZsExportable } from "../utils/unions.js"
 import { ZsFile, ZsFileContents } from "./file.js"
 import { ZsExternalModule } from "./foreign-module.js"
-import { ExportsRecord } from "./module-body.js"
+import { $ExportsShape } from "./module-body.js"
 import { ZsModuleScope } from "./module-builder.js"
 
 export interface ZsWorldDef {
@@ -33,15 +33,15 @@ export class ZsWorld implements ZsWorldDef {
         return this._imports
     }
 
-    Import<As>(path: string) {
-        const imp = ZsExternalModule.create(path)
+    External<ModuleShape extends Record<keyof ModuleShape, any>>(path: string) {
+        const imp = ZsExternalModule.create<ModuleShape>(path)
         this._imports.push(imp)
         return imp
     }
     File<Exports extends ZsExportable>(
         name: string,
         body: ZsModuleScope<Exports>
-    ): ExportsRecord<Exports> {
+    ): $ExportsShape<Exports> {
         const file = ZsFile.create(name, body)
         this._files.push(file)
         return file.proxy

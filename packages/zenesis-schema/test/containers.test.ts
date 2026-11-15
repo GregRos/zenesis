@@ -19,7 +19,7 @@ import { isInstantiation, isImport } from "@lib/utils/check/is-reference"
 
 it("retains world files and external modules without evaluating file scopes", () => {
     const world = ZsWorld.create("models")
-    const external = world.Import("external")
+    const external = world.External("external")
     let executions = 0
     const exports = world.File("entities", function* () {
         executions++

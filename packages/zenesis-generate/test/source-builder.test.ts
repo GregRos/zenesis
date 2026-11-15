@@ -41,7 +41,7 @@ it("builds blueprints and source files without writing to disk", () => {
     const shared = world.File("shared/models", function* () {
         yield this.TypeAlias("Identifier", z.string())
     })
-    const entity = world.Import("external-library").import("Entity")
+    const entity = world.External("external-library").import("Entity")
     const file = ZsFile.create("features/consumer", function* () {
         yield this.Interface("Consumer", function* () {
             yield this.Property("id", shared.Identifier)
@@ -108,7 +108,7 @@ it("builds local, imported, and recursive generic instantiations with their type
             yield this.Property("value", args.T)
         })
     })
-    const imported = world.Import("external-library").import("Container")
+    const imported = world.External("external-library").import("Container")
     const file = ZsFile.create("consumer", function* () {
         const local = this.forall("T").TypeAlias("Local", args =>
             z.array(args.T)
@@ -213,7 +213,7 @@ it("builds deduplicated local and external imports before declarations", () => {
     const shared = world.File("shared/models", function* () {
         yield this.TypeAlias("Identifier", z.string())
     })
-    const entity = world.Import("external-library").import("Entity")
+    const entity = world.External("external-library").import("Entity")
     world.File("features/consumer", function* () {
         yield this.Interface("Consumer", function* () {
             yield this.Property("id", shared.Identifier)

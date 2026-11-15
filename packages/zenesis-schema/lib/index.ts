@@ -23,7 +23,7 @@ export {
     ZodTupleItems,
     Ref_SchemaKind,
     getDefOf,
-    getSchemaKindOf,
+    $ZsTypeOf,
     SchemaOf,
     Ref_SchemaDefKind,
     ZsShapedRef,
@@ -75,7 +75,10 @@ export {
     type ImportResolver,
     type ZsModuleDeclaration
 } from "./containers/import-context.js"
-export { ZsForeignDef, ZsExternalImport } from "./containers/foreign-import.js"
+export {
+    ZsExternalImportDef,
+    ZsExternalImport
+} from "./containers/foreign-import.js"
 export {
     ZsExternalModule,
     ZsExternalModuleDef
@@ -86,7 +89,7 @@ export {
     ZsModuleScope
 } from "./containers/module-builder.js"
 
-export { ExportsRecord, ZsModuleBody } from "./containers/module-body.js"
+export { $ExportsShape, ZsModuleBody } from "./containers/module-body.js"
 export {
     ZsImportedReferenceDef,
     ZsImportedReference

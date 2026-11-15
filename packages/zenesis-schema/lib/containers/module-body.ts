@@ -7,14 +7,14 @@ import { createImportReference } from "./zenesis-import.js"
 import { ZsZenesisModule } from "./zenesis-module.js"
 import { ModuleScopedFactory, type ZsModuleScope } from "./module-builder.js"
 
-export type getExportName<Export extends ZsExportable> = Export extends {
+export type $ExportNameOf<Export extends ZsExportable> = Export extends {
     name: string
 }
     ? Export["name"]
     : never
 
-export type ExportsRecord<Exports extends ZsExportable> = {
-    [Export in Extract<Exports, ZsExportableTypeLike> as getExportName<Export> &
+export type $ExportsShape<Exports extends ZsExportable> = {
+    [Export in Extract<Exports, ZsExportableTypeLike> as $ExportNameOf<Export> &
         string]: Export
 }
 
@@ -29,7 +29,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
 {
     protected _seq: Seq<Exports>
     private readonly _all = new SchemaSet<ZsExportable>()
-    _last = {} as ExportsRecord<Exports>;
+    _last = {} as $ExportsShape<Exports>;
 
     *[Symbol.iterator]() {
         const yielded = new SchemaSet<ZsExportable>()
@@ -68,7 +68,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
      * @param name
      * @returns
      */
-    pull<Name extends getExportName<Exports>>(name: Name) {
+    pull<Name extends $ExportNameOf<Exports>>(name: Name) {
         if (this._last[name]) {
             return this._last[name]
         }
@@ -77,7 +77,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
                 continue
             }
             if (item.name === name) {
-                return (this._last[name] = item as ExportsRecord<Exports>[Name])
+                return (this._last[name] = item as $ExportsShape<Exports>[Name])
             }
         }
 
@@ -92,7 +92,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
         origin: ZsZenesisModule,
         name: Name
     ): (typeof this._last)[Name] {
-        type Export = ExportsRecord<Exports>[Name] & ZsExportableTypeLike
+        type Export = $ExportsShape<Exports>[Name] & ZsExportableTypeLike
         return createImportReference<Export>({
             name,
             text: `import ${name} from ${origin.name}`,
@@ -109,7 +109,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
      */
     proxy<Module extends ZsZenesisModule>(
         actual: Module
-    ): ExportsRecord<Exports> {
+    ): $ExportsShape<Exports> {
         return new Proxy(actual, {
             get: (target, prop) => {
                 if (typeof prop === "string") {

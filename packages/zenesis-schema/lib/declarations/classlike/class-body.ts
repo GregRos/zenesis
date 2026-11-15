@@ -15,6 +15,7 @@ import { ZsMemberKind } from "../../core/member-kind.js"
 import type { ZsMemberShapeOf } from "../../members/common.js"
 import type { UnionToIntersection } from "../../utils/type-manipulation.js"
 import type { ZsInterfaceItem } from "./interface.js"
+import { ZenesisError, ZsIndexer } from "../../index.js"
 
 export interface ZsClassBodyDef<Shape extends ZsShape> {
     definition: () => {
@@ -32,11 +33,11 @@ export interface Ref_ZsClassBody<Shape extends ZsShape = ZsShape> {
 }
 export type ZsMemberBodyItem = ZsInterfaceItem | ZsClassItem
 export class ZsMemberBody<Decl extends ZsMemberBodyItem = ZsMemberBodyItem>
-    implements Ref_ZsClassBody<getFullShape<Decl>>
+    implements Ref_ZsClassBody<$FullMemberBodyShape<Decl>>
 {
-    constructor(readonly def: ZsClassBodyDef<getFullShape<Decl>>) {}
+    constructor(readonly def: ZsClassBodyDef<$FullMemberBodyShape<Decl>>) {}
 
-    get schema(): ZodType<z.output<ZodObject<getFullShape<Decl>>>> {
+    get schema(): ZodType<z.output<ZodObject<$FullMemberBodyShape<Decl>>>> {
         return this.def.definition().schema
     }
 
@@ -47,7 +48,7 @@ export class ZsMemberBody<Decl extends ZsMemberBodyItem = ZsMemberBodyItem>
         return ZsMemberBody._fromDeclarations([...this.def.decls, ...args])
     }
 
-    get shape(): getFullShape<Decl> {
+    get shape(): $FullMemberBodyShape<Decl> {
         return this.def.definition().shape
     }
 
@@ -69,7 +70,7 @@ export class ZsMemberBody<Decl extends ZsMemberBodyItem = ZsMemberBodyItem>
         const decls = seq(declarations).cache()
         return new ZsMemberBody<Decl>({
             definition: doddle(() => {
-                const shape: getFullShape<any> = {} as any
+                const shape: $FullMemberBodyShape<any> = {} as any
 
                 for (const decl of decls.filter(
                     x =>
@@ -91,6 +92,12 @@ export class ZsMemberBody<Decl extends ZsMemberBodyItem = ZsMemberBodyItem>
                     .map(x => x.def.implemented as ZsImplementable)
                     .toArray()
                     .pull()
+
+                const recordsFromIndexers = decls
+                    .filter(x => x instanceof ZsIndexer)
+                    .map(x => z.record(x.def.keyType, x.def.valueType))
+                    .reduce((a, b) => a.and(b), z.unknown() as any)
+                    .pull()
                 for (const p of parents) {
                     Object.assign(shape, p.shape)
                 }
@@ -98,18 +105,14 @@ export class ZsMemberBody<Decl extends ZsMemberBodyItem = ZsMemberBodyItem>
                     shape,
                     implements: parents
                 }
-                if (foreignShape in shape) {
-                    return {
-                        ...partial,
-                        schema: z
-                            .object(unpackMemberSchemas(shape))
-                            .loose() as any
-                    }
-                } else {
-                    return {
-                        ...partial,
-                        schema: z.object(unpackMemberSchemas(shape)) as any
-                    }
+                const baseSchema =
+                    foreignShape in shape
+                        ? z.looseObject(unpackMemberSchemas(shape))
+                        : z.strictObject(shape)
+
+                return {
+                    ...partial,
+                    schema: baseSchema.and(recordsFromIndexers)
                 }
             }).pull,
             decls
@@ -117,19 +120,19 @@ export class ZsMemberBody<Decl extends ZsMemberBodyItem = ZsMemberBodyItem>
     }
 }
 
-export type getParentShape<Decls extends ZsMemberBodyItem> = {
+export type $ParentShape<Decls extends ZsMemberBodyItem> = {
     [Decl in Extract<
         Decls,
         ZsImplements
     > as ""]: Decl["def"]["implemented"]["shape"]
 }
 
-export type getOwnShape<Decls extends ZsMemberBodyItem> =
+export type $OwnShape<Decls extends ZsMemberBodyItem> =
     UnionToIntersection<ZsMemberShapeOf<Decls>> extends infer Shape
         ? { [Key in keyof Shape]: Shape[Key] }
         : never
 
-type getOwnMemberSchemas<Decls extends ZsMemberBodyItem> = {
+type $OwnMemberSchemas<Decls extends ZsMemberBodyItem> = {
     [Decl in Decls as Decl extends ZsDeclProperty | ZsDeclMethod
         ? Decl["name"]
         : never]: Decl extends ZsDeclProperty
@@ -141,21 +144,19 @@ type getOwnMemberSchemas<Decls extends ZsMemberBodyItem> = {
 
 // TODO: Implement indexer static typing
 // TODO: Consider constructor static typing
-export type getFullShape<Decls extends ZsMemberBodyItem> =
-    getOwnMemberSchemas<Decls> &
-        (getParentShape<Decls>[""] extends never
-            ? {}
-            : getParentShape<Decls>[""])
+export type $FullMemberBodyShape<Decls extends ZsMemberBodyItem> =
+    $OwnMemberSchemas<Decls> &
+        ($ParentShape<Decls>[""] extends never ? {} : $ParentShape<Decls>[""])
 
 export function unpackMemberSchemas<Shape extends ZsShape>(
     shape: Shape
-): UnpackMemberSchemas<Shape> {
+): $UnpackMemberSchemas<Shape> {
     const newShape = {} as any
     for (const [key, value] of Object.entries(shape)) {
         newShape[key] = value
     }
     return newShape
 }
-export type UnpackMemberSchemas<Shape extends ZsShape> = {
+export type $UnpackMemberSchemas<Shape extends ZsShape> = {
     [Key in keyof Shape]: Shape[Key]
 }

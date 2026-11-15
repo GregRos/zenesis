@@ -42,26 +42,6 @@ it("replaces keys and values without changing the source", () => {
     })
 })
 
-it("stores independent modifier replacements on new expressions", () => {
-    const changed = mapped.modify("readonly", "+").modify("optional", "-")
-    expect(changed.def.modifiers).toMatchObject({
-        readonly: "+",
-        optional: "-"
-    })
-    expect(changed.modify("readonly", "normal").def.modifiers).toMatchObject({
-        readonly: "normal",
-        optional: "-"
-    })
-    expect(changed.modify("optional", null).def.modifiers).toMatchObject({
-        readonly: "+",
-        optional: null
-    })
-    expect(mapped.def.modifiers).toMatchObject({
-        readonly: null,
-        optional: null
-    })
-})
-
 it("validates exhaustive records, including inside native Zod arrays", () => {
     expect(mapped.parse({ a: 1, b: 2 })).toEqual({ a: 1, b: 2 })
     expect(mapped.safeParse({ a: 1 })).toMatchObject({ success: false })

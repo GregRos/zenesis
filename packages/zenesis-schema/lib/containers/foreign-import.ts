@@ -6,7 +6,8 @@ import { ZsTypeKind } from "../core/type-kind.js"
 import { ZsExternalModule } from "./foreign-module.js"
 import { ZsInstantiation } from "../generics/instantiation.js"
 
-export interface ZsForeignDef<As extends any> extends ZsExportableTypeDef {
+export interface ZsExternalImportDef<As extends any>
+    extends ZsExportableTypeDef {
     readonly zsType: ZsTypeKind.ZsExternalImport
     readonly name: string
     readonly origin: ZsExternalModule
@@ -18,9 +19,9 @@ export const foreignShape = Symbol("foreignShape")
  * Represents a type imported from a non-Zenesis module. Because it's external,
  * nothing is known about it, so you're not going to get any type checking.
  */
-export class ZsExternalImport<As extends object = any> extends ZsMonoType<
+export class ZsExternalImport<As = any> extends ZsMonoType<
     As,
-    ZsForeignDef<As>
+    ZsExternalImportDef<As>
 > {
     readonly actsLike = z.any()
     readonly name = this.def.name
@@ -45,7 +46,7 @@ export class ZsExternalImport<As extends object = any> extends ZsMonoType<
         }
         return ZsInstantiation.create(this, typeArgs)
     }
-    static create<As extends object>(
+    static create<As = any>(
         exporter: ZsExternalModule,
         name: string
     ): ZsExternalImport<As> {

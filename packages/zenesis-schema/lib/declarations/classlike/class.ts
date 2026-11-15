@@ -2,7 +2,7 @@ import { ZsExportableTypeDef } from "../../core/types.js"
 import { declarationIds } from "../../core/id-provider.js"
 import { ZsDeclKind } from "../../core/declaration-kind.js"
 import { ZsMonoType } from "../../core/mono-type.js"
-import { getCombinedType } from "../../core/operators.js"
+import { $CombinedObjectType } from "../../core/operators.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 import { ZsShapedRef } from "../../core/types.js"
 import { ZsConstructor } from "../../members/constructor.js"
@@ -27,7 +27,7 @@ export class ZsClass<
     Parent extends ZsShapedRef | null = ZsShapedRef | null,
     Body extends ZsMemberBody = ZsMemberBody
 > extends ZsMonoType<
-    getCombinedType<
+    $CombinedObjectType<
         Body["shape"],
         Parent extends { shape: any } ? Parent["shape"] : {}
     >,
