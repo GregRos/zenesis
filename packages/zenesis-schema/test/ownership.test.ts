@@ -159,7 +159,7 @@ it("builds owner-free declarations in ordinary and generic module scopes", () =>
     }
     expect(
         [...contract.body.declarations].map(member => member.def.zsType)
-    ).toEqual(["zs-property", "zs-method", "zs-indexer"])
+    ).toEqual(["zs_property", "zs_method", "zs_indexer"])
     expect(genericClass.vars[0].name).toBe("T")
     expect(genericClass.vars[0].def.const).toBe(true)
     expect(genericInterface.def.innerType.name).toBe("Container")

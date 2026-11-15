@@ -62,11 +62,11 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
 })
 
 declare.it("reads kinds from definitions without a legacy accessor", expect => {
-    const schema = { def: { zsType: "zs-lookup" as const } }
+    const schema = { def: { zsType: "zs_lookup" as const } }
     const kind = getZsType(schema)
-    expect(type_of(kind)).to_equal(type<"zs-lookup">)
+    expect(type_of(kind)).to_equal(type<"zs_lookup">)
     expect(type<getDefOf<typeof schema>>).to_equal(
-        type<{ zsType: "zs-lookup" }>
+        type<{ zsType: "zs_lookup" }>
     )
 })
 

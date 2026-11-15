@@ -1,23 +1,23 @@
 import { core } from "zod"
 
 export enum ZsTypeKind {
-    ZsLookup = "zs-lookup",
-    ZsClass = "zs-class",
-    ZsInstantiation = "zs-instantiation",
-    ZsInterface = "zs-interface",
-    TypeAlias = "zs-type-alias",
-    ZsFunction = "zs-function",
-    ZsIf = "zs-if",
-    ZsTypeArg = "zs-type-arg",
-    ZsMapped = "zs-mapped",
-    ZsMappingKeyRef = "zs-mapping-key-ref",
-    ZsKeyof = "zs-keyof",
-    ZsEnum = "zs-enum",
-    ZsAstExpr = "zs-ast-expr",
-    ZsExternalImport = "zs-external-import",
-    ZsGenericFunction = "zs-generic-function",
-    ZsThis = "zs-this",
-    ZsInferredTypeRef = "zs-inferred-type-ref"
+    ZsLookup = "zs_lookup",
+    ZsClass = "zs_class",
+    ZsInstantiation = "zs_instantiation",
+    ZsInterface = "zs_interface",
+    TypeAlias = "zs_type_alias",
+    ZsFunction = "zs_function",
+    ZsIf = "zs_if",
+    ZsTypeArg = "zs_type_arg",
+    ZsMapped = "zs_mapped",
+    ZsMappingKeyRef = "zs_mapping_key_ref",
+    ZsKeyof = "zs_keyof",
+    ZsEnum = "zs_enum",
+    ZsAstExpr = "zs_ast_expr",
+    ZsExternalImport = "zs_external_import",
+    ZsGenericFunction = "zs_generic_function",
+    ZsThis = "zs_this",
+    ZsInferredTypeRef = "zs_inferred_type_ref"
 }
 
 export enum ZodTypeKind {
@@ -69,7 +69,7 @@ export const AnyTypeKind = {
 } as const
 export type AnyTypeKind = ZodTypeKind | ZsTypeKind
 export enum ZsModuleKind {
-    File = "zs-file",
-    Namespace = "zs-namespace",
-    External = "zs-external"
+    File = "zs_file",
+    Namespace = "zs_namespace",
+    External = "zs_external"
 }

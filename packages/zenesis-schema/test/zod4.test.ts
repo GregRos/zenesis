@@ -21,7 +21,7 @@ it("parses custom schemas inside native Zod 4 containers", () => {
         optional: alias.optional()
     })
 
-    expect(getZsType(alias)).toBe("zs-type-alias")
+    expect(getZsType(alias)).toBe("zs_type_alias")
     expect(getZsType(z.string())).toBe("string")
     expect(schema.parse({ values: [1, 2] })).toEqual({ values: [1, 2] })
     const invalid = schema.safeParse({ values: [-1] })
@@ -45,8 +45,8 @@ it("preserves custom schema cloning, metadata, and refinements", () => {
     expect(refined.safeParse("x").success).toBe(false)
     expect(alias.parse("x")).toBe("x")
     expect(refined.clone().safeParse("x").success).toBe(false)
-    expect(getZsType(described)).toBe("zs-type-alias")
-    expect(getZsType(refined)).toBe("zs-type-alias")
+    expect(getZsType(described)).toBe("zs_type_alias")
+    expect(getZsType(refined)).toBe("zs_type_alias")
     for (const schema of [described, refined, annotated, cloned]) {
         expect(schema).not.toBe(alias)
         expect(schema.def.id).toBe(alias.def.id)

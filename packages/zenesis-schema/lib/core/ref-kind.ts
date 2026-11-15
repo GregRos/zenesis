@@ -1,6 +1,6 @@
 export enum ZsRefKind {
-    Import = "zs-import",
-    Instantiation = "zs-instantiation",
-    SelfRef = "zs-selfref",
-    GenericSelfRef = "zs-generic-selfref"
+    Import = "zs_import",
+    Instantiation = "zs_instantiation",
+    SelfRef = "zs_selfref",
+    GenericSelfRef = "zs_generic_selfref"
 }

@@ -19,25 +19,25 @@ import { ModuleScopedFactory } from "@lib/containers/module-builder"
 import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
 
-it("uses zs-prefixed kebab-case values for every custom type kind", () => {
+it("uses zs-prefixed snake_case values for every custom type kind", () => {
     expect(ZsTypeKind).toEqual({
-        ZsInstantiation: "zs-instantiation",
-        ZsLookup: "zs-lookup",
-        ZsClass: "zs-class",
-        ZsInterface: "zs-interface",
-        TypeAlias: "zs-type-alias",
-        ZsFunction: "zs-function",
-        ZsIf: "zs-if",
-        ZsTypeArg: "zs-type-arg",
-        ZsMapped: "zs-mapped",
-        ZsMappingKeyRef: "zs-mapping-key-ref",
-        ZsKeyof: "zs-keyof",
-        ZsEnum: "zs-enum",
-        ZsAstExpr: "zs-ast-expr",
-        ZsExternalImport: "zs-external-import",
-        ZsGenericFunction: "zs-generic-function",
-        ZsThis: "zs-this",
-        ZsInferredTypeRef: "zs-inferred-type-ref"
+        ZsInstantiation: "zs_instantiation",
+        ZsLookup: "zs_lookup",
+        ZsClass: "zs_class",
+        ZsInterface: "zs_interface",
+        TypeAlias: "zs_type_alias",
+        ZsFunction: "zs_function",
+        ZsIf: "zs_if",
+        ZsTypeArg: "zs_type_arg",
+        ZsMapped: "zs_mapped",
+        ZsMappingKeyRef: "zs_mapping_key_ref",
+        ZsKeyof: "zs_keyof",
+        ZsEnum: "zs_enum",
+        ZsAstExpr: "zs_ast_expr",
+        ZsExternalImport: "zs_external_import",
+        ZsGenericFunction: "zs_generic_function",
+        ZsThis: "zs_this",
+        ZsInferredTypeRef: "zs_inferred_type_ref"
     })
     expect(new Set(Object.values(ZsTypeKind)).size).toBe(
         Object.values(ZsTypeKind).length
@@ -109,5 +109,5 @@ it("stores native custom types and Zenesis discriminators across definitions and
     }
 
     expect(getZsType(z.string())).toBe("string")
-    expect(getZsType({ def: { zsType: "zs-lookup" } })).toBe("zs-lookup")
+    expect(getZsType({ def: { zsType: "zs_lookup" } })).toBe("zs_lookup")
 })

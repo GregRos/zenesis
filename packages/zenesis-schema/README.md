@@ -22,9 +22,13 @@ objects, arrays, unions, and refinements.
 -   Enum-keyed mapped records require every enum key, matching Zod 4's exhaustive
     record behavior. Use `z.partialRecord` directly when partial records are needed.
 -   Zenesis schemas use Zod's native `type: "custom"` discriminator. Their
-    `def.zsType` contains a `ZsTypeKind`, such as `"zs-lookup"`, `"zs-function"`,
-    or `"zs-type-alias"`. `ZsTypeDef` extends the native Zod definition rather
+    `def.zsType` contains a `ZsTypeKind`, such as `"zs_lookup"`, `"zs_function"`,
+    or `"zs_type_alias"`. `ZsTypeDef` extends the native Zod definition rather
     than widening its `type` field.
+-   All Zenesis kind strings use the `zs_` prefix and underscore-separated
+    names, including schema, member, declaration, reference, and module kinds.
+    This replaces the dashed spelling; enum member names and native Zod kind
+    strings are unchanged.
 -   `getZsType(schema)` returns `def.zsType` when present, otherwise the native
     `def.type`. It replaces `getTypeKind`; schema `.type` remains `"custom"`.
     `getSchemaKindOf` provides the corresponding type-level discriminator.
@@ -50,7 +54,7 @@ objects, arrays, unions, and refinements.
 ## Methods and callable properties
 
 `ZsDeclCallSignatures.create([fn, otherFn])` is a structural member containing
-one or more call signatures, with `.def.zsType === "zs-call-signatures"`.
+one or more call signatures, with `.def.zsType === "zs_call_signatures"`.
 It is not a Zod schema and has no parsing or schema-modifier APIs.
 
 Call signatures are converted as members, not as standalone type expressions.
