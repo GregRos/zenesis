@@ -8,7 +8,6 @@ const f1 = W.File("hello", function* () {
     })
 
     const cl1 = this.Class("Hello", function* () {
-        yield this.Property(z.string())
         yield this.Property("self", this.self)
         yield this.Property("thisType", this.this)
         yield this.Method("hello", zs.fun(zs.string()).returns(zs.string()))
