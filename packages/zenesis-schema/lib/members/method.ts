@@ -8,7 +8,7 @@ import { Access, ZsMemberDef } from "./common.js"
 import type { ZsClassLike, ZsFunctionLike } from "../utils/unions.js"
 import { ZsTypeKind, type AnyTypeKind } from "../core/type-kind.js"
 import type { UnionToIntersection } from "../utils/type-manipulation.js"
-import type { getOverloadSignature, ZsOverloads } from "../core/types.js"
+import type { $OverloadSignature, ZsOverloads } from "../core/types.js"
 import { ZsLookup } from "../index.js"
 
 export interface ZsMethodDef<
@@ -22,7 +22,7 @@ export interface ZsMethodDef<
 }
 
 type getMethodShape<Name extends string, Overloads extends ZsOverloads> = {
-    [K in Name]: getOverloadSignature<Overloads>
+    [K in Name]: $OverloadSignature<Overloads>
 }
 
 /**

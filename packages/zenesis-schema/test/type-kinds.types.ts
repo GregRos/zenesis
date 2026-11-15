@@ -8,7 +8,6 @@ import {
     ZsMonoLike,
     ZodTypeNodeTable,
     ZsTypeNodeTable,
-    getDefOf,
     $ZsTypeOf,
     getZsType
 } from "@lib"
@@ -19,7 +18,6 @@ import { zs_type_of } from "./d-helpers.js"
 declare.it("retains exact type discriminators and decoded outputs", expect => {
     const alias = ZsTypeAlias.create("Text", () => z.string())
     expect(type_of(alias.def.zsType)).to_equal(type<ZsTypeKind.TypeAlias>)
-    expect(type<getDefOf<typeof alias>>).to_equal(type_of(alias.def))
     expect(type_of(alias.type)).to_equal(type<"custom">)
     expect(type_of(alias.def.type)).to_equal(type<"custom">)
     expect(
@@ -38,7 +36,6 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     const nativeKind = getZsType(native)
     expect(type_of(nativeKind)).to_equal(type<"string">)
     expect(type<$ZsTypeOf<typeof native>>).to_equal(type<"string">)
-    expect(type<getDefOf<typeof native>>).to_equal(type_of(native.def))
 
     const builder = ZsFunction.create(alias)
     const fn = builder.returns(z.number())
@@ -58,15 +55,6 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     const composed = z.object({ text: alias.optional(), fn })
     expect(zs_type_of(composed)).to_equal(
         type<{ text?: string | undefined; fn: (text: string) => number }>
-    )
-})
-
-declare.it("reads kinds from definitions without a legacy accessor", expect => {
-    const schema = { def: { zsType: "zs_lookup" as const } }
-    const kind = getZsType(schema)
-    expect(type_of(kind)).to_equal(type<"zs_lookup">)
-    expect(type<getDefOf<typeof schema>>).to_equal(
-        type<{ zsType: "zs_lookup" }>
     )
 })
 

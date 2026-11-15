@@ -1,4 +1,4 @@
-import { ZsTypeDef } from "../core/types.js"
+import { $ZsTypeDef } from "../core/types.js"
 import { output, z } from "zod"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
@@ -9,11 +9,12 @@ export interface ZsMappedDef<
     In extends ZsMonoLike,
     As extends ZsMonoLike<PropertyKey>,
     Mapping extends ZsMonoLike
-> extends ZsTypeDef {
+> extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsMapped
     var: ZsMappedKeyRef<In>
     keyType: As
     value: Mapping
+    modifiers: ZsMappedTypeModifiers
 }
 
 export class ZsMapped<
@@ -47,6 +48,19 @@ export class ZsMapped<
         })
     }
 
+    modify<M extends keyof ZsMappedTypeModifiers>(
+        modifier: M,
+        state: ZsMappedTypeModifiers[M]
+    ) {
+        return new ZsMapped<ZIn, ZAs, ZMapping>({
+            ...this.def,
+            modifiers: {
+                ...this.def.modifiers,
+                [modifier]: state
+            }
+        })
+    }
+
     static create(name: string) {
         return {
             in<In extends ZsMonoLike<PropertyKey>>(
@@ -59,7 +73,11 @@ export class ZsMapped<
                     zsType: ZsTypeKind.ZsMapped,
                     var: var_,
                     keyType: var_ as any,
-                    value: z.never() as any
+                    value: z.never() as any,
+                    modifiers: {
+                        readonly: null,
+                        optional: null
+                    }
                 }) as any
             }
         }
@@ -82,3 +100,10 @@ export interface ZsMappedBuilderRequireAs<In extends ZsMonoLike<PropertyKey>> {
         mapping: (var_: ZsMappedKeyRef<In>) => As
     ): ZsMappedBuilderValue<In, As>
 }
+
+export interface ZsMappedTypeModifiers {
+    readonly: ZsModifierState
+    optional: ZsModifierState
+}
+
+export type ZsModifierState = "+" | "-" | "normal" | null

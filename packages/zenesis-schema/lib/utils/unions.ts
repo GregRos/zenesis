@@ -1,6 +1,6 @@
 import { ZodFunction, type ZodType } from "zod"
 import { ZsCall } from "../members/call-signatures.js"
-import { AnyZodTuple, type Ref_SchemaDefKind } from "../core/types.js"
+import { AnyZodTuple } from "../core/types.js"
 import { ZsExternalImport } from "../containers/foreign-import.js"
 import { $ZsImportRef } from "../containers/zenesis-import.js"
 import { ZsTypeAlias } from "../declarations/alias.js"

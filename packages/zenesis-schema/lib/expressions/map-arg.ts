@@ -1,11 +1,11 @@
 import { output } from "zod"
 import { declarationIds } from "../core/id-provider.js"
-import { ZsDeclarableTypeDef } from "../core/types.js"
+import { $ZsDeclarableTypeDef } from "../core/types.js"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsMappedKeyRefDef<In extends ZsMonoLike<any>>
-    extends ZsDeclarableTypeDef {
+    extends $ZsDeclarableTypeDef {
     zsType: ZsTypeKind.ZsMappingKeyRef
     name: string
     in: In

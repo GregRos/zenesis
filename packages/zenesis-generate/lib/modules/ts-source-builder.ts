@@ -5,11 +5,15 @@ import {
     SyntaxKind,
     TokenFlags
 } from "@typescript/native/ast"
-import { CaseSensitivity, pathKey, toRootedFilePath } from "@typescript/native/path"
+import {
+    CaseSensitivity,
+    pathKey,
+    toRootedFilePath
+} from "@typescript/native/path"
 import {
     ZsExternalModule,
     type ZsFileContents,
-    ZsZenesisModule,
+    ZsFile,
     describeZenesisNode,
     zenesisError
 } from "@zenesis/schema"
@@ -59,7 +63,7 @@ export class TsSourceBuilder {
             if (origin instanceof ZsExternalModule) {
                 return origin.name
             }
-            if (origin instanceof ZsZenesisModule) {
+            if (origin instanceof ZsFile) {
                 const path = relative(
                     dirname(filePath),
                     resolve(this.options.root, `${origin.name}.js`)

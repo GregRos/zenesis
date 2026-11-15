@@ -9,7 +9,6 @@ import {
     ZsMonoLike,
     ZsDeclProperty,
     ZsReferableTypeLike,
-    type Ref_SchemaKind,
     type ZsTypeKind,
     ZodTypeKind
 } from "@zenesis/schema"
@@ -42,12 +41,16 @@ export class TypeExprContext extends BaseContext {
         return this._refs.get(node)
     }
 
-    recurse<Node extends Ref_SchemaKind>(
+    recurse<Node extends ZsMonoLike>(
         node: Node
     ): TypeExprResult<$ZsTypeOf<Node>> {
         const kind = getZsType(node)
         const cases =
-            node.def.type === "custom" && node.def.zsType ? zsCases : zodCases
+            node.def.type === "custom" &&
+            "zsType" in node.def &&
+            node.def.zsType
+                ? zsCases
+                : zodCases
         if (kind in cases) {
             return (cases as any)[kind].call(this, node) as any
         }

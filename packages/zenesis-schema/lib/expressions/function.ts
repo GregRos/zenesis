@@ -1,4 +1,4 @@
-import { AnyZodTuple, ZodTupleItems, ZsTypeDef } from "../core/types.js"
+import { AnyZodTuple, ZodTupleItems, $ZsTypeDef } from "../core/types.js"
 import { z, ZodTuple, type ZodType } from "zod"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import { ZsMonoType } from "../core/mono-type.js"
@@ -15,7 +15,7 @@ function createTuple<
 export interface ZsFunctionDef<
     ZParams extends ZodTuple<any, any>,
     ZReturns extends ZsMonoLike
-> extends ZsTypeDef {
+> extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsFunction
     args: ZParams
     returns: ZReturns

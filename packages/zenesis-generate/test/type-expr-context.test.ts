@@ -447,6 +447,7 @@ it.each([
     },
     { schema: { def: { type: "unhandled" } }, kind: "unhandled" }
 ])("rejects unhandled schema kind $kind", ({ schema, kind }) => {
+    // @ts-expect-error: intentionally passing an unhandled schema kind to test error handling
     expect(() => context.recurse(schema)).toThrow(
         `Node type not handled: ${kind}`
     )

@@ -1,13 +1,13 @@
 import { z } from "zod"
 import { declarationIds } from "../core/id-provider.js"
-import { ZsExportableTypeDef } from "../core/types.js"
+import type { $ZsExportableTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 import { ZsExternalModule } from "./foreign-module.js"
 import { ZsInstantiation } from "../generics/instantiation.js"
 
 export interface ZsExternalImportDef<As extends any>
-    extends ZsExportableTypeDef {
+    extends $ZsExportableTypeDef {
     readonly zsType: ZsTypeKind.ZsExternalImport
     readonly name: string
     readonly origin: ZsExternalModule
@@ -45,6 +45,9 @@ export class ZsExternalImport<As = any> extends ZsMonoType<
             throw new Error("Empty type arguments provided.")
         }
         return ZsInstantiation.create(this, typeArgs)
+    }
+    as<As = any>(): ZsExternalImport<As> {
+        return this as unknown as ZsExternalImport<As>
     }
     static create<As = any>(
         exporter: ZsExternalModule,

@@ -1,7 +1,7 @@
 import {
     Access,
     ZsDeclProperty,
-    ZsModifierState,
+    type ZsModifierState,
     ZsTypeVar,
     ZsTypeVarVariance
 } from "@zenesis/schema"

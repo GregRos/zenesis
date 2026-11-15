@@ -3,13 +3,13 @@ import { ZsExternalImport } from "../containers/foreign-import.js"
 import type { ZsMakable } from "../utils/unions.js"
 import type { ZsGeneric } from "./generic.js"
 import { ZsTypeKind } from "../core/type-kind.js"
-import type { ZsShapedRef, ZsTypeDef } from "../core/types.js"
+import type { ZsShapedRef, $ZsTypeDef } from "../core/types.js"
 import type { z } from "zod"
 
 export interface ZsInstantiationDef<
     ZInner extends ZsMakable,
     ZTypeArgs extends [ZsMonoLike, ...ZsMonoLike[]]
-> extends ZsTypeDef {
+> extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsInstantiation
     generic: ZInner
     typeArgs: ZTypeArgs

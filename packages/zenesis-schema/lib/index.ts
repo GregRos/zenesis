@@ -16,21 +16,17 @@ export { IdProvider } from "./core/id-provider.js"
 export { AnyTypeKind, ZodTypeKind, ZsTypeKind } from "./core/type-kind.js"
 export {
     getZsType,
-    ZsTypeDef,
-    type ZsDeclarableTypeDef,
-    ZsExportableTypeDef,
+    $ZsTypeDef,
+    type $ZsDeclarableTypeDef,
+    type $ZsExportableTypeDef,
     AnyZodTuple,
     ZodTupleItems,
-    Ref_SchemaKind,
-    getDefOf,
     $ZsTypeOf,
-    Ref_SchemaDefKind,
     ZsShapedRef,
     ZsOverloads,
     EnumLike,
-    Ref_SchemaDefOf,
     ZsShape,
-    getOverloadSignature
+    $OverloadSignature
 } from "./core/types.js"
 export { ZsTypeAlias, ZsTypeAliasDef } from "./declarations/alias.js"
 export {
@@ -54,7 +50,12 @@ export { ZsIf, ZsIfDef } from "./expressions/if.js"
 export { ZsKeyof, ZsKeyofDef } from "./expressions/keyof.js"
 export { ZsLookup, ZsLookupDef } from "./expressions/lookup.js"
 export { ZsMappedKeyRef, ZsMappedKeyRefDef } from "./expressions/map-arg.js"
-export { ZsMapped, ZsMappedDef } from "./expressions/mapped.js"
+export {
+    ZsMapped,
+    ZsMappedDef,
+    type ZsMappedTypeModifiers,
+    type ZsModifierState
+} from "./expressions/mapped.js"
 export { ZsCall, ZsCallSignaturesDef } from "./members/call-signatures.js"
 export { ZsGeneric, ZsGenericDef } from "./generics/generic.js"
 export {
@@ -90,7 +91,7 @@ export {
 
 export { $ExportsShape, ZsModuleBody } from "./containers/module-body.js"
 export { ZsImportRefDef, $ZsImportRef } from "./containers/zenesis-import.js"
-export { ZsZenesisModule } from "./containers/zenesis-module.js"
+export { ZsModule, ZsModuleDef } from "./containers/base-module.js"
 export { ZsDeclKind } from "./core/declaration-kind.js"
 export { ZsMemberKind } from "./core/member-kind.js"
 export { ZsDeclarationNodeTable } from "./declarations/declaration-node-table.js"
@@ -100,7 +101,6 @@ export {
 } from "./declarations/generic-selfref.js"
 export { ZsSelfrefDef, ZsTypeSelfref } from "./declarations/selfref.js"
 export * from "./errors.js"
-export { ZsModifierState } from "./expressions/mapped.js"
 export { ZsThis, ZsThisDef } from "./expressions/this.js"
 export {
     ZodTypeNodeTable,

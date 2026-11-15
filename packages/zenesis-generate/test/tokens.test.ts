@@ -123,7 +123,7 @@ it.each([
     }
 ])("rejects invalid $name modifiers", ({ convert, message }) => {
     expect(() => {
-        // @ts-expect-error Invalid runtime states must not silently lose modifiers.
+        // @ts-expect-error Invalid modifiers must also be rejected at runtime.
         return convert("invalid")
     }).toThrow(message)
 })

@@ -70,16 +70,18 @@ export class GenericModuleScopedFactory<
     Interface<Name extends string, Decl extends ZsInterfaceItem>(
         name: Name,
         declarations: (
-            this: InterfaceContext<ZsGenericSelfref<ZsInterface, Vars>>,
+            this: InterfaceContext<
+                ZsGenericSelfref<ZsGeneric<ZsInterface, Vars>>
+            >,
             args: TypeVarRefsByName<Vars>
         ) => Iterable<Decl>
     ) {
-        const self = createGenericSelfref<ZsInterface, Vars>({
+        const self = createGenericSelfref({
             deref: () => generic,
             name: name,
             text: name,
             vars: this._vars
-        }) as ZsGenericSelfref<ZsInterface, Vars>
+        }) as ZsGenericSelfref<ZsGeneric<ZsInterface, Vars>>
         const factory = new InterfaceContext(self)
         const args = this._typeArgsByName
         const body = ZsMemberBody.create(declarations.bind(factory, args))
@@ -91,7 +93,7 @@ export class GenericModuleScopedFactory<
     Class<Name extends string, Decl extends ZsClassItem>(
         name: Name,
         declarations: (
-            this: ClassContext<ZsGenericSelfref<ZsClass, Vars>>,
+            this: ClassContext<ZsGenericSelfref<ZsGeneric<ZsClass, Vars>>>,
             args: TypeVarRefsByName<Vars>
         ) => Iterable<Decl>
     ) {
@@ -100,7 +102,7 @@ export class GenericModuleScopedFactory<
             name: name,
             text: name,
             vars: this._vars
-        }) as ZsGenericSelfref<ZsClass, Vars>
+        }) as ZsGenericSelfref<ZsGeneric<ZsClass, Vars>>
         const factory = new ClassContext(self)
         const args = this._typeArgsByName
         const body = ZsMemberBody.create(declarations.bind(factory, args))
@@ -112,7 +114,9 @@ export class GenericModuleScopedFactory<
     TypeAlias<Name extends string, T extends ZsMonoLike>(
         name: Name,
         definition: (
-            this: { self: ZsGenericSelfref<ZsTypeAlias, Vars> },
+            this: TypeAliasContext<
+                ZsGenericSelfref<ZsGeneric<ZsTypeAlias, Vars>>
+            >,
             args: TypeVarRefsByName<Vars>
         ) => T
     ) {
@@ -121,7 +125,7 @@ export class GenericModuleScopedFactory<
             name: name,
             text: name,
             vars: this._vars
-        }) as ZsGenericSelfref<ZsTypeAlias, Vars>
+        }) as ZsGenericSelfref<ZsGeneric<ZsTypeAlias, Vars>>
         const args = this._typeArgsByName
         const typeAlias = ZsTypeAlias.create(
             name,

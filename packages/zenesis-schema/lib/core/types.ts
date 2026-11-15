@@ -6,42 +6,32 @@ import {
 import type { ZsFunctionLike } from "../utils/unions.js"
 import type { ZOrderedIntersection } from "../utils/type-manipulation.js"
 import type { ZsMonoLike } from "./mono-type.js"
-import type { ZsMemberDef } from "../members/common.js"
 import type { ZsTypeKind } from "./type-kind.js"
 
-export interface ZsTypeDef extends z.core.$ZodTypeDef {
-    type: "custom"
-    zsType: ZsTypeKind
+export interface ZsDef {
+    zsType: string
 }
 
-export interface ZsDeclarableTypeDef extends ZsTypeDef {
+export interface ZsDeclarationDef extends ZsDef {
     readonly id: number
 }
 
-export interface ZsExportableTypeDef extends ZsDeclarableTypeDef {
+export interface ZsExportableDef extends ZsDeclarationDef {
     exported?: boolean
 }
+
+export type $ZsTypeDef<Def extends ZsDef = ZsDef> = Def &
+    z.core.$ZodTypeDef & {
+        type: "custom"
+    }
+
+export type $ZsDeclarableTypeDef = $ZsTypeDef<ZsDeclarationDef>
+
+export type $ZsExportableTypeDef = $ZsTypeDef<ZsExportableDef>
 
 export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
 export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
 export type EnumLike = Record<string, string | number>
-
-export type Ref_SchemaDefKind<Kind extends string = string> =
-    Kind extends ZsTypeKind
-        ? { type: "custom"; zsType: Kind }
-        : { type: Kind; zsType?: ZsTypeKind }
-
-export type Ref_SchemaKind<Kind extends string = string> = {
-    def: Ref_SchemaDefKind<Kind>
-}
-export type Ref_DeclKind<Kind extends string = string> = {
-    def: ZsMemberDef
-}
-
-export type Ref_SchemaDefOf<Def extends Ref_SchemaDefKind = Ref_SchemaDefKind> =
-    {
-        readonly def: Def
-    }
 
 export type $ZsTypeOf<ZSchema extends { def: object }> = ZSchema extends {
     def: { zsType: infer Kind extends string }
@@ -70,5 +60,5 @@ export type ZsShapedRef<Shape extends ZsShape = ZsShape> = ZsMonoLike & {
 export type ZsShape = Record<string, ZsMonoLike>
 export type ZsOverloads = ZsFunctionLike[]
 
-export type getOverloadSignature<ZOverloads extends ZsOverloads> =
+export type $OverloadSignature<ZOverloads extends ZsOverloads> =
     ZOrderedIntersection<ZOverloads>

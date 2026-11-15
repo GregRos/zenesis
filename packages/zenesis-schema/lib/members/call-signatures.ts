@@ -4,7 +4,7 @@ import { ZsMemberKind } from "../core/member-kind.js"
 import { ZsMemberDef } from "./common.js"
 import { ZsFunctionLike, ZsMember } from "../utils/unions.js"
 import type { output } from "zod"
-import type { getOverloadSignature } from "../core/types.js"
+import type { $OverloadSignature } from "../core/types.js"
 
 export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
     extends ZsMemberDef {
@@ -18,7 +18,7 @@ export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
 export class ZsCall<
     ZOverloads extends ZsFunctionLike[] = ZsFunctionLike[]
 > extends ZsMemberNode<
-    getOverloadSignature<ZOverloads>,
+    $OverloadSignature<ZOverloads>,
     ZsCallSignaturesDef<ZOverloads>
 > {
     constructor(def: ZsCallSignaturesDef<ZOverloads>) {

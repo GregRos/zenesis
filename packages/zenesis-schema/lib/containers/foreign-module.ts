@@ -15,7 +15,7 @@ export class ZsExternalModule<
         Types extends Record<keyof Types, any> = Record<string, ZsMonoLike>
     >(name: string): ZsExternalModule<Types> {
         return new ZsExternalModule({
-            type: ZsModuleKind.External,
+            zsType: ZsModuleKind.External,
             name: name
         })
     }
@@ -24,10 +24,7 @@ export class ZsExternalModule<
         return this.def.name
     }
 
-    import<
-        Name extends string,
-        As = Name extends keyof Types ? Types[Name] : any
-    >(name: Name): ZsExternalImport<As> {
+    import<Name extends string>(name: Name): ZsExternalImport<Name> {
         return ZsExternalImport.create(this, name)
     }
 }

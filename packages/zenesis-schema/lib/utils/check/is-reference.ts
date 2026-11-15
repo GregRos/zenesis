@@ -20,13 +20,6 @@ export function isSelfref<Target extends ZsModuleDeclarableType>(
     return obj[symVia] === ZsRefKind.SelfRef
 }
 
-export function isGenericSelfref<Generic extends ZsGeneric>(
-    obj: any,
-    isRefTarget?: (x: ZsGeneric) => x is ZsGeneric
-): obj is ZsGenericSelfref {
-    return obj[symVia] === ZsRefKind.GenericSelfRef
-}
-
 export function isInstantiation(obj: unknown): obj is ZsInstantiation {
     return obj instanceof ZsInstantiation
 }

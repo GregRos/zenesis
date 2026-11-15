@@ -1,15 +1,15 @@
 import { ZodType, core, z } from "zod"
-import { ZsTypeDef } from "./types.js"
+import { $ZsTypeDef } from "./types.js"
 
 export type ZsMonoLike<Type = any> = ZodType<Type, Type>
 
 // Zod 4's runtime constructor is not generic; reify our custom internals here.
-const MonoBase = ZodType as new <Type, Def extends ZsTypeDef>(
+const MonoBase = ZodType as new <Type, Def extends $ZsTypeDef>(
     def: Def
 ) => ZodType<Type, Type, core.$ZodTypeInternals<Type, Type> & { def: Def }>
 export abstract class ZsMonoType<
     Monotype = any,
-    Def extends ZsTypeDef = ZsTypeDef
+    Def extends $ZsTypeDef = $ZsTypeDef
 > extends MonoBase<Monotype, Def> {
     static [Symbol.hasInstance](value: unknown): boolean {
         return (

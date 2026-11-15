@@ -1,10 +1,10 @@
 import { output, z } from "zod"
-import { ZsTypeDef } from "../core/types.js"
+import { $ZsTypeDef } from "../core/types.js"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsLookupDef<ZResult extends ZsMonoLike = ZsMonoLike>
-    extends ZsTypeDef {
+    extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsLookup
     target: ZsMonoLike
     key: ZsMonoLike

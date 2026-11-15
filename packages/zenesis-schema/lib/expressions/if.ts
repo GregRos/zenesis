@@ -1,5 +1,5 @@
 import { output, z } from "zod"
-import { ZsTypeDef } from "../core/types.js"
+import { $ZsTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 export class ZsIf<
@@ -58,7 +58,7 @@ export interface ZsIfDef<
     ZExtends extends ZsMonoLike,
     ZThen extends ZsMonoLike,
     ZElse extends ZsMonoLike
-> extends ZsTypeDef {
+> extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsIf
     subject: ZSubject
     extends: ZExtends

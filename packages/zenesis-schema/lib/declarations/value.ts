@@ -1,9 +1,9 @@
-import { type Ref_SchemaKind } from "../core/types.js"
 import { declarationIds } from "../core/id-provider.js"
 import { ZsDeclKind } from "../core/declaration-kind.js"
 import { ZsStructural } from "../core/misc-node.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import type { ZsDeclarationDef } from "./common.js"
+import type { ZsExportableDef } from "../core/types.js"
 
 export enum ZsValueKind {
     const = "const",
@@ -11,8 +11,8 @@ export enum ZsValueKind {
     var = "var",
     function = "function"
 }
-export interface ZsValueDef<Annotation extends Ref_SchemaKind>
-    extends ZsDeclarationDef {
+export interface ZsValueDef<Annotation extends ZsMonoLike>
+    extends ZsExportableDef {
     zsType: ZsDeclKind.Value
     name: string
     style: ZsValueKind
@@ -21,7 +21,7 @@ export interface ZsValueDef<Annotation extends Ref_SchemaKind>
 }
 
 export class ZsValue<
-    Annotation extends Ref_SchemaKind = Ref_SchemaKind
+    Annotation extends ZsMonoLike = ZsMonoLike
 > extends ZsStructural<ZsValueDef<Annotation>> {
     readonly annotation = this.def.annotation
 

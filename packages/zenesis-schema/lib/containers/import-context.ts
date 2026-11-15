@@ -1,9 +1,5 @@
 import { zenesisError } from "../errors.js"
-import {
-    isGenericSelfref,
-    isImport,
-    isSelfref
-} from "../utils/check/is-reference.js"
+import { isImport, isSelfref } from "../utils/check/is-reference.js"
 import {
     isForeignImport,
     isModuleDeclarableTypeLike
@@ -38,7 +34,7 @@ export class ImportContext {
                 message: `Module body has already declared this node: ${describeZenesisNode(node)}`
             })
         }
-        if (isSelfref(node) || isGenericSelfref(node)) {
+        if (isSelfref(node)) {
             throw zenesisError({
                 code: "selfref/out-of-scope",
                 message: `Selfref node ${describeZenesisNode(node)} has escaped its scope!`

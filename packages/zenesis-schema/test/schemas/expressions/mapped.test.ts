@@ -42,6 +42,27 @@ it("replaces keys and values without changing the source", () => {
     })
 })
 
+it("modifies records immutably and retains modifiers when replacing keys and values", () => {
+    const readonly = mapped.modify("readonly", "normal")
+    const optional = readonly.modify("optional", "+")
+    const remapped = optional.as(() => z.literal("result")).to(() => z.string())
+    const reset = remapped.modify("readonly", "-").modify("optional", null)
+
+    expect(mapped.def.modifiers).toEqual({ readonly: null, optional: null })
+    expect(readonly.def.modifiers).toEqual({
+        readonly: "normal",
+        optional: null
+    })
+    expect(optional.def.modifiers).toEqual({
+        readonly: "normal",
+        optional: "+"
+    })
+    expect(remapped.def.modifiers).toEqual(optional.def.modifiers)
+    expect(reset.def.modifiers).toEqual({ readonly: "-", optional: null })
+    expect(remapped.parse({ result: "done" })).toEqual({ result: "done" })
+    expect(remapped.safeParse({})).toMatchObject({ success: false })
+})
+
 it("validates exhaustive records, including inside native Zod arrays", () => {
     expect(mapped.parse({ a: 1, b: 2 })).toEqual({ a: 1, b: 2 })
     expect(mapped.safeParse({ a: 1 })).toMatchObject({ success: false })
@@ -64,4 +85,6 @@ declare.it("infers mapped keys, values, and embedding", expect => {
         .in(keys)
         .to(key => key)
     expect(zs_type_of(identity)).to_equal(type<Record<"a" | "b", "a" | "b">>)
+    const modified = mapped.modify("readonly", "normal").modify("optional", "+")
+    expect(zs_type_of(modified)).to_equal(type<Record<"a" | "b", number>>)
 })

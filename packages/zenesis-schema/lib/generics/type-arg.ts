@@ -1,12 +1,12 @@
 import { output, z } from "zod"
 import { declarationIds } from "../core/id-provider.js"
-import { ZsDeclarableTypeDef, type ZsTypeDef } from "../core/types.js"
+import { $ZsDeclarableTypeDef, type $ZsTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 import { ZsTypeVar } from "./type-var.js"
 
 export interface ZsTypeArgDef<Name extends string, Extends extends ZsMonoLike>
-    extends ZsDeclarableTypeDef {
+    extends $ZsDeclarableTypeDef {
     readonly id: number
     readonly zsType: ZsTypeKind.ZsTypeArg
     readonly var: ZsTypeVar<Name, Extends>

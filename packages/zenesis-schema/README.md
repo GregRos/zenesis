@@ -13,7 +13,8 @@ validation through Zod 4's parsing internals and remain usable inside native
 objects, arrays, unions, and refinements.
 
 -   `ZsMonoLike<Type>` is the shared type for native and Zenesis schemas with
-    matching input and output types. Generic constraints that restrict only
+    matching input and output types, including value annotations and
+    type-expression conversion inputs. Generic constraints that restrict only
     inputs use native `z.ZodType<Output, Input>` so transformed outputs remain
     supported.
 -   Native functions use `z.function({ input, output })`; Zenesis functions retain
@@ -23,7 +24,8 @@ objects, arrays, unions, and refinements.
     record behavior. Use `z.partialRecord` directly when partial records are needed.
 -   Zenesis schemas use Zod's native `type: "custom"` discriminator. Their
     `def.zsType` contains a `ZsTypeKind`, such as `"zs_lookup"`, `"zs_function"`,
-    or `"zs_type_alias"`. `ZsTypeDef` extends the native Zod definition rather
+    or `"zs_type_alias"`. `$ZsTypeDef` combines the native Zod definition with
+    custom-node metadata rather
     than widening its `type` field.
 -   All Zenesis kind strings use the `zs_` prefix and underscore-separated
     names, including schema, member, declaration, reference, and module kinds.
@@ -91,6 +93,18 @@ preserve their declared order; generic function constraints and optional/rest
 parameters are retained. Construct signatures remain structural members, not
 standalone parsing schemas.
 
+## Mapped record modifiers
+
+`ZsMapped` records support immutable `.modify("readonly", state)` and
+`.modify("optional", state)` calls. `ZsModifierState` is `"normal"` for a plain
+modifier, `"+"` or `"-"` to add or remove it explicitly, and `null` to omit it.
+Both states default to `null` in `.def.modifiers`, described by the exported
+`ZsMappedTypeModifiers` interface. `.as()` and `.to()` preserve these states.
+
+Modifiers control emitted TypeScript mapped types. They do not change the
+inferred record shape or runtime Zod record validation; enum-keyed records remain
+exhaustive even when the emitted properties are optional.
+
 ## Generic instantiations
 
 `ZsGeneric.make(...typeArgs)` and `ZsExternalImport.make(...typeArgs)` now return
@@ -127,8 +141,8 @@ self-references are unchanged. The common member definition contains only its
 Every declaration created through a module scope is registered with its owning
 body by the scope's shared `_register` method. Generic scopes, including those
 returned by `.forall()` and `.where()`, register with the same body.
-Export metadata belongs to `ZsExportableTypeDef` for exportable schemas and
-`ZsDeclarationDef` for structural declarations; ordinary `ZsTypeDef` definitions
+Export metadata belongs to `$ZsExportableTypeDef` for exportable schemas and
+`ZsDeclarationDef` for structural declarations; ordinary `$ZsTypeDef` definitions
 have no export flag.
 
 Module scope callbacks run lazily on first iteration and their yielded results
@@ -152,7 +166,7 @@ available through `file.proxy` or `file.body.pull()`.
 
 Declaration factories assign a unique numeric `def.id` in their static `create`
 methods using a shared counter-based `IdProvider`. Declaration definitions extend
-`ZsDeclarableTypeDef`; ordinary type expressions have no declaration ID. Scoped
+`$ZsDeclarableTypeDef`; ordinary type expressions have no declaration ID. Scoped
 type arguments and mapped keys also have IDs so cloned references resolve within
 their original scope.
 
@@ -189,6 +203,9 @@ external modules created by `world.Import(path)`. The read-only `world.files`
 and `world.imports` collections expose those objects without evaluating file
 scopes. File contents expose a name and iterable body through `ZsFileContents`,
 independently of each file's export-specific proxy type.
+
+Files and external modules extend `ZsModule` directly, sharing its definition
+and name accessors without an intermediate internal-module base class.
 
 `ImportContext` tracks declaration names, export flags, and imported names
 grouped by module path. Its resolver receives an imported schema and returns

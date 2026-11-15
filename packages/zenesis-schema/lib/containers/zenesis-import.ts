@@ -5,12 +5,12 @@ import {
     createReference
 } from "../core/reference.js"
 import { ZsExportableTypeLike } from "../utils/unions.js"
-import { ZsZenesisModule } from "./zenesis-module.js"
+import type { ZsModule } from "./base-module.js"
 
 export interface ZsImportRefDef<ZType extends ZsExportableTypeLike>
     extends ZsReferenceDef<ZType> {
     readonly via: ZsRefKind.Import
-    readonly origin: ZsZenesisModule
+    readonly origin: ZsModule
 }
 
 export type $ZsImportRef<

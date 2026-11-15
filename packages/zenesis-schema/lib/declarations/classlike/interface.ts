@@ -1,4 +1,4 @@
-import { ZsExportableTypeDef } from "../../core/types.js"
+import type { $ZsExportableTypeDef } from "../../core/types.js"
 import { declarationIds } from "../../core/id-provider.js"
 import { ZsDeclKind } from "../../core/declaration-kind.js"
 import { ZsMonoType } from "../../core/mono-type.js"
@@ -13,7 +13,7 @@ import type { ZsCall } from "../../members/call-signatures.js"
 import type { ZsConstruct } from "../../members/construct-signature.js"
 
 export interface ZsInterfaceDef<Name extends string, Body extends ZsMemberBody>
-    extends ZsExportableTypeDef {
+    extends $ZsExportableTypeDef {
     name: Name
     zsType: ZsTypeKind.ZsInterface
     body: Body

@@ -221,12 +221,11 @@ it("distinguishes exportable types from scoped type expressions", () => {
 
 it("creates foreign modules and imports", () => {
     const foreign = ZsExternalModule.create("external")
-    const imported = foreign.import<{ id: number }>("Entity")
+    const imported = foreign.import("Entity").as<{ id: number }>()
     const typeArgument = z.string()
     const instance = imported.make(typeArgument)
 
     expect(foreign.name).toBe("external")
-    expect(foreign.isZenesis).toBe(false)
     expect(imported).toBeInstanceOf(ZsExternalImport)
     expect(imported.origin).toBe(foreign)
     expect(imported.name).toBe("Entity")

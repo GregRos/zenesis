@@ -1,11 +1,11 @@
 import { ZsModuleKind } from "../core/type-kind.js"
 
 export interface ZsModuleDef<Kind extends ZsModuleKind = ZsModuleKind> {
-    readonly type: Kind
+    readonly zsType: Kind
     readonly name: string
 }
 
-export abstract class ZsModule<ZDef extends ZsModuleDef> {
+export abstract class ZsModule<ZDef extends ZsModuleDef = ZsModuleDef> {
     constructor(readonly def: ZDef) {}
 
     get name() {

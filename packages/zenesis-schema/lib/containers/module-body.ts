@@ -4,7 +4,7 @@ import { ZsValue } from "../declarations/value.js"
 import { ZsExportable, ZsExportableTypeLike } from "../utils/unions.js"
 import { SchemaSet } from "../utils/schema-set.js"
 import { createImportReference } from "./zenesis-import.js"
-import { ZsZenesisModule } from "./zenesis-module.js"
+import type { ZsModule } from "./base-module.js"
 import { ModuleScopedFactory, type ZsModuleScope } from "./module-builder.js"
 
 export type $ExportNameOf<Export extends ZsExportable> = Export extends {
@@ -89,7 +89,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
      * come from the given `origin`.
      */
     ref<Name extends keyof typeof this._last & string>(
-        origin: ZsZenesisModule,
+        origin: ZsModule,
         name: Name
     ): (typeof this._last)[Name] {
         type Export = $ExportsShape<Exports>[Name] & ZsExportableTypeLike
@@ -107,9 +107,7 @@ export class ZsModuleBody<Exports extends ZsExportable = ZsExportable>
      * @param actual The module being proxied.
      * @returns
      */
-    proxy<Module extends ZsZenesisModule>(
-        actual: Module
-    ): $ExportsShape<Exports> {
+    proxy<Module extends ZsModule>(actual: Module): $ExportsShape<Exports> {
         return new Proxy(actual, {
             get: (target, prop) => {
                 if (typeof prop === "string") {

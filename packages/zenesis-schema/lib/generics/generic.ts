@@ -15,12 +15,20 @@ export interface ZsGenericDef<
     vars: Vars
     innerType: Instance
 }
-export type ZsInstanceOf<Generic> = Generic extends {
+export type $ZsGenericInstantiationOf<Generic> = Generic extends {
     def: {
         innerType: infer Instance
     }
 }
     ? Instance
+    : never
+
+export type $ZsGenericVarsOf<Generic> = Generic extends {
+    def: {
+        vars: infer Vars
+    }
+}
+    ? Vars
     : never
 export class ZsGeneric<
     Instance extends ZsGeneralizableType = ZsGeneralizableType,

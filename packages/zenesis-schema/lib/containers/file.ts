@@ -1,9 +1,8 @@
 import { ZsModuleKind } from "../core/type-kind.js"
-import type { ZsModuleDef } from "./base-module.js"
+import { ZsModule, type ZsModuleDef } from "./base-module.js"
 import { ZsExportable } from "../utils/unions.js"
 import { ZsModuleBody } from "./module-body.js"
 import { ModuleScopedFactory, ZsModuleScope } from "./module-builder.js"
-import { ZsZenesisModule } from "./zenesis-module.js"
 
 export interface ZsFileDef<Exports extends ZsExportable>
     extends ZsModuleDef<ZsModuleKind.File> {
@@ -17,7 +16,7 @@ export interface ZsFileContents {
 }
 
 export class ZsFile<Exports extends ZsExportable = ZsExportable>
-    extends ZsZenesisModule<ZsFileDef<Exports>>
+    extends ZsModule<ZsFileDef<Exports>>
     implements ZsFileContents
 {
     get body() {
@@ -29,7 +28,7 @@ export class ZsFile<Exports extends ZsExportable = ZsExportable>
         body: ZsModuleScope<Exports>
     ): ZsFile<Exports> {
         return new ZsFile({
-            type: ZsModuleKind.File,
+            zsType: ZsModuleKind.File,
             name,
             body: ZsModuleBody.create(body)
         })

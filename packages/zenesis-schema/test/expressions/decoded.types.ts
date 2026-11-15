@@ -57,7 +57,9 @@ declare.it(
 
 declare.it("preserves declared foreign types through instantiation", expect => {
     const module = ZsExternalModule.create("external")
-    const imported = module.import<{ id: number; label?: string }>("Entity")
+    const imported = module
+        .import("Entity")
+        .as<{ id: number; label?: string }>()
     expect(zs_type_of(imported)).to_equal(type<{ id: number; label?: string }>)
 
     const instantiated = imported.make(z.string())
