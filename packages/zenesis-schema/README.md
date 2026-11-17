@@ -223,6 +223,62 @@ declaration entry points are exposed through the package exports map.
 Relative imports in TypeScript source use `.js` extensions so the compiled
 JavaScript and declarations resolve directly in Node.js with `NodeNext`.
 
+## Experimental structure/declaration model
+
+The internal [lib/_new_/index.ts](./lib/_new_/index.ts) entry point contains a
+parallel model. It is not exposed through package exports and does not replace
+the public API described above.
+
+Structures such as `ZsClass`, `ZsProperty`, and `ZsGeneric` are not schemas.
+Their modifiers return new structures. `Declare` creates a separately owned
+declaration, with `def.zsType === "declaration"` and the structure in `def.inner`.
+Type declarations are Zod-compatible schemas; generic declarations expose
+`make`, which returns a schema. Generic structures do not expose `make`.
+
+```ts
+const file = ZsFile.create("models", function* () {
+    const user = this.class(function* () {
+        yield this.property(z.string()).Declare("name")
+        yield this.property(this.self.optional()).Declare("next")
+    })
+    yield user.Declare("User")
+    yield user.Declare("OtherUser")
+
+    yield this.forall("T")
+        .class(function* ({ T }) {
+            yield this.property(T).Declare("value")
+        })
+        .Declare("Box")
+})
+```
+
+Scoped factories are lowercase. Properties and methods require declaration
+names; indexers, constructors, implements/extends clauses, call signatures,
+and construct signatures use `Declare()` without a name. The class constructor
+factory is `this.constructorSignature(args)`.
+
+Structures capture their creation origin. Named `Declare(name, owner)` and
+unnamed `Declare(owner)` can override it; otherwise an active ambient owner is
+used if no origin was captured. Declaring without an owner raises an error.
+Ownership is restored across generator iteration and Node async boundaries.
+Owners use `_register`, avoiding a collision with Zod's registry API.
+
+Declaration-time binding creates each declaration's self-reference and context,
+but bodies remain lazy. Declaring the same structure twice creates separate
+member/schema caches and self-references. Low-level `ZsMemberBody.create`,
+`createType`, and `createGeneric` callbacks receive self explicitly and do not
+bind a `this` parameter. Their `declarations(self)` method supplies members;
+the declaration's bound `body` exposes cached members, `.shape`, and `.schema`.
+
+Only declared entities can enter module/member bodies. Yielded module
+declarations are exported; registered declarations that are not yielded remain
+local. File proxies expose lazy type/generic export references, not values.
+Generic instantiations retain the existing runtime behavior: argument schemas
+are recorded, not substituted into the inner validation schema.
+
+Worlds, external imports, import contexts, and code generation for this model
+are deferred. The existing public implementation remains unchanged.
+
 ## Tests
 
 From this package directory, run `yarn test` to execute the runtime tests,

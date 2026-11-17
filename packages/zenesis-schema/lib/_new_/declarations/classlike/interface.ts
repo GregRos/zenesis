@@ -1,0 +1,74 @@
+import { ZsTypeKind } from "../../../core/type-kind.js"
+import type { ZsOwner } from "../../core/owner.js"
+import {
+    ZsStructType,
+    type ZsDeclaredSelf,
+    type ZsTypeSelfref
+} from "../../core/struct.js"
+import {
+    ZsMemberBody,
+    bindMemberBody,
+    type ZsMemberBodyLike,
+    type ZsInterfaceMember,
+    type ZsBodyMember,
+    type ZsBodyOutput,
+    type ZsBodyShape
+} from "../../members/member-body.js"
+import { InterfaceContext } from "./class-builder.js"
+
+export interface ZsInterfaceDef<
+    Body extends ZsMemberBodyLike<ZsInterfaceMember>
+> {
+    readonly zsType: ZsTypeKind.ZsInterface
+    readonly body: Body
+    readonly context: (self: ZsDeclaredSelf) => unknown
+}
+
+export class ZsInterface<
+    Body extends
+        ZsMemberBodyLike<ZsInterfaceMember> = ZsMemberBodyLike<ZsInterfaceMember>
+> extends ZsStructType<
+    ZsBodyOutput<ZsBodyMember<Body>>,
+    ZsBodyShape<ZsBodyMember<Body>>,
+    ZsInterfaceDef<Body>
+> {
+    static create<Body extends ZsMemberBodyLike<ZsInterfaceMember>>(
+        body: Body
+    ) {
+        return new ZsInterface({
+            zsType: ZsTypeKind.ZsInterface,
+            body,
+            context: (self: ZsDeclaredSelf) => self
+        })
+    }
+
+    static fromScope<
+        Member extends ZsInterfaceMember,
+        Self extends ZsDeclaredSelf = ZsTypeSelfref<ZsInterface>
+    >(declarations: (this: InterfaceContext<Self>) => Iterable<Member>) {
+        return new ZsInterface({
+            zsType: ZsTypeKind.ZsInterface,
+            body: ZsMemberBody.create((context: InterfaceContext<Self>) =>
+                declarations.call(context)
+            ),
+            context: (self: ZsDeclaredSelf) => new InterfaceContext(self)
+        })
+    }
+
+    _bind(self: ZsDeclaredSelf, owner: ZsOwner) {
+        const body = bindMemberBody(
+            this.def.body,
+            this.def.context(self),
+            owner
+        )
+        return {
+            body,
+            get shape() {
+                return body.shape
+            },
+            get schema() {
+                return body.schema
+            }
+        }
+    }
+}
