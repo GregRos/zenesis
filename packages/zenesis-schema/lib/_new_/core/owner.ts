@@ -9,16 +9,17 @@ export interface ZsOwnedDeclaration {
     }
 }
 
+export const REGISTER = Symbol("register")
 export interface ZsOwner {
-    _register(declaration: ZsOwnedDeclaration): void
+    [REGISTER](thing: any): string
 }
 
 export function isOwner(value: unknown): value is ZsOwner {
     return (
         typeof value === "object" &&
         value !== null &&
-        "_register" in value &&
-        typeof value._register === "function"
+        REGISTER in value &&
+        typeof (value as any)[REGISTER] === "function"
     )
 }
 
@@ -95,8 +96,8 @@ export class OriginTracker<Origin extends object> {
 
 export const OriginContextTracker = new OriginTracker<ZsOwner>()
 
-export function requireOwner(explicit?: ZsOwner, captured?: ZsOwner): ZsOwner {
-    const owner = explicit ?? captured ?? OriginContextTracker.current
+export function requireOwner(explicit?: ZsOwner): ZsOwner {
+    const owner = explicit ?? OriginContextTracker.current
     if (!isOwner(owner)) {
         return zenesisError({
             code: "declaration/missing-owner",

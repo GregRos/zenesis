@@ -48,7 +48,9 @@ Declared
 Note that:
 
 1. `ZsClass` and similar are not schemas
-2. `ZsGeneric` does not have the `make` method, only the declaration has it.
+2. `ZsGenericClass`, `ZsGenericInterface`, and `ZsGenericTypeAlias` do not have the `make` method, only `ZsDeclareGeneric` has it.
+3. Remove the concrete `ZsGeneric` wrapper, but keep `ZsDeclareGeneric`. Each specialized generic structure owns its definition and variables directly. Duplication with the ordinary structures is acceptable.
+4. Ordinary structures always declare ordinary types and receive ordinary schema selfrefs. Specialized generic structures always declare generics and receive generic selfrefs.
 
 # Inheritance
 
@@ -117,7 +119,9 @@ Right now, binding happens inside the `ModuleFactory`, which creates the selfref
 
 We want to retain the current genertor signature, with the `this` binding, but the binding needs to happen upon `Declare`.
 
-To implement this, we need the struct object to keep track of the owner. We can do this using `unctx` (defaulting to async hooks when in node). We need to make sure that the owner is tracked across iterator boundaries, which is achieved using something like #file:./origin-tracker.ts.
+The owner attaches only on `Declare`. Structures and their immutable transformations do not capture or store an owner. `Declare` uses an explicit owner when supplied, otherwise the ambient owner active at that call, and errors if neither exists. 
+
+We can track the active owner using `unctx` (defaulting to async hooks when in node). We need to make sure that the owner is tracked across iterator boundaries, which is achieved using something like #file:./origin-tracker.ts.
 
 Now using the origin tracker, we can get the owner object and use it to construct a selfref inside `Declare` inside the `StructGeneric` and `StructType` versions.
 The owner binding SHOULD happen inside `ZsMemberBody` and `ZsModuleBody` etc.
@@ -142,7 +146,7 @@ Create new `ZsMemberBody` with owner tracking
 ### Types
 
 Create `ZsClass` etc with new behavior
-Create `ZsGeneric` with new behavior
+Create `ZsGenericClass`, `ZsGenericInterface`, and `ZsGenericTypeAlias` with new behavior, retaining `ZsDeclareGeneric`
 
 ### Module
 

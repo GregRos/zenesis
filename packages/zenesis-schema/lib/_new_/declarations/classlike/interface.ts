@@ -1,10 +1,6 @@
 import { ZsTypeKind } from "../../../core/type-kind.js"
 import type { ZsOwner } from "../../core/owner.js"
-import {
-    ZsStructType,
-    type ZsDeclaredSelf,
-    type ZsTypeSelfref
-} from "../../core/struct.js"
+import { ZsStructType, type ZsTypeSelfref } from "../../core/struct.js"
 import {
     ZsMemberBody,
     bindMemberBody,
@@ -21,7 +17,7 @@ export interface ZsInterfaceDef<
 > {
     readonly zsType: ZsTypeKind.ZsInterface
     readonly body: Body
-    readonly context: (self: ZsDeclaredSelf) => unknown
+    readonly context: (self: ZsTypeSelfref<ZsInterface>) => unknown
 }
 
 export class ZsInterface<
@@ -32,30 +28,33 @@ export class ZsInterface<
     ZsBodyShape<ZsBodyMember<Body>>,
     ZsInterfaceDef<Body>
 > {
-    static create<Body extends ZsMemberBodyLike<ZsInterfaceMember>>(
-        body: Body
-    ) {
+    static create<
+        Body extends ZsMemberBody<ZsInterfaceMember, ZsTypeSelfref<ZsInterface>>
+    >(body: Body) {
         return new ZsInterface({
             zsType: ZsTypeKind.ZsInterface,
             body,
-            context: (self: ZsDeclaredSelf) => self
+            context: (self: ZsTypeSelfref<ZsInterface>) => self
         })
     }
 
-    static fromScope<
-        Member extends ZsInterfaceMember,
-        Self extends ZsDeclaredSelf = ZsTypeSelfref<ZsInterface>
-    >(declarations: (this: InterfaceContext<Self>) => Iterable<Member>) {
+    static fromScope<Member extends ZsInterfaceMember>(
+        declarations: (
+            this: InterfaceContext<ZsTypeSelfref<ZsInterface>>
+        ) => Iterable<Member>
+    ) {
         return new ZsInterface({
             zsType: ZsTypeKind.ZsInterface,
-            body: ZsMemberBody.create((context: InterfaceContext<Self>) =>
-                declarations.call(context)
+            body: ZsMemberBody.create(
+                (context: InterfaceContext<ZsTypeSelfref<ZsInterface>>) =>
+                    declarations.call(context)
             ),
-            context: (self: ZsDeclaredSelf) => new InterfaceContext(self)
+            context: (self: ZsTypeSelfref<ZsInterface>) =>
+                new InterfaceContext(self)
         })
     }
 
-    _bind(self: ZsDeclaredSelf, owner: ZsOwner) {
+    _bind(self: ZsTypeSelfref<this>, owner: ZsOwner) {
         const body = bindMemberBody(
             this.def.body,
             this.def.context(self),

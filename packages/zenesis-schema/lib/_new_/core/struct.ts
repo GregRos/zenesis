@@ -15,6 +15,8 @@ import {
     type ZsOwnedDeclaration,
     type ZsOwner
 } from "./owner.js"
+import { createSelfref } from "../../declarations/selfref.js"
+import type { ZsModuleDeclarableType } from "../../utils/unions.js"
 
 export interface ZsDeclDef<Struct extends ZsStruct = ZsStruct> {
     readonly zsType: "declaration"
@@ -46,18 +48,12 @@ function requireName(name: string): void {
     }
 }
 
-export abstract class ZsStruct<Def extends ZsDef = ZsDef> {
-    readonly def: Readonly<Def>
-    readonly owner: ZsOwner | undefined
+export abstract class ZsStruct<Def> {
+    readonly def: Def
 
-    protected constructor(def: Def, owner = OriginContextTracker.current) {
+    constructor(def: Def) {
         this.def = Object.freeze({ ...def })
-        this.owner = owner
         Object.defineProperty(this, "def", {
-            writable: false,
-            configurable: false
-        })
-        Object.defineProperty(this, "owner", {
             writable: false,
             configurable: false
         })
@@ -72,31 +68,26 @@ export abstract class ZsStructType<
     declare readonly __TYPE__: Type
     declare readonly __SHAPE__: Shape
 
-    abstract _bind(self: ZsDeclaredSelf, owner: ZsOwner): ZsTypeBinding<Shape>
+    abstract _bind(
+        self: ZsTypeSelfref<this>,
+        owner: ZsOwner
+    ): ZsTypeBinding<Shape>
 
-    Declare<Name extends string>(name: Name, owner?: ZsOwner) {
-        requireName(name)
-        const declaration = new ZsDeclareType<Name, this>({
-            zsType: "declaration",
-            id: declarationIds.next(),
-            inner: this,
-            name,
-            owner: requireOwner(owner, this.owner),
-            exported: false
-        })
-        declaration.def.owner._register(declaration)
-        return declaration
+    _createSelfref(declaration: ZsDeclareType): ZsTypeSelfref<this> {
+        return createSelfref({
+            deref: () => declaration
+        }) as any
     }
 }
 
-export interface ZsMemberStructure {
+export interface ZsMemberStruct {
     readonly def: ZsDef
     readonly __MEMBER_SHAPE__: unknown
     readonly __NAMED_MEMBER__: boolean
 }
 
 export type ZsDeclaredMemberShape<
-    Struct extends ZsMemberStructure,
+    Struct extends ZsMemberStruct,
     Name extends string
 > = Struct extends {
     def: { zsType: "zs_property"; innerType: infer Schema extends ZsMonoLike }
@@ -137,8 +128,7 @@ export abstract class ZsStructMember<
             })
         }
         const owner = requireOwner(
-            typeof args[0] === "string" ? args[1] : args[0],
-            this.owner
+            typeof args[0] === "string" ? args[1] : args[0]
         )
         const declaration = new ZsDeclareMember<
             ZsDeclaredMemberShape<this, Name>,
@@ -165,16 +155,22 @@ export abstract class ZsStructNamedMember<
     }
 }
 
+export interface ZsGenericDef<Vars extends ZsTypeVars = ZsTypeVars>
+    extends ZsDef {
+    readonly vars: Readonly<Vars>
+}
+
 export abstract class ZsStructGeneric<
     Type = unknown,
-    Shape extends ZsShape | undefined = ZsShape | undefined,
     Vars extends ZsTypeVars = ZsTypeVars,
     Def extends ZsDef = ZsDef
 > extends ZsStruct<Def> {
     declare readonly __TYPE__: Type
-    declare readonly __SHAPE__: Shape
     abstract readonly vars: Vars
-    abstract _bind(self: ZsDeclaredSelf, owner: ZsOwner): ZsTypeBinding<Shape>
+    abstract _bind(
+        self: ZsGenericSelfref<this>,
+        owner: ZsOwner
+    ): ZsTypeBinding<Shape>
 
     Declare<Name extends string>(name: Name, owner?: ZsOwner) {
         requireName(name)
@@ -183,11 +179,11 @@ export abstract class ZsStructGeneric<
             id: declarationIds.next(),
             inner: this,
             name,
-            owner: requireOwner(owner, this.owner),
+            owner: requireOwner(owner),
             exported: false
         })
         declaration.def.owner._register(declaration)
-        return declaration
+        return declarationz
     }
 }
 
@@ -204,7 +200,7 @@ export abstract class ZsStructValue<
             id: declarationIds.next(),
             inner: this,
             name,
-            owner: requireOwner(owner, this.owner),
+            owner: requireOwner(owner),
             exported: false
         })
         declaration.def.owner._register(declaration)
@@ -221,7 +217,7 @@ export interface ZsDeclareMemberDef<
 
 export class ZsDeclareMember<
     Shape = unknown,
-    Struct extends ZsStruct & ZsMemberStructure = ZsStruct & ZsMemberStructure,
+    Struct extends ZsStruct & ZsMemberStruct = ZsStruct & ZsMemberStruct,
     Name extends string | undefined = string | undefined
 > {
     declare readonly __MEMBER_SHAPE__: Shape

@@ -5,32 +5,31 @@ import { ZsTypeKind } from "../../core/type-kind.js"
 import { OriginContextTracker, type ZsOwner } from "../core/owner.js"
 import {
     ZsStructType,
-    type ZsDeclaredSelf,
+    type ZsTypeBinding,
     type ZsTypeSelfref
 } from "../core/struct.js"
 import { TypeAliasContext } from "./classlike/class-builder.js"
 
-export interface ZsTypeAliasDef<
-    Type extends ZsMonoLike,
-    Self extends ZsDeclaredSelf
-> {
+export interface ZsTypeAliasDef<Type extends ZsMonoLike> {
     readonly zsType: ZsTypeKind.TypeAlias
-    readonly definition: Type | ((this: TypeAliasContext<Self>) => Type)
+    readonly definition:
+        | Type
+        | ((this: TypeAliasContext<ZsTypeSelfref<ZsTypeAlias>>) => Type)
 }
 
 export class ZsTypeAlias<
-    Type extends ZsMonoLike = ZsMonoLike,
-    Self extends ZsDeclaredSelf = ZsDeclaredSelf
-> extends ZsStructType<z.output<Type>, undefined, ZsTypeAliasDef<Type, Self>> {
-    static create<
-        Type extends ZsMonoLike,
-        Self extends ZsDeclaredSelf = ZsTypeSelfref<ZsTypeAlias>
-    >(definition: Type | ((this: TypeAliasContext<Self>) => Type)) {
+    Type extends ZsMonoLike = ZsMonoLike
+> extends ZsStructType<z.output<Type>, undefined, ZsTypeAliasDef<Type>> {
+    static create<Type extends ZsMonoLike>(
+        definition:
+            | Type
+            | ((this: TypeAliasContext<ZsTypeSelfref<ZsTypeAlias>>) => Type)
+    ) {
         return new ZsTypeAlias({ zsType: ZsTypeKind.TypeAlias, definition })
     }
 
-    _bind(self: ZsDeclaredSelf, owner: ZsOwner) {
-        const context = new TypeAliasContext(self as Self)
+    _bind(self: ZsTypeSelfref<this>, owner: ZsOwner): ZsTypeBinding<undefined> {
+        const context = new TypeAliasContext(self)
         const definition = this.def.definition
         const schema = doddle(() =>
             OriginContextTracker.run(owner, () =>

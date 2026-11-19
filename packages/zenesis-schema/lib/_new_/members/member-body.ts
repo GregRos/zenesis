@@ -95,8 +95,8 @@ export function bindMemberBody<Body extends ZsMemberBodyLike>(
 }
 
 export class ZsMemberBody<
-    Member extends ZsDeclareMember = ZsDeclareMember,
-    Self = unknown
+    Self = unknown,
+    Member extends ZsDeclareMember = ZsDeclareMember
 > implements ZsMemberBodyLike<Member>
 {
     constructor(
@@ -110,11 +110,7 @@ export class ZsMemberBody<
         owner = requireOwner(isOwner(self) ? self : undefined)
     ) {
         const source = this._declarations
-        return OriginContextTracker.bindIterable(owner, {
-            [Symbol.iterator]() {
-                return source(self)[Symbol.iterator]()
-            }
-        })
+        return OriginContextTracker.bindIterable(owner, source(self))
     }
 
     _bind(self: unknown, owner: ZsOwner) {

@@ -22,8 +22,12 @@ supplementary notes.
 -   Lowercase scoped factories and capitalized `Declare`.
 -   Named entities require a name; unnamed members use `Declare()`. Allow an
     explicit owner override without allowing named members to omit their names.
--   Retain implicit creation ownership using origin/async context. Missing
-    ownership is an explicit error.
+-   Attach ownership only at `Declare`, using its explicit owner or the currently
+    active origin/async context. Structures and transformations store no owner.
+    Missing ownership is an explicit error.
+-   Use `ZsGenericClass`, `ZsGenericInterface`, and `ZsGenericTypeAlias` instead of
+    the concrete `ZsGeneric` wrapper. Keep `ZsDeclareGeneric`; duplication with
+    the ordinary structures is intentional.
 -   Include module bodies, ordinary/generic scoped factories, minimal file
     wrappers, and lazy export references.
 -   Defer worlds, external imports, import contexts, generator migration,
@@ -51,8 +55,8 @@ supplementary notes.
 
 ### 1. Recording the confirmed decisions
 
-Completed: the prompt contains the planning questions and confirmed answers.
-Preserve the brief and unrelated draft files.
+Completed: planning decisions were recorded in the prompt. Preserve subsequent
+user edits to the brief and unrelated draft files.
 
 ### 2. Defining the parallel foundations
 
@@ -78,9 +82,10 @@ ownership during callback execution, iterator creation, `next`, `return`, and
 after completion or errors. Do not turn reusable iterables into one shared
 iterator. Account for nested and interleaved owners.
 
-Structures retain implicit creation ownership. An explicit `Declare` owner
-takes precedence; use ambient ownership when appropriate and raise a
-repository-standard error when none is available. Body classes activate owner
+Structures do not retain creation ownership. Resolve the owner only at
+`Declare`: an explicit owner takes precedence over the currently active ambient
+owner. Raise a repository-standard error when neither is available. Factories
+must not introduce construction-time owner binding. Body classes activate owner
 context throughout iteration.
 
 Depends on: 2.
@@ -106,9 +111,18 @@ Depends on: 2, 3.
 
 ### 5. Building type, generic, and value declarations
 
-Add class, interface, alias, enum, generic, and value structures and remaining
-concrete declaration wrappers. Modifiers return new structures and do not
-mutate shared definitions or owned collections.
+Add ordinary class, interface, alias, enum, and value structures and remaining
+concrete declaration wrappers. Add separate `ZsGenericClass`,
+`ZsGenericInterface`, and `ZsGenericTypeAlias` structures, each owning its body or
+definition and immutable variables directly. Remove only the concrete
+`ZsGeneric` structure; retain `ZsDeclareGeneric` and the abstract generic base.
+Modifiers return new owner-free structures and do not mutate shared definitions
+or owned collections.
+
+Ordinary structures keep ordinary selfref and declaration types. Generic
+structures keep generic selfref and declaration types. Accept straightforward
+duplication between ordinary and generic structures rather than introducing
+another wrapper to share their implementations.
 
 Move schema behavior to `ZsDeclareType` and `make` to `ZsDeclareGeneric`.
 Implement declaration-aware instantiation and simplified selfref types inside
@@ -175,7 +189,7 @@ Depends on: 2, 3, 4, 5, 6.
 -   New tests, worlds/import plumbing, and code-generation migration remain
     follow-up work.
 
-## Execution result
+## Initial implementation results
 
 The parallel model is implemented under `packages/zenesis-schema/lib/_new_/`.
 The existing public entry point and code generator are unchanged. No test files
@@ -197,3 +211,40 @@ were added.
 -   Formatting passes. ESLint cannot load the existing TypeScript parser because
     of its compiler-API incompatibility (`BarBarToken`); lint tooling was not
     changed.
+
+## Specialized-generic follow-up
+
+Replace the concrete generic wrapper with the three specialized structures,
+update generic factories and isolated exports, and tighten ordinary and generic
+selfref categories. Keep declaration return categories fixed. Remove structure
+owner fields, modifier propagation, and construction-time factory binding.
+
+Validate all three generic kinds, recursive selfrefs, immutable transformations,
+independent declarations, and generic output/constraint inference. Check that
+creation under owner A followed by declaration under B uses B, declaring outside
+all contexts fails, explicit owners win, and saved factories do not revive
+creation ownership. Do not add test files.
+
+The follow-up baseline already contains an unrelated `class A` with an
+uninitialized `a: never` field in `_new_/declarations/classlike/class.ts`. Preserve
+it and distinguish that existing TS2564 diagnostic from any new compiler errors.
+The initial build success above describes the earlier implementation, not this
+subsequently changed baseline.
+
+### Follow-up results
+
+-   The three specialized generic structures replace the concrete wrapper;
+    `ZsDeclareGeneric` remains. Ordinary and generic declaration/selfref
+    categories stay fixed, including low-level body compatibility checks.
+-   Structures and transformations are owner-free. Named and unnamed
+    declarations resolve explicit or currently ambient owners only at `Declare`.
+-   Both compilers report only the existing `A.a` TS2564 error. The full schema
+    build remains blocked by that unrelated field. In-memory strict consumer
+    checks verify output inference for all three generic kinds and reject 32
+    invalid usages. Existing declaration-type checks pass.
+-   Manual runtime checks pass for recursive ordinary/generic selfrefs, separate
+    lazy declaration caches, immutable variable snapshots and transformations,
+    named/unnamed owner resolution, explicit overrides, saved factories, module
+    exports/locals, concurrent async ownership, and iterator restoration.
+-   Existing targeted Jest suites still report 34 passed and the same five
+    previously verified baseline failures. No test files were added.

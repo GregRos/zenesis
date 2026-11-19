@@ -10069,6 +10069,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"what-are-you@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "what-are-you@npm:0.3.0"
+  checksum: 10c0/9e01e09013cbea8c1e39a6aff81668b95bd7e44723f35d305d0de740b026fc0e686582144aff9ead2db859a9ab5f918c37fed6186f407a325355caaa4453a6c3
+  languageName: node
+  linkType: hard
+
 "what-the-test@npm:^1.2.0":
   version: 1.2.0
   resolution: "what-the-test@npm:1.2.0"
@@ -10434,6 +10441,7 @@ __metadata:
     "@zenesis/schema": "npm:^0.1.0"
     doddle: "npm:^7.3.1"
     typescript: "npm:7.1.0-beta"
+    what-are-you: "npm:^0.3.0"
   languageName: unknown
   linkType: soft
 

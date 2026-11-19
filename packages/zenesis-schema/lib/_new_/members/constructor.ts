@@ -17,6 +17,6 @@ export class ZsConstructor<
     }
 
     access(access: Access) {
-        return new ZsConstructor({ ...this.def, access }, this.owner)
+        return new ZsConstructor({ ...this.def, access })
     }
 }

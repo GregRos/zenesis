@@ -39,8 +39,21 @@ export type NormalizeFunctions<F extends ZsOrZodFunction> =
  */
 export type ZsOrZodFunctionLike = ZsOrZodFunction | ZsGenericFunction
 
-export type ZsFunctionLike = ZsFunction | ZsGenericFunction
+export type ZodLike<T> = {
+    _zod: {
+        output: T
+    }
+}
+export type TypeOfZodLike<T> = T extends {
+    _zod: {
+        output: infer U
+    }
+}
+    ? U
+    : never
+export type ZsFunctionLike = ZodLike<Function>
 
+type A = ZsFunction["_zod"]["output"]
 /**
  * Any declaration or reference to a class-like object-oriented type. That is, a class or interface.
  */

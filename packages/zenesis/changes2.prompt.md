@@ -1,5 +1,11 @@
 Fix #file:./decl-change.prompt.md some of the code broke.
 
+
+
+
+
+
+
 I want to get rid of ZsGeneric and the declaration.
 
 Instead, have ZsGenericClass, ZsGenericInterface, ZsGenericTypeAlias. 

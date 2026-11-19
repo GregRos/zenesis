@@ -35,6 +35,6 @@ export class ZsMethod<
     }
 
     access(access: Access) {
-        return new ZsMethod({ ...this.def, access }, this.owner)
+        return new ZsMethod({ ...this.def, access })
     }
 }

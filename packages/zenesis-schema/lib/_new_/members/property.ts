@@ -21,6 +21,6 @@ export class ZsProperty<
     }
 
     access(access: Access) {
-        return new ZsProperty({ ...this.def, access }, this.owner)
+        return new ZsProperty({ ...this.def, access })
     }
 }

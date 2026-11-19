@@ -6,7 +6,7 @@ import type { ZsFunctionLike } from "../../utils/unions.js"
 
 export type { Access } from "../../members/common.js"
 export type { ZsFunctionLike } from "../../utils/unions.js"
-export type ZsOverloads = readonly ZsFunctionLike[]
+export type ZsOverloads = ZsFunctionLike[]
 export type ZsShapedType = ZsMonoLike & {
     readonly shape: Record<string, ZsMonoLike>
 }

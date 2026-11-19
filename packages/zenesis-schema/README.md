@@ -229,11 +229,17 @@ The internal [lib/_new_/index.ts](./lib/_new_/index.ts) entry point contains a
 parallel model. It is not exposed through package exports and does not replace
 the public API described above.
 
-Structures such as `ZsClass`, `ZsProperty`, and `ZsGeneric` are not schemas.
+Structures such as `ZsClass`, `ZsProperty`, and `ZsGenericClass` are not schemas.
 Their modifiers return new structures. `Declare` creates a separately owned
 declaration, with `def.zsType === "declaration"` and the structure in `def.inner`.
 Type declarations are Zod-compatible schemas; generic declarations expose
 `make`, which returns a schema. Generic structures do not expose `make`.
+
+Generic factories create `ZsGenericClass`, `ZsGenericInterface`, or
+`ZsGenericTypeAlias` directly, rather than wrapping an ordinary structure.
+Their `Declare` methods return `ZsDeclareGeneric`, and their body contexts
+receive generic self-references with `make`. Ordinary structures always return
+`ZsDeclareType` and receive schema self-references instead.
 
 ```ts
 const file = ZsFile.create("models", function* () {
@@ -257,9 +263,11 @@ names; indexers, constructors, implements/extends clauses, call signatures,
 and construct signatures use `Declare()` without a name. The class constructor
 factory is `this.constructorSignature(args)`.
 
-Structures capture their creation origin. Named `Declare(name, owner)` and
-unnamed `Declare(owner)` can override it; otherwise an active ambient owner is
-used if no origin was captured. Declaring without an owner raises an error.
+Structures do not capture or store owners, including after transformations.
+Named `Declare(name, owner)` and unnamed `Declare(owner)` use the explicit owner,
+or the ambient owner active when `Declare` is called. Creating a structure in
+one scope and declaring it in another attaches it to the latter scope.
+Declaring without an explicit or ambient owner raises an error.
 Ownership is restored across generator iteration and Node async boundaries.
 Owners use `_register`, avoiding a collision with Zod's registry API.
 
@@ -267,7 +275,8 @@ Declaration-time binding creates each declaration's self-reference and context,
 but bodies remain lazy. Declaring the same structure twice creates separate
 member/schema caches and self-references. Low-level `ZsMemberBody.create`,
 `createType`, and `createGeneric` callbacks receive self explicitly and do not
-bind a `this` parameter. Their `declarations(self)` method supplies members;
+bind a `this` parameter. Ordinary and generic structure factories reject bodies
+with the opposite selfref category. Their `declarations(self)` method supplies members;
 the declaration's bound `body` exposes cached members, `.shape`, and `.schema`.
 
 Only declared entities can enter module/member bodies. Yielded module

@@ -43,7 +43,8 @@
     },
     "dependencies": {
         "declare-it": "^2.1.0",
-        "doddle": "^7.3.1"
+        "doddle": "^7.3.1",
+        "what-are-you": "^0.3.0"
     },
     "resolutions": {
         "declare-it": "portal:/C:/codegr/declare-it"

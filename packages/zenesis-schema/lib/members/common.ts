@@ -3,7 +3,7 @@ import type { ZsStructural } from "../core/misc-node.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import type { ZsDeclMethod } from "./method.js"
 
-export type Access = "public" | "protected" | "private"
+export type Access = "public" | "protected" | "private" | ""
 
 export interface ZsMemberDef {
     zsType: ZsMemberKind
