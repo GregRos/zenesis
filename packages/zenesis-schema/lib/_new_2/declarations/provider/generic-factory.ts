@@ -43,33 +43,21 @@ export class GenericDeclarationFactory<
         )
     }
 
-    class<Name extends string, Members extends ZsMemberShaped>(
-        name: Name,
+    class<Members extends ZsMemberShaped>(
         producer: GenericMemberProducer<ZsGenericClass, Members, Vars>
     ) {
-        return ZsGenericClass.create(this._vars, producer).Declare(
-            name,
-            this._owner
-        )
+        return ZsGenericClass.create(this._vars, producer, this._owner)
     }
 
-    interface<Name extends string, Members extends ZsMemberShaped>(
-        name: Name,
+    interface<Members extends ZsMemberShaped>(
         producer: GenericMemberProducer<ZsGenericInterface, Members, Vars>
     ) {
-        return ZsGenericInterface.create(this._vars, producer).Declare(
-            name,
-            this._owner
-        )
+        return ZsGenericInterface.create(this._vars, producer, this._owner)
     }
 
-    typeAlias<Name extends string, Type extends ZsMonoLike>(
-        name: Name,
+    typeAlias<Type extends ZsMonoLike>(
         definition: GenericTypeProducer<Type, Vars>
     ) {
-        return ZsGenericTypeAlias.create(this._vars, definition).Declare(
-            name,
-            this._owner
-        )
+        return ZsGenericTypeAlias.create(this._vars, definition, this._owner)
     }
 }

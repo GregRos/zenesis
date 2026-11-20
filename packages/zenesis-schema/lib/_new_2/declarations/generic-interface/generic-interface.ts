@@ -11,6 +11,7 @@ import {
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
+import type { ZsOwner } from "../../owner.js"
 import type { GenericMemberProducer } from "../generic-class/generic-class.js"
 import type { $MembersShape } from "../shared.js"
 import type { ZsGenericInterfaceAttrs } from "./shared.js"
@@ -49,16 +50,20 @@ export class ZsGenericInterface<
 
     static create<Members extends ZsMemberShaped, Vars extends ZsTypeVars>(
         vars: Vars,
-        producer: GenericMemberProducer<ZsGenericInterface, Members, Vars>
+        producer: GenericMemberProducer<ZsGenericInterface, Members, Vars>,
+        owner?: ZsOwner
     ) {
         const base = ZsMemberProvider.create((self: ZsGenericInterface) =>
             producer.call(new MemberFactory(self), getTypeArgObject(vars))
         )
 
-        return new ZsGenericInterfaceBuilder<Members, [], Vars>({
-            members: base,
-            extends: [],
-            vars
-        })
+        return new ZsGenericInterfaceBuilder<Members, [], Vars>(
+            {
+                members: base,
+                extends: [],
+                vars
+            },
+            { owner }
+        )
     }
 }

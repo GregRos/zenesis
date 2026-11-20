@@ -1,4 +1,4 @@
-import { ZsTypeKind } from "../../../core/type-kind.js"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { ZsBuilder, type ZsClassShaped } from "../../base.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import {
@@ -41,7 +41,7 @@ export class ZsInterfaceBuilder<
             name,
             ...this._attrs,
             ...this._extras,
-            zsType: ZsTypeKind.ZsInterface,
+            zsType: ZsDeclKind.Interface,
             owner: owner ?? this._requireDefaultOwner(),
             type: "custom"
         })

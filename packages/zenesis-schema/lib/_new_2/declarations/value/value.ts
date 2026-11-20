@@ -1,6 +1,7 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
+import type { ZsOwner } from "../../owner.js"
 import { ZsValueBuilder } from "./builder.js"
 import { type ZsValueAttrs } from "./shared.js"
 
@@ -27,10 +28,16 @@ export class ZsValue<
         return this.def.style
     }
 
-    static create<Type extends ZsMonoLike>(annotation: Type) {
-        return new ZsValueBuilder<Type>({
-            annotation,
-            style: "const"
-        })
+    static create<Type extends ZsMonoLike>(
+        annotation: Type,
+        owner?: ZsOwner
+    ) {
+        return new ZsValueBuilder<Type>(
+            {
+                annotation,
+                style: "const"
+            },
+            { owner }
+        )
     }
 }

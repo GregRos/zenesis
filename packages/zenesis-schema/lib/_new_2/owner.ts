@@ -14,6 +14,12 @@ export interface ZsOwner {
     [REGISTER](thing: any): string
 }
 
+export interface ZsParent {
+    readonly def: {
+        readonly id: string
+    }
+}
+
 export function isOwner(value: unknown): value is ZsOwner {
     return (
         typeof value === "object" &&

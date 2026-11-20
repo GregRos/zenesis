@@ -225,6 +225,24 @@ JavaScript and declarations resolve directly in Node.js with `NodeNext`.
 
 ## Experimental structure/declaration model
 
+The newer internal [builder model](./lib/_new_2/) uses declaration factories
+whose methods accept only a producer (or a value annotation) and return a builder;
+call `Declare(name)` separately. Declaration `.create` methods accept an optional
+owner as their last argument, which factories pass through to the builder.
+Builder modifiers preserve that owner. `Declare(name, owner)` overrides it;
+otherwise the builder's owner takes precedence over the ambient owner.
+
+Both providers execute low-level producers as `(parent) => Iterable<Nodes>`,
+where the parent only needs `def.id: string`. `provide(parent)` creates a fresh
+synthetic owner for the call and binds it through `bindProducer`, including lazy
+iteration. Declaration results keep their own registrations, exports and lookup
+caches. Declaration IDs are `${parent.def.id}:${declarationName}`; named member
+IDs are `${parent.def.id}.${memberName}`. Unnamed member IDs are
+`${memberType}_${totalMembers}`, using the zero-based count of all members
+registered in that invocation, including named members. Static declaration
+`.create` methods adapt factory-bound callbacks; providers do not bind factories
+to `this`.
+
 The internal [lib/_new_/index.ts](./lib/_new_/index.ts) entry point contains a
 parallel model. It is not exposed through package exports and does not replace
 the public API described above.

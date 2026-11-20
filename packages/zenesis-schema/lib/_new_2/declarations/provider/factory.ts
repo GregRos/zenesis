@@ -22,43 +22,37 @@ export class DeclarationFactory extends DeclarationFactoryBase {
         )
     }
 
-    class<Name extends string, Members extends ZsMemberShaped>(
-        name: Name,
+    class<Members extends ZsMemberShaped>(
         producer: (this: MemberFactory<ZsClass>) => Iterable<Members>
     ) {
-        return ZsClass.create(producer).Declare(name, this._owner)
+        return ZsClass.create(producer, this._owner)
     }
 
-    interface<Name extends string, Members extends ZsMemberShaped>(
-        name: Name,
+    interface<Members extends ZsMemberShaped>(
         producer: (this: MemberFactory<ZsInterface>) => Iterable<Members>
     ) {
-        return ZsInterface.create(producer).Declare(name, this._owner)
+        return ZsInterface.create(producer, this._owner)
     }
 
-    typeAlias<Name extends string, Type extends ZsMonoLike>(
-        name: Name,
+    typeAlias<Type extends ZsMonoLike>(
         definition: TypeAliasProducer<Type>
     ) {
-        return ZsTypeAlias.create(definition).Declare(name, this._owner)
+        return ZsTypeAlias.create(definition, this._owner)
     }
 
-    const<Name extends string, Type extends ZsMonoLike>(name: Name, type: Type) {
-        return ZsValue.create(type).style("const").Declare(name, this._owner)
+    const<Type extends ZsMonoLike>(type: Type) {
+        return ZsValue.create(type, this._owner).style("const")
     }
 
-    let<Name extends string, Type extends ZsMonoLike>(name: Name, type: Type) {
-        return ZsValue.create(type).style("let").Declare(name, this._owner)
+    let<Type extends ZsMonoLike>(type: Type) {
+        return ZsValue.create(type, this._owner).style("let")
     }
 
-    var<Name extends string, Type extends ZsMonoLike>(name: Name, type: Type) {
-        return ZsValue.create(type).style("var").Declare(name, this._owner)
+    var<Type extends ZsMonoLike>(type: Type) {
+        return ZsValue.create(type, this._owner).style("var")
     }
 
-    function<Name extends string, Type extends ZsMonoLike>(
-        name: Name,
-        type: Type
-    ) {
-        return ZsValue.create(type).style("function").Declare(name, this._owner)
+    function<Type extends ZsMonoLike>(type: Type) {
+        return ZsValue.create(type, this._owner).style("function")
     }
 }

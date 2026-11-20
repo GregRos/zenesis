@@ -1,12 +1,14 @@
 import { doddlify } from "doddle"
-import { ZsMonoType } from "../../../core/mono-type.js"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import {
     CLASS_SHAPE,
+    ZsOwnedMonoType,
     type ZsClassShaped,
     type ZsDeclarationDef
 } from "../../base.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../members/provider/factory.js"
+import type { ZsOwner } from "../../owner.js"
 import {
     ZsMemberProvider,
     type MemberProducer
@@ -23,6 +25,7 @@ export interface ZsClassDef<
 > extends ZsDeclarationDef,
         ZsClassAttrs<Members, Abstract, Parent> {
     name: Name
+    zsType: ZsDeclKind.Class
 }
 
 export class ZsClass<
@@ -30,7 +33,7 @@ export class ZsClass<
     Members extends ZsMemberShaped = ZsMemberShaped,
     Abstract extends boolean = boolean,
     Parent extends ZsClassShaped | null = ZsClassShaped | null
-> extends ZsMonoType<
+> extends ZsOwnedMonoType<
     $MembersShape<Members>,
     ZsClassDef<Name, Members, Abstract, Parent> & { type: "custom" }
 > {
@@ -59,16 +62,20 @@ export class ZsClass<
     }
 
     static create<Members extends ZsMemberShaped>(
-        producer: (this: MemberFactory<ZsClass>) => Iterable<Members>
+        producer: (this: MemberFactory<ZsClass>) => Iterable<Members>,
+        owner?: ZsOwner
     ) {
         const base = ZsMemberProvider.create((self: ZsClass) =>
             producer.call(new MemberFactory(self))
         )
 
-        return new ZsClassBuilder<Members, false, null>({
-            abstract: false,
-            members: base,
-            parent: null
-        })
+        return new ZsClassBuilder<Members, false, null>(
+            {
+                abstract: false,
+                members: base,
+                parent: null
+            },
+            { owner }
+        )
     }
 }

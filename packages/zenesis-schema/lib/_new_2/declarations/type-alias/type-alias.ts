@@ -1,8 +1,9 @@
 ﻿import { doddlify } from "doddle"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { output } from "zod"
-import { ZsMonoType, type ZsMonoLike } from "../../../core/mono-type.js"
-import { type ZsDeclarationDef } from "../../base.js"
-import { bindProducer } from "../../owner.js"
+import { type ZsMonoLike } from "../../../core/mono-type.js"
+import { ZsOwnedMonoType, type ZsDeclarationDef } from "../../base.js"
+import { bindProducer, type ZsOwner } from "../../owner.js"
 import { ZsTypeAliasBuilder } from "./builder.js"
 import type { TypeAliasProducer, ZsTypeAliasAttrs } from "./shared.js"
 
@@ -12,12 +13,13 @@ export interface ZsTypeAliasDef<
 > extends ZsDeclarationDef,
         ZsTypeAliasAttrs<Type> {
     name: Name
+    zsType: ZsDeclKind.TypeAlias
 }
 
 export class ZsTypeAlias<
     Name extends string = string,
     Type extends ZsMonoLike = ZsMonoLike
-> extends ZsMonoType<
+> extends ZsOwnedMonoType<
     output<Type>,
     ZsTypeAliasDef<Name, Type> & { type: "custom" }
 > {
@@ -30,8 +32,9 @@ export class ZsTypeAlias<
     }
 
     static create<Type extends ZsMonoLike>(
-        definition: TypeAliasProducer<Type>
+        definition: TypeAliasProducer<Type>,
+        owner?: ZsOwner
     ) {
-        return new ZsTypeAliasBuilder<Type>({ definition })
+        return new ZsTypeAliasBuilder<Type>({ definition }, { owner })
     }
 }

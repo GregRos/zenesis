@@ -1,5 +1,6 @@
 import { ZsStruct } from "./struct.js"
-import type { ZsDef } from "../core/types.js"
+import type { $ZsTypeDef, ZsDef } from "../core/types.js"
+import { ZsMonoType } from "../core/mono-type.js"
 import { zenesisError } from "../index.js"
 import { OriginContextTracker, REGISTER, type ZsOwner } from "./owner.js"
 
@@ -35,7 +36,10 @@ export abstract class ZsBuilder<Attrs, Extras = ZsBaseExtras> {
     }
 
     protected _withExtras(extras: { description?: string }): this {
-        return new (this.constructor as any)(this._attrs, extras)
+        return new (this.constructor as any)(this._attrs, {
+            ...this._extras,
+            ...extras
+        })
     }
 }
 
@@ -44,15 +48,27 @@ export interface ZsStructDef extends ZsDef {
 }
 export interface ZsOwnedStructDef extends ZsStructDef {
     owner: ZsOwner
+    id: string
 }
 export interface ZsDeclarationDef extends ZsOwnedStructDef {
     exported?: boolean
 }
 export class ZsOwnedStruct<
     Def extends ZsOwnedStructDef = ZsOwnedStructDef
-> extends ZsStruct<Def & { id: string }> {
-    constructor(def: Def) {
-        super(def as any)
+> extends ZsStruct<Def> {
+    constructor(def: Omit<Def, "id">) {
+        // Registration and export marking populate owned metadata after construction.
+        super({ ...def, id: "" } as Def, false)
+        this.def.id = def.owner[REGISTER](this)
+    }
+}
+
+export abstract class ZsOwnedMonoType<
+    Monotype,
+    Def extends ZsDeclarationDef & $ZsTypeDef
+> extends ZsMonoType<Monotype, Def> {
+    constructor(def: Omit<Def, "id" | "type"> & { type?: "custom" }) {
+        super({ ...def, id: "" } as Omit<Def, "type"> & { type?: "custom" })
         this.def.id = def.owner[REGISTER](this)
     }
 }

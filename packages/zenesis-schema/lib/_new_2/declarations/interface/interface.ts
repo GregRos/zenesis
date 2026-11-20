@@ -1,13 +1,15 @@
 import { doddlify } from "doddle"
-import { ZsMonoType } from "../../../core/mono-type.js"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import {
     CLASS_SHAPE,
+    ZsOwnedMonoType,
     type ZsClassShaped,
     type ZsDeclarationDef
 } from "../../base.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
+import type { ZsOwner } from "../../owner.js"
 import type { $MembersShape } from "../shared.js"
 import type { ZsInterfaceAttrs } from "./shared.js"
 import { ZsInterfaceBuilder } from "./builder.js"
@@ -19,13 +21,14 @@ export interface ZsInterfaceDef<
 > extends ZsDeclarationDef,
         ZsInterfaceAttrs<Members, Extends> {
     name: Name
+    zsType: ZsDeclKind.Interface
 }
 
 export class ZsInterface<
     Name extends string = string,
     Members extends ZsMemberShaped = ZsMemberShaped,
     Extends extends ZsClassShaped[] = ZsClassShaped[]
-> extends ZsMonoType<
+> extends ZsOwnedMonoType<
     $MembersShape<Members>,
     ZsInterfaceDef<Name, Members, Extends> & { type: "custom" }
 > {
@@ -42,15 +45,19 @@ export class ZsInterface<
     }
 
     static create<Members extends ZsMemberShaped>(
-        producer: (this: MemberFactory<ZsInterface>) => Iterable<Members>
+        producer: (this: MemberFactory<ZsInterface>) => Iterable<Members>,
+        owner?: ZsOwner
     ) {
         const base = ZsMemberProvider.create((self: ZsInterface) =>
             producer.call(new MemberFactory(self))
         )
 
-        return new ZsInterfaceBuilder<Members, []>({
-            members: base,
-            extends: []
-        })
+        return new ZsInterfaceBuilder<Members, []>(
+            {
+                members: base,
+                extends: []
+            },
+            { owner }
+        )
     }
 }

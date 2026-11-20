@@ -4,7 +4,7 @@ import type { ZsMonoLike } from "../../../core/mono-type.js"
 import type { ZsTypeVars } from "../../../generics/type-var.js"
 import { getTypeArgObject } from "../../../generics/ref-objects.js"
 import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
-import { bindProducer } from "../../owner.js"
+import { bindProducer, type ZsOwner } from "../../owner.js"
 import { ZsGenericTypeAliasBuilder } from "./builder.js"
 import type {
     GenericTypeProducer,
@@ -40,11 +40,15 @@ export class ZsGenericTypeAlias<
 
     static create<Type extends ZsMonoLike, Vars extends ZsTypeVars>(
         vars: Vars,
-        definition: GenericTypeProducer<Type, Vars>
+        definition: GenericTypeProducer<Type, Vars>,
+        owner?: ZsOwner
     ) {
-        return new ZsGenericTypeAliasBuilder<Type, Vars>({
-            definition,
-            vars
-        })
+        return new ZsGenericTypeAliasBuilder<Type, Vars>(
+            {
+                definition,
+                vars
+            },
+            { owner }
+        )
     }
 }
