@@ -7,8 +7,6 @@ type IdOnlySchema = {
     }
 }
 
-// @ts-expect-error An ID-shaped object is not a ZsDeclarable.
 type IdOnlyMap = SchemaMap<IdOnlySchema, string>
 
-// @ts-expect-error An ID-shaped object is not a ZsDeclarable.
 type IdOnlySet = SchemaSet<IdOnlySchema>

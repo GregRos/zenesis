@@ -238,7 +238,12 @@ synthetic owner for the call and binds it through `bindProducer`, including lazy
 iteration. Declaration results keep their own registrations, exports and lookup
 caches. Member results likewise bind the parent and own registration state,
 lazy cached iteration, and schema access. Both results are iterable; member
-results also expose `.members`. Declaration IDs are `${parent.def.id}:${declarationName}`; named member
+results also expose `.members`. Member schemas are built lazily and cached.
+They validate declared properties and methods (using the first method overload),
+honor optional fields, and reject duplicate field names. Objects are strict
+unless indexers are present; then every indexer validates all object entries.
+Constructor and call/construct signature members do not add object fields.
+Declaration IDs are `${parent.def.id}:${declarationName}`; named member
 IDs are `${parent.def.id}.${memberName}`. Unnamed member IDs are
 `${memberType}_${totalMembers}`, using the zero-based count of all members
 registered in that invocation, including named members. Static declaration

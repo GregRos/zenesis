@@ -32,5 +32,5 @@ export function fromReadonlyBoolean<NewReadonly extends boolean>(
 export function fromOptionalBoolean<NewOptional extends boolean>(
     optional?: NewOptional
 ): NewOptional extends true ? "optional" : "required" {
-    return (optional ? "optional" : "required") as any
+    return (optional !== false ? "optional" : "required") as any
 }

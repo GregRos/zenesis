@@ -3,7 +3,8 @@ import { ZsBuilder, type ZsClassShaped } from "../../base.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
-    type MemberProvider
+    type MemberProvider,
+    type ZsMemberProvider
 } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsInterface } from "./interface.js"
@@ -13,10 +14,9 @@ export class ZsInterfaceBuilder<
     Members extends ZsMemberShaped,
     Extends extends ZsClassShaped[]
 > extends ZsBuilder<ZsInterfaceAttrs<Members, Extends>> {
-    _withAttrs<
-        Members extends ZsMemberShaped,
-        Extends extends ZsClassShaped[]
-    >(attrs: ZsInterfaceAttrs<Members, Extends>) {
+    _withAttrs<Members extends ZsMemberShaped, Extends extends ZsClassShaped[]>(
+        attrs: ZsInterfaceAttrs<Members, Extends>
+    ) {
         return new ZsInterfaceBuilder(attrs, this._extras)
     }
     extends<NewExtends extends ZsClassShaped[]>(...types: NewExtends) {
@@ -25,7 +25,7 @@ export class ZsInterfaceBuilder<
     mixin<NewMembers extends ZsMemberShaped>(
         moreMembers:
             | MemberProducer<ZsInterface, NewMembers>
-            | MemberProvider<ZsInterface, NewMembers>
+            | ZsMemberProvider<ZsInterface, NewMembers>
     ) {
         return this._withAttrs({
             ...this._attrs,

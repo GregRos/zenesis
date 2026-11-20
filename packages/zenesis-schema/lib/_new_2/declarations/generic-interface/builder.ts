@@ -4,7 +4,8 @@ import { ZsBuilder, type ZsClassShaped } from "../../base.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
-    type MemberProvider
+    type MemberProvider,
+    type ZsMemberProvider
 } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsGenericInterface } from "./generic-interface.js"
