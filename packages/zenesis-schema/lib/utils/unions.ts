@@ -51,7 +51,7 @@ export type TypeOfZodLike<T> = T extends {
 }
     ? U
     : never
-export type ZsFunctionLike = ZodLike<Function>
+export type ZsFunctionLike = ZsFunction | ZsGenericFunction
 
 type A = ZsFunction["_zod"]["output"]
 /**

@@ -1,0 +1,36 @@
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import type { ZsMonoLike } from "../../../core/mono-type.js"
+import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
+import { ZsValueBuilder } from "./builder.js"
+import { type ZsValueAttrs } from "./shared.js"
+
+export interface ZsValueDef<
+    Name extends string = string,
+    Type extends ZsMonoLike = ZsMonoLike
+> extends ZsDeclarationDef,
+        ZsValueAttrs<Type> {
+    zsType: ZsDeclKind.Value
+    name: Name
+}
+
+export class ZsValue<
+    Name extends string = string,
+    Type extends ZsMonoLike = ZsMonoLike
+> extends ZsOwnedStruct<ZsValueDef<Name, Type>> {
+    get name() {
+        return this.def.name
+    }
+    get annotation() {
+        return this.def.annotation
+    }
+    get style() {
+        return this.def.style
+    }
+
+    static create<Type extends ZsMonoLike>(annotation: Type) {
+        return new ZsValueBuilder<Type>({
+            annotation,
+            style: "const"
+        })
+    }
+}

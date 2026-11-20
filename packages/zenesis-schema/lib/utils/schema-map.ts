@@ -1,9 +1,9 @@
 import type { ZsDeclarable } from "./unions.js"
 
-export class SchemaMap<Schema extends ZsDeclarable, Value>
+export class SchemaMap<Schema extends { def: { id: string | number } }, Value>
     implements Iterable<[Schema, Value]>
 {
-    private readonly _entries = new Map<number, [Schema, Value]>()
+    private readonly _entries = new Map<string | number, [Schema, Value]>()
 
     constructor(entries?: Iterable<readonly [Schema, Value]>) {
         if (entries) {

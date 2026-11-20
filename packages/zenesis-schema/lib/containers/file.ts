@@ -38,5 +38,3 @@ export class ZsFile<Exports extends ZsExportable = ZsExportable>
         return this.def.body.proxy(this)
     }
 }
-
-ZsFile.create().

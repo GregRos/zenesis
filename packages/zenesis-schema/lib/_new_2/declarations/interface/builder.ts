@@ -1,0 +1,49 @@
+import { ZsTypeKind } from "../../../core/type-kind.js"
+import { ZsBuilder, type ZsClassShaped } from "../../base.js"
+import { type ZsMemberShaped } from "../../members/shared.js"
+import {
+    type MemberProducer,
+    type MemberProvider
+} from "../../members/provider/provider.js"
+import type { ZsOwner } from "../../owner.js"
+import { ZsInterface } from "./interface.js"
+import type { ZsInterfaceAttrs } from "./shared.js"
+
+export class ZsInterfaceBuilder<
+    Members extends ZsMemberShaped,
+    Extends extends ZsClassShaped[]
+> extends ZsBuilder<ZsInterfaceAttrs<Members, Extends>> {
+    _withAttrs<
+        Members extends ZsMemberShaped,
+        Extends extends ZsClassShaped[]
+    >(attrs: ZsInterfaceAttrs<Members, Extends>) {
+        return new ZsInterfaceBuilder(attrs, this._extras)
+    }
+    extends<NewExtends extends ZsClassShaped[]>(...types: NewExtends) {
+        return this._withAttrs({ ...this._attrs, extends: types })
+    }
+    mixin<NewMembers extends ZsMemberShaped>(
+        moreMembers:
+            | MemberProducer<ZsInterface, NewMembers>
+            | MemberProvider<ZsInterface, NewMembers>
+    ) {
+        return this._withAttrs({
+            ...this._attrs,
+            members: this._attrs.members.add(moreMembers)
+        })
+    }
+
+    Declare<Name extends string>(
+        name: Name,
+        owner?: ZsOwner
+    ): ZsInterface<Name, Members, Extends> {
+        return new ZsInterface<Name, Members, Extends>({
+            name,
+            ...this._attrs,
+            ...this._extras,
+            zsType: ZsTypeKind.ZsInterface,
+            owner: owner ?? this._requireDefaultOwner(),
+            type: "custom"
+        })
+    }
+}

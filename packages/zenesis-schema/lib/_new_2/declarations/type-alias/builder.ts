@@ -1,0 +1,26 @@
+import type { ZsMonoLike } from "../../../core/mono-type.js"
+import { ZsTypeKind } from "../../../core/type-kind.js"
+import { ZsBuilder } from "../../base.js"
+import type { ZsOwner } from "../../owner.js"
+import { ZsTypeAlias } from "./type-alias.js"
+import type { ZsTypeAliasAttrs } from "./shared.js"
+
+export class ZsTypeAliasBuilder<Type extends ZsMonoLike> extends ZsBuilder<
+    ZsTypeAliasAttrs<Type>
+> {
+    describe(description: string) {
+        return this._withExtras({ description })
+    }
+    Declare<Name extends string>(
+        name: Name,
+        owner?: ZsOwner
+    ): ZsTypeAlias<Name, Type> {
+        return new ZsTypeAlias<Name, Type>({
+            name,
+            ...this._attrs,
+            ...this._extras,
+            zsType: ZsTypeKind.TypeAlias,
+            owner: owner ?? this._requireDefaultOwner()
+        })
+    }
+}

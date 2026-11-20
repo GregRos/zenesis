@@ -1,7 +1,8 @@
+import type { ZsDeclKind } from "../core/declaration-kind.js"
 import { SchemaMap } from "./schema-map.js"
 import type { ZsDeclarable } from "./unions.js"
 
-export class SchemaSet<Schema extends ZsDeclarable>
+export class SchemaSet<Schema extends { def: { id: string | number } }>
     implements Iterable<Schema>
 {
     private readonly _map = new SchemaMap<Schema, undefined>()

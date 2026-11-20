@@ -1,0 +1,74 @@
+import { doddlify } from "doddle"
+import { ZsMonoType } from "../../../core/mono-type.js"
+import {
+    CLASS_SHAPE,
+    type ZsClassShaped,
+    type ZsDeclarationDef
+} from "../../base.js"
+import { type ZsMemberShaped } from "../../members/shared.js"
+import { MemberFactory } from "../../members/provider/factory.js"
+import {
+    ZsMemberProvider,
+    type MemberProducer
+} from "../../members/provider/provider.js"
+import type { $MembersShape } from "../shared.js"
+import type { ZsClassAttrs } from "./shared.js"
+import { ZsClassBuilder } from "./builder.js"
+
+export interface ZsClassDef<
+    Name extends string = string,
+    Members extends ZsMemberShaped = ZsMemberShaped,
+    Abstract extends boolean = boolean,
+    Parent extends ZsClassShaped | null = ZsClassShaped | null
+> extends ZsDeclarationDef,
+        ZsClassAttrs<Members, Abstract, Parent> {
+    name: Name
+}
+
+export class ZsClass<
+    Name extends string = string,
+    Members extends ZsMemberShaped = ZsMemberShaped,
+    Abstract extends boolean = boolean,
+    Parent extends ZsClassShaped | null = ZsClassShaped | null
+> extends ZsMonoType<
+    $MembersShape<Members>,
+    ZsClassDef<Name, Members, Abstract, Parent> & { type: "custom" }
+> {
+    declare [CLASS_SHAPE]: this["_zod"]["output"]
+    @doddlify
+    get body() {
+        return this.def.members.provide(this)
+    }
+    get members() {
+        return this.body.members
+    }
+    get actsLike() {
+        return this.body.schema
+    }
+    child(producer: MemberProducer<ZsClass, ZsMemberShaped>) {
+        return new ZsClassBuilder(
+            {
+                members: new ZsMemberProvider({
+                    produce: producer
+                }),
+                abstract: false,
+                parent: this
+            },
+            {}
+        )
+    }
+
+    static create<Members extends ZsMemberShaped>(
+        producer: (this: MemberFactory<ZsClass>) => Iterable<Members>
+    ) {
+        const base = ZsMemberProvider.create((self: ZsClass) =>
+            producer.call(new MemberFactory(self))
+        )
+
+        return new ZsClassBuilder<Members, false, null>({
+            abstract: false,
+            members: base,
+            parent: null
+        })
+    }
+}

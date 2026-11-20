@@ -1,0 +1,50 @@
+import { doddlify } from "doddle"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import type { ZsMonoLike } from "../../../core/mono-type.js"
+import type { ZsTypeVars } from "../../../generics/type-var.js"
+import { getTypeArgObject } from "../../../generics/ref-objects.js"
+import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
+import { bindProducer } from "../../owner.js"
+import { ZsGenericTypeAliasBuilder } from "./builder.js"
+import type {
+    GenericTypeProducer,
+    ZsGenericTypeAliasAttrs
+} from "./shared.js"
+
+export interface ZsGenericTypeAliasDef<
+    Name extends string = string,
+    Type extends ZsMonoLike = ZsMonoLike,
+    Vars extends ZsTypeVars = ZsTypeVars
+> extends ZsDeclarationDef,
+        ZsGenericTypeAliasAttrs<Type, Vars> {
+    zsType: ZsDeclKind.GenericTypeAlias
+    name: Name
+}
+
+export class ZsGenericTypeAlias<
+    Name extends string = string,
+    Type extends ZsMonoLike = ZsMonoLike,
+    Vars extends ZsTypeVars = ZsTypeVars
+> extends ZsOwnedStruct<ZsGenericTypeAliasDef<Name, Type, Vars>> {
+    @doddlify
+    get actsLike() {
+        return bindProducer(this.def.definition, this.def.owner).call(
+            this.def,
+            this as ZsGenericTypeAlias,
+            getTypeArgObject(this.def.vars)
+        )
+    }
+    get vars() {
+        return this.def.vars
+    }
+
+    static create<Type extends ZsMonoLike, Vars extends ZsTypeVars>(
+        vars: Vars,
+        definition: GenericTypeProducer<Type, Vars>
+    ) {
+        return new ZsGenericTypeAliasBuilder<Type, Vars>({
+            definition,
+            vars
+        })
+    }
+}

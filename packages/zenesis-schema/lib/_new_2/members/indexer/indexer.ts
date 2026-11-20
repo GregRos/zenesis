@@ -1,0 +1,31 @@
+import type { output } from "zod"
+import { ZsMemberKind } from "../../../core/member-kind.js"
+import type { ZsMonoLike } from "../../../core/mono-type.js"
+import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
+import { MEMBER_SHAPE, type Mutability } from "../shared.js"
+import type { $PropertyKey, ZsIndexerAttrs } from "./shared.js"
+
+export type _IndexerShape<
+    Key extends $PropertyKey,
+    Value extends ZsMonoLike,
+    Readonly extends Mutability
+> = Readonly extends "readonly"
+    ? { readonly [K in output<Key>]: output<Value> }
+    : { [K in output<Key>]: output<Value> }
+
+export interface ZsIndexerDef<
+    Key extends $PropertyKey = $PropertyKey,
+    Value extends ZsMonoLike = ZsMonoLike,
+    Readonly extends Mutability = Mutability
+> extends ZsOwnedStructDef,
+        ZsIndexerAttrs<Key, Value, Readonly> {
+    zsType: ZsMemberKind.Indexer
+}
+
+export class ZsIndexer<
+    Key extends $PropertyKey = $PropertyKey,
+    Value extends ZsMonoLike = ZsMonoLike,
+    Readonly extends Mutability = Mutability
+> extends ZsOwnedStruct<ZsIndexerDef<Key, Value, Readonly>> {
+    declare [MEMBER_SHAPE]: _IndexerShape<Key, Value, Readonly>
+}
