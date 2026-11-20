@@ -5,7 +5,7 @@ import {
     getTypeArgObject,
     type TypeVarRefsByName
 } from "../../generics/ref-objects.js"
-import { ZsBuilder } from "../base.js"
+import { ZsBuilder } from "../bases/builder.js"
 import { type ZsMemberShaped } from "../members/shared.js"
 import {
     ZsGenericClass,

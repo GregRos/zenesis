@@ -1,34 +1,6 @@
 import { createContext, type UseContext } from "unctx"
-import { zenesisError } from "../errors.js"
 import { isIterable } from "what-are-you"
-
-export interface ZsOwnedDeclaration {
-    readonly def: {
-        readonly zsType: "declaration"
-        readonly id: number
-        readonly inner: { readonly def: { readonly zsType: string } }
-    }
-}
-
-export const REGISTER = Symbol("register")
-export interface ZsOwner {
-    [REGISTER](thing: any): string
-}
-
-export interface ZsParent {
-    readonly def: {
-        readonly id: string
-    }
-}
-
-export function isOwner(value: unknown): value is ZsOwner {
-    return (
-        typeof value === "object" &&
-        value !== null &&
-        REGISTER in value &&
-        typeof (value as any)[REGISTER] === "function"
-    )
-}
+import type { ZsOwner } from "./owner.js"
 
 export class OwnerTracker<Origin extends object> {
     private readonly _contexts: UseContext<Origin>[] = []

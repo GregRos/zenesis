@@ -11,7 +11,7 @@ import {
 } from "../generic-class/generic-class.js"
 import { ZsGenericInterface } from "../generic-interface/generic-interface.js"
 import { ZsGenericTypeAlias } from "../generic-type-alias/generic-type-alias.js"
-import type { ZsOwner } from "../../owner.js"
+import type { ZsOwner } from "../../owners/owner.js"
 import type { GenericTypeProducer } from "../generic-type-alias/builder.js"
 
 export class GenericDeclarationFactory<Vars extends ZsTypeVars> {

@@ -1,4 +1,4 @@
-﻿import type { ZsMonoLike } from "../../../core/mono-type.js"
+import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsTypeVar } from "../../../generics/type-var.js"
 import { MemberFactory } from "../../members/provider/factory.js"
 import type { ZsMemberShaped } from "../../members/shared.js"
@@ -8,7 +8,9 @@ import { ZsTypeAlias } from "../type-alias/type-alias.js"
 import type { TypeAliasProducer } from "../type-alias/builder.js"
 import { ZsValue } from "../value/value.js"
 import { GenericDeclarationFactory } from "./generic-factory.js"
-import type { ZsOwner } from "../../owner.js"
+import type { ZsOwner } from "../../owners/owner.js"
+import type { EnumLike } from "../../../core/types.js"
+import { ZsEnum } from "../enum/enum.js"
 
 export class DeclarationFactory {
     constructor(private _owner: ZsOwner) {}
@@ -53,5 +55,9 @@ export class DeclarationFactory {
 
     function<Type extends ZsMonoLike>(type: Type) {
         return ZsValue.create(type, this._owner).style("function")
+    }
+
+    enum<Enum extends EnumLike>(definition: Enum) {
+        return ZsEnum.create(definition, this._owner)
     }
 }

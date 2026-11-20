@@ -2,10 +2,10 @@ import { seq } from "doddle"
 import { isFunction } from "what-are-you"
 
 import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
-import { CLASS_SHAPE } from "../../base.js"
+import type { CLASS_SHAPE } from "../../declarations/shared.js"
 import { type $MemberShape, type ZsMemberShaped } from "../shared.js"
-import { ZsStruct } from "../../struct.js"
-import type { ZsParent } from "../../owner.js"
+import { ZsStruct } from "../../bases/struct.js"
+import type { ZsParent } from "../../owners/owner.js"
 import { ZsMemberBody } from "./body.js"
 
 export type MemberProducer<

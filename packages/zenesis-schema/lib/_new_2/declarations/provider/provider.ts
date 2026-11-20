@@ -1,6 +1,6 @@
-﻿import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { ZsOwner, ZsParent } from "../../owner.js"
-import { ZsStruct } from "../../struct.js"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import type { ZsOwner, ZsParent } from "../../owners/owner.js"
+import { ZsStruct } from "../../bases/struct.js"
 import { ZsDeclarationBody } from "./body.js"
 
 /**

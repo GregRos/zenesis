@@ -1,6 +1,7 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { $OverloadSignature, ZsOverloads } from "../../../core/types.js"
-import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
+import type { ZsOwnedStructDef } from "../../bases/struct.js"
 import { MEMBER_SHAPE } from "../shared.js"
 import type { ZsCallAttrs } from "./builder.js"
 

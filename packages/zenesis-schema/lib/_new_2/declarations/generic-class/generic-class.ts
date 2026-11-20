@@ -5,19 +5,21 @@ import {
     getTypeArgObject,
     type TypeVarRefsByName
 } from "../../../generics/ref-objects.js"
-import {
-    CLASS_SHAPE,
-    ZsOwnedStruct,
-    type ZsClassShaped,
-    type ZsDeclarationDef
-} from "../../base.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
-import type { ZsOwner } from "../../owner.js"
-import type { $MembersShape } from "../shared.js"
+import type { ZsOwner } from "../../owners/owner.js"
+import type {
+    CLASS_SHAPE,
+    $MembersShape,
+    ZsClassShaped,
+    ZsDeclarationDef,
+    $TypeArgs
+} from "../shared.js"
 import type { ZsGenericClassAttrs } from "./builder.js"
 import { ZsGenericClassBuilder } from "./builder.js"
+import { INSTANCE_CLASS_SHAPE, type INSTANCE_TYPE, type TYPE_VARS } from "../index.js"
 
 export interface ZsGenericClassDef<
     Name extends string = string,
@@ -35,7 +37,10 @@ export type GenericMemberProducer<
     Self,
     Members extends ZsMemberShaped,
     Vars extends ZsTypeVars
-> = (this: MemberFactory<Self>, vars: TypeVarRefsByName<Vars>) => Iterable<Members>
+> = (
+    this: MemberFactory<Self>,
+    vars: TypeVarRefsByName<Vars>
+) => Iterable<Members>
 
 export class ZsGenericClass<
     Name extends string = string,
@@ -46,7 +51,9 @@ export class ZsGenericClass<
 > extends ZsOwnedStruct<
     ZsGenericClassDef<Name, Members, Abstract, Parent, Vars>
 > {
-    declare [CLASS_SHAPE]: $MembersShape<Members>
+    declare [INSTANCE_TYPE]: $MembersShape<Members>;
+    declare [INSTANCE_CLASS_SHAPE]: $MembersShape<Members>;
+    declare [TYPE_VARS]: $TypeArgs<Vars>
     @doddlify
     get body() {
         return this.def.members.provide(this)

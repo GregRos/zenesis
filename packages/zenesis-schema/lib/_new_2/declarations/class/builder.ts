@@ -1,12 +1,13 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import { ZsBuilder, type ZsClassShaped } from "../../base.js"
+import { ZsBuilder } from "../../bases/builder.js"
+import type { ZsClassShaped } from "../shared.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
     type MemberProvider,
     type ZsMemberProvider
 } from "../../members/provider/provider.js"
-import type { ZsOwner } from "../../owner.js"
+import type { ZsOwner } from "../../owners/owner.js"
 import { ZsClass } from "./class.js"
 
 export interface ZsClassAttrs<

@@ -11,12 +11,14 @@ import { MEMBER_SHAPE } from "../lib/_new_2/members/shared.js"
 import { ZsFunction } from "../lib/expressions/function.js"
 import { ZsMemberProvider } from "../lib/_new_2/members/provider/provider.js"
 import {
-    bindProducer,
-    OriginContextTracker,
-    REGISTER,
     type ZsOwner,
-    type ZsParent
-} from "../lib/_new_2/owner.js"
+    type ZsParent,
+    REGISTER
+} from "../lib/_new_2/owners/owner.js"
+import {
+    bindProducer,
+    OriginContextTracker
+} from "../lib/_new_2/owners/owner-tracker.js"
 import { ZsMemberBody } from "../lib/_new_2/members/provider/body.js"
 
 function outerOwner(): ZsOwner {

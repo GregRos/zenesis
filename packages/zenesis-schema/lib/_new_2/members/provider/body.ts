@@ -5,13 +5,13 @@ import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { zenesisError } from "../../../errors.js"
 import { type ZsMemberShaped } from "../shared.js"
-import { ZsStruct } from "../../struct.js"
+import { ZsStruct } from "../../bases/struct.js"
 import {
-    bindProducer,
     REGISTER,
     type ZsOwner,
     type ZsParent
-} from "../../owner.js"
+} from "../../owners/owner.js"
+import { bindProducer } from "../../owners/owner-tracker.js"
 import type { MemberProducer } from "./provider.js"
 import {
     isMemberKind,

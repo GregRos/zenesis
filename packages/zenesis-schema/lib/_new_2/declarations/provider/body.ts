@@ -1,15 +1,15 @@
-﻿import { seq, Seq } from "doddle"
+import { seq, Seq } from "doddle"
 import { createImportReference } from "../../../containers/zenesis-import.js"
 import { symVia } from "../../../core/reference.js"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { zenesisError } from "../../../errors.js"
 import {
-    bindProducer,
     REGISTER,
     type ZsOwner,
     type ZsParent
-} from "../../owner.js"
-import { ZsStruct } from "../../struct.js"
+} from "../../owners/owner.js"
+import { bindProducer } from "../../owners/owner-tracker.js"
+import { ZsStruct } from "../../bases/struct.js"
 import type {
     $DeclName,
     $DeclsShape,

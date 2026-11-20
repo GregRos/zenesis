@@ -6,7 +6,8 @@ import {
     type ZsMonoLike,
     type ZsOverloads
 } from "../../../index.js"
-import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
+import type { ZsOwnedStructDef } from "../../bases/struct.js"
 import { type _PropertyShape, type Optionality } from "../shared.js"
 import { ZsMethodBuilder } from "./builder.js"
 import type { ZsMethodAttrs } from "./builder.js"

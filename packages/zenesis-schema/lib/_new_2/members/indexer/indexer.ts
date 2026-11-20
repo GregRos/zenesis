@@ -1,7 +1,8 @@
 import type { output } from "zod"
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
-import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
+import type { ZsOwnedStructDef } from "../../bases/struct.js"
 import { MEMBER_SHAPE, type Mutability } from "../shared.js"
 import type { $PropertyKey, ZsIndexerAttrs } from "./builder.js"
 

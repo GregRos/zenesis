@@ -1,16 +1,16 @@
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import {
-    CLASS_SHAPE,
-    ZsOwnedMonoType,
-    type ZsClassShaped,
-    type ZsDeclarationDef
-} from "../../base.js"
+import { ZsOwnedMonoType } from "../../owners/owned-nodes.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
-import type { ZsOwner } from "../../owner.js"
-import type { $MembersShape } from "../shared.js"
+import type { ZsOwner } from "../../owners/owner.js"
+import type {
+    CLASS_SHAPE,
+    $MembersShape,
+    ZsClassShaped,
+    ZsDeclarationDef
+} from "../shared.js"
 import type { ZsInterfaceAttrs } from "./builder.js"
 import { ZsInterfaceBuilder } from "./builder.js"
 

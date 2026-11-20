@@ -17,7 +17,6 @@ export interface ZsInstantiationDef<
 
 type getMakeResult<T extends ZsMakable> =
     T extends ZsGeneric<infer R> ? R : T extends ZsExternalImport ? T : never
-
 type getMakeOutput<T extends ZsMakable> =
     T extends ZsGeneric<infer R>
         ? z.output<R>

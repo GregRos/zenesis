@@ -1,8 +1,8 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import type { $SchemaSubtypeOf } from "../../../core/operators.js"
-import { ZsBuilder } from "../../base.js"
-import type { ZsOwner } from "../../owner.js"
+import { ZsBuilder } from "../../bases/builder.js"
+import type { ZsOwner } from "../../owners/owner.js"
 import { fromReadonlyBoolean, type Mutability } from "../shared.js"
 import { ZsIndexer } from "./indexer.js"
 

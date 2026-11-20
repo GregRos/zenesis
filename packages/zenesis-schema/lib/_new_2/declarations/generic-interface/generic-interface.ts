@@ -2,18 +2,19 @@ import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../../generics/type-var.js"
 import { getTypeArgObject } from "../../../generics/ref-objects.js"
-import {
-    CLASS_SHAPE,
-    ZsOwnedStruct,
-    type ZsClassShaped,
-    type ZsDeclarationDef
-} from "../../base.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
-import type { ZsOwner } from "../../owner.js"
+import type { ZsOwner } from "../../owners/owner.js"
 import type { GenericMemberProducer } from "../generic-class/generic-class.js"
-import type { $MembersShape } from "../shared.js"
+import type {
+    CLASS_SHAPE,
+    $MembersShape,
+    ZsClassShaped,
+    ZsDeclarationDef,
+    $TypeArgs
+} from "../shared.js"
 import type { ZsGenericInterfaceAttrs } from "./builder.js"
 import { ZsGenericInterfaceBuilder } from "./builder.js"
 
@@ -27,16 +28,18 @@ export interface ZsGenericInterfaceDef<
     zsType: ZsDeclKind.GenericInterface
     name: Name
 }
-
+export const TYPE_VARS = Symbol("VARS_SHAPE")
+export const INSTANCE_TYPE = Symbol("INSTANCE_SHAPE")
+export const INSTANCE_CLASS_SHAPE = Symbol("INSTANCE_CLASS_SHAPE")
 export class ZsGenericInterface<
     Name extends string = string,
     Members extends ZsMemberShaped = ZsMemberShaped,
     Extends extends ZsClassShaped[] = ZsClassShaped[],
     Vars extends ZsTypeVar[] = ZsTypeVar[]
-> extends ZsOwnedStruct<
-    ZsGenericInterfaceDef<Name, Members, Extends, Vars>
-> {
-    declare [CLASS_SHAPE]: $MembersShape<Members>
+> extends ZsOwnedStruct<ZsGenericInterfaceDef<Name, Members, Extends, Vars>> {
+    declare [TYPE_VARS]: $TypeArgs<Vars>;
+    declare [INSTANCE_CLASS_SHAPE]: $MembersShape<Members>;
+    declare [INSTANCE_TYPE]: $MembersShape<Members>
     @doddlify
     get body() {
         return this.def.members.provide(this)

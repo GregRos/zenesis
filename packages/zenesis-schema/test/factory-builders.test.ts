@@ -1,6 +1,7 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { OriginContextTracker, REGISTER } from "../lib/_new_2/owner.js"
+import { REGISTER } from "../lib/_new_2/owners/owner.js"
+import { OriginContextTracker } from "../lib/_new_2/owners/owner-tracker.js"
 import { ZsDeclarationProvider } from "../lib/_new_2/declarations/provider/provider.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
 
@@ -15,6 +16,9 @@ const { DeclarationFactory } = await import(
 )
 const { ZsTypeAlias } = await import(
     "../lib/_new_2/declarations/type-alias/type-alias.js"
+)
+const { ZsEnum } = await import(
+    "../lib/_new_2/declarations/enum/enum.js"
 )
 
 function owner() {
@@ -31,6 +35,7 @@ it("returns owned builders without declaring or executing their producers", () =
         factory.class(members).abstract(true),
         factory.interface(members).extends(),
         factory.typeAlias(definition).describe("alias"),
+        factory.enum({ Red: "red", Blue: "blue" }).describe("enum"),
         factory.const(annotation).describe("constant"),
         factory.let(annotation),
         factory.var(annotation),
@@ -56,6 +61,10 @@ it("preserves factory ownership when declaring builders outside their scope", ()
             .toBe(scope)
         expect(factory.interface(() => []).extends().Declare("Interface").def.owner)
             .toBe(scope)
+        const enumDeclaration = factory.enum({ Red: "red" }).Declare("Color")
+        expect(enumDeclaration).toBeInstanceOf(ZsEnum)
+        expect(enumDeclaration.def.owner).toBe(scope)
+        expect(enumDeclaration.actsLike.parse("red")).toBe("red")
         const declared = alias.Declare("Alias")
         expect(declared.def.owner).toBe(scope)
         expect(declared.def.description).toBe("description")

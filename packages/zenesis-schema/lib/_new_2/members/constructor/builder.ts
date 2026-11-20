@@ -1,8 +1,8 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { Access } from "../../../index.js"
 import type { AnyZodTuple } from "../../../core/types.js"
-import { ZsBuilder } from "../../base.js"
-import type { ZsOwner } from "../../owner.js"
+import { ZsBuilder } from "../../bases/builder.js"
+import type { ZsOwner } from "../../owners/owner.js"
 import { ZsConstructor } from "./constructor.js"
 
 export interface ZsConstructorAttrs<Args extends AnyZodTuple = AnyZodTuple> {

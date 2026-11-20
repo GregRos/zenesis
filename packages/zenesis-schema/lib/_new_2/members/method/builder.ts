@@ -1,7 +1,7 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { Access, ZsOverloads } from "../../../index.js"
-import { ZsBuilder } from "../../base.js"
-import type { ZsOwner } from "../../owner.js"
+import { ZsBuilder } from "../../bases/builder.js"
+import type { ZsOwner } from "../../owners/owner.js"
 import { fromOptionalBoolean, type Optionality } from "../shared.js"
 import { ZsMethod } from "./method.js"
 

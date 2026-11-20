@@ -1,9 +1,9 @@
-﻿import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
+import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
 import { type $MemberShape, type ZsMemberShaped } from "../shared.js"
 import type { ZsIndexer } from "../indexer/indexer.js"
 import type { ZsMethod } from "../method/method.js"
 import type { ZsProperty } from "../property/property.js"
-import type { ZsOwner } from "../../owner.js"
+import type { ZsOwner } from "../../owners/owner.js"
 
 export interface RegisteredMember {
     readonly def: {

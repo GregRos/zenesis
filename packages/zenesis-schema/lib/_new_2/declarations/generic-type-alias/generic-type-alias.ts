@@ -1,15 +1,19 @@
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
+import type { INSTANCE_TYPE } from "../index.js"
 import type { ZsTypeVars } from "../../../generics/type-var.js"
 import { getTypeArgObject } from "../../../generics/ref-objects.js"
-import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
-import { bindProducer, type ZsOwner } from "../../owner.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
+import type { ZsOwner } from "../../owners/owner.js"
+import { bindProducer } from "../../owners/owner-tracker.js"
+import type { $TypeArgs, ZsDeclarationDef } from "../shared.js"
 import {
     ZsGenericTypeAliasBuilder,
     type GenericTypeProducer,
     type ZsGenericTypeAliasAttrs
 } from "./builder.js"
+import type { TYPE_VARS } from "../index.js"
 
 export interface ZsGenericTypeAliasDef<
     Name extends string = string,
@@ -26,6 +30,8 @@ export class ZsGenericTypeAlias<
     Type extends ZsMonoLike = ZsMonoLike,
     Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsOwnedStruct<ZsGenericTypeAliasDef<Name, Type, Vars>> {
+    declare [TYPE_VARS]: Vars;
+    declare [INSTANCE_TYPE]: Type
     @doddlify
     get actsLike() {
         return bindProducer(this.def.definition, this.def.owner).call(

@@ -1,7 +1,8 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
-import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
-import type { ZsOwner } from "../../owner.js"
+import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
+import type { ZsOwner } from "../../owners/owner.js"
+import type { ZsDeclarationDef } from "../shared.js"
 import { ZsValueBuilder } from "./builder.js"
 import { type ZsValueAttrs } from "./builder.js"
 
