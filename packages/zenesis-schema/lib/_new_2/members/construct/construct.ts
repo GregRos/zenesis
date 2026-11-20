@@ -4,7 +4,7 @@ import type { ZsOverloads } from "../../../core/types.js"
 import type { OrderedIntersection } from "../../../utils/type-manipulation.js"
 import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
 import { MEMBER_SHAPE } from "../shared.js"
-import type { ZsConstructAttrs } from "./shared.js"
+import type { ZsConstructAttrs } from "./builder.js"
 
 type getConstructSignatureType<F> = F extends (...args: infer Args) => infer R
     ? { new (...args: Args): R }

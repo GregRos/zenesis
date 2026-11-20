@@ -5,12 +5,13 @@ import type { ZsMemberShaped } from "../../members/shared.js"
 import { ZsClass } from "../class/class.js"
 import { ZsInterface } from "../interface/interface.js"
 import { ZsTypeAlias } from "../type-alias/type-alias.js"
-import type { TypeAliasProducer } from "../type-alias/shared.js"
+import type { TypeAliasProducer } from "../type-alias/builder.js"
 import { ZsValue } from "../value/value.js"
-import { DeclarationFactoryBase } from "./shared.js"
 import { GenericDeclarationFactory } from "./generic-factory.js"
+import type { ZsOwner } from "../../owner.js"
 
-export class DeclarationFactory extends DeclarationFactoryBase {
+export class DeclarationFactory {
+    constructor(private _owner: ZsOwner) {}
     forall<Names extends [string, ...string[]]>(
         ...names: Names
     ): GenericDeclarationFactory<{
@@ -34,9 +35,7 @@ export class DeclarationFactory extends DeclarationFactoryBase {
         return ZsInterface.create(producer, this._owner)
     }
 
-    typeAlias<Type extends ZsMonoLike>(
-        definition: TypeAliasProducer<Type>
-    ) {
+    typeAlias<Type extends ZsMonoLike>(definition: TypeAliasProducer<Type>) {
         return ZsTypeAlias.create(definition, this._owner)
     }
 

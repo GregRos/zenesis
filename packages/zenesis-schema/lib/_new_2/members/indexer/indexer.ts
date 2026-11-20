@@ -3,7 +3,7 @@ import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
 import { MEMBER_SHAPE, type Mutability } from "../shared.js"
-import type { $PropertyKey, ZsIndexerAttrs } from "./shared.js"
+import type { $PropertyKey, ZsIndexerAttrs } from "./builder.js"
 
 export type _IndexerShape<
     Key extends $PropertyKey,

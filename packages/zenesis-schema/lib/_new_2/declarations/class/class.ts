@@ -14,7 +14,7 @@ import {
     type MemberProducer
 } from "../../members/provider/provider.js"
 import type { $MembersShape } from "../shared.js"
-import type { ZsClassAttrs } from "./shared.js"
+import type { ZsClassAttrs } from "./builder.js"
 import { ZsClassBuilder } from "./builder.js"
 
 export interface ZsClassDef<

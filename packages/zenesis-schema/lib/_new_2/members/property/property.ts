@@ -8,7 +8,7 @@ import {
     type Optionality
 } from "../shared.js"
 import { ZsPropertyBuilder } from "./builder.js"
-import type { ZsPropertyAttrs } from "./shared.js"
+import type { ZsPropertyAttrs } from "./builder.js"
 
 export interface ZsPropertyDef<Name extends string>
     extends ZsOwnedStructDef,

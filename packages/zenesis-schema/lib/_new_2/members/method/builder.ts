@@ -4,7 +4,15 @@ import { ZsBuilder } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { fromOptionalBoolean, type Optionality } from "../shared.js"
 import { ZsMethod } from "./method.js"
-import type { ZsMethodAttrs } from "./shared.js"
+
+export interface ZsMethodAttrs<
+    Overloads extends ZsOverloads = ZsOverloads,
+    Optional extends Optionality = Optionality
+> {
+    optional: Optional
+    access: Access
+    overloads: Overloads
+}
 
 export class ZsMethodBuilder<
     Overloads extends ZsOverloads,

@@ -1,11 +1,11 @@
-﻿import { doddlify } from "doddle"
+import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { output } from "zod"
 import { type ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsOwnedMonoType, type ZsDeclarationDef } from "../../base.js"
 import { bindProducer, type ZsOwner } from "../../owner.js"
 import { ZsTypeAliasBuilder } from "./builder.js"
-import type { TypeAliasProducer, ZsTypeAliasAttrs } from "./shared.js"
+import type { TypeAliasProducer, ZsTypeAliasAttrs } from "./builder.js"
 
 export interface ZsTypeAliasDef<
     Name extends string = string,

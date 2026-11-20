@@ -11,19 +11,14 @@ import {
 } from "../generic-class/generic-class.js"
 import { ZsGenericInterface } from "../generic-interface/generic-interface.js"
 import { ZsGenericTypeAlias } from "../generic-type-alias/generic-type-alias.js"
-import type { GenericTypeProducer } from "../generic-type-alias/shared.js"
 import type { ZsOwner } from "../../owner.js"
-import { DeclarationFactoryBase } from "./shared.js"
+import type { GenericTypeProducer } from "../generic-type-alias/builder.js"
 
-export class GenericDeclarationFactory<
-    Vars extends ZsTypeVars
-> extends DeclarationFactoryBase {
+export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
     constructor(
-        owner: ZsOwner,
+        private readonly _owner: ZsOwner,
         private readonly _vars: Vars
-    ) {
-        super(owner)
-    }
+    ) {}
 
     where<Name extends Vars[number]["name"], NewVar extends ZsTypeVar<Name>>(
         name: Name,

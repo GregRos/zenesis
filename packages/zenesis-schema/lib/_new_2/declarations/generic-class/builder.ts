@@ -4,11 +4,23 @@ import { ZsBuilder, type ZsClassShaped } from "../../base.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
-    type MemberProvider
+    type MemberProvider,
+    type ZsMemberProvider
 } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsGenericClass } from "./generic-class.js"
-import type { ZsGenericClassAttrs } from "./shared.js"
+
+export interface ZsGenericClassAttrs<
+    Members extends ZsMemberShaped = ZsMemberShaped,
+    Abstract extends boolean = boolean,
+    Parent extends ZsClassShaped | null = ZsClassShaped | null,
+    Vars extends ZsTypeVar[] = ZsTypeVar[]
+> {
+    members: ZsMemberProvider<ZsGenericClass, Members>
+    abstract: Abstract
+    parent: Parent
+    vars: Vars
+}
 
 export class ZsGenericClassBuilder<
     Members extends ZsMemberShaped,

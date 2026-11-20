@@ -3,7 +3,10 @@ import type { ZsOverloads } from "../../../core/types.js"
 import { ZsBuilder } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsCall } from "./call.js"
-import type { ZsCallAttrs } from "./shared.js"
+
+export interface ZsCallAttrs<Overloads extends ZsOverloads = ZsOverloads> {
+    overloads: Overloads
+}
 
 export class ZsCallBuilder<
     Overloads extends ZsOverloads

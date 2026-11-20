@@ -1,10 +1,22 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
+import type { $SchemaSubtypeOf } from "../../../core/operators.js"
 import { ZsBuilder } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { fromReadonlyBoolean, type Mutability } from "../shared.js"
 import { ZsIndexer } from "./indexer.js"
-import type { $PropertyKey, ZsIndexerAttrs } from "./shared.js"
+
+export type $PropertyKey = $SchemaSubtypeOf<ZsMonoLike<PropertyKey>>
+
+export interface ZsIndexerAttrs<
+    Key extends $PropertyKey = $PropertyKey,
+    Value extends ZsMonoLike = ZsMonoLike,
+    Readonly extends Mutability = Mutability
+> {
+    key: Key
+    value: Value
+    readonly: Readonly
+}
 
 export class ZsIndexerBuilder<
     Key extends $PropertyKey,

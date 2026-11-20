@@ -8,7 +8,14 @@ import {
 } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsInterface } from "./interface.js"
-import type { ZsInterfaceAttrs } from "./shared.js"
+
+export interface ZsInterfaceAttrs<
+    Members extends ZsMemberShaped = ZsMemberShaped,
+    Extends extends ZsClassShaped[] = ZsClassShaped[]
+> {
+    members: ZsMemberProvider<ZsInterface, Members>
+    extends: Extends
+}
 
 export class ZsInterfaceBuilder<
     Members extends ZsMemberShaped,

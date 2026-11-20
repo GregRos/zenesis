@@ -13,7 +13,7 @@ import {
 } from "./generic-class/generic-class.js"
 import { ZsGenericInterface } from "./generic-interface/generic-interface.js"
 import { ZsGenericTypeAlias } from "./generic-type-alias/generic-type-alias.js"
-import type { GenericTypeProducer } from "./generic-type-alias/shared.js"
+import type { GenericTypeProducer } from "./generic-type-alias/builder.js"
 
 export interface GenericAttrs<Vars extends ZsTypeVars = ZsTypeVars> {
     vars: Vars

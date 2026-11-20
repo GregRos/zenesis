@@ -5,11 +5,11 @@ import type { ZsTypeVars } from "../../../generics/type-var.js"
 import { getTypeArgObject } from "../../../generics/ref-objects.js"
 import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
 import { bindProducer, type ZsOwner } from "../../owner.js"
-import { ZsGenericTypeAliasBuilder } from "./builder.js"
-import type {
-    GenericTypeProducer,
-    ZsGenericTypeAliasAttrs
-} from "./shared.js"
+import {
+    ZsGenericTypeAliasBuilder,
+    type GenericTypeProducer,
+    type ZsGenericTypeAliasAttrs
+} from "./builder.js"
 
 export interface ZsGenericTypeAliasDef<
     Name extends string = string,

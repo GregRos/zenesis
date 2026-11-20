@@ -16,7 +16,7 @@ import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owner.js"
 import type { $MembersShape } from "../shared.js"
-import type { ZsGenericClassAttrs } from "./shared.js"
+import type { ZsGenericClassAttrs } from "./builder.js"
 import { ZsGenericClassBuilder } from "./builder.js"
 
 export interface ZsGenericClassDef<

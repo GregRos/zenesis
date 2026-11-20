@@ -1,5 +1,6 @@
 import { createContext, type UseContext } from "unctx"
 import { zenesisError } from "../errors.js"
+import { isIterable } from "what-are-you"
 
 export interface ZsOwnedDeclaration {
     readonly def: {
@@ -29,7 +30,7 @@ export function isOwner(value: unknown): value is ZsOwner {
     )
 }
 
-export class OriginTracker<Origin extends object> {
+export class OwnerTracker<Origin extends object> {
     private readonly _contexts: UseContext<Origin>[] = []
 
     private _active() {
@@ -100,7 +101,7 @@ export class OriginTracker<Origin extends object> {
     }
 }
 
-export const OriginContextTracker = new OriginTracker<ZsOwner>()
+export const OriginContextTracker = new OwnerTracker<ZsOwner>()
 
 /**
  * Binds producer calls and any returned iterable to an ambient owner, preserving `this`.
@@ -124,13 +125,4 @@ export function bindProducer<This, Args extends unknown[], Result>(
             ? OriginContextTracker.bindIterable(owner, result)
             : result
     }
-}
-
-function isIterable(value: unknown): value is Iterable<unknown> {
-    return (
-        value !== null &&
-        (typeof value === "object" || typeof value === "function") &&
-        Symbol.iterator in value &&
-        typeof value[Symbol.iterator] === "function"
-    )
 }

@@ -4,7 +4,11 @@ import type { AnyZodTuple } from "../../../core/types.js"
 import { ZsBuilder } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsConstructor } from "./constructor.js"
-import type { ZsConstructorAttrs } from "./shared.js"
+
+export interface ZsConstructorAttrs<Args extends AnyZodTuple = AnyZodTuple> {
+    args: Args
+    access: Access
+}
 
 export class ZsConstructorBuilder<
     Args extends AnyZodTuple

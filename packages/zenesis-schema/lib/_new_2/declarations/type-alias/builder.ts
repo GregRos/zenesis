@@ -3,7 +3,14 @@ import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { ZsBuilder } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsTypeAlias } from "./type-alias.js"
-import type { ZsTypeAliasAttrs } from "./shared.js"
+
+export type TypeAliasProducer<Type extends ZsMonoLike> = (
+    self: ZsTypeAlias
+) => Type
+
+export interface ZsTypeAliasAttrs<Type extends ZsMonoLike = ZsMonoLike> {
+    definition: TypeAliasProducer<Type>
+}
 
 export class ZsTypeAliasBuilder<Type extends ZsMonoLike> extends ZsBuilder<
     ZsTypeAliasAttrs<Type>

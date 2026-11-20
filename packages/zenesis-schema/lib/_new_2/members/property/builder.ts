@@ -9,7 +9,17 @@ import {
     type Optionality
 } from "../shared.js"
 import { ZsProperty } from "./property.js"
-import type { ZsPropertyAttrs } from "./shared.js"
+
+export interface ZsPropertyAttrs<
+    Type extends ZsMonoLike = ZsMonoLike,
+    Readonly extends Mutability = Mutability,
+    Optional extends Optionality = Optionality
+> {
+    type: Type
+    readonly: Readonly
+    optional: Optional
+    access: Access
+}
 
 export class ZsPropertyBuilder<
     Type extends ZsMonoLike,

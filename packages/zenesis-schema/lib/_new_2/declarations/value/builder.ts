@@ -3,7 +3,13 @@ import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsBuilder } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsValue } from "./value.js"
-import { type ZsValueAttrs, type ZsValueKind } from "./shared.js"
+
+export type ZsValueKind = "const" | "let" | "var" | "function"
+
+export interface ZsValueAttrs<Type extends ZsMonoLike = ZsMonoLike> {
+    annotation: Type
+    style: ZsValueKind
+}
 
 export class ZsValueBuilder<Type extends ZsMonoLike> extends ZsBuilder<
     ZsValueAttrs<Type>

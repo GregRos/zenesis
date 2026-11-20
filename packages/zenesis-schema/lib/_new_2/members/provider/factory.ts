@@ -6,7 +6,7 @@ import { ZsCallBuilder } from "../call/builder.js"
 import { ZsConstructBuilder } from "../construct/builder.js"
 import { ZsConstructorBuilder } from "../constructor/builder.js"
 import { ZsIndexerBuilder } from "../indexer/builder.js"
-import type { $PropertyKey } from "../indexer/shared.js"
+import type { $PropertyKey } from "../indexer/builder.js"
 
 export class MemberFactory<Self> {
     constructor(readonly self: Self) {}

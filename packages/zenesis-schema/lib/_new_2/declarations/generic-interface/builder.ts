@@ -9,7 +9,16 @@ import {
 } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsGenericInterface } from "./generic-interface.js"
-import type { ZsGenericInterfaceAttrs } from "./shared.js"
+
+export interface ZsGenericInterfaceAttrs<
+    Members extends ZsMemberShaped = ZsMemberShaped,
+    Extends extends ZsClassShaped[] = ZsClassShaped[],
+    Vars extends ZsTypeVar[] = ZsTypeVar[]
+> {
+    members: ZsMemberProvider<ZsGenericInterface, Members>
+    extends: Extends
+    vars: Vars
+}
 
 export class ZsGenericInterfaceBuilder<
     Members extends ZsMemberShaped,

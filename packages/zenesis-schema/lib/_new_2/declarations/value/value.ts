@@ -3,7 +3,7 @@ import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsOwnedStruct, type ZsDeclarationDef } from "../../base.js"
 import type { ZsOwner } from "../../owner.js"
 import { ZsValueBuilder } from "./builder.js"
-import { type ZsValueAttrs } from "./shared.js"
+import { type ZsValueAttrs } from "./builder.js"
 
 export interface ZsValueDef<
     Name extends string = string,

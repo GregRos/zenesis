@@ -9,7 +9,7 @@ import {
 import { ZsOwnedStruct, type ZsOwnedStructDef } from "../../base.js"
 import { type _PropertyShape, type Optionality } from "../shared.js"
 import { ZsMethodBuilder } from "./builder.js"
-import type { ZsMethodAttrs } from "./shared.js"
+import type { ZsMethodAttrs } from "./builder.js"
 
 export interface ZsMethodDef<
     Name extends string,
