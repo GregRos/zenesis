@@ -25,14 +25,10 @@ export type MemberProducer<
     Members extends ZsMemberShaped = ZsMemberShaped
 > = (self: Decl) => Iterable<Members>
 export interface MemberProvider<Decl extends ZsParent, Members extends ZsMemberShaped> {
-    provide(self: Decl): ZsMemberProviderResult<Members, any>
+    provide(self: Decl): ZsMemberProviderResult<Members, any, Decl>
     def: {
         produce: MemberProducer<Decl, Members>
     }
-}
-export interface ZsMemberProviderResult<Members extends ZsMemberShaped, Shape> {
-    members: Iterable<Members>
-    schema: ZsMonoLike<Shape>
 }
 export interface ZsMemberProviderDef<Decl extends ZsParent, Members extends ZsMemberShaped> {
     produce: MemberProducer<Decl, Members>
@@ -43,15 +39,6 @@ export class ZsMemberProvider<
     >
     extends ZsStruct<ZsMemberProviderDef<Decl, Members>>
 {
-    private _produce(selfref: Decl) {
-        const registered = new Set<RegisteredMember>()
-        const owner: ZsOwner = {
-            [REGISTER]: (member: RegisteredMember) =>
-                this._register(member, selfref, registered)
-        }
-        return bindProducer(this.def.produce, owner).call(this.def, selfref)
-    }
-
     static create<Arg extends ZsParent, Members extends ZsMemberShaped>(
         body: MemberProducer<Arg, Members> | ZsMemberProvider<Arg, Members>
     ) {
@@ -62,33 +49,16 @@ export class ZsMemberProvider<
     }
     declare [CLASS_SHAPE]: UnionToIntersection<$MemberShape<Members>>
 
-    private _register(
-        member: RegisteredMember,
-        parent: Decl,
-        registered: Set<RegisteredMember>
-    ): string {
-        const id =
-            member.def.name !== undefined
-                ? `${parent.def.id}.${member.def.name}`
-                : `${member.def.zsType}_${registered.size}`
-        registered.add(member)
-        return id
-    }
-    private _toSchema(
-        members: Iterable<Members>
-    ): ZsMonoLike<$ClassShape<this>> {
-        return null!
-    }
     /**
      * Executes the producer with a fresh owner and IDs derived from the parent.
      */
-    provide(self: Decl): ZsMemberProviderResult<Members, $ClassShape<this>> {
-        const members = seq(this._produce(self)).cache()
-        return {
-            members,
-            schema: this._toSchema(members)
-        }
+    provide(self: Decl): ZsMemberProviderResult<Members, $ClassShape<this>, Decl> {
+        return new ZsMemberProviderResult({
+            parent: self,
+            producer: this.def.produce
+        })
     }
+
     add<NewMembers extends ZsMemberShaped>(
         moreMembers:
             | MemberProducer<Decl, NewMembers>
@@ -104,5 +74,57 @@ export class ZsMemberProvider<
             produce: (selfref: Decl) =>
                 seq(this.def.produce(selfref)).concat(producer(selfref))
         })
+    }
+}
+
+export interface ZsMemberProviderResultDef<
+    Parent extends ZsParent,
+    Members extends ZsMemberShaped
+> {
+    producer: MemberProducer<Parent, Members>
+    parent: Parent
+}
+
+/**
+ * Holds one invocation's parent, owner, registrations and cached members.
+ */
+export class ZsMemberProviderResult<
+    Members extends ZsMemberShaped,
+    Shape,
+    Parent extends ZsParent = ZsParent
+> extends ZsStruct<ZsMemberProviderResultDef<Parent, Members>>
+    implements Iterable<Members>
+{
+    private readonly _all = new Set<RegisteredMember>()
+    private readonly _owner: ZsOwner = {
+        [REGISTER]: (member: RegisteredMember) => this._register(member)
+    }
+    private readonly _members = seq(() =>
+        bindProducer(this.def.producer, this._owner)(this.def.parent)
+    ).cache()
+
+    private _register(member: RegisteredMember): string {
+        const id =
+            member.def.name !== undefined
+                ? `${this.def.parent.def.id}.${member.def.name}`
+                : `${member.def.zsType}_${this._all.size}`
+        this._all.add(member)
+        return id
+    }
+
+    private _toSchema(members: Iterable<Members>): ZsMonoLike<Shape> {
+        return null!
+    }
+
+    get members() {
+        return this._members
+    }
+
+    get schema(): ZsMonoLike<Shape> {
+        return this._toSchema(this._members)
+    }
+
+    *[Symbol.iterator]() {
+        yield* this._members
     }
 }

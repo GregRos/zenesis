@@ -236,7 +236,9 @@ Both providers execute low-level producers as `(parent) => Iterable<Nodes>`,
 where the parent only needs `def.id: string`. `provide(parent)` creates a fresh
 synthetic owner for the call and binds it through `bindProducer`, including lazy
 iteration. Declaration results keep their own registrations, exports and lookup
-caches. Declaration IDs are `${parent.def.id}:${declarationName}`; named member
+caches. Member results likewise bind the parent and own registration state,
+lazy cached iteration, and schema access. Both results are iterable; member
+results also expose `.members`. Declaration IDs are `${parent.def.id}:${declarationName}`; named member
 IDs are `${parent.def.id}.${memberName}`. Unnamed member IDs are
 `${memberType}_${totalMembers}`, using the zero-based count of all members
 registered in that invocation, including named members. Static declaration

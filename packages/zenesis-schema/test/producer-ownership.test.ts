@@ -6,7 +6,10 @@ import { ZsTypeAlias } from "../lib/_new_2/declarations/type-alias/type-alias.js
 import { ZsValue } from "../lib/_new_2/declarations/value/value.js"
 import { ZsConstructorBuilder } from "../lib/_new_2/members/constructor/builder.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
-import { ZsMemberProvider } from "../lib/_new_2/members/provider/provider.js"
+import {
+    ZsMemberProvider,
+    ZsMemberProviderResult
+} from "../lib/_new_2/members/provider/provider.js"
 import {
     bindProducer,
     OriginContextTracker,
@@ -107,6 +110,29 @@ it("shares registration across composed members and resets it for every call", (
         expect(OriginContextTracker.current).toBe(outer)
     })
     expect(OriginContextTracker.current).toBeUndefined()
+})
+
+it("binds member results to their parent and lazily caches each invocation", () => {
+    const producer = jest.fn((parent: ZsParent) => [
+        ZsProperty.create(z.string()).Declare(parent.def.id)
+    ])
+    const provider = ZsMemberProvider.create(producer)
+    const parent = { def: { id: "parent" } }
+    const first = provider.provide(parent)
+    const second = provider.provide(parent)
+    expect(first).toBeInstanceOf(ZsMemberProviderResult)
+    expect(first.def.parent).toBe(parent)
+    expect(producer).not.toHaveBeenCalled()
+    const [member] = first
+    expect(member.def.id).toBe("parent.parent")
+    expect([...first.members]).toEqual([member])
+    expect([...first]).toEqual([member])
+    expect(producer).toHaveBeenCalledTimes(1)
+    const [other] = second
+    expect(producer).toHaveBeenCalledTimes(2)
+    expect(other.def.id).toBe(member.def.id)
+    expect(other).not.toBe(member)
+    expect(other.def.owner).not.toBe(member.def.owner)
 })
 
 it("keeps declaration lookups separate even when invoked again for the same parent", () => {

@@ -53,16 +53,28 @@ export class ZsDeclarationProvider<
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > extends ZsStruct<ZsDeclarationProviderDef<Parent, Decls>> {
     provide(parent: Parent): ZsDeclarationProviderResult<Decls> {
-        return new ZsDeclarationProviderResult(
-            () => this.def.produce(parent),
-            parent
-        )
+        return new ZsDeclarationProviderResult({
+            parent: parent,
+            producer: this.def.produce as any
+        })
     }
 
     static create<Parent extends ZsParent, Decls extends ZsDeclarationLike>(
         produce: DeclarationProducer<Parent, Decls>
     ) {
         return new ZsDeclarationProvider<Parent, Decls>({ produce })
+    }
+
+    add<Decls extends ZsDeclarationLike>(
+        produce:
+            | DeclarationProducer<Parent, Decls>
+            | ZsDeclarationProvider<Parent, Decls>
+    ) {
+        const producer =
+            produce instanceof ZsDeclarationProvider
+                ? produce.def.produce
+                : produce
+        return new ZsDeclarationProvider<Parent, Decls>({ produce: producer })
     }
 }
 
@@ -71,7 +83,6 @@ export interface ZsDeclarationProviderResultDef<
 > {
     producer: DeclarationProducer<ZsParent, Decls>
     parent: ZsParent
-    owner: ZsOwner
 }
 
 /**
@@ -80,11 +91,41 @@ export interface ZsDeclarationProviderResultDef<
 export class ZsDeclarationProviderResult<
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > extends ZsStruct<ZsDeclarationProviderResultDef<Decls>> {
-    protected _seq: Seq<ZsDeclarationLike>
     private readonly _all = new Set<ZsDeclarationLike>()
     private readonly _names = new Set<string>()
     private readonly _ids = new Set<string>()
     _last = {} as $DeclsShape<Decls>
+    private readonly _owner: ZsOwner = {
+        [REGISTER]: (node: ZsDeclarationLike) =>
+            this._register(node, this.def.parent)
+    }
+    private _declarations = seq(() => {
+        const self = this
+        return seq(function* () {
+            const declarations = bindProducer(
+                self.def.producer,
+                self._owner
+            )(self.def.parent)
+            const yielded = new Set<ZsDeclarationLike>()
+            for (const declaration of declarations) {
+                self._assertOwned(declaration, "yielded")
+                if (yielded.has(declaration)) {
+                    throw zenesisError({
+                        code: "module/double-yield",
+                        message: `Declaration "${declaration.def.name}" was yielded more than once`
+                    })
+                }
+                yielded.add(declaration)
+                declaration.def.exported = true
+                yield declaration
+            }
+            for (const declaration of self._all) {
+                if (!yielded.has(declaration)) {
+                    yield declaration
+                }
+            }
+        })
+    }).cache()
 
     /**
      * Validates that `node` is an actual declaration owned by this provider, not a
@@ -97,7 +138,7 @@ export class ZsDeclarationProviderResult<
                 message: `A reference cannot be ${verb} as a declaration: ${node.def.name}`
             })
         }
-        if (node.def.owner !== this.) {
+        if (node.def.owner !== this._owner) {
             throw zenesisError({
                 code: "module/foreign-node",
                 message: `Node "${node.def.name}" belongs to a different owner and cannot be ${verb} here`
@@ -123,6 +164,15 @@ export class ZsDeclarationProviderResult<
         }
     }
 
+    private _assertExported(node: ZsDeclarationLike) {
+        if (!node.def.exported) {
+            throw zenesisError({
+                code: "module/not-exported",
+                message: `Declaration "${node.def.name}" is not exported`
+            })
+        }
+    }
+
     private _register(node: ZsDeclarationLike, parent: ZsParent): string {
         this._assertOwned(node, "registered")
         this._assertNameAvailable(node.def.name)
@@ -135,37 +185,13 @@ export class ZsDeclarationProviderResult<
     }
 
     *[Symbol.iterator]() {
-        yield* this._seq
+        yield* this._declarations
     }
 
     constructor(def: ZsDeclarationProviderResultDef<Decls>) {
         super(def)
     }
 
-    private *_getDeclarations() {
-        const declarations = bindProducer(
-            this.def.producer,
-            this._owner
-        )(this.def.parent)
-        const yielded = new Set<ZsDeclarationLike>()
-        for (const declaration of declarations) {
-            this._assertOwned(declaration, "yielded")
-            if (yielded.has(declaration)) {
-                throw zenesisError({
-                    code: "module/double-yield",
-                    message: `Declaration "${declaration.def.name}" was yielded more than once`
-                })
-            }
-            yielded.add(declaration)
-            declaration.def.exported = true
-            yield declaration
-        }
-        for (const declaration of body._all) {
-            if (!body._yielded.has(declaration)) {
-                yield declaration
-            }
-        }
-    }
     /**
      * Pulls an export out of the provider, evaluating the scope as it does so. Returns the
      * actual declaration, not a proxy.
@@ -174,13 +200,14 @@ export class ZsDeclarationProviderResult<
         if (this._last[name]) {
             return this._last[name]
         }
-        for (const item of this._seq) {
-            if (
-                !this._yielded.has(item) ||
-                item.def.zsType === ZsDeclKind.Value
-            ) {
+        for (const item of this._declarations) {
+            if (item.def.zsType === ZsDeclKind.Value) {
                 continue
             }
+            if (!item.def.exported) {
+                this._assertExported(item)
+            }
+
             if (item.def.name === name) {
                 return (this._last[name] = item as $DeclsShape<Decls>[Name])
             }
