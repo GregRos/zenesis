@@ -1,8 +1,8 @@
 import type { output } from "zod/v4/mini"
 import type { ZsMonoLike } from "../../core/mono-type.js"
-import type { __INTERNAL__ } from "../bases/struct.js"
+import type { __INTERNAL__ } from "../core/bases/struct.js"
 
-export { __INTERNAL__ } from "../bases/struct.js"
+export { __INTERNAL__ } from "../core/bases/struct.js"
 
 export interface ZsMemberShaped<Shape extends object = object> {
     [__INTERNAL__]: { memberShape: Shape }

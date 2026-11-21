@@ -1,7 +1,7 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../index.js"
-import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
-import type { ZsOwnedStructDef } from "../../bases/struct.js"
+import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
+import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import {
     __INTERNAL__,
     type _PropertyShape,
@@ -10,6 +10,7 @@ import {
 } from "../shared.js"
 import { ZsPropertyBuilder } from "./builder.js"
 import type { ZsPropertyAttrs } from "./builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 
 export interface ZsPropertyDef<Name extends string>
     extends ZsOwnedStructDef,
@@ -28,7 +29,7 @@ export class ZsProperty<
         memberShape: _PropertyShape<Name, Type, Readonly, Optional>
     }
 
-    static create<ZType extends ZsMonoLike>(schema: ZType) {
+    static create<ZType extends ZsMonoLike>(schema: ZType, owner?: ZsOwner) {
         return new ZsPropertyBuilder<ZType, "mutable", "required">(
             {
                 access: "",
@@ -36,7 +37,7 @@ export class ZsProperty<
                 readonly: "mutable",
                 type: schema
             },
-            {}
+            { owner }
         )
     }
 }

@@ -7,29 +7,33 @@ import {
     REGISTER,
     type ZsOwner,
     type ZsParent
-} from "../../owners/owner.js"
-import { bindProducer } from "../../owners/owner-tracker.js"
-import { ZsStruct } from "../../bases/struct.js"
+} from "../../core/owners/owner.js"
+import { bindProducer } from "../../core/owners/owner-tracker.js"
+import { ZsStruct } from "../../core/bases/struct.js"
 import type {
     $DeclName,
     $DeclsShape,
     DeclarationProducer,
     ZsDeclarationLike
-} from "./provider.js"
+} from "./declaration-provider.js"
 
 export const symActual = Symbol("actual")
 
-export interface ZsDeclarationBodyDef<Decls extends ZsDeclarationLike> {
-    producer: DeclarationProducer<ZsParent, Decls>
-    parent: ZsParent
+export interface ZsDeclarationBodyDef<
+    Decls extends ZsDeclarationLike,
+    Parent extends ZsParent = ZsParent
+> {
+    producer: DeclarationProducer<Parent, Decls>
+    parent: Parent
 }
 
 /**
  * Holds one invocation's exports, local registrations and lookup caches.
  */
 export class ZsDeclarationBody<
-    Decls extends ZsDeclarationLike = ZsDeclarationLike
-> extends ZsStruct<ZsDeclarationBodyDef<Decls>> {
+    Decls extends ZsDeclarationLike = ZsDeclarationLike,
+    Parent extends ZsParent = ZsParent
+> extends ZsStruct<ZsDeclarationBodyDef<Decls, Parent>> {
     private readonly _all = new Set<ZsDeclarationLike>()
     private readonly _names = new Set<string>()
     private readonly _ids = new Set<string>()
@@ -44,7 +48,7 @@ export class ZsDeclarationBody<
             const declarations = bindProducer(
                 self.def.producer,
                 self._owner
-            )(self.def.parent)
+            )({ owner: self._owner, parent: self.def.parent })
             const yielded = new Set<ZsDeclarationLike>()
             for (const declaration of declarations) {
                 self._assertOwned(declaration, "yielded")
@@ -127,7 +131,7 @@ export class ZsDeclarationBody<
         yield* this._declarations
     }
 
-    constructor(def: ZsDeclarationBodyDef<Decls>) {
+    constructor(def: ZsDeclarationBodyDef<Decls, Parent>) {
         super(def)
     }
 
@@ -159,7 +163,7 @@ export class ZsDeclarationBody<
      * given `origin`.
      */
     ref<Name extends keyof typeof this._last & string>(
-        origin: ZsOwner & { name: string },
+        origin: { name: string },
         name: Name
     ): (typeof this._last)[Name] {
         return createImportReference({
@@ -174,7 +178,7 @@ export class ZsDeclarationBody<
      * Returns a proxy giving lazy access to this provider's exports, checked at compile
      * time.
      */
-    proxy<Module extends ZsOwner & { name: string }>(
+    proxy<Module extends { name: string }>(
         actual: Module
     ): $DeclsShape<Decls> {
         return new Proxy(actual, {

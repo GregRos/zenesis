@@ -1,14 +1,14 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsTypeVar } from "../../../generics/type-var.js"
-import { ZsBuilder } from "../../bases/builder.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsClassShaped } from "../shared.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
     type MemberProvider,
     type ZsMemberProvider
-} from "../../members/provider/provider.js"
-import type { ZsOwner } from "../../owners/owner.js"
+} from "../../providers/member/member-provider.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsGenericInterface } from "./generic-interface.js"
 
 export interface ZsGenericInterfaceAttrs<

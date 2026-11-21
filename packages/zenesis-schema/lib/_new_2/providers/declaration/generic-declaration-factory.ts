@@ -8,11 +8,11 @@ import type { ZsMemberShaped } from "../../members/shared.js"
 import {
     ZsGenericClass,
     type GenericMemberProducer
-} from "../generic-class/generic-class.js"
-import { ZsGenericInterface } from "../generic-interface/generic-interface.js"
-import { ZsGenericTypeAlias } from "../generic-type-alias/generic-type-alias.js"
-import type { ZsOwner } from "../../owners/owner.js"
-import type { GenericTypeProducer } from "../generic-type-alias/builder.js"
+} from "../../declarations/generic-class/generic-class.js"
+import { ZsGenericInterface } from "../../declarations/generic-interface/generic-interface.js"
+import { ZsGenericTypeAlias } from "../../declarations/generic-type-alias/generic-type-alias.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
+import type { GenericTypeProducer } from "../../declarations/generic-type-alias/builder.js"
 
 export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
     constructor(

@@ -1,25 +1,26 @@
 import { z } from "zod"
 import { jest } from "@jest/globals"
 import { ZsMemberKind } from "../lib/core/member-kind.js"
-import { ZsDeclarationProvider } from "../lib/_new_2/declarations/provider/provider.js"
+import { ZsDeclarationProvider } from "../lib/_new_2/providers/declaration/declaration-provider.js"
 import { ZsTypeAlias } from "../lib/_new_2/declarations/type-alias/type-alias.js"
 import { ZsValue } from "../lib/_new_2/declarations/value/value.js"
-import { ZsConstructorBuilder } from "../lib/_new_2/members/constructor/builder.js"
+import { ZsConstructor } from "../lib/_new_2/members/constructor/constructor.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
-import { ZsIndexerBuilder } from "../lib/_new_2/members/indexer/builder.js"
+import { ZsIndexer } from "../lib/_new_2/members/indexer/indexer.js"
 import { __INTERNAL__ } from "../lib/_new_2/members/shared.js"
 import { ZsFunction } from "../lib/expressions/function.js"
-import { ZsMemberProvider } from "../lib/_new_2/members/provider/provider.js"
+import { ZsMemberProvider } from "../lib/_new_2/providers/member/member-provider.js"
 import {
     type ZsOwner,
     type ZsParent,
+    type ZsProducerContext,
     REGISTER
-} from "../lib/_new_2/owners/owner.js"
+} from "../lib/_new_2/core/owners/owner.js"
 import {
     bindProducer,
     OriginContextTracker
-} from "../lib/_new_2/owners/owner-tracker.js"
-import { ZsMemberBody } from "../lib/_new_2/members/provider/body.js"
+} from "../lib/_new_2/core/owners/owner-tracker.js"
+import { ZsMemberBody } from "../lib/_new_2/providers/member/member-body.js"
 
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
@@ -50,17 +51,16 @@ function fakeMethod(
 it("executes declaration producers independently with parent-based IDs", () => {
     const outer = outerOwner()
     const parents: ZsParent[] = []
-    const provider = ZsDeclarationProvider.create((parent: ZsParent) => {
+    const provider = ZsDeclarationProvider.create(({ owner, parent }: ZsProducerContext) => {
         parents.push(parent)
-        const owner = OriginContextTracker.current
-        expect(owner).toBeDefined()
+        expect(OriginContextTracker.current).toBe(owner)
         expect(owner).not.toBe(provider)
-        ZsValue.create(z.string()).Declare("local")
+        ZsValue.create(z.string(), owner).Declare("local")
         return (function* () {
             expect(OriginContextTracker.current).toBe(owner)
-            yield ZsValue.create(z.number()).Declare("first")
+            yield ZsValue.create(z.number(), owner).Declare("first")
             expect(OriginContextTracker.current).toBe(owner)
-            yield ZsValue.create(z.boolean()).Declare("second")
+            yield ZsValue.create(z.boolean(), owner).Declare("second")
         })()
     })
     const firstParent = { def: { id: "first" } }
@@ -105,14 +105,18 @@ it("executes declaration producers independently with parent-based IDs", () => {
 
 it("shares registration across composed members and resets it for every call", () => {
     const outer = outerOwner()
-    const base = ZsMemberProvider.create((parent: ZsParent) => {
+    const contexts: ZsProducerContext[] = []
+    const base = ZsMemberProvider.create((context: ZsProducerContext) => {
+        const { owner, parent } = context
+        contexts.push(context)
         expect(parent.def.id).toBeTruthy()
-        return [ZsProperty.create(z.string()).Declare("first")]
+        return [ZsProperty.create(z.string(), owner).Declare("first")]
     })
-    const provider = base.add(function* () {
-        yield ZsConstructorBuilder.create(z.tuple([])).Declare()
-        yield ZsProperty.create(z.number()).Declare("second")
-        yield ZsConstructorBuilder.create(z.tuple([])).Declare()
+    const provider = base.add(function* (context) {
+        contexts.push(context)
+        yield ZsConstructor.create(z.tuple([]), context.owner).Declare()
+        yield ZsProperty.create(z.number(), context.owner).Declare("second")
+        yield ZsConstructor.create(z.tuple([]), context.owner).Declare()
     })
     OriginContextTracker.run(outer, () => {
         const first = provider.provide({ def: { id: "first" } })
@@ -142,12 +146,15 @@ it("shares registration across composed members and resets it for every call", (
         expect([...first.members]).toEqual(firstMembers)
         expect(OriginContextTracker.current).toBe(outer)
     })
+    expect(contexts[0]).toBe(contexts[1])
+    expect(contexts[2]).toBe(contexts[3])
+    expect(contexts[0].owner).not.toBe(contexts[2].owner)
     expect(OriginContextTracker.current).toBeUndefined()
 })
 
 it("binds member results to their parent and lazily caches each invocation", () => {
-    const producer = jest.fn((parent: ZsParent) => [
-        ZsProperty.create(z.string()).Declare(parent.def.id)
+    const producer = jest.fn(({ owner, parent }: ZsProducerContext) => [
+        ZsProperty.create(z.string(), owner).Declare(parent.def.id)
     ])
     const provider = ZsMemberProvider.create(producer)
     const parent = { def: { id: "parent" } }
@@ -161,6 +168,7 @@ it("binds member results to their parent and lazily caches each invocation", () 
     expect([...first.members]).toEqual([member])
     expect([...first]).toEqual([member])
     expect(producer).toHaveBeenCalledTimes(1)
+    expect(producer.mock.calls[0][0]).toEqual({ owner: member.def.owner, parent })
     const [other] = second
     expect(producer).toHaveBeenCalledTimes(2)
     expect(other.def.id).toBe(member.def.id)
@@ -174,7 +182,7 @@ it("builds and caches a strict schema with optional properties and safe field na
         yield ZsProperty.create(z.number()).optional().Declare("count")
         yield ZsProperty.create(z.string()).optional().Declare("constructor")
         yield ZsProperty.create(z.string()).optional().Declare("__proto__")
-        yield ZsConstructorBuilder.create(z.tuple([])).Declare()
+        yield ZsConstructor.create(z.tuple([])).Declare()
     })
     const result = ZsMemberProvider.create(produce).provide({
         def: { id: "parent" }
@@ -207,8 +215,8 @@ it("rejects duplicate member names, foreign members and double yields", () => {
         'A member named "run" already exists'
     )
     const unnamed = ZsMemberProvider.create(function* () {
-        yield ZsIndexerBuilder.create(z.string(), z.number()).Declare()
-        yield ZsIndexerBuilder.create(z.string(), z.string()).Declare()
+        yield ZsIndexer.create(z.string(), z.number()).Declare()
+        yield ZsIndexer.create(z.string(), z.string()).Declare()
     })
     expect([...unnamed.provide({ def: { id: "parent" } })]).toHaveLength(2)
     const repeated = ZsMemberProvider.create(function* () {
@@ -248,8 +256,8 @@ it("validates optional method fields and reports missing overloads", () => {
 it("allows indexed keys while validating declared properties and every indexer", () => {
     const provider = ZsMemberProvider.create(function* () {
         yield ZsProperty.create(z.number()).Declare("count")
-        yield ZsIndexerBuilder.create(z.string(), z.number()).Declare()
-        yield ZsIndexerBuilder.create(
+        yield ZsIndexer.create(z.string(), z.number()).Declare()
+        yield ZsIndexer.create(
             z.string(),
             z.number().nonnegative()
         ).Declare()

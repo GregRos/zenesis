@@ -1,7 +1,7 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { ZsOwner, ZsParent } from "../../owners/owner.js"
-import { ZsStruct } from "../../bases/struct.js"
-import { ZsDeclarationBody } from "./body.js"
+import type { ZsOwner, ZsParent, ZsProducerContext } from "../../core/owners/owner.js"
+import { ZsStruct } from "../../core/bases/struct.js"
+import { ZsDeclarationBody } from "./declaration-body.js"
 
 /**
  * Structural marker for anything a {@link ZsDeclarationProvider} can hold. Used in place
@@ -26,7 +26,7 @@ export type $DeclsShape<Decls extends ZsDeclarationLike> = {
 export type DeclarationProducer<
     Parent extends ZsParent,
     Decls extends ZsDeclarationLike = ZsDeclarationLike
-> = (self: Parent) => Iterable<Decls>
+> = (context: ZsProducerContext<Parent>) => Iterable<Decls>
 
 export interface ZsDeclarationProviderDef<
     Parent extends ZsParent,
@@ -42,10 +42,10 @@ export class ZsDeclarationProvider<
     Parent extends ZsParent = ZsParent,
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > extends ZsStruct<ZsDeclarationProviderDef<Parent, Decls>> {
-    provide(parent: Parent): ZsDeclarationBody<Decls> {
-        return new ZsDeclarationBody({
+    provide(parent: Parent): ZsDeclarationBody<Decls, Parent> {
+        return new ZsDeclarationBody<Decls, Parent>({
             parent: parent,
-            producer: this.def.produce as any
+            producer: this.def.produce
         })
     }
 

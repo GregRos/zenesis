@@ -2,21 +2,21 @@ import { seq } from "doddle"
 import { isFunction } from "what-are-you"
 
 import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
-import type { __INTERNAL__ } from "../../bases/struct.js"
-import { type $MemberShape, type ZsMemberShaped } from "../shared.js"
-import { ZsStruct } from "../../bases/struct.js"
-import type { ZsParent } from "../../owners/owner.js"
-import { ZsMemberBody } from "./body.js"
+import type { __INTERNAL__ } from "../../core/bases/struct.js"
+import { type $MemberShape, type ZsMemberShaped } from "../../members/shared.js"
+import { ZsStruct } from "../../core/bases/struct.js"
+import type { ZsParent, ZsProducerContext } from "../../core/owners/owner.js"
+import { ZsMemberBody } from "./member-body.js"
 
 export type MemberProducer<
     Decl extends ZsParent,
     Members extends ZsMemberShaped = ZsMemberShaped
-> = (self: Decl) => Iterable<Members>
+> = (context: ZsProducerContext<Decl>) => Iterable<Members>
 export interface MemberProvider<
     Decl extends ZsParent,
     Members extends ZsMemberShaped
 > {
-    provide(self: Decl): ZsMemberBody<Members>
+    provide(self: Decl): ZsMemberBody<Members, Decl>
     def: {
         produce: MemberProducer<Decl, Members>
     }
@@ -46,10 +46,10 @@ export class ZsMemberProvider<
     /**
      * Executes the producer with a fresh owner and IDs derived from the parent.
      */
-    provide(self: Decl): ZsMemberBody<Members> {
-        return new ZsMemberBody<Members>({
+    provide(self: Decl): ZsMemberBody<Members, Decl> {
+        return new ZsMemberBody<Members, Decl>({
             parent: self,
-            producer: this.def.produce as MemberProducer<ZsParent, Members>
+            producer: this.def.produce
         })
     }
 
@@ -65,8 +65,8 @@ export class ZsMemberProvider<
 
         return new ZsMemberProvider<Decl, Members | NewMembers>({
             ...this.def,
-            produce: (selfref: Decl) =>
-                seq(this.def.produce(selfref)).concat(producer(selfref))
+            produce: context =>
+                seq(this.def.produce(context)).concat(producer(context))
         })
     }
 }

@@ -1,7 +1,7 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsOverloads } from "../../../core/types.js"
-import { ZsBuilder } from "../../bases/builder.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsConstruct } from "./construct.js"
 
 export interface ZsConstructAttrs<Overloads extends ZsOverloads = ZsOverloads> {
@@ -15,9 +15,6 @@ export class ZsConstructBuilder<
         attrs: ZsConstructAttrs<Overloads>
     ) {
         return new ZsConstructBuilder<Overloads>(attrs, this._extras)
-    }
-    static create<const Overloads extends ZsOverloads>(overloads: Overloads) {
-        return new ZsConstructBuilder<Overloads>({ overloads }, {})
     }
     add<const MoreOverloads extends ZsOverloads>(moreOverloads: MoreOverloads) {
         return this._withAttrs({

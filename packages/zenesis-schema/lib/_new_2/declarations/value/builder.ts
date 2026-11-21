@@ -1,7 +1,7 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
-import { ZsBuilder } from "../../bases/builder.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsValue } from "./value.js"
 
 export type ZsValueKind = "const" | "let" | "var" | "function"

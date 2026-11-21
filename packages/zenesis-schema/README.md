@@ -118,8 +118,46 @@ Type-only generic metadata is grouped under the `__INTERNAL__` symbol:
 Experimental class and member shape metadata uses that same symbol, with
 `classShape` and `memberShape` fields read through `$ClassShape` and
 `$MemberShape`.
-Import experimental nodes and builders directly from their implementation
-modules; folders with fewer than three other files do not have barrel modules.
+Top-level experimental folders (`core`, `declarations`, `members`, and
+`providers`) expose barrel modules. Smaller leaf folders with fewer than three
+other files do not; import their implementations directly when needed.
+Provider infrastructure lives separately in `_new_2/providers/declaration` and
+`_new_2/providers/member`, with filenames such as `declaration-provider.ts`,
+`declaration-body.ts`, `member-provider.ts`, and `member-body.ts`.
+Shared base classes live in `_new_2/core/bases`; ownership contracts and owner
+tracking live in `_new_2/core/owners`.
+
+Declaration and member provider producers receive `{ owner, parent }`. `owner`
+is the fresh registration owner for that invocation; `parent` is the object
+passed to `.provide(parent)`. Composed member producers share this context.
+Factories receive that owner explicitly and retain it in the builders they
+create, so builders can be declared outside the producer's ambient context.
+
+All experimental member classes expose `create(...data, owner?)`; member
+builders only modify attributes and declare nodes, and have no static `create`.
+`MemberFactory(parent, owner)` delegates to those member-class methods.
+An explicit `Declare` owner overrides the builder owner; without either,
+declaration uses the ambient owner.
+
+Experimental modules are available from `_new_2/modules`. `ZsWorld.create(name)`
+creates an owner directly, without a builder or `Declare`. Use
+`world.file(producer).Declare(path)` and
+`world.externalModule().Declare(moduleName)` to register modules with that world.
+File producers run lazily with a `DeclarationFactory` as `this`; `.body` caches
+their declarations and `.proxy` exposes typed export references.
+
+External modules own imports declared with
+`module.import<Type>().Declare(importName)` (or `.import().as<Type>()`).
+Files, external modules, and imports also have static `create` methods returning
+builders, support `.describe(...)`, and accept explicit owners in `Declare`.
+Without an explicit or factory owner they use the ambient owner.
+`_requireDefaultOwner` only resolves the owner; registration checks which node
+kinds that owner accepts. Names must be unique within an owner.
+
+External imports retain legacy permissive runtime validation; their asserted
+TypeScript type does not validate values. `.make(...args)` requires at least one
+schema and returns the experimental `ZsInstantiation`, preserving that asserted
+output type, the target, argument tuple, and class-shape metadata.
 
 `ZsGeneric.make(...typeArgs)` and `ZsExternalImport.make(...typeArgs)` now return
 `ZsInstantiation` schemas rather than proxy references. Their definitions contain

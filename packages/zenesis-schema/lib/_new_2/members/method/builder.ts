@@ -1,7 +1,7 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { Access, ZsOverloads } from "../../../index.js"
-import { ZsBuilder } from "../../bases/builder.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import { fromOptionalBoolean, type Optionality } from "../shared.js"
 import { ZsMethod } from "./method.js"
 
@@ -29,16 +29,6 @@ export class ZsMethodBuilder<
             ...this._attrs,
             optional: fromOptionalBoolean(optional)
         })
-    }
-    static create<const Overloads extends ZsOverloads>(overloads: Overloads) {
-        return new ZsMethodBuilder<Overloads, "required">(
-            {
-                optional: "required",
-                access: "",
-                overloads: overloads
-            },
-            {}
-        )
     }
     describe(description: string) {
         return this._withExtras({ description })

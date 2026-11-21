@@ -1,5 +1,5 @@
 import type { ZsTypeVar } from "../../../generics/type-var.js"
-import type { __INTERNAL__ } from "../../bases/struct.js"
+import type { __INTERNAL__ } from "../../core/bases/struct.js"
 import { ZsMonoType, type ZsMonoLike } from "../../../core/mono-type.js"
 import type { ZsDef } from "../../../core/types.js"
 import { ZsTypeKind } from "../../../core/type-kind.js"
@@ -69,11 +69,11 @@ export type ZsInstantiation<
         keyof _ZsInstantiation<Generic, Args>
     > &
     (Generic extends {
-        [__INTERNAL__]: { classShape: true }
+        [__INTERNAL__]: { classShape: infer Shape }
     }
         ? {
               [__INTERNAL__]: {
-                  classShape: Generic[typeof __INTERNAL__]["classShape"]
+                  classShape: Shape
               }
           }
         : {})

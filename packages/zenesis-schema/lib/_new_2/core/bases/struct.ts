@@ -1,4 +1,4 @@
-import type { ZsDef } from "../../core/types.js"
+import type { ZsDef } from "../../../core/types.js"
 import type { ZsOwner } from "../owners/owner.js"
 
 export const __INTERNAL__ = Symbol("__INTERNAL__")

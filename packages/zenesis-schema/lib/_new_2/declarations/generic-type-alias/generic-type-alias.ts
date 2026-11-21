@@ -1,12 +1,12 @@
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
-import type { __INTERNAL__ } from "../../bases/struct.js"
+import type { __INTERNAL__ } from "../../core/bases/struct.js"
 import type { ZsTypeVars } from "../../../generics/type-var.js"
 import { getTypeArgObject } from "../../../generics/ref-objects.js"
-import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
-import type { ZsOwner } from "../../owners/owner.js"
-import { bindProducer } from "../../owners/owner-tracker.js"
+import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
+import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { ZsDeclarationDef } from "../shared.js"
 import {
     ZsGenericTypeAliasBuilder,

@@ -4,31 +4,37 @@ import { z } from "zod"
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { zenesisError } from "../../../errors.js"
-import { type ZsMemberShaped } from "../shared.js"
-import { ZsStruct } from "../../bases/struct.js"
+import { type ZsMemberShaped } from "../../members/shared.js"
+import { ZsStruct } from "../../core/bases/struct.js"
 import {
     REGISTER,
     type ZsOwner,
     type ZsParent
-} from "../../owners/owner.js"
-import { bindProducer } from "../../owners/owner-tracker.js"
-import type { MemberProducer } from "./provider.js"
+} from "../../core/owners/owner.js"
+import { bindProducer } from "../../core/owners/owner-tracker.js"
+import type { MemberProducer } from "./member-provider.js"
 import {
     isMemberKind,
     type $BodyShape,
     type RegisteredMember
-} from "./shared.js"
+} from "./member-shared.js"
 
-export interface ZsMemberBodyDef<Members extends ZsMemberShaped> {
-    producer: MemberProducer<ZsParent, Members>
-    parent: ZsParent
+export interface ZsMemberBodyDef<
+    Members extends ZsMemberShaped,
+    Parent extends ZsParent = ZsParent
+> {
+    producer: MemberProducer<Parent, Members>
+    parent: Parent
 }
 
 /**
  * Holds one invocation's parent, owner, registrations and cached members.
  */
-export class ZsMemberBody<Members extends ZsMemberShaped = ZsMemberShaped>
-    extends ZsStruct<ZsMemberBodyDef<Members>>
+export class ZsMemberBody<
+    Members extends ZsMemberShaped = ZsMemberShaped,
+    Parent extends ZsParent = ZsParent
+>
+    extends ZsStruct<ZsMemberBodyDef<Members, Parent>>
     implements Iterable<Members>
 {
     private readonly _all = new Set<RegisteredMember>()
@@ -38,12 +44,12 @@ export class ZsMemberBody<Members extends ZsMemberShaped = ZsMemberShaped>
         [REGISTER]: (member: RegisteredMember) => this._register(member)
     }
     private readonly _members = seq(() => {
-        const self: ZsMemberBody<Members> = this
+        const self: ZsMemberBody<Members, Parent> = this
         return seq(function* () {
             const members = bindProducer(
                 self.def.producer,
                 self._owner
-            )(self.def.parent)
+            )({ owner: self._owner, parent: self.def.parent })
             const yielded = new Set<ZsMemberShaped>()
             for (const member of members) {
                 self._assertOwned(member, "yielded")

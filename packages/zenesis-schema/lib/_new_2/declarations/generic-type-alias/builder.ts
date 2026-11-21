@@ -2,8 +2,8 @@ import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import type { TypeVarRefsByName } from "../../../generics/ref-objects.js"
 import type { ZsTypeVars } from "../../../generics/type-var.js"
-import { ZsBuilder } from "../../bases/builder.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsGenericTypeAlias } from "./generic-type-alias.js"
 export type GenericTypeProducer<
     Type extends ZsMonoLike,

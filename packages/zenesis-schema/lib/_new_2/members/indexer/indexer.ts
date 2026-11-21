@@ -1,10 +1,11 @@
 import type { output } from "zod"
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
-import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
-import type { ZsOwnedStructDef } from "../../bases/struct.js"
+import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
+import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import { __INTERNAL__, type Mutability } from "../shared.js"
-import type { $PropertyKey, ZsIndexerAttrs } from "./builder.js"
+import { ZsIndexerBuilder, type $PropertyKey, type ZsIndexerAttrs } from "./builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 
 export type _IndexerShape<
     Key extends $PropertyKey,
@@ -30,5 +31,16 @@ export class ZsIndexer<
 > extends ZsOwnedStruct<ZsIndexerDef<Key, Value, Readonly>> {
     declare [__INTERNAL__]: {
         memberShape: _IndexerShape<Key, Value, Readonly>
+    }
+
+    static create<Key extends $PropertyKey, Value extends ZsMonoLike>(
+        key: Key,
+        value: Value,
+        owner?: ZsOwner
+    ) {
+        return new ZsIndexerBuilder<Key, Value, "mutable">(
+            { key, value, readonly: "mutable" },
+            { owner }
+        )
     }
 }

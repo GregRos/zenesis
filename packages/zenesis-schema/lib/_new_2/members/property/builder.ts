@@ -1,7 +1,7 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { Access, ZsMonoLike } from "../../../index.js"
-import { ZsBuilder } from "../../bases/builder.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import {
     fromOptionalBoolean,
     fromReadonlyBoolean,
@@ -32,15 +32,6 @@ export class ZsPropertyBuilder<
         Optional extends Optionality
     >(attrs: ZsPropertyAttrs<Type, Readonly, Optional>) {
         return new ZsPropertyBuilder(attrs, this._extras)
-    }
-
-    static create<Type extends ZsMonoLike>(type: Type) {
-        return new ZsPropertyBuilder({
-            type: type,
-            readonly: "mutable",
-            optional: "required",
-            access: "public"
-        })
     }
 
     optional<NewOptional extends boolean = true>(optional?: NewOptional) {

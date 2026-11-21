@@ -1,38 +1,85 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER } from "../lib/_new_2/owners/owner.js"
-import { OriginContextTracker } from "../lib/_new_2/owners/owner-tracker.js"
-import { ZsDeclarationProvider } from "../lib/_new_2/declarations/provider/provider.js"
+import { REGISTER } from "../lib/_new_2/core/owners/owner.js"
+import { OriginContextTracker } from "../lib/_new_2/core/owners/owner-tracker.js"
+import { ZsDeclarationProvider } from "../lib/_new_2/providers/declaration/declaration-provider.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
+import { ZsCall, ZsConstruct, ZsConstructor, ZsIndexer } from "../lib/_new_2/members/index.js"
+import { MemberFactory } from "../lib/_new_2/providers/member/member-factory.js"
 import { declare, type, type_of } from "declare-it"
 import { zs_type_of } from "./d-helpers.js"
 import type { $ClassShape } from "../lib/_new_2/declarations/shared.js"
 import type { $MemberShape } from "../lib/_new_2/members/shared.js"
-import type { ZsMethod } from "../lib/_new_2/members/method/method.js"
+import { ZsMethod } from "../lib/_new_2/members/method/method.js"
 import { ZsFunction } from "../lib/expressions/function.js"
 
-// Isolate the factories from the experimental member factory's initialization cycle.
-jest.unstable_mockModule("../lib/_new_2/members/provider/factory.js", () => ({
-    MemberFactory: class {
-        constructor(readonly self: unknown) {}
-    }
-}))
-const { DeclarationFactory } = await import(
-    "../lib/_new_2/declarations/provider/factory.js"
-)
-const { ZsTypeAlias } = await import(
-    "../lib/_new_2/declarations/type-alias/type-alias.js"
-)
-const { ZsEnum } = await import(
-    "../lib/_new_2/declarations/enum/enum.js"
-)
-const { _ZsInstantiation } = await import(
-    "../lib/_new_2/declarations/generics/instantiation.js"
-)
+import { DeclarationFactory } from "../lib/_new_2/providers/declaration/declaration-factory.js"
+import { ZsTypeAlias } from "../lib/_new_2/declarations/type-alias/type-alias.js"
+import { ZsEnum } from "../lib/_new_2/declarations/enum/enum.js"
+import { _ZsInstantiation } from "../lib/_new_2/declarations/generics/instantiation.js"
 
 function owner() {
     return { [REGISTER]: jest.fn(() => "0") }
 }
+
+it("creates member builders on the member classes and retains optional owners through modifiers", () => {
+    const scope = owner()
+    const other = owner()
+    const fn = ZsFunction.create().returns(z.number())
+    const property = ZsProperty.create(z.string(), scope).readonly().optional()
+    const method = ZsMethod.create([fn], scope).optional()
+    const indexer = ZsIndexer.create(z.string(), z.number(), scope).readonly()
+    const constructor = ZsConstructor.create(z.tuple([]), scope).access("private")
+    const call = ZsCall.create([fn], scope).add([fn])
+    const construct = ZsConstruct.create([fn], scope).describe("construct")
+    expect(scope[REGISTER]).not.toHaveBeenCalled()
+    OriginContextTracker.run(other, () => {
+        const members = [
+            property.Declare("value"),
+            method.Declare("run"),
+            indexer.Declare(),
+            constructor.Declare(),
+            call.Declare(),
+            construct.Declare()
+        ]
+        for (const member of members) {
+            expect(member.def.owner).toBe(scope)
+        }
+        expect(ZsProperty.create(z.string()).Declare("ambient").def.owner).toBe(other)
+        expect(property.Declare("override", other).def.owner).toBe(other)
+    })
+    expect(scope[REGISTER]).toHaveBeenCalledTimes(6)
+})
+
+it("passes factory ownership to every member builder for declaration outside its context", () => {
+    const scope = owner()
+    const other = owner()
+    const factory = new MemberFactory({ def: { id: "parent" } }, scope)
+    const fn = ZsFunction.create().returns(z.number())
+    const property = factory.property(z.string()).optional()
+    const method = factory.method([fn]).access("private")
+    const indexer = factory.indexer(z.string(), z.number()).readonly()
+    const constructor = factory.classConstructor(z.tuple([])).describe("constructor")
+    const call = factory.call([fn]).describe("call")
+    const construct = factory.construct([fn]).describe("construct")
+    expect(scope[REGISTER]).not.toHaveBeenCalled()
+    OriginContextTracker.run(other, () => {
+        const members = [
+            property.Declare("value"),
+            method.Declare("run"),
+            indexer.Declare(),
+            constructor.Declare(),
+            call.Declare(),
+            construct.Declare()
+        ]
+        for (const member of members) {
+            expect(member.def.owner).toBe(scope)
+        }
+        expect(members[0].def).toMatchObject({ access: "public" })
+    })
+    expect(scope[REGISTER]).toHaveBeenCalledTimes(6)
+    expect(other[REGISTER]).not.toHaveBeenCalled()
+})
 
 it("returns owned builders without declaring or executing their producers", () => {
     const scope = owner()
@@ -211,20 +258,16 @@ declare.it("preserves make argument tuples and enforces legacy constraints", exp
 })
 
 it("adapts factory callbacks in create and derives member IDs from their declarations", () => {
-    const provider = ZsDeclarationProvider.create(() => {
-        const owner = OriginContextTracker.current
-        if (!owner) {
-            throw new Error("Expected an invocation owner")
-        }
+    const provider = ZsDeclarationProvider.create(({ owner }) => {
         const factory = new DeclarationFactory(owner)
         return [
             factory.interface(function* () {
                 expect(this.self.def.id).toBe("root:Contract")
-                yield ZsProperty.create(z.string()).Declare("name")
+                yield this.property(z.string()).Declare("name")
             }).Declare("Contract"),
             factory.forall("T").interface(function* ({ T }) {
                 expect(this.self.def.id).toBe("root:Container")
-                yield ZsProperty.create(T).Declare("value")
+                yield this.property(T).Declare("value")
             }).Declare("Container")
         ]
     })

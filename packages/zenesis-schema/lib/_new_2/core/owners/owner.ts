@@ -17,6 +17,11 @@ export interface ZsParent {
     }
 }
 
+export interface ZsProducerContext<Parent extends ZsParent = ZsParent> {
+    owner: ZsOwner
+    parent: Parent
+}
+
 export function isOwner(value: unknown): value is ZsOwner {
     return (
         typeof value === "object" &&

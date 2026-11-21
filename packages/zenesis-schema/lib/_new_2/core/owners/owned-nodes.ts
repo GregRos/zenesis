@@ -1,6 +1,6 @@
-import { ZsMonoType } from "../../core/mono-type.js"
-import type { $ZsTypeDef } from "../../core/types.js"
-import type { ZsDeclarationDef } from "../declarations/shared.js"
+import { ZsMonoType } from "../../../core/mono-type.js"
+import type { $ZsTypeDef } from "../../../core/types.js"
+import type { ZsDeclarationDef } from "../../declarations/shared.js"
 import { REGISTER } from "./owner.js"
 import { ZsStruct, type ZsOwnedStructDef } from "../bases/struct.js"
 

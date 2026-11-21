@@ -1,8 +1,8 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import type { $SchemaSubtypeOf } from "../../../core/operators.js"
-import { ZsBuilder } from "../../bases/builder.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { ZsBuilder } from "../../core/bases/builder.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
 import { fromReadonlyBoolean, type Mutability } from "../shared.js"
 import { ZsIndexer } from "./indexer.js"
 
@@ -29,15 +29,6 @@ export class ZsIndexerBuilder<
         Readonly extends Mutability
     >(attrs: ZsIndexerAttrs<Key, Value, Readonly>) {
         return new ZsIndexerBuilder(attrs, this._extras)
-    }
-    static create<Key extends $PropertyKey, Value extends ZsMonoLike>(
-        key: Key,
-        value: Value
-    ) {
-        return new ZsIndexerBuilder<Key, Value, "mutable">(
-            { key, value, readonly: "mutable" },
-            {}
-        )
     }
     key<NewKey extends $PropertyKey>(key: NewKey) {
         return this._withAttrs({ ...this._attrs, key })

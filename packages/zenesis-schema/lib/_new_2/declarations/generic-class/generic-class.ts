@@ -5,11 +5,12 @@ import {
     getTypeArgObject,
     type TypeVarRefsByName
 } from "../../../generics/ref-objects.js"
-import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
+import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
-import { MemberFactory } from "../../members/provider/factory.js"
-import { ZsMemberProvider } from "../../members/provider/provider.js"
-import type { ZsOwner } from "../../owners/owner.js"
+import { MemberFactory } from "../../providers/member/member-factory.js"
+import { ZsMemberProvider } from "../../providers/member/member-provider.js"
+import type { ZsOwner } from "../../core/owners/owner.js"
+import type { ZsProducerContext } from "../../core/owners/owner.js"
 import type {
     __INTERNAL__,
     $MembersShape,
@@ -75,8 +76,8 @@ export class ZsGenericClass<
         producer: GenericMemberProducer<ZsGenericClass, Members, Vars>,
         owner?: ZsOwner
     ) {
-        const base = ZsMemberProvider.create((self: ZsGenericClass) =>
-            producer.call(new MemberFactory(self), getTypeArgObject(vars))
+        const base = ZsMemberProvider.create(({ owner, parent }: ZsProducerContext<ZsGenericClass>) =>
+            producer.call(new MemberFactory(parent, owner), getTypeArgObject(vars))
         )
 
         return new ZsGenericClassBuilder<Members, false, null, Vars>(
