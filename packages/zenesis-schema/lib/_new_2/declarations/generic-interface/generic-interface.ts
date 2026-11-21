@@ -28,7 +28,7 @@ export class ZsGenericInterface<
     Name extends string = string,
     Members extends ZsMemberShaped = ZsMemberShaped,
     Extends extends ZsClassShaped[] = ZsClassShaped[],
-    Vars extends ZsTypeVar[] = ZsTypeVar[]
+    Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsOwnedStruct<ZsGenericInterfaceDef<Name, Members, Extends, Vars>> {
     declare [__INTERNAL__]: {
         vars: Vars
@@ -56,8 +56,9 @@ export class ZsGenericInterface<
         producer: GenericMemberProducer<ZsGenericInterface, Members, Vars>,
         owner?: ZsOwner
     ) {
-        const base = ZsMemberProvider.create(({ owner, parent }: ZsProducerContext<ZsGenericInterface>) =>
-            producer.call(new MemberFactory(parent, owner), getTypeArgObject(vars))
+        const base = ZsMemberProvider.create(
+            ({ owner, parent }: ZsProducerContext<ZsGenericInterface>) =>
+                producer.call(new MemberFactory(parent, owner), getTypeArgObject(vars))
         )
 
         return new ZsGenericInterfaceBuilder<Members, [], Vars>(

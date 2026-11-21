@@ -25,11 +25,7 @@ export interface ZsGenericClassDef<
     name: Name
 }
 
-export type GenericMemberProducer<
-    Self,
-    Members extends ZsMemberShaped,
-    Vars extends ZsTypeVars
-> = (
+export type GenericMemberProducer<Self, Members extends ZsMemberShaped, Vars extends ZsTypeVars> = (
     this: MemberFactory<Self>,
     vars: TypeVarRefsByName<Vars>
 ) => Iterable<Members>
@@ -39,10 +35,8 @@ export class ZsGenericClass<
     Members extends ZsMemberShaped = ZsMemberShaped,
     Abstract extends boolean = boolean,
     Parent extends ZsClassShaped | null = ZsClassShaped | null,
-    Vars extends ZsTypeVar[] = ZsTypeVar[]
-> extends ZsOwnedStruct<
-    ZsGenericClassDef<Name, Members, Abstract, Parent, Vars>
-> {
+    Vars extends ZsTypeVars = ZsTypeVars
+> extends ZsOwnedStruct<ZsGenericClassDef<Name, Members, Abstract, Parent, Vars>> {
     declare [__INTERNAL__]: {
         vars: Vars
         instanceType: $MembersShape<Members>
@@ -68,8 +62,9 @@ export class ZsGenericClass<
         producer: GenericMemberProducer<ZsGenericClass, Members, Vars>,
         owner?: ZsOwner
     ) {
-        const base = ZsMemberProvider.create(({ owner, parent }: ZsProducerContext<ZsGenericClass>) =>
-            producer.call(new MemberFactory(parent, owner), getTypeArgObject(vars))
+        const base = ZsMemberProvider.create(
+            ({ owner, parent }: ZsProducerContext<ZsGenericClass>) =>
+                producer.call(new MemberFactory(parent, owner), getTypeArgObject(vars))
         )
 
         return new ZsGenericClassBuilder<Members, false, null, Vars>(

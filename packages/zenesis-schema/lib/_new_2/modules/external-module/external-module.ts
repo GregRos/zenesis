@@ -33,19 +33,20 @@ export class ZsExternalModule<Name extends string = string>
                 message: "External modules can only own external imports."
             })
         }
-        if (import_.def.owner !== this) {
-            return zenesisError({
-                code: "import/foreign-node",
-                message: `Import "${import_.name}" belongs to a different module`
-            })
-        }
-
         this._imports.push(import_)
         return `${this.def.id}:${import_.name}#${this._imports.length}`
     }
 
-    import<Shape = any>() {
-        return ZsExternalImport.create<Shape>(this)
+    import<Shape = any>(name: string) {
+        if (this._imports.some(import_ => import_.name === name)) {
+            return zenesisError({
+                code: "import/name-collision",
+                message: `An import named "${name}" already exists in this module`
+            })
+        }
+        const import_ = ZsExternalImport.create<Shape>(name)
+        this._imports.push(import_)
+        return import_
     }
 
     static create(owner?: ZsWorld) {

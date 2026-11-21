@@ -9,14 +9,14 @@ import {
     type ZsDeclarationLike
 } from "../../providers/declaration/declaration-provider.js"
 import type { ZsWorld } from "../world.js"
-import { ZsFileBuilder, type ZsFileAttrs } from "./builder.js"
+import { ZsFileBuilder, type $FileName, type ZsFileAttrs } from "./builder.js"
 
 export type FileProducer<Decls extends ZsDeclarationLike> = (
     this: DeclarationFactory
 ) => Iterable<Decls>
 
 export interface ZsFileDef<
-    Name extends string = string,
+    Name extends $FileName = $FileName,
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > extends ZsOwnedStructDef,
         ZsFileAttrs<Decls> {
@@ -26,7 +26,7 @@ export interface ZsFileDef<
 }
 
 export class ZsFile<
-    Name extends string = string,
+    Name extends $FileName = $FileName,
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > extends ZsOwnedStruct<ZsFileDef<Name, Decls>> {
     private _body: ZsDeclarationBody<Decls> | undefined

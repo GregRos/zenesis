@@ -12,13 +12,14 @@ export interface ZsFileAttrs<Decls extends ZsDeclarationLike> {
     declarations: ZsDeclarationProvider<ZsParent, Decls>
 }
 
+export type $FileName = `${string}.ts`
 export class ZsFileBuilder<Decls extends ZsDeclarationLike> extends ZsBuilder<
     ZsFileAttrs<Decls>
 > {
     describe(description: string) {
         return this._withExtras({ description })
     }
-    Declare<Name extends string>(name: Name, owner?: ZsWorld) {
+    Declare<Name extends $FileName>(name: Name, owner?: ZsWorld) {
         return new ZsFile<Name, Decls>({
             ...this._attrs,
             ...this._extras,

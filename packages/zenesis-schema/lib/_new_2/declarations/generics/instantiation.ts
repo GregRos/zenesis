@@ -55,5 +55,5 @@ export class _ZsInstantiation<
     }
 }
 
-export type ZsInstantiation<Generic extends $Has_GenericSignature> = ZsMonoLike<Generic[]> &
+export type ZsInstantiation<Generic extends $Has_GenericSignature> = _ZsInstantiation<Generic> &
     (Generic["instanceSchema"] extends $Has_ClassShape<infer Shape> ? $Has_ClassShape<Shape> : {})

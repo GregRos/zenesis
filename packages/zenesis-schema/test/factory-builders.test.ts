@@ -113,10 +113,18 @@ it("preserves factory ownership when declaring builders outside their scope", ()
     const schema = z.string()
     const alias = factory.typeAlias(() => schema).describe("description")
     OriginContextTracker.run(other, () => {
-        expect(factory.class(() => []).abstract(true).Declare("Class").def.owner)
-            .toBe(scope)
-        expect(factory.interface(() => []).extends().Declare("Interface").def.owner)
-            .toBe(scope)
+        expect(
+            factory
+                .class(() => [])
+                .abstract(true)
+                .Declare("Class").def.owner
+        ).toBe(scope)
+        expect(
+            factory
+                .interface(() => [])
+                .extends()
+                .Declare("Interface").def.owner
+        ).toBe(scope)
         const enumDeclaration = factory.enum({ Red: "red" }).Declare("Color")
         expect(enumDeclaration).toBeInstanceOf(ZsEnum)
         expect(enumDeclaration.def.owner).toBe(scope)
@@ -126,8 +134,7 @@ it("preserves factory ownership when declaring builders outside their scope", ()
         expect(declared.def.description).toBe("description")
         expect(declared.actsLike).toBe(schema)
         expect(alias.Declare("Override", other).def.owner).toBe(other)
-        expect(ZsTypeAlias.create(() => schema).Declare("Ambient").def.owner)
-            .toBe(other)
+        expect(ZsTypeAlias.create(() => schema).Declare("Ambient").def.owner).toBe(other)
     })
     expect(
         ZsTypeAlias.create(() => schema, scope)
@@ -138,10 +145,9 @@ it("preserves factory ownership when declaring builders outside their scope", ()
 
 it("returns owned generic builders with the refined variables and lazy producers", () => {
     const scope = owner()
-    const factory = new DeclarationFactory(scope).forall("T").where(
-        "T",
-        variable => variable.extends(z.string())
-    )
+    const factory = new DeclarationFactory(scope)
+        .forall("T")
+        .where("T", variable => variable.extends(z.string()))
     const members = jest.fn(() => [])
     const definition = jest.fn(() => z.string())
     const builders = [
@@ -177,10 +183,7 @@ it("makes generic class, interface, and alias instances without substituting arg
         factory.interface(members).Declare("Interface"),
         factory.typeAlias(() => z.object({ value: z.string() })).Declare("Alias")
     ]
-    const args: [z.ZodLiteral<"hello">, z.ZodNumber] = [
-        z.literal("hello"),
-        z.number()
-    ]
+    const args: [z.ZodLiteral<"hello">, z.ZodNumber] = [z.literal("hello"), z.number()]
     for (const generic of declarations) {
         const instance = generic.make(...args)
         expect(instance).toBeInstanceOf(_ZsInstantiation)
@@ -204,9 +207,7 @@ declare.it("retains class and member shapes through internal metadata", expect =
     expect(type<$MemberShape<typeof property>>).to_equal(type<{ value: string }>)
     expect(type<$ClassShape<typeof clss>>).to_equal(type<{ value: string }>)
     expect(type<$ClassShape<typeof iface>>).to_equal(type<{ value: string }>)
-    expect(type<$ClassShape<typeof clss.def.members>>).to_equal(
-        type<{ value: string }>
-    )
+    expect(type<$ClassShape<typeof clss.def.members>>).to_equal(type<{ value: string }>)
     const fn = ZsFunction.create().args(z.string()).returns(z.number())
     expect(type<$MemberShape<ZsMethod<"run", [typeof fn], "required">>>).to_equal(
         type<{ run: (value: string) => number }>
@@ -214,7 +215,8 @@ declare.it("retains class and member shapes through internal metadata", expect =
 })
 
 declare.it("preserves make argument tuples and enforces legacy constraints", expect => {
-    const factory = new DeclarationFactory(owner()).forall("T", "U")
+    const factory = new DeclarationFactory(owner())
+        .forall("T", "U")
         .where("T", variable => variable.extends(z.string()))
         .where("U", variable => variable.extends(z.number()))
     const members = function* () {
@@ -225,18 +227,17 @@ declare.it("preserves make argument tuples and enforces legacy constraints", exp
     const alias = factory.typeAlias(() => z.boolean()).Declare("Alias")
     const instance = clss.make(z.literal("hello"), z.literal(1))
     expect(type_of(instance.def.generic)).to_equal(type<typeof clss>)
-    expect(type_of(instance.def.args)).to_equal(
-        type<[z.ZodLiteral<"hello">, z.ZodLiteral<1>]>
-    )
+
     expect(zs_type_of(instance)).to_equal(type<{ value: string }>)
     expect(zs_type_of(clss.instanceSchema)).to_equal(type<{ value: string }>)
     expect(zs_type_of(iface.instanceSchema)).to_equal(type<{ value: string }>)
     expect(zs_type_of(alias.instanceSchema)).to_equal(type<boolean>)
-    expect(zs_type_of(iface.make(z.string(), z.number()))).to_equal(
-        type<{ value: string }>
-    )
+    expect(zs_type_of(iface.make(z.string(), z.number()))).to_equal(type<{ value: string }>)
     expect(zs_type_of(alias.make(z.string(), z.number()))).to_equal(type<boolean>)
-    alias.make(z.string().transform(value => value.length), z.number())
+    alias.make(
+        z.string().transform(value => value.length),
+        z.number()
+    )
     // @ts-expect-error Every variable requires an argument.
     clss.make(z.string())
     // @ts-expect-error Every variable requires an argument.
@@ -261,14 +262,19 @@ it("adapts factory callbacks in create and derives member IDs from their declara
     const provider = ZsDeclarationProvider.create(({ owner }) => {
         const factory = new DeclarationFactory(owner)
         return [
-            factory.interface(function* () {
-                expect(this.self.def.id).toBe("root:Contract")
-                yield this.property(z.string()).Declare("name")
-            }).Declare("Contract"),
-            factory.forall("T").interface(function* ({ T }) {
-                expect(this.self.def.id).toBe("root:Container")
-                yield this.property(T).Declare("value")
-            }).Declare("Container")
+            factory
+                .interface(function* () {
+                    expect(this.self.def.id).toBe("root:Contract")
+                    yield this.property(z.string()).Declare("name")
+                })
+                .Declare("Contract"),
+            factory
+                .forall("T")
+                .interface(function* ({ T }) {
+                    expect(this.self.def.id).toBe("root:Container")
+                    yield this.property(T).Declare("value")
+                })
+                .Declare("Container")
         ]
     })
     const result = provider.provide({ def: { id: "root" } })

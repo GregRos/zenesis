@@ -1,5 +1,5 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { ZsTypeVar } from "../../core/generics/type-var.js"
+import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsClassShaped } from "../shared.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
@@ -27,13 +27,13 @@ export class ZsGenericClassBuilder<
     Members extends ZsMemberShaped,
     Abstract extends boolean,
     Parent extends ZsClassShaped | null,
-    Vars extends ZsTypeVar[]
+    Vars extends ZsTypeVars
 > extends ZsBuilder<ZsGenericClassAttrs<Members, Abstract, Parent, Vars>> {
     _withAttrs<
         Members extends ZsMemberShaped,
         Abstract extends boolean,
         Parent extends ZsClassShaped | null,
-        Vars extends ZsTypeVar[]
+        Vars extends ZsTypeVars
     >(attrs: ZsGenericClassAttrs<Members, Abstract, Parent, Vars>) {
         return new ZsGenericClassBuilder(attrs, this._extras)
     }

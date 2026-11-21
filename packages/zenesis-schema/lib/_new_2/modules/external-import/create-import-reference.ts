@@ -1,8 +1,7 @@
 import { ZsRefKind } from "../../../core/ref-kind.js"
 import type { ZsModule } from "../../../containers/base-module.js"
 import type { ZsExportableTypeLike } from "../../../utils/unions.js"
-import type { ZsReferenceDef, ZsRefInput } from "../../core/references/reference.js"
-import { createReference } from "../../core/references/create-reference.js"
+import { createReference, type ZsReferenceDef, type ZsRefInput } from "../../core/references.js"
 
 export interface ZsImportRefDef<ZType extends ZsExportableTypeLike> extends ZsReferenceDef<ZType> {
     readonly via: ZsRefKind.Import

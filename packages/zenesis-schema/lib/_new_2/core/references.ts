@@ -1,7 +1,18 @@
 import { doddle } from "doddle"
-import { ZsRefKind } from "../../../core/ref-kind.js"
-import { zenesisError } from "../errors/errors.js"
-import { symVia, type ZsReferenceDef, type ZsRefInput } from "./reference.js"
+import type { ZsRefKind } from "../../core/ref-kind.js"
+import { zenesisError } from "./errors/errors.js"
+
+export const symVia = Symbol("via")
+
+export interface ZsReferenceDef<Referenced> {
+    readonly via: ZsRefKind
+    readonly name: string
+    readonly text: string
+    readonly isResolved: boolean
+    deref(): Referenced
+}
+
+export type ZsRefInput<Ref extends ZsReferenceDef<unknown>> = Omit<Ref, "via" | "isResolved">
 
 export function createReference<Ref extends ZsReferenceDef<{}>>(
     kind: ZsRefKind,

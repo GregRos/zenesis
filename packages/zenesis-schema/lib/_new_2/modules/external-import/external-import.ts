@@ -4,20 +4,19 @@ import { ZsTypeKind } from "../../../core/type-kind.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import type { __INTERNAL__ } from "../../core/bases/struct.js"
-import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
-import type { ZsDeclarationDef } from "../../declarations/shared.js"
+import { ZsMonoType } from "../../core/bases/mono-type.js"
+import type { ZsStructDef } from "../../core/bases/struct.js"
 import {
     _ZsInstantiation,
     type $MakeFunction,
     type ZsInstantiation
 } from "../../declarations/generics/instantiation.js"
-import type { ZsExternalModule } from "../external-module/external-module.js"
 import type { $TypesToVars } from "../../core/index.js"
 
-export interface ZsExternalImportDef<Shape = any> extends ZsDeclarationDef {
+export interface ZsExternalImportDef<Shape = any> extends ZsStructDef {
     zsType: ZsTypeKind.ZsExternalImport
+    id: string
     name: string
-    owner: ZsExternalModule
     schema: ZsMonoLike<Shape>
 }
 
@@ -27,8 +26,10 @@ export interface ImportAttrs {
     classLike: boolean
 }
 
-export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends ZsOwnedMonoType<
-    Attrs,
+export class ZsExternalImport<
+    Attrs extends ImportAttrs = ImportAttrs,
+> extends ZsMonoType<
+    Attrs["instance"],
     ZsExternalImportDef<Attrs["instance"]> & { type: "custom" }
 > {
     declare [__INTERNAL__]: {
@@ -38,9 +39,6 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
     }
     get name() {
         return this.def.name
-    }
-    get origin() {
-        return this.def.owner
     }
     get actsLike(): ZsMonoLike<Attrs["instance"]> {
         return this.def.schema
@@ -59,10 +57,12 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
         return _ZsInstantiation.create(this, args)
     }
 
-    static create<Shape = any>(name: string, owner: ZsExternalModule) {
-        return new ZsExternalImport({
+    static create<Shape = any>(
+        name: string
+    ): ZsExternalImport<Omit<ImportAttrs, "instance"> & { instance: Shape }> {
+        return new ZsExternalImport<Omit<ImportAttrs, "instance"> & { instance: Shape }>({
+            id: name,
             name,
-            owner: owner,
             schema: z.custom<Shape>(),
             zsType: ZsTypeKind.ZsExternalImport
         })

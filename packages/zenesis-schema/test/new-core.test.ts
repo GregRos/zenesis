@@ -9,6 +9,7 @@ import { ZsTypeVar as LegacyTypeVar } from "../lib/generics/type-var.js"
 import { ZsTypeArg as LegacyTypeArg } from "../lib/generics/type-arg.js"
 import { createImportReference as legacyCreateImportReference } from "../lib/containers/zenesis-import.js"
 import {
+    REGISTER,
     ZsStruct,
     ZsMonoType,
     ZsTypeVar,
@@ -19,6 +20,10 @@ import {
     type ZsReferenceDef
 } from "../lib/_new_2/core/index.js"
 import { createImportReference } from "../lib/_new_2/modules/external-import/create-import-reference.js"
+import { ZsMonoType as BasesMonoType } from "../lib/_new_2/core/bases/index.js"
+import { ZsTypeVar as GenericsTypeVar } from "../lib/_new_2/core/generics/index.js"
+import { REGISTER as OwnersRegister } from "../lib/_new_2/core/owners/index.js"
+import { createReference as mergedCreateReference } from "../lib/_new_2/core/references.js"
 
 it("shares class and reference identities between old and moved entry points", () => {
     expect(LegacyMonoType).toBe(ZsMonoType)
@@ -27,6 +32,10 @@ it("shares class and reference identities between old and moved entry points", (
     expect(legacyCreateReference).toBe(createReference)
     expect(legacyCreateImportReference).toBe(createImportReference)
     expect(legacySymVia).toBe(symVia)
+    expect(BasesMonoType).toBe(ZsMonoType)
+    expect(GenericsTypeVar).toBe(ZsTypeVar)
+    expect(OwnersRegister).toBe(REGISTER)
+    expect(mergedCreateReference).toBe(createReference)
 })
 
 it("uses immutable struct definitions for type variables and preserves linked argument validation", () => {

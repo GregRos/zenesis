@@ -1,6 +1,6 @@
 import { seq, Seq } from "doddle"
 import { createImportReference } from "../../modules/external-import/create-import-reference.js"
-import { symVia } from "../../core/references/reference.js"
+import { symVia } from "../../core/references.js"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsParent } from "../../core/owners/owner.js"
