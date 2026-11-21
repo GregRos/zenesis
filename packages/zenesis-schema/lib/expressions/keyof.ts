@@ -1,6 +1,7 @@
-import { $ZsTypeDef } from "../core/types.js"
+import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { output, z } from "zod"
-import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
+import { ZsMonoType } from "../core/bases/mono-type.js"
+import type { ZsMonoLike } from "../core/constraints.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsKeyofDef<Of extends ZsMonoLike> extends $ZsTypeDef {

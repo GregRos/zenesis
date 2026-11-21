@@ -1,19 +1,18 @@
 import { z } from "zod"
-import { ZsDeclKind } from "../_new_2/declarations/kinds.js"
+import { ZsDeclKind } from "../declarations/kinds.js"
 import { ZodTypeKind, ZsTypeKind } from "../core/type-kind.js"
-import { ZsInstantiation } from "../generics/instantiation.js"
-import { ZsExternalImport } from "../containers/foreign-import.js"
-import { ZsTypeArg } from "../generics/type-arg.js"
-import type { ZsMonoLike } from "../core/mono-type.js"
-import { ZsTypeAlias } from "../declarations/alias.js"
-import { ZsClass } from "../declarations/classlike/class.js"
-import { ZsInterface } from "../declarations/classlike/interface.js"
-import { ZsEnum } from "../declarations/enum.js"
-import { ZsValue } from "../declarations/value.js"
-import { ZsGeneric } from "../generics/generic.js"
-import { ZsGenericClass } from "../_new_2/declarations/generic-class/generic-class.js"
-import { ZsGenericInterface } from "../_new_2/declarations/generic-interface/generic-interface.js"
-import { ZsGenericTypeAlias } from "../_new_2/declarations/generic-type-alias/generic-type-alias.js"
+import type { _ZsInstantiation } from "../declarations/generics/instantiation.js"
+import type { ZsExternalImport } from "../modules/external-module/external-import.js"
+import type { ZsTypeArg } from "../core/generics/type-arg.js"
+import type { ZsMonoLike } from "../core/constraints.js"
+import type { ZsTypeAlias } from "../declarations/type-alias/type-alias.js"
+import type { ZsClass } from "../declarations/class/class.js"
+import type { ZsInterface } from "../declarations/interface/interface.js"
+import type { ZsEnum } from "../declarations/enum/enum.js"
+import type { ZsValue } from "../declarations/value/value.js"
+import type { ZsGenericClass } from "../declarations/generic-class/generic-class.js"
+import type { ZsGenericInterface } from "../declarations/generic-interface/generic-interface.js"
+import type { ZsGenericTypeAlias } from "../declarations/generic-type-alias/generic-type-alias.js"
 import { ZsAstExpr } from "./ast-expr.js"
 import { ZsFunction } from "./function.js"
 import { ZsGenericFunction } from "./generic-function.js"
@@ -77,7 +76,6 @@ export abstract class ZsTypeNodeTable {
     [ZsDeclKind.Interface]!: ZsInterface;
     [ZsDeclKind.Enum]!: ZsEnum;
     [ZsDeclKind.TypeAlias]!: ZsTypeAlias;
-    [ZsDeclKind.Generic]!: ZsGeneric;
     [ZsDeclKind.GenericClass]!: ZsGenericClass;
     [ZsDeclKind.GenericInterface]!: ZsGenericInterface;
     [ZsDeclKind.GenericTypeAlias]!: ZsGenericTypeAlias;
@@ -85,7 +83,7 @@ export abstract class ZsTypeNodeTable {
     [ZsDeclKind.ExternalImport]!: ZsExternalImport;
     [ZsDeclKind.TypeArg]!: ZsTypeArg;
 
-    [ZsTypeKind.ZsInstantiation]!: ZsInstantiation;
+    [ZsTypeKind.ZsInstantiation]!: _ZsInstantiation;
     [ZsTypeKind.ZsThis]!: ZsThis;
     [ZsTypeKind.ZsGenericFunction]!: ZsGenericFunction;
     [ZsTypeKind.ZsMappingKeyRef]!: ZsMappedKeyRef;

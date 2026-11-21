@@ -1,13 +1,14 @@
 import {
     ZsAstExpr,
-    ZsExternalModule,
-    ModuleScopedFactory,
+    DeclarationFactory,
+    REGISTER,
     ZsTypeKind,
     ZsKeyof,
     ZsLookup,
     ZsMappedKeyRef,
     ZsMapped,
-    ZsThis
+    ZsThis,
+    ZsWorld
 } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import type { TypeNode } from "@typescript/native/ast"
@@ -56,61 +57,40 @@ declare.it(
 )
 
 declare.it("preserves declared foreign types through instantiation", expect => {
-    const module = ZsExternalModule.create("external")
-    const imported = module
-        .import("Entity")
-        .as<{ id: number; label?: string }>()
+    const module = ZsWorld.create("root").externalModule().Declare("external")
+    const imported = module.import<{ id: number; label?: string }>("Entity")
     expect(zs_type_of(imported)).to_equal(type<{ id: number; label?: string }>)
 
     const instantiated = imported.make(z.string())
-    expect(zs_type_of(instantiated)).to_equal(
-        type<{ id: number; label?: string }>
-    )
+    expect(zs_type_of(instantiated)).to_equal(type<{ id: number; label?: string }>)
 })
 
-declare.it(
-    "decodes generic instantiations as values rather than schema instances",
-    expect => {
-        const factory = new ModuleScopedFactory()
-            .forall("T")
-            .where("T", variable => variable.extends(z.string()))
-        const alias = factory.TypeAlias("Value", args => args.T)
-        const instance = alias.make(z.literal("value"))
-        expect(zs_type_of(instance)).to_equal(type<string>)
-        expect(type_of(instance.def.zsType)).to_equal(
-            type<ZsTypeKind.ZsInstantiation>
-        )
-        expect(type_of(instance.def.typeArgs)).to_equal(
-            type<[z.ZodLiteral<"value">]>
-        )
+declare.it("decodes generic instantiations as values rather than schema instances", expect => {
+    const owner = { [REGISTER]: () => "0" }
+    const factory = new DeclarationFactory(owner)
+        .forall("T")
+        .where("T", variable => variable.extends(z.string()))
+    const alias = factory.typeAlias((_, args) => args.T).Declare("Value")
+    const instance = alias.make(z.literal("value"))
+    expect(zs_type_of(instance)).to_equal(type<string>)
+    expect(type_of(instance.def.zsType)).to_equal(type<ZsTypeKind.ZsInstantiation>)
 
-        const iface = factory.Interface("Box", function* (args) {
-            yield this.Property("value", args.T)
+    const iface = factory
+        .interface(function* (args) {
+            yield this.property(args.T).Declare("value")
         })
-        const shaped = iface.make(z.literal("value"))
-        expect(zs_type_of(shaped)).to_equal(type<{ value: string }>)
-        expect(type_of(shaped.shape.value)).to_equal(
-            type_of(iface.def.innerType.shape.value)
-        )
-        const inherited = new ModuleScopedFactory().Interface(
-            "Inherited",
-            function* () {
-                yield this.Extends(shaped)
-            }
-        )
-
-        expect(zs_type_of(inherited)).to_equal(type<{ value: string }>)
-        // @ts-expect-error Type arguments must match the declared constraints.
-        alias.make(z.number())
-        // @ts-expect-error Generic type arguments must match the variable count.
-        alias.make(z.string(), z.string())
-        new ModuleScopedFactory().Interface("Invalid", function* () {
-            // @ts-expect-error Type-alias instantiations are not shaped heritage types.
-            yield this.Extends(instance)
-        })
-    }
-)
-
+        .Declare("Box")
+    const shaped = iface.make(z.literal("value"))
+    expect(zs_type_of(shaped)).to_equal(type<{ value: string }>)
+    // @ts-expect-error Type arguments must match the declared constraints.
+    alias.make(z.number())
+    // @ts-expect-error Generic type arguments must match the variable count.
+    alias.make(z.string(), z.string())
+    new DeclarationFactory(owner)
+        .interface(function* () {})
+        // @ts-expect-error Type-alias instantiations are not shaped heritage types.
+        .extends(instance)
+})
 declare.it("retains the unrestricted decoded this type", expect => {
     const self = ZsThis.create()
     expect(zs_type_of(self)).to_equal(type<any>)

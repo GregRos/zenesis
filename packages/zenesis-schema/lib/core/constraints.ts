@@ -3,7 +3,7 @@ import type { __INTERNAL__ } from "../symbols.js"
 import type { ZsTypeVars } from "./generics/type-var.js"
 import type { $MakeFunction, ZsDeclKind } from "../declarations/index.js"
 import type { ZsModuleKind } from "../modules/kinds.js"
-import type { ZsTypeKind } from "../../core/type-kind.js"
+import type { ZsTypeKind } from "./type-kind.js"
 
 export type ZsMonoLike<Type = any> = ZodType<Type, Type>
 
@@ -21,6 +21,8 @@ export type ZsFunctionLike = ZsMonoLike &
     (ZodTypeOf<"function"> | ZsTypeOf<ZsTypeKind.ZsFunction | ZsTypeKind.ZsGenericFunction>)
 
 export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
+
+export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
 
 export type $SchemaSubtypeOf<Sub extends ZsMonoLike> = z.ZodType<any, z.output<Sub>>
 

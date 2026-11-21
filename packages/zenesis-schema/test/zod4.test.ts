@@ -1,21 +1,27 @@
-import { jest } from "@jest/globals"
+﻿import { jest } from "@jest/globals"
 import {
+    DeclarationFactory,
+    REGISTER,
     ZsFunction,
     ZsGenericFunction,
     ZsMapped,
     ZsCall,
     ZsTypeAlias,
     ZsEnum,
-    ZsExternalModule,
+    ZsExternalImport,
     ZsMappedKeyRef,
     ZsTypeVar,
-    ModuleScopedFactory,
     getZsType
 } from "@lib"
 import { z } from "zod"
 
+function owner() {
+    let counter = 0
+    return { [REGISTER]: jest.fn(() => `${counter++}`) }
+}
+
 it("parses custom schemas inside native Zod 4 containers", () => {
-    const alias = ZsTypeAlias.create("Positive", () => z.number().positive())
+    const alias = ZsTypeAlias.create(() => z.number().positive()).Declare("Positive", owner())
     const schema = z.object({
         values: z.array(alias),
         optional: alias.optional()
@@ -32,7 +38,7 @@ it("parses custom schemas inside native Zod 4 containers", () => {
 })
 
 it("preserves custom schema cloning, metadata, and refinements", () => {
-    const alias = ZsTypeAlias.create("Text", () => z.string())
+    const alias = ZsTypeAlias.create(() => z.string()).Declare("Text", owner())
     const described = alias.describe("A text value")
     const refined = alias.refine(value => value.length > 2, "Too short")
     const annotated = alias.meta({ title: "Text" })
@@ -54,43 +60,42 @@ it("preserves custom schema cloning, metadata, and refinements", () => {
 })
 
 it("allocates distinct identities for new declarations across factories", () => {
-    const factory = new ModuleScopedFactory()
-    const parent = factory.Class("Parent", function* () {})
+    const scope = owner()
+    const factory = new DeclarationFactory(scope)
     const declarations = [
-        parent,
-        factory.Class("Child", function* () {}),
-        factory.Interface("Interface", function* () {}),
-        ZsTypeAlias.create("Text", () => z.string()),
-        ZsTypeAlias.create("Text", () => z.string()),
-        ZsEnum.create("Color", { Red: "red" }),
-        factory.Const("value", z.string()),
-        factory.forall("T").TypeAlias("Generic", args => args.T),
-        ZsExternalModule.create("external").import("Entity"),
+        factory.class(function* () {}).Declare("Parent"),
+        factory.class(function* () {}).Declare("Child"),
+        factory.interface(function* () {}).Declare("Interface"),
+        ZsTypeAlias.create(() => z.string()).Declare("Text", scope),
+        ZsTypeAlias.create(() => z.string()).Declare("Text", scope),
+        ZsEnum.create({ Red: "red" }).Declare("Color", scope),
+        factory.const(z.string()).Declare("value"),
+        factory
+            .forall("T")
+            .typeAlias((_, { T }) => T)
+            .Declare("Generic"),
+        ZsExternalImport.create("Entity"),
         ZsTypeVar.create("T").arg,
         ZsMappedKeyRef.create("K", z.literal("key"))
     ]
 
-    expect(new Set(declarations.map(node => node.def.id)).size).toBe(
-        declarations.length
-    )
-    expect(parent.abstract().def.id).toBe(parent.def.id)
+    expect(new Set(declarations.map(node => node.def.id)).size).toBe(declarations.length)
 })
 
 it("supports asynchronous delegate validation", async () => {
-    const alias = ZsTypeAlias.create("Even", () =>
+    const alias = ZsTypeAlias.create(() =>
         z.number().refine(async value => value % 2 === 0)
-    )
+    ).Declare("Even", owner())
     await expect(z.array(alias).parseAsync([2, 4])).resolves.toEqual([2, 4])
     await expect(alias.parseAsync(3)).rejects.toBeInstanceOf(z.ZodError)
     expect(() => alias.parse(2)).toThrow()
 })
 
 it("forwards optional and default metadata to native objects", () => {
-    const optional = ZsTypeAlias.create("MaybeText", () =>
-        z.string().optional()
-    )
-    const defaulted = ZsTypeAlias.create("DefaultText", () =>
-        z.string().default("text")
+    const optional = ZsTypeAlias.create(() => z.string().optional()).Declare("MaybeText", owner())
+    const defaulted = ZsTypeAlias.create(() => z.string().default("text")).Declare(
+        "DefaultText",
+        owner()
     )
     const object = z.object({ optional, defaulted })
 
@@ -106,7 +111,7 @@ it("applies custom refinements to values transformed by the delegate", () => {
         .string()
         .trim()
         .transform(value => value.length)
-    const alias = ZsTypeAlias.create("Length", () => delegate)
+    const alias = ZsTypeAlias.create(() => delegate).Declare("Length", owner())
     const refined = alias.refine(value => value > 2, "Too short")
 
     expect(alias.parse("  word  ")).toBe(4)
@@ -124,7 +129,7 @@ it("applies custom refinements to values transformed by the delegate", () => {
 })
 
 it("forwards literal discriminator values from a custom schema to native unions", () => {
-    const kind = ZsTypeAlias.create("Kind", () => z.literal("text"))
+    const kind = ZsTypeAlias.create(() => z.literal("text")).Declare("Kind", owner())
     const schema = z.discriminatedUnion("kind", [
         z.object({ kind, value: z.string() }),
         z.object({ kind: z.literal("number"), value: z.number() })
@@ -144,10 +149,9 @@ it("forwards literal discriminator values from a custom schema to native unions"
 
 it("preserves recursive alias definitions", () => {
     type Tree = { name: string; children: Tree[] }
-    const tree: ZsTypeAlias<"Tree", z.ZodType<Tree>> = ZsTypeAlias.create(
-        "Tree",
-        () => z.object({ name: z.string(), children: z.array(tree) })
-    )
+    const tree: ZsTypeAlias<"Tree", z.ZodType<Tree>> = ZsTypeAlias.create(() =>
+        z.object({ name: z.string(), children: z.array(tree) })
+    ).Declare("Tree", owner())
     const value = { name: "root", children: [{ name: "leaf", children: [] }] }
     expect(tree.parse(value)).toEqual(value)
     expect(tree.safeParse({ name: "root", children: [1] }).success).toBe(false)
@@ -165,7 +169,7 @@ it("uses native Zod 4 function input/output validation", () => {
 })
 
 it("distinguishes custom schema classes from native schemas and each other", () => {
-    const alias = ZsTypeAlias.create("Text", () => z.string())
+    const alias = ZsTypeAlias.create(() => z.string()).Declare("Text", owner())
     const fn = ZsFunction.create(z.string()).returns(z.number())
 
     expect(alias).toBeInstanceOf(z.ZodType)

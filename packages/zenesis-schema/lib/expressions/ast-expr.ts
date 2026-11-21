@@ -1,6 +1,7 @@
 import { z } from "zod"
-import { $ZsTypeDef } from "../core/types.js"
-import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
+import type { $ZsTypeDef } from "../core/bases/zod-type.js"
+import { ZsMonoType } from "../core/bases/mono-type.js"
+import type { ZsMonoLike } from "../core/constraints.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 export type TypeNodeMock = { _typeNodeBrand: any }
 export interface ZsAstExprDef<As> extends $ZsTypeDef {

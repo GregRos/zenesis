@@ -1,19 +1,21 @@
 import { ZodFunction, ZodType } from "zod"
-import { ZsExternalImport } from "../../containers/foreign-import.js"
-
-import type { ZsMonoLike } from "../../core/mono-type.js"
-import { ZsTypeAlias } from "../../declarations/alias.js"
-import { ZsClass } from "../../declarations/classlike/class.js"
-import { ZsInterface } from "../../declarations/classlike/interface.js"
-import { ZsEnum } from "../../declarations/enum.js"
-import { ZsValue } from "../../declarations/value.js"
+import type { ZsMonoLike } from "../../core/constraints.js"
+import { ZsTypeArg } from "../../core/generics/type-arg.js"
+import { ZsClass } from "../../declarations/class/class.js"
+import { ZsEnum } from "../../declarations/enum/enum.js"
+import { ZsGenericClass } from "../../declarations/generic-class/generic-class.js"
+import { ZsGenericInterface } from "../../declarations/generic-interface/generic-interface.js"
+import { ZsGenericTypeAlias } from "../../declarations/generic-type-alias/generic-type-alias.js"
+import { ZsInterface } from "../../declarations/interface/interface.js"
+import { ZsTypeAlias } from "../../declarations/type-alias/type-alias.js"
+import { ZsValue } from "../../declarations/value/value.js"
 import { ZsFunction } from "../../expressions/function.js"
 import { ZsGenericFunction } from "../../expressions/generic-function.js"
 import { ZsMappedKeyRef } from "../../expressions/map-arg.js"
 import { ZsThis } from "../../expressions/this.js"
-import { ZsGeneric } from "../../generics/generic.js"
-import { ZsTypeArg } from "../../generics/type-arg.js"
-import {
+import { ZsExternalImport } from "../../modules/external-module/external-import.js"
+import type {
+    ZsGenericType,
     ZsClassLike,
     ZsDeclarable,
     ZsDeclarableType,
@@ -32,6 +34,14 @@ import {
     ZsReferableType,
     ZsReferableTypeLike
 } from "../unions.js"
+
+export function isGenericType(obj: any): obj is ZsGenericType {
+    return (
+        obj instanceof ZsGenericClass ||
+        obj instanceof ZsGenericInterface ||
+        obj instanceof ZsGenericTypeAlias
+    )
+}
 
 export function isZodType(obj: any): obj is ZsMonoLike {
     return obj instanceof ZodType
@@ -79,11 +89,11 @@ export function isDeclarableType(obj: any): obj is ZsDeclarableType {
 export function isModuleDeclarableTypeLike(
     obj: any
 ): obj is ZsModuleDeclarableTypeLike {
-    return isModuleDeclarableType(obj) || obj instanceof ZsGeneric
+    return isModuleDeclarableType(obj) || isGenericType(obj)
 }
 
 export function isDeclarableTypeLike(obj: any): obj is ZsDeclarableTypeLike {
-    return isDeclarableType(obj) || obj instanceof ZsGeneric
+    return isDeclarableType(obj) || isGenericType(obj)
 }
 
 export function isDeclarable(obj: any): obj is ZsDeclarable {
@@ -103,7 +113,7 @@ function isExportableType(obj: any): obj is ZsExportableType {
 }
 
 export function isExportableTypeLike(obj: any): obj is ZsExportableTypeLike {
-    return isExportableType(obj) || obj instanceof ZsGeneric
+    return isExportableType(obj) || isGenericType(obj)
 }
 
 export function isExportable(obj: any): obj is ZsExportable {
@@ -111,7 +121,7 @@ export function isExportable(obj: any): obj is ZsExportable {
 }
 
 export function isMakable(obj: any): obj is ZsMakable {
-    return obj instanceof ZsGeneric || obj instanceof ZsExternalImport
+    return isGenericType(obj) || obj instanceof ZsExternalImport
 }
 
 export function isReferableType(obj: any): obj is ZsReferableType {
@@ -123,5 +133,5 @@ export function isReferableType(obj: any): obj is ZsReferableType {
 }
 
 export function isReferableTypeLike(obj: any): obj is ZsReferableTypeLike {
-    return isReferableType(obj) || obj instanceof ZsGeneric
+    return isReferableType(obj) || isGenericType(obj)
 }

@@ -1,13 +1,13 @@
 import { z } from "zod"
-import { __INTERNAL__ as coreInternal, ZsRefKind } from "../lib/_new_2/core/index.js"
-import { __INTERNAL__ } from "../lib/_new_2/symbols.js"
-import { ZsDeclKind, ZsInterface } from "../lib/_new_2/declarations/index.js"
-import { ZsMemberKind, ZsProperty } from "../lib/_new_2/members/index.js"
+import { __INTERNAL__ as coreInternal, ZsRefKind } from "../lib/core/index.js"
+import { __INTERNAL__ } from "../lib/symbols.js"
+import { ZsDeclKind, ZsInterface } from "../lib/declarations/index.js"
+import { ZsMemberKind, ZsProperty } from "../lib/members/index.js"
 import {
     DeclarationFactory,
     ZsDeclarationProvider,
     ZsModuleKind
-} from "../lib/_new_2/modules/index.js"
+} from "../lib/modules/index.js"
 import * as schema from "../lib/index.js"
 
 it("exports the same kind enums from the public and experimental barrels", () => {

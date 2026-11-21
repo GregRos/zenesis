@@ -1,7 +1,8 @@
-import { AnyZodTuple, ZodTupleItems, $ZsTypeDef } from "../core/types.js"
+import type { AnyZodTuple, ZodTupleItems } from "../core/constraints.js"
+import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { z, ZodTuple, type ZodType } from "zod"
-import type { ZsMonoLike } from "../core/mono-type.js"
-import { ZsMonoType } from "../core/mono-type.js"
+import type { ZsMonoLike } from "../core/constraints.js"
+import { ZsMonoType } from "../core/bases/mono-type.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 import type { $InferOuterFunctionType, $ZodFunctionArgs } from "zod/v4/core"
 

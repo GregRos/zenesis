@@ -4,12 +4,18 @@ import type { ZsDeclarationDef } from "../../declarations/shared.js"
 import { REGISTER } from "./owner.js"
 import { ZsStruct, type ZsOwnedStructDef } from "../bases/struct.js"
 
+// Zod clones (describe, meta, refine, ...) re-run constructors with the original def; keep its ID.
+function existingId(def: object): string | undefined {
+    const id = (def as { id?: unknown }).id
+    return typeof id === "string" && id !== "" ? id : undefined
+}
+
 export class ZsOwnedStruct<
     Def extends ZsOwnedStructDef = ZsOwnedStructDef
 > extends ZsStruct<Def> {
     constructor(def: Omit<Def, "id">) {
         super({ ...def, id: "" } as Def)
-        this.def.id = def.owner[REGISTER](this)
+        this.def.id = existingId(def) ?? def.owner[REGISTER](this)
     }
 }
 
@@ -19,6 +25,6 @@ export abstract class ZsOwnedMonoType<
 > extends ZsMonoType<Monotype, Def> {
     constructor(def: Omit<Def, "id" | "type"> & { type?: "custom" }) {
         super({ ...def, id: "" } as Omit<Def, "type"> & { type?: "custom" })
-        this.def.id = def.owner[REGISTER](this)
+        this.def.id = existingId(def) ?? def.owner[REGISTER](this)
     }
 }

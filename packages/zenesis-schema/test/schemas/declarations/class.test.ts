@@ -1,73 +1,62 @@
-import {
-    ZsClass,
-    ZsMemberBody,
-    ZsDeclMethod,
-    ZsDeclProperty,
-    ZsFunction,
-    ZsImplements,
-    ZsInterface,
-    ZsDeclKind
-} from "@lib"
+import { jest } from "@jest/globals"
+import { ZsClass, ZsMethod, ZsProperty, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
 
-const parent = ZsInterface.create(
-    "Identified",
-    ZsMemberBody.create(() => [ZsDeclProperty.create("id", z.number())])
-)
+type Flat<T> = { [K in keyof T]: T[K] }
+
+const owner = { [REGISTER]: jest.fn(() => "0") }
 const fn = ZsFunction.create(z.string()).returns(z.number())
-const body = ZsMemberBody.create(() => [
-    ZsImplements.create(parent, "implements"),
-    ZsDeclProperty.create("name", z.string()),
-    ZsDeclProperty.create("enabled", z.boolean().optional()),
-    ZsDeclProperty.create("callback", fn),
-    ZsDeclMethod.create("run", [fn])
-])
-const declaration = ZsClass.create("Worker", body)
+const builder = ZsClass.create(function* () {
+    yield ZsProperty.create(z.string()).Declare("name")
+    yield ZsProperty.create(z.boolean()).optional().Declare("enabled")
+    yield ZsProperty.create(fn).Declare("callback")
+    yield ZsMethod.create([fn]).Declare("run")
+}, owner)
+const declaration = builder.Declare("Worker")
 
-it("creates a class with a body and default class flags", () => {
+it("creates a class with members and default class flags", () => {
     expect(declaration).toBeInstanceOf(ZsClass)
-    expect(declaration).toMatchObject({
+    expect(declaration.def).toMatchObject({
+        type: "custom",
+        zsType: ZsDeclKind.Class,
         name: "Worker",
-        body,
-        def: {
-            type: "custom",
-            zsType: ZsDeclKind.Class,
-            name: "Worker",
-            body,
-            parent: null,
-            abstract: false
-        }
+        parent: null,
+        abstract: false,
+        owner
     })
+    expect([...declaration.members].map(member => member.def.name)).toEqual([
+        "name",
+        "enabled",
+        "callback",
+        "run"
+    ])
 })
 
-it("mutates the abstract flag while preserving the class and body", () => {
-    const concrete = ZsClass.create("AbstractWorker", body)
-    expect(concrete.abstract()).toBe(concrete)
-    expect(concrete.def).toMatchObject({ abstract: true, body })
-    expect(concrete.abstract(false)).toBe(concrete)
-    expect(concrete.def).toMatchObject({ abstract: false, body })
+it("sets the abstract flag without mutating the original builder", () => {
+    const abstract = builder.abstract(true)
+    expect(abstract).not.toBe(builder)
+    expect(abstract.Declare("AbstractWorker").def).toMatchObject({ abstract: true })
+    expect(abstract.abstract(false).Declare("ConcreteWorker").def).toMatchObject({
+        abstract: false
+    })
+    expect(builder.Declare("StillConcrete").def).toMatchObject({ abstract: false })
 })
 
-it("validates combined property, method, callable property, and inherited members", () => {
+it("validates combined property, method, and callable property members", () => {
     const parsed = declaration.parse({
-        id: 1,
         name: "Ada",
         run: (value: string) => value.length,
-        callback: (value: string) => value.length,
-        extra: "stripped"
+        callback: (value: string) => value.length
     })
-    expect(parsed).toMatchObject({ id: 1, name: "Ada" })
-    expect(parsed).not.toHaveProperty("extra")
+    expect(parsed).toMatchObject({ name: "Ada" })
     expect(parsed.run("hello")).toBe(5)
     expect(parsed.callback("hi")).toBe(2)
-    expect(
-        declaration.safeParse({ id: 1, name: "Ada", run: 1, callback: 1 })
-    ).toMatchObject({ success: false })
+    expect(declaration.safeParse({ name: "Ada", run: 1, callback: 1 })).toMatchObject({
+        success: false
+    })
     expect(
         declaration.safeParse({
-            name: "Ada",
             run: (value: string) => value.length,
             callback: (value: string) => value.length
         })
@@ -76,13 +65,13 @@ it("validates combined property, method, callable property, and inherited member
 
 declare.it("infers the full class output before and after abstract", expect => {
     type Worker = {
-        id: number
         name: string
         enabled?: boolean
         callback: (value: string) => number
         run: (value: string) => number
     }
-    expect(zs_type_of(declaration)).to_equal(type<Worker>)
-    expect(zs_type_of(declaration.abstract())).to_equal(type<Worker>)
-    expect(zs_type_of(body.schema)).to_equal(type<Worker>)
+    const abstract = builder.abstract(true).Declare("AbstractWorker")
+    expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Worker>)
+    expect(type<Flat<z.output<typeof abstract>>>).to_equal(type<Worker>)
+    expect(type<Flat<z.output<typeof declaration.body.schema>>>).to_equal(type<Worker>)
 })

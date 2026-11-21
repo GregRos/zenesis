@@ -1,12 +1,12 @@
 import { jest } from "@jest/globals"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { OriginContextTracker, REGISTER } from "../lib/_new_2/core/index.js"
-import { _ZsInstantiation, ZsDeclKind } from "../lib/_new_2/declarations/index.js"
-import { ZsExternalModule, ZsFile, ZsModuleKind } from "../lib/_new_2/modules/index.js"
-import { createImportReference } from "../lib/_new_2/modules/declaration-provider/create-import-reference.js"
-import { ZsWorld } from "../lib/_new_2/world.js"
-import type { $FileName } from "../lib/_new_2/modules/file/builder.js"
+import { OriginContextTracker, REGISTER } from "../lib/core/index.js"
+import { _ZsInstantiation, ZsDeclKind } from "../lib/declarations/index.js"
+import { ZsExternalModule, ZsFile, ZsModuleKind } from "../lib/modules/index.js"
+import { createImportReference } from "../lib/modules/declaration-provider/create-import-reference.js"
+import { ZsWorld } from "../lib/world.js"
+import type { $FileName } from "../lib/modules/file/builder.js"
 import { zs_type_of } from "./d-helpers.js"
 
 it("registers modules only when their builders are declared", () => {

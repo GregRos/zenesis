@@ -1,61 +1,51 @@
-import {
-    ZsMemberBody,
-    ZsDeclMethod,
-    ZsDeclProperty,
-    ZsFunction,
-    ZsImplements,
-    ZsInterface,
-    ZsDeclKind
-} from "@lib"
+import { jest } from "@jest/globals"
+import { ZsInterface, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
 
-const parent = ZsInterface.create(
-    "Identified",
-    ZsMemberBody.create(() => [ZsDeclProperty.create("id", z.number())])
-)
+type Flat<T> = { [K in keyof T]: T[K] }
+
+const owner = { [REGISTER]: jest.fn(() => "0") }
 const fn = ZsFunction.create(z.string()).returns(z.number())
-const body = ZsMemberBody.create(() => [
-    ZsImplements.create(parent, "extends"),
-    ZsDeclProperty.create("name", z.string()),
-    ZsDeclProperty.create("enabled", z.boolean().optional()),
-    ZsDeclProperty.create("callback", fn),
-    ZsDeclMethod.create("run", [fn])
-])
-const declaration = ZsInterface.create("Contract", body)
+const declaration = ZsInterface.create(function* () {
+    yield this.property(z.string()).Declare("name")
+    yield this.property(z.boolean()).optional().Declare("enabled")
+    yield this.property(fn).Declare("callback")
+    yield this.method([fn]).Declare("run")
+}, owner).Declare("Contract")
 
-it("creates an interface with its member body", () => {
+it("creates an interface with its members", () => {
     expect(declaration).toBeInstanceOf(ZsInterface)
-    expect(declaration).toMatchObject({
+    expect(declaration.def).toMatchObject({
+        type: "custom",
+        zsType: ZsDeclKind.Interface,
         name: "Contract",
-        body,
-        def: {
-            type: "custom",
-            zsType: ZsDeclKind.Interface,
-            name: "Contract",
-            body
-        }
+        extends: [],
+        owner
     })
+    expect([...declaration.members].map(member => member.def.name)).toEqual([
+        "name",
+        "enabled",
+        "callback",
+        "run"
+    ])
 })
 
-it("validates combined own and inherited members", () => {
+it("validates combined members", () => {
     const parsed = declaration.parse({
-        id: 1,
         name: "Ada",
         enabled: true,
         callback: (value: string) => value.length,
         run: (value: string) => value.length
     })
-    expect(parsed).toMatchObject({ id: 1, name: "Ada", enabled: true })
+    expect(parsed).toMatchObject({ name: "Ada", enabled: true })
     expect(parsed.run("hello")).toBe(5)
     expect(parsed.callback("hi")).toBe(2)
-    expect(
-        declaration.safeParse({ id: 1, name: "Ada", run: 1, callback: 1 })
-    ).toMatchObject({ success: false })
+    expect(declaration.safeParse({ name: "Ada", run: 1, callback: 1 })).toMatchObject({
+        success: false
+    })
     expect(
         declaration.safeParse({
-            name: "Ada",
             run: (value: string) => value.length,
             callback: (value: string) => value.length
         })
@@ -64,12 +54,11 @@ it("validates combined own and inherited members", () => {
 
 declare.it("infers the full interface output and body schema", expect => {
     type Contract = {
-        id: number
         name: string
         enabled?: boolean
         callback: (value: string) => number
         run: (value: string) => number
     }
-    expect(zs_type_of(declaration)).to_equal(type<Contract>)
-    expect(zs_type_of(body.schema)).to_equal(type<Contract>)
+    expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Contract>)
+    expect(type<Flat<z.output<typeof declaration.body.schema>>>).to_equal(type<Contract>)
 })

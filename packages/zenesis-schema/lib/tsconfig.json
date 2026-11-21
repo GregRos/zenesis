@@ -7,6 +7,6 @@
         "noEmit": false,
         "experimentalDecorators": true
     },
-    "include": ["**/*.ts", "containers/file.ts"],
+    "include": ["**/*.ts"],
     "exclude": ["**/dist/*/*.ts", "**/node_modules"]
 }

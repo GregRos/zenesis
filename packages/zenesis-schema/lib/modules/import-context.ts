@@ -1,4 +1,4 @@
-import { zenesisError } from "../errors.js"
+import { zenesisError } from "../core/errors/errors.js"
 import { isImport, isSelfref } from "../utils/check/is-reference.js"
 import {
     isForeignImport,
@@ -19,6 +19,10 @@ export interface ZsModuleDeclaration {
     exported: boolean
 }
 
+function nameOf(node: ZsReferableTypeLike): string {
+    return "name" in node ? node.name : (node.def as { name: string }).name
+}
+
 export class ImportContext {
     readonly imports = new Map<string, Set<string>>()
     readonly declarations = new Map<string, ZsModuleDeclaration>()
@@ -28,6 +32,7 @@ export class ImportContext {
     constructor(private readonly _importResolver: ImportResolver) {}
 
     private _register(node: ZsReferableTypeLike, exported = false): string {
+        const name = nameOf(node)
         if (this._references.has(node)) {
             throw zenesisError({
                 code: "module/duplicate-node",
@@ -40,10 +45,10 @@ export class ImportContext {
                 message: `Selfref node ${describeZenesisNode(node)} has escaped its scope!`
             })
         }
-        if (this._namespace.has(node.name)) {
+        if (this._namespace.has(name)) {
             throw zenesisError({
                 code: "module/name-collision",
-                message: `Module body already has a declaration with the name: ${node.name}`
+                message: `Module body already has a declaration with the name: ${name}`
             })
         }
         if (isImport(node) || isForeignImport(node)) {
@@ -53,18 +58,18 @@ export class ImportContext {
                 names = new Set()
                 this.imports.set(path, names)
             }
-            names.add(node.name)
+            names.add(name)
         } else if (isModuleDeclarableTypeLike(node)) {
-            this.declarations.set(node.name, { schema: node, exported })
+            this.declarations.set(name, { schema: node, exported })
         } else {
             throw zenesisError({
                 code: "scope/out-of-scope",
                 message: `Node ${describeZenesisNode(node)} has escaped its scope!`
             })
         }
-        this._references.set(node, node.name)
-        this._namespace.add(node.name)
-        return node.name
+        this._references.set(node, name)
+        this._namespace.add(name)
+        return name
     }
 
     addDeclaration(schema: ZsModuleDeclarableTypeLike, exported = false) {

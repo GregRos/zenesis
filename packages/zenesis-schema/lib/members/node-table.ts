@@ -1,18 +1,16 @@
-import { ZsMemberKind } from "../_new_2/members/kinds.js"
-import { ZsCall } from "./call-signatures.js"
-import { ZsConstruct } from "./construct-signature.js"
-import { ZsConstructor } from "./constructor.js"
-import { ZsImplements } from "./implements.js"
-import { ZsIndexer } from "./indexer.js"
-import { ZsDeclProperty } from "./property.js"
-import { ZsDeclMethod } from "./method.js"
+import { ZsMemberKind } from "./kinds.js"
+import type { ZsCall } from "./call/call.js"
+import type { ZsConstruct } from "./construct/construct.js"
+import type { ZsConstructor } from "./constructor/constructor.js"
+import type { ZsIndexer } from "./indexer/indexer.js"
+import type { ZsProperty } from "./property/property.js"
+import type { ZsMethod } from "./method/method.js"
 
 export abstract class ZsMemberNodeTable {
     [ZsMemberKind.CallSignature]!: ZsCall;
     [ZsMemberKind.Constructor]!: ZsConstructor;
-    [ZsMemberKind.Property]!: ZsDeclProperty;
-    [ZsMemberKind.Method]!: ZsDeclMethod;
+    [ZsMemberKind.Property]!: ZsProperty;
+    [ZsMemberKind.Method]!: ZsMethod<string>;
     [ZsMemberKind.Indexer]!: ZsIndexer;
-    [ZsMemberKind.Implements]!: ZsImplements;
     [ZsMemberKind.ConstructSignature]!: ZsConstruct
 }

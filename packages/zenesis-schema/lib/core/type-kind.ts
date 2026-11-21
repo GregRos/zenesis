@@ -1,5 +1,4 @@
 import { core } from "zod"
-export { ZsModuleKind } from "../_new_2/modules/kinds.js"
 
 export enum ZsTypeKind {
     ZsInstantiation = "zs_instantiation",
@@ -63,3 +62,22 @@ export const AnyTypeKind = {
     ...ZsTypeKind
 } as const
 export type AnyTypeKind = ZodTypeKind | ZsTypeKind
+
+export type $ZsTypeOf<ZSchema extends { def: object }> = ZSchema extends {
+    def: { zsType: infer Kind extends string }
+}
+    ? Kind
+    : ZSchema extends { def: { type: infer Kind extends string } }
+      ? Kind
+      : never
+
+export function getZsType<Schema extends { def: { zsType: string } | { type: string } }>(
+    schema: Schema
+): $ZsTypeOf<Schema> {
+    const def: { zsType?: string; type?: string } = schema.def
+    const kind = def.zsType ?? def.type
+    if (kind === undefined) {
+        throw new Error("Definition has no type discriminator")
+    }
+    return kind as $ZsTypeOf<Schema>
+}

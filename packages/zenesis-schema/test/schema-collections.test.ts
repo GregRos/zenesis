@@ -1,21 +1,28 @@
+﻿import { jest } from "@jest/globals"
 import {
-    ModuleScopedFactory,
+    DeclarationFactory,
+    REGISTER,
     SchemaMap,
     SchemaSet,
     type ZsDeclarable,
-    ZsExternalModule,
+    ZsExternalImport,
     ZsTypeAlias,
     ZsValue,
     isDeclarable
 } from "@lib"
 import { z } from "zod"
 
+function owner() {
+    let counter = 0
+    return { [REGISTER]: jest.fn(() => `${counter++}`) }
+}
+
 it("uses value declaration IDs while continuing to accept external imports", () => {
-    const factory = new ModuleScopedFactory()
-    const value = factory.Const("count", z.number())
+    const factory = new DeclarationFactory(owner())
+    const value = factory.const(z.number()).Declare("count")
     const clone = new ZsValue({ ...value.def })
-    const separate = factory.Const("count", z.number())
-    const imported = ZsExternalModule.create("external").import("Entity")
+    const separate = factory.const(z.number()).Declare("count")
+    const imported = ZsExternalImport.create("Entity")
     const map = new SchemaMap<ZsDeclarable, string>([
         [value, "value"],
         [separate, "separate"],
@@ -23,7 +30,7 @@ it("uses value declaration IDs while continuing to accept external imports", () 
     ])
     const set = new SchemaSet<ZsDeclarable>([value, clone, separate, imported])
 
-    expect(typeof value.def.id).toBe("number")
+    expect(typeof value.def.id).toBe("string")
     expect(value.def.id).not.toBe(separate.def.id)
     expect(map.get(clone)).toBe("value")
     expect(map.get(imported)).toBe("external")
@@ -35,9 +42,10 @@ it("uses value declaration IDs while continuing to accept external imports", () 
 })
 
 it("maps metadata clones to one key while keeping distinct declaration IDs separate", () => {
-    const schema = ZsTypeAlias.create("Name", () => z.string())
+    const scope = owner()
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
     const clone = schema.meta({ title: "Name" })
-    const separate = ZsTypeAlias.create("Name", () => z.string())
+    const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
     const map = new SchemaMap([
         [schema, "original"],
         [clone, "updated"],
@@ -63,7 +71,7 @@ it("maps metadata clones to one key while keeping distinct declaration IDs separ
 })
 
 it("copies schema maps without sharing or exposing mutable entry storage", () => {
-    const schema = ZsTypeAlias.create("Name", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", owner())
     const original = new SchemaMap([[schema, "original"]])
     const copy = new SchemaMap(original)
     const clone = schema.describe("Name")
@@ -86,9 +94,10 @@ it("copies schema maps without sharing or exposing mutable entry storage", () =>
 })
 
 it("sets deduplicate clones and preserve the first declaration instance and order", () => {
-    const schema = ZsTypeAlias.create("Name", () => z.string())
+    const scope = owner()
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
     const clone = schema.describe("Name")
-    const separate = ZsTypeAlias.create("Name", () => z.string())
+    const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
     const set = new SchemaSet([schema, clone, separate])
 
     expect(set.size).toBe(2)

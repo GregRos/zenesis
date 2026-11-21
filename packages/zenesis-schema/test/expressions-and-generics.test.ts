@@ -1,4 +1,5 @@
 import type { TypeNode } from "@typescript/native/ast"
+import { jest } from "@jest/globals"
 import { z } from "zod"
 import { ZsAstExpr } from "@lib/expressions/ast-expr"
 import { ZsFunction } from "@lib/expressions/function"
@@ -8,15 +9,22 @@ import { ZsKeyof } from "@lib/expressions/keyof"
 import { ZsLookup } from "@lib/expressions/lookup"
 import { ZsMappedKeyRef } from "@lib/expressions/map-arg"
 import { ZsMapped } from "@lib/expressions/mapped"
-import { ZsCall } from "@lib/members/call-signatures"
 import { ZsThis } from "@lib/expressions/this"
-import { ZsTypeAlias } from "@lib/declarations/alias"
-import { ZsGeneric } from "@lib/generics/generic"
-import { ZsInstantiation } from "@lib/generics/instantiation"
-import { ZsTypeArg } from "@lib/generics/type-arg"
-import { ZsTypeVar } from "@lib/generics/type-var"
 import { isCallSignatures } from "@lib/utils/check/is-member"
-import { ModuleScopedFactory, ZsMemberKind, ZsTypeKind } from "@lib"
+import {
+    DeclarationFactory,
+    REGISTER,
+    ZsCall,
+    ZsMemberKind,
+    ZsTypeArg,
+    ZsTypeKind,
+    ZsTypeVar,
+    _ZsInstantiation
+} from "@lib"
+
+function owner() {
+    return { [REGISTER]: jest.fn(() => "0") }
+}
 
 it("builds function schemas", () => {
     const fn = ZsFunction.create(z.string())
@@ -37,7 +45,7 @@ it("creates generic functions and structural call signatures", () => {
     const variable = ZsTypeVar.create("T")
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const generic = ZsGenericFunction.create([variable], fn)
-    const overloads = ZsCall.create([fn])
+    const overloads = ZsCall.create([fn], owner()).Declare()
 
     expect(generic.actsLike).toBe(fn)
     expect(generic.def.vars).toEqual([variable])
@@ -48,9 +56,6 @@ it("creates generic functions and structural call signatures", () => {
     expect(overloads).not.toBeInstanceOf(z.ZodType)
     expect(overloads).not.toHaveProperty("parse")
     expect(overloads.def).not.toHaveProperty("member")
-    expect(() => ZsCall.create([])).toThrow(
-        "At least one overload is required."
-    )
 })
 
 it("creates and instantiates generic declarations", () => {
@@ -59,8 +64,11 @@ it("creates and instantiates generic declarations", () => {
         .default(z.literal("fallback"))
         .const(true)
         .variance("out")
-    const alias = ZsTypeAlias.create("Box", () => z.string())
-    const generic = ZsGeneric.create(alias, [typeVar])
+    const generic = new DeclarationFactory(owner())
+        .forall("T")
+        .where("T", () => typeVar)
+        .typeAlias(() => z.string())
+        .Declare("Box")
     const typeArgument = z.string()
     const instance = generic.make(typeArgument)
 
@@ -70,23 +78,24 @@ it("creates and instantiates generic declarations", () => {
     expect(typeVar.def.const).toBe(true)
     expect(typeVar.def.variance).toBe("out")
     expect(typeVar.def.default).toBeInstanceOf(z.ZodLiteral)
-    expect(generic.name).toBe("Box")
+    expect(generic.def.name).toBe("Box")
     expect(generic.vars).toEqual([typeVar])
-    expect(instance).toBeInstanceOf(ZsInstantiation)
+    expect(instance).toBeInstanceOf(_ZsInstantiation)
     expect(instance.def.type).toBe("custom")
     expect(instance.def.zsType).toBe(ZsTypeKind.ZsInstantiation)
     expect(instance.def.generic).toBe(generic)
-    expect(instance.def.typeArgs).toEqual([typeArgument])
-    expect(instance.actsLike).toBe(alias)
+    expect(instance.def.args).toEqual([typeArgument])
+    expect(instance.actsLike).toBe(generic.instanceSchema)
     expect(instance.parse("value")).toBe("value")
     expect(instance.safeParse(42).success).toBe(false)
 })
 
 it("preserves instantiation definitions and validation through metadata clones", () => {
-    const generic = new ModuleScopedFactory()
+    const generic = new DeclarationFactory(owner())
         .forall("T")
         .where("T", variable => variable.extends(z.string()))
-        .TypeAlias("Value", args => args.T)
+        .typeAlias((_, args) => args.T)
+        .Declare("Value")
     const argument = z.string()
     const instance = generic.make(argument)
     const described = instance
@@ -94,9 +103,9 @@ it("preserves instantiation definitions and validation through metadata clones",
         .refine(value => value.length > 2)
     const array = z.array(described)
 
-    expect(described).toBeInstanceOf(ZsInstantiation)
+    expect(described).toBeInstanceOf(_ZsInstantiation)
     expect(described.def.generic).toBe(generic)
-    expect(described.def.typeArgs[0]).toBe(argument)
+    expect(described.def.args[0]).toBe(argument)
     expect(described.def).not.toHaveProperty("id")
     expect(array.parse(["valid"])).toEqual(["valid"])
     expect(array.safeParse(["x"]).success).toBe(false)
@@ -104,22 +113,25 @@ it("preserves instantiation definitions and validation through metadata clones",
 })
 
 it.each(["class", "interface"] as const)(
-    "exposes the underlying generic %s body and schema shape",
+    "exposes the underlying generic %s body schema",
     kind => {
-        const factory = new ModuleScopedFactory().forall("T")
+        const factory = new DeclarationFactory(owner()).forall("T")
         const generic =
             kind === "class"
-                ? factory.Class("Box", function* () {
-                      yield this.Property("name", z.string())
-                  })
-                : factory.Interface("Box", function* () {
-                      yield this.Property("name", z.string())
-                  })
+                ? factory
+                      .class(function* () {
+                          yield this.property(z.string()).Declare("name")
+                      })
+                      .Declare("Box")
+                : factory
+                      .interface(function* () {
+                          yield this.property(z.string()).Declare("name")
+                      })
+                      .Declare("Box")
         const instance = generic.make(z.number())
 
-        expect(instance.actsLike).toBe(generic.def.innerType)
-        expect(instance.body).toBe(generic.def.innerType.body)
-        expect(instance.shape).toBe(generic.def.innerType.shape)
+        expect(instance.actsLike).toBe(generic.instanceSchema)
+        expect(instance.actsLike).toBe(generic.body.schema)
         expect(instance.parse({ name: "value" })).toEqual({ name: "value" })
         expect(instance.safeParse({ name: 1 }).success).toBe(false)
     }

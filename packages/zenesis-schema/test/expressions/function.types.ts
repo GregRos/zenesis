@@ -1,4 +1,4 @@
-import { ZsFunction, ZsGenericFunction, ZsDeclMethod, ZsTypeVar } from "@lib"
+import { REGISTER, ZsFunction, ZsGenericFunction, ZsMethod, ZsTypeVar } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of, zs_type_of } from "../d-helpers.js"
@@ -115,7 +115,8 @@ declare.it(
         const generic = ZsGenericFunction.create([variable], completed)
         expect(zs_type_of(generic)).to_equal(type<(text: string) => number>)
 
-        const single = ZsDeclMethod.create("run", [completed])
+        const owner = { [REGISTER]: () => "0" }
+        const single = ZsMethod.create([completed], owner).Declare("run")
         expect(zs_member_shape_of(single)).to_equal(
             type<{ run: (text: string) => number }>
         )
@@ -131,7 +132,7 @@ declare.it(
             type<(count: number) => string>
         )
 
-        const multiple = ZsDeclMethod.create("run", [completed, otherCompleted])
+        const multiple = ZsMethod.create([completed, otherCompleted], owner).Declare("run")
         expect(zs_member_shape_of(multiple)).to_equal(
             type<{
                 run: ((text: string) => number) & ((count: number) => string)

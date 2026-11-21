@@ -1,6 +1,8 @@
 import {
     ZsAstExpr,
-    ZsExternalModule,
+    DeclarationFactory,
+    REGISTER,
+    ZsWorld,
     ZsFunction,
     ZsGenericFunction,
     ZsIf,
@@ -9,14 +11,12 @@ import {
     ZsMapped,
     ZsMappedKeyRef,
     ZsThis,
-    ZsTypeAlias,
     ZsDeclKind,
     ZsTypeKind,
     ZsTypeVar,
-    ZsEnum,
     getZsType
 } from "@lib"
-import { ModuleScopedFactory } from "@lib/containers/module-builder"
+import { jest } from "@jest/globals"
 import type { TypeNode } from "@typescript/native/ast"
 import { z } from "zod"
 
@@ -40,25 +40,29 @@ it("uses zs-prefixed snake_case values for every custom type kind", () => {
 })
 
 it("stores native custom types and Zenesis discriminators across definitions and clones", () => {
-    const factory = new ModuleScopedFactory()
+    const factory = new DeclarationFactory({ [REGISTER]: jest.fn(() => "0") })
     const variable = ZsTypeVar.create("T")
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const object = z.object({ name: z.string() })
     const cases = [
-        [ZsTypeAlias.create("Text", () => z.string()), ZsDeclKind.TypeAlias],
+        [factory.typeAlias(() => z.string()).Declare("Text"), ZsDeclKind.TypeAlias],
         [
-            factory.Class("Class", function* () {
-                yield this.Property("name", z.string())
-            }),
+            factory
+                .class(function* () {
+                    yield this.property(z.string()).Declare("name")
+                })
+                .Declare("Class"),
             ZsDeclKind.Class
         ],
         [
-            factory.Interface("Interface", function* () {
-                yield this.Property("name", z.string())
-            }),
+            factory
+                .interface(function* () {
+                    yield this.property(z.string()).Declare("name")
+                })
+                .Declare("Interface"),
             ZsDeclKind.Interface
         ],
-        [ZsEnum.create("Color", { Red: "red" }), ZsDeclKind.Enum],
+        [factory.enum({ Red: "red" }).Declare("Color"), ZsDeclKind.Enum],
         [fn, ZsTypeKind.ZsFunction],
         [
             ZsGenericFunction.create([variable], fn),
@@ -85,7 +89,7 @@ it("stores native custom types and Zenesis discriminators across definitions and
         ],
         [variable.arg, ZsDeclKind.TypeArg],
         [
-            ZsExternalModule.create("external").import("Entity"),
+            ZsWorld.create("root").externalModule().Declare("external").import("Entity"),
             ZsDeclKind.ExternalImport
         ],
         [ZsAstExpr.create({} as TypeNode, z.string()), ZsTypeKind.ZsAstExpr],

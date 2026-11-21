@@ -1,28 +1,28 @@
-import { __INTERNAL__ } from "../lib/_new_2/symbols.js"
+import { __INTERNAL__ } from "../lib/symbols.js"
 import { z } from "zod"
 import { jest } from "@jest/globals"
 import { declare, type } from "declare-it"
-import { ZsMemberKind } from "../lib/core/member-kind.js"
-import { ZsDeclarationProvider } from "../lib/_new_2/modules/declaration-provider/declaration-provider.js"
-import { ZsTypeAlias } from "../lib/_new_2/declarations/type-alias/type-alias.js"
-import { ZsValue } from "../lib/_new_2/declarations/value/value.js"
-import { ZsConstructor } from "../lib/_new_2/members/constructor/constructor.js"
-import { ZsProperty } from "../lib/_new_2/members/property/property.js"
-import { ZsIndexer } from "../lib/_new_2/members/indexer/indexer.js"
-import { ZsMethod } from "../lib/_new_2/members/method/method.js"
+import { ZsMemberKind } from "../lib/members/kinds.js"
+import { ZsDeclarationProvider } from "../lib/modules/declaration-provider/declaration-provider.js"
+import { ZsTypeAlias } from "../lib/declarations/type-alias/type-alias.js"
+import { ZsValue } from "../lib/declarations/value/value.js"
+import { ZsConstructor } from "../lib/members/constructor/constructor.js"
+import { ZsProperty } from "../lib/members/property/property.js"
+import { ZsIndexer } from "../lib/members/indexer/indexer.js"
+import { ZsMethod } from "../lib/members/method/method.js"
 import { ZsFunction } from "../lib/expressions/function.js"
 import { ZsGenericFunction } from "../lib/expressions/generic-function.js"
-import { ZsTypeVar } from "../lib/_new_2/core/generics/type-var.js"
-import type { $Get_MemberShape } from "../lib/_new_2/core/constraints.js"
-import { ZsMemberProvider } from "../lib/_new_2/declarations/member-provider/member-provider.js"
+import { ZsTypeVar } from "../lib/core/generics/type-var.js"
+import type { $Get_MemberShape } from "../lib/core/constraints.js"
+import { ZsMemberProvider } from "../lib/declarations/member-provider/member-provider.js"
 import {
     type ZsOwner,
     type ZsOwned,
     type ZsProducerContext,
     REGISTER
-} from "../lib/_new_2/core/owners/owner.js"
-import { bindProducer, OriginContextTracker } from "../lib/_new_2/core/owners/owner-tracker.js"
-import { ZsMemberBody } from "../lib/_new_2/declarations/member-provider/member-body.js"
+} from "../lib/core/owners/owner.js"
+import { bindProducer, OriginContextTracker } from "../lib/core/owners/owner-tracker.js"
+import { ZsMemberBody } from "../lib/declarations/member-provider/member-body.js"
 
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }

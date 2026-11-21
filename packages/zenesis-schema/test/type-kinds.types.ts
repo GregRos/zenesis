@@ -1,7 +1,8 @@
 import {
     ZsCall,
     ZsMemberKind,
-    ZsDeclProperty,
+    ZsProperty,
+    REGISTER,
     ZsFunction,
     ZsTypeAlias,
     ZsDeclKind,
@@ -16,8 +17,10 @@ import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "./d-helpers.js"
 
+const owner = { [REGISTER]: () => "0" }
+
 declare.it("retains exact type discriminators and decoded outputs", expect => {
-    const alias = ZsTypeAlias.create("Text", () => z.string())
+    const alias = ZsTypeAlias.create(() => z.string(), owner).Declare("Text")
     expect(type_of(alias.def.zsType)).to_equal(type<ZsDeclKind.TypeAlias>)
     expect(type_of(alias.type)).to_equal(type<"custom">)
     expect(type_of(alias.def.type)).to_equal(type<"custom">)
@@ -43,7 +46,7 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
     expect(type_of(fn.def.zsType)).to_equal(type<ZsTypeKind.ZsFunction>)
     expect(zs_type_of(fn)).to_equal(type<(text: string) => number>)
 
-    const signatures = ZsCall.create([fn])
+    const signatures = ZsCall.create([fn], owner).Declare()
     expect(type_of(signatures.def.zsType)).to_equal(
         type<ZsMemberKind.CallSignature>
     )
@@ -51,7 +54,7 @@ declare.it("retains exact type discriminators and decoded outputs", expect => {
         type<never>
     )
     // @ts-expect-error Call signatures are members, not property schemas.
-    ZsDeclProperty.create("callback", signatures)
+    ZsProperty.create(signatures, owner)
 
     const composed = z.object({ text: alias.optional(), fn })
     expect(zs_type_of(composed)).to_equal(
@@ -82,17 +85,18 @@ declare.it(
     "preserves native input and output constraints for mono schemas",
     expect => {
         const native: ZsMonoLike<boolean> = z.boolean()
-        const custom: ZsMonoLike<boolean> = ZsTypeAlias.create("Flag", () =>
-            z.boolean()
-        )
+        const custom: ZsMonoLike<boolean> = ZsTypeAlias.create(
+            () => z.boolean(),
+            owner
+        ).Declare("Flag")
         expect(zs_type_of(native)).to_equal(type<boolean>)
         expect(zs_type_of(custom)).to_equal(type<boolean>)
         // @ts-expect-error Native string schemas are not boolean schemas.
         const wrongNative: ZsMonoLike<boolean> = z.string()
         // @ts-expect-error Custom schemas retain their decoded type constraints.
         const wrongCustom: ZsMonoLike<boolean> = ZsTypeAlias.create(
-            "Text",
-            () => z.string()
-        )
+            () => z.string(),
+            owner
+        ).Declare("Text")
     }
 )

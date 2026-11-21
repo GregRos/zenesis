@@ -1,57 +1,39 @@
-import { ZsValue } from "../../declarations/value.js"
-import { ZsConstructor } from "../../members/constructor.js"
-import { ZsImplements } from "../../members/implements.js"
-import { ZsIndexer } from "../../members/indexer.js"
-import { ZsDeclProperty } from "../../members/property.js"
-import { ZsDeclMethod } from "../../members/method.js"
-import { ZsCall } from "../../members/call-signatures.js"
+import { ZsCall } from "../../members/call/call.js"
+import { ZsConstructor } from "../../members/constructor/constructor.js"
+import { ZsIndexer } from "../../members/indexer/indexer.js"
+import { ZsMethod } from "../../members/method/method.js"
+import { ZsProperty } from "../../members/property/property.js"
+import { ZsValue } from "../../declarations/value/value.js"
+import type { ClassMember, InterfaceMember } from "../unions.js"
 
 export function isCallSignatures(input: unknown): input is ZsCall {
     return input instanceof ZsCall
 }
 
-export function isProperty(input: any): input is ZsDeclProperty {
-    return input instanceof ZsDeclProperty
+export function isProperty(input: unknown): input is ZsProperty {
+    return input instanceof ZsProperty
 }
 
-export function isMethod(input: any): input is ZsDeclMethod {
-    return input instanceof ZsDeclMethod
+export function isMethod(input: unknown): input is ZsMethod<string> {
+    return input instanceof ZsMethod
 }
 
-export function isImplements(input: any): input is ZsImplements {
-    return input instanceof ZsImplements
-}
-
-export function isConstructor(input: any): input is ZsConstructor {
+export function isConstructor(input: unknown): input is ZsConstructor {
     return input instanceof ZsConstructor
 }
 
-export function isIndexer(input: any): input is ZsIndexer {
-    return input.valueType instanceof ZsIndexer
+export function isIndexer(input: unknown): input is ZsIndexer {
+    return input instanceof ZsIndexer
 }
 
-export function isInterfaceMember(
-    input: any
-): input is ZsDeclProperty | ZsDeclMethod | ZsIndexer | ZsImplements {
-    return (
-        isProperty(input) ||
-        isMethod(input) ||
-        isIndexer(input) ||
-        isImplements(input)
-    )
+export function isInterfaceMember(input: unknown): input is InterfaceMember {
+    return isProperty(input) || isMethod(input) || isIndexer(input)
 }
 
-export function isClassMember(
-    input: any
-): input is
-    | ZsDeclProperty
-    | ZsDeclMethod
-    | ZsIndexer
-    | ZsImplements
-    | ZsConstructor {
+export function isClassMember(input: unknown): input is ClassMember {
     return isInterfaceMember(input) || isConstructor(input)
 }
 
-export function isValue(input: any): input is ZsValue {
+export function isValue(input: unknown): input is ZsValue {
     return input instanceof ZsValue && !input.annotation
 }

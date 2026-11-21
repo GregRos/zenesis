@@ -1,9 +1,9 @@
-import { SchemaMap, SchemaSet } from "@lib"
+﻿import { SchemaMap, SchemaSet } from "@lib"
 
 type IdOnlySchema = {
     readonly def: {
         readonly type: string
-        readonly id: number
+        readonly id: string
     }
 }
 

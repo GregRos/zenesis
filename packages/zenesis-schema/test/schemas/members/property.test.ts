@@ -1,40 +1,36 @@
-import { ZsMemberBody, ZsDeclProperty, ZsInterface, ZsMemberKind } from "@lib"
+import { REGISTER, ZsInterface, ZsMemberKind, ZsProperty } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of, zs_type_of } from "../../d-helpers.js"
 
+const owner = { [REGISTER]: () => "0" }
 const value = z.string()
-const property = ZsDeclProperty.create("name", value)
-const contract = ZsInterface.create(
-    "Named",
-    ZsMemberBody.create(() => [property])
-)
+const property = ZsProperty.create(value).Declare("name", owner)
+const contract = ZsInterface.create(function* () {
+    yield this.property(value).Declare("name")
+}).Declare("Named", owner)
 
 it("creates a named property with its schema", () => {
-    expect(property).toBeInstanceOf(ZsDeclProperty)
+    expect(property).toBeInstanceOf(ZsProperty)
     expect(property).toMatchObject({
-        name: "name",
         def: {
             zsType: ZsMemberKind.Property,
             name: "name",
-            innerType: value
+            type: value
         }
     })
 })
 
-it("mutates access in place, including the member already stored in a body", () => {
-    const member = ZsDeclProperty.create("name", value)
-    const definition = member.def
-    const body = ZsMemberBody.create(() => [member])
-    expect(member.access("protected")).toBe(member)
-    expect([...body.declarations]).toEqual([member])
-    expect(member.def).toBe(definition)
-    expect(member.def).toMatchObject({
-        innerType: value,
+it("applies access to the declared property and the member stored in a body", () => {
+    const builder = ZsProperty.create(value)
+    expect(builder.access("protected").Declare("name", owner).def).toMatchObject({
+        type: value,
         access: "protected"
     })
-    expect(member.access("private")).toBe(member)
-    expect([...body.declarations][0]).toMatchObject({
+    const named = ZsInterface.create(() => [
+        builder.access("private").Declare("name")
+    ]).Declare("Named", owner)
+    expect([...named.members][0]).toMatchObject({
         def: { access: "private" }
     })
 })
@@ -46,12 +42,9 @@ it("validates a required property as the only interface member", () => {
 })
 
 it("preserves optional property validation", () => {
-    const optional = ZsInterface.create(
-        "MaybeNamed",
-        ZsMemberBody.create(() => [
-            ZsDeclProperty.create("name", value.optional())
-        ])
-    )
+    const optional = ZsInterface.create(function* () {
+        yield this.property(value.optional()).Declare("name")
+    }).Declare("MaybeNamed", owner)
     expect(optional.parse({})).toEqual({})
     expect(optional.parse({ name: "Ada" })).toEqual({ name: "Ada" })
     expect(optional.safeParse({ name: 1 })).toMatchObject({ success: false })
@@ -61,18 +54,19 @@ declare.it(
     "infers property contributions and lone-member interfaces",
     expect => {
         expect(zs_member_shape_of(property)).to_equal(type<{ name: string }>)
-        expect(zs_member_shape_of(property.access("private"))).to_equal(
-            type<{ name: string }>
-        )
+        expect(
+            zs_member_shape_of(
+                ZsProperty.create(value).access("private").Declare("name", owner)
+            )
+        ).to_equal(type<{ name: string }>)
         expect(zs_type_of(contract)).to_equal(type<{ name: string }>)
-        const optional = ZsDeclProperty.create("name", value.optional())
+        const optional = ZsProperty.create(value).optional().Declare("name", owner)
         expect(zs_member_shape_of(optional)).to_equal(type<{ name?: string }>)
         expect(
             zs_type_of(
-                ZsInterface.create(
-                    "MaybeNamed",
-                    ZsMemberBody.create(() => [optional])
-                )
+                ZsInterface.create(function* () {
+                    yield this.property(value).optional().Declare("name")
+                }).Declare("MaybeNamed", owner)
             )
         ).to_equal(type<{ name?: string }>)
     }

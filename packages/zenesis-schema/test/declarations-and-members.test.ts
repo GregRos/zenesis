@@ -1,77 +1,80 @@
-import { ModuleScopedFactory } from "@lib/containers/module-builder"
-import { ZsMemberBody } from "@lib/declarations/classlike/class-body"
-import { ZsClass } from "@lib/declarations/classlike/class"
-import { ZsInterface } from "@lib/declarations/classlike/interface"
-import { ZsEnum } from "@lib/declarations/enum"
-import { ZsTypeAlias } from "@lib/declarations/alias"
-import { ZsValue, ZsValueKind } from "@lib/declarations/value"
-import { ZsStructural } from "@lib/core/misc-node"
-import { ZsConstruct } from "@lib/members/construct-signature"
-import { ZsConstructor } from "@lib/members/constructor"
-import { ZsImplements } from "@lib/members/implements"
-import { ZsIndexer } from "@lib/members/indexer"
-import { ZsDeclProperty } from "@lib/members/property"
+import { jest } from "@jest/globals"
 import { z } from "zod"
-import { ZsFunction } from "@lib/expressions/function"
-import { ZsCall } from "@lib/members/call-signatures"
-import { ZsMemberKind, ZsDeclMethod, ZsTypeVar } from "@lib"
+import {
+    REGISTER,
+    DeclarationFactory,
+    ZsClass,
+    ZsInterface,
+    ZsEnum,
+    ZsTypeAlias,
+    ZsValue,
+    ZsStruct,
+    ZsConstruct,
+    ZsConstructor,
+    ZsIndexer,
+    ZsProperty,
+    ZsFunction,
+    ZsCall,
+    ZsMemberKind,
+    ZsMethod,
+    ZsTypeVar
+} from "@lib"
+
+function owner() {
+    return { [REGISTER]: jest.fn(() => "0") }
+}
 
 it("uses zsType consistently for every structural member definition", () => {
+    const scope = owner()
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const overloads = [fn]
-    const contract = new ModuleScopedFactory().Interface(
-        "Contract",
-        function* () {
-            yield this.Property("name", z.string())
-        }
-    )
     const cases = [
-        [ZsCall.create(overloads), ZsMemberKind.CallSignature],
-        [ZsDeclProperty.create("name", z.string()), ZsMemberKind.Property],
-        [ZsDeclMethod.create("run", overloads), ZsMemberKind.Method],
-        [ZsIndexer.create(z.string(), z.number()), ZsMemberKind.Indexer],
-        [ZsConstructor.create(z.tuple([])), ZsMemberKind.Constructor],
-        [ZsConstruct.create(overloads), ZsMemberKind.ConstructSignature],
-        [ZsImplements.create(contract, "implements"), ZsMemberKind.Implements],
+        [ZsCall.create(overloads, scope).Declare(), ZsMemberKind.CallSignature],
+        [ZsProperty.create(z.string(), scope).Declare("name"), ZsMemberKind.Property],
+        [ZsMethod.create(overloads, scope).Declare("run"), ZsMemberKind.Method],
+        [ZsIndexer.create(z.string(), z.number(), scope).Declare(), ZsMemberKind.Indexer],
+        [ZsConstructor.create(z.tuple([]), scope).Declare(), ZsMemberKind.Constructor],
+        [ZsConstruct.create(overloads, scope).Declare(), ZsMemberKind.ConstructSignature],
         [ZsTypeVar.create("T"), ZsMemberKind.TypeVar]
     ] as const
 
     for (const [node, kind] of cases) {
         expect(node.def.zsType).toBe(kind)
-        expect(node.def).not.toHaveProperty("type")
+        expect(node).not.toBeInstanceOf(z.ZodType)
     }
     expect(new Set(cases.map(([node]) => node.def.zsType))).toEqual(
-        new Set(Object.values(ZsMemberKind))
+        new Set(Object.values(ZsMemberKind).filter(kind => kind !== ZsMemberKind.Implements))
     )
 })
 
 it("stores structural definitions", () => {
     const definition = { name: "field" }
-    class StructuralNode extends ZsStructural<typeof definition> {}
+    class StructuralNode extends ZsStruct<typeof definition> {}
     const node = new StructuralNode(definition)
 
-    expect(node.def).toBe(definition)
+    expect(node.def).toEqual(definition)
 })
 
-it("exposes class body definitions without changing object validation", () => {
-    const declaration = new ModuleScopedFactory().Class("Named", function* () {
-        yield this.Property("name", z.string())
-    })
+it("exposes class bodies whose schema backs the declaration", () => {
+    const declaration = new DeclarationFactory(owner())
+        .class(function* () {
+            yield this.property(z.string()).Declare("name")
+        })
+        .Declare("Named")
     const body = declaration.body
 
-    expect(body.def.definition().schema).toBe(body.schema)
-    expect(body.schema.parse({ name: "Ada", external: true })).toEqual({
-        name: "Ada"
-    })
+    expect(declaration.actsLike).toBe(body.schema)
+    expect(body.schema.parse({ name: "Ada" })).toEqual({ name: "Ada" })
     expect(body.schema.safeParse({ external: true }).success).toBe(false)
 })
 
 it("creates aliases, values, and enums", () => {
-    const alias = ZsTypeAlias.create("Text", () => z.string())
-    const value = ZsValue.create("count", ZsValueKind.const, z.number())
-    const color = ZsEnum.create("Color", { Red: "red", Blue: "blue" } as const)
+    const scope = owner()
+    const alias = ZsTypeAlias.create(() => z.string(), scope).Declare("Text")
+    const value = ZsValue.create(z.number(), scope).style("const").Declare("count")
+    const color = ZsEnum.create({ Red: "red", Blue: "blue" } as const, scope).Declare("Color")
 
-    expect(alias.name).toBe("Text")
+    expect(alias.def.name).toBe("Text")
     expect(alias.parse("word")).toBe("word")
     expect(() => alias.parse(1)).toThrow()
     expect(value.name).toBe("count")
@@ -81,105 +84,95 @@ it("creates aliases, values, and enums", () => {
     expect(() => color.parse("green")).toThrow()
 })
 
-it("mutates property access while preserving its schema and identity", () => {
+it("changes property access while preserving its schema", () => {
     const schema = z.number().optional().readonly()
-    const property = ZsDeclProperty.create("age", schema)
-    const definition = property.def
-    const body = ZsMemberBody.create(() => [property])
-    const changed = property.access("protected")
+    const builder = ZsProperty.create(schema)
+    const changed = builder.access("protected")
+    const declaration = ZsClass.create(function* () {
+        yield changed.Declare("age")
+    }, owner()).Declare("Person")
+    const [property] = declaration.members
 
-    expect(changed).toBe(property)
-    expect(property.def).toBe(definition)
-    expect([...body.declarations][0]).toBe(property)
-    expect(property.def.access).toBe("protected")
-    expect(property.def.innerType).toBe(schema)
-    expect(body.schema.safeParse({}).success).toBe(true)
-    expect(property.access("private")).toBe(property)
+    expect(changed).not.toBe(builder)
+    expect(property.def).toMatchObject({ access: "protected", type: schema })
+    expect(declaration.body.schema.safeParse({}).success).toBe(true)
 })
 
-it("builds class bodies and combines inherited shapes", () => {
-    const factory = new ModuleScopedFactory()
-    const contract = factory.Interface("HasName", function* () {
-        yield this.Property("name", z.string())
+it("builds class members and combines mixed-in members", () => {
+    const factory = new DeclarationFactory(owner())
+    const contract = factory
+        .interface(function* () {
+            yield this.property(z.string()).Declare("name")
+        })
+        .Declare("HasName")
+    const base = factory.class(function* () {
+        yield this.property(z.boolean()).Declare("enabled")
+        yield this.property(z.number()).Declare("id")
     })
-    const parent = factory.Class("Parent", function* () {
-        yield this.Property("id", z.number())
-    })
-    const body = ZsMemberBody.create(function* () {
-        yield ZsDeclProperty.create("enabled", z.boolean())
-        yield ZsImplements.create(contract, "implements")
-    })
-    const extendedBody = body.add(ZsDeclProperty.create("active", z.boolean()))
+    const original = base.Declare("Base")
+    const extended = base
+        .mixin(function* () {
+            yield ZsProperty.create(z.boolean()).Declare("active")
+        })
+        .Declare("Extended")
 
     expect(contract).toBeInstanceOf(ZsInterface)
-
-    expect([...body.declarations]).toHaveLength(2)
-    expect(body.implements).toEqual([contract])
-    expect(extendedBody.shape).toHaveProperty("active")
-    expect(body.shape).not.toHaveProperty("active")
-    expect(parent.shape).toEqual({ id: expect.any(z.ZodNumber) })
+    expect([...original.members]).toHaveLength(2)
+    expect([...extended.members].map(member => member.def.name)).toEqual([
+        "enabled",
+        "id",
+        "active"
+    ])
+    expect([...original.members].map(member => member.def.name)).not.toContain("active")
 })
 
 it("creates member definitions and overload signatures", () => {
+    const scope = owner()
     const args = z.tuple([z.string()])
     const overload = ZsFunction.create(z.string()).returns(z.number())
     const overloads = [overload]
-    const combinedOverloads = ZsCall.create([overload, overload])
-    const constructor = ZsConstructor.create(args)
-    const indexer = ZsIndexer.create(z.string(), z.number())
-    const construct = ZsConstruct.create(overloads)
+    const combinedOverloads = ZsCall.create([overload], scope).add([overload]).Declare()
+    const constructor = ZsConstructor.create(args, scope).Declare()
+    const indexer = ZsIndexer.create(z.string(), z.number(), scope).Declare()
+    const construct = ZsConstruct.create(overloads, scope).Declare()
 
     expect(constructor.def.args).toBe(args)
-    expect(indexer.def.keyType).toBeInstanceOf(z.ZodString)
-    expect(indexer.def.valueType).toBeInstanceOf(z.ZodNumber)
+    expect(indexer.def.key).toBeInstanceOf(z.ZodString)
+    expect(indexer.def.value).toBeInstanceOf(z.ZodNumber)
     expect(construct.def.overloads).toBe(overloads)
     expect(combinedOverloads.def.overloads).toEqual([overload, overload])
-    const implemented = new ModuleScopedFactory().Interface(
-        "HasId",
-        function* () {
-            yield this.Property("id", z.number())
-        }
-    )
-    expect(ZsImplements.create(implemented, "implements").shape).toEqual({
-        id: expect.any(z.ZodNumber)
-    })
 })
 
-it("recomputes added properties after the original body has been evaluated", () => {
-    const original = new ModuleScopedFactory().Class("Original", function* () {
-        yield this.Property("name", z.string())
-    }).body
-    const originalSchema = original.schema
-    const originalShape = original.shape
-    const extended = original.add(ZsDeclProperty.create("active", z.boolean()))
+it("recomputes mixed-in properties after the original class has been evaluated", () => {
+    const builder = new DeclarationFactory(owner()).class(function* () {
+        yield this.property(z.string()).Declare("name")
+    })
+    const original = builder.Declare("Original")
+    const originalSchema = original.body.schema
+    const extended = builder
+        .mixin(function* () {
+            yield ZsProperty.create(z.boolean()).Declare("active")
+        })
+        .Declare("Extended")
 
-    expect(extended.shape.active).toBeInstanceOf(z.ZodBoolean)
-    expect(extended.schema.parse({ name: "Ada", active: true })).toEqual({
+    expect(extended.body.schema.parse({ name: "Ada", active: true })).toEqual({
         name: "Ada",
         active: true
     })
-    expect(extended.schema.safeParse({ name: "Ada" }).success).toBe(false)
-    expect(original.shape).toBe(originalShape)
-    expect(original.schema).toBe(originalSchema)
-    expect(original.shape).not.toHaveProperty("active")
+    expect(extended.body.schema.safeParse({ name: "Ada" }).success).toBe(false)
+    expect(original.body.schema).toBe(originalSchema)
+    expect(original.body.schema.safeParse({ name: "Ada" }).success).toBe(true)
 })
 
-it("recomputes implemented shapes and rejects duplicate added properties", () => {
-    const factory = new ModuleScopedFactory()
-    const original = factory.Class("Original", function* () {
-        yield this.Property("name", z.string())
-    }).body
-    const contract = factory.Interface("HasId", function* () {
-        yield this.Property("id", z.number())
-    })
-    const extended = original.add(ZsImplements.create(contract, "extends"))
-    const duplicate = original.add(ZsDeclProperty.create("name", z.number()))
+it("rejects duplicate mixed-in properties", () => {
+    const duplicate = new DeclarationFactory(owner())
+        .class(function* () {
+            yield this.property(z.string()).Declare("name")
+        })
+        .mixin(function* () {
+            yield ZsProperty.create(z.number()).Declare("name")
+        })
+        .Declare("Duplicate")
 
-    expect(extended.implements).toEqual([contract])
-    expect(extended.schema.parse({ name: "Ada", id: 1 })).toEqual({
-        name: "Ada",
-        id: 1
-    })
-    expect(original.implements).toEqual([])
-    expect(() => duplicate.schema).toThrow("Duplicate field name name in class")
+    expect(() => duplicate.body.schema).toThrow('A member named "name" already exists')
 })

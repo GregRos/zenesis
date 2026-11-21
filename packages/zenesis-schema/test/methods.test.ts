@@ -1,26 +1,27 @@
 import {
-    ModuleScopedFactory,
+    DeclarationFactory,
+    REGISTER,
     ZsFunction,
     ZsGenericFunction,
     ZsMemberKind,
-    ZsDeclMethod,
-    ZsDeclProperty,
+    ZsMethod,
+    ZsProperty,
     ZsTypeVar,
     isClassMember,
     isInterfaceMember,
     isMethod,
-    isProperty,
-    ZsMemberBody
+    isProperty
 } from "@lib"
 import { z } from "zod"
 
+const owner = { [REGISTER]: () => "0" }
 const fn = ZsFunction.create(z.string()).returns(z.number())
 const overloads = [fn]
 const callable = fn
 
 it("distinguishes methods from callable properties", () => {
-    const method = ZsDeclMethod.create("run", overloads)
-    const property = ZsDeclProperty.create("run", callable)
+    const method = ZsMethod.create(overloads).Declare("run", owner)
+    const property = ZsProperty.create(callable).Declare("run", owner)
 
     expect(method.def.zsType).toBe(ZsMemberKind.Method)
     expect(method.def.overloads).toBe(overloads)
@@ -32,25 +33,24 @@ it("distinguishes methods from callable properties", () => {
     expect(isClassMember(method)).toBe(true)
 })
 
-it("mutates method access without replacing the member or its overloads", () => {
-    const method = ZsDeclMethod.create("run", overloads)
-    const definition = method.def
-    const body = ZsMemberBody.create(() => [method])
-    const changed = method.access("protected")
+it("applies method access without replacing its overloads", () => {
+    const builder = ZsMethod.create(overloads)
+    const worker = new DeclarationFactory(owner)
+        .class(() => [builder.access("protected").Declare("run")])
+        .Declare("Worker")
+    const [member] = [...worker.members]
 
-    expect(changed).toBe(method)
-    expect(method.def).toBe(definition)
-    expect([...body.declarations][0]).toBe(method)
-    expect(method.def.access).toBe("protected")
-    expect(method.def.overloads).toBe(overloads)
-    expect(method.access("private")).toBe(method)
-    expect([...body.declarations][0].def.access).toBe("private")
+    expect(member.def.access).toBe("protected")
+    expect(member.def.overloads).toBe(overloads)
+    expect(builder.access("private").Declare("run", owner).def.access).toBe("private")
 })
 
 it("requires methods in class body validation", () => {
-    const declaration = new ModuleScopedFactory().Class("Worker", function* () {
-        yield this.Method("run", fn)
-    })
+    const declaration = new DeclarationFactory(owner)
+        .class(function* () {
+            yield this.method([fn]).Declare("run")
+        })
+        .Declare("Worker")
     const schema = declaration.body.schema
 
     expect(schema.safeParse({}).success).toBe(false)
@@ -59,29 +59,33 @@ it("requires methods in class body validation", () => {
         schema.safeParse({ run: (value: string) => value.length }).success
     ).toBe(true)
     expect(schema.safeParse({ run: 42 }).success).toBe(false)
-    expect(declaration.shape.run).toBe(fn)
+    expect([...declaration.members][0].def.overloads[0]).toBe(fn)
 })
 
 it("builds method nodes and keeps methods in runtime shapes", () => {
-    const factory = new ModuleScopedFactory()
+    const factory = new DeclarationFactory(owner)
     for (const declaration of [
-        factory.Class("Worker", function* () {
-            yield this.Method("run", fn)
-            yield this.Method("overloaded", [fn, fn])
-            yield this.Property("callback", callable)
-        }),
-        factory.Interface("Contract", function* () {
-            yield this.Method("run", fn)
-            yield this.Method("overloaded", [fn, fn])
-            yield this.Property("callback", callable)
-        })
+        factory
+            .class(function* () {
+                yield this.method([fn]).Declare("run")
+                yield this.method([fn, fn]).Declare("overloaded")
+                yield this.property(callable).Declare("callback")
+            })
+            .Declare("Worker"),
+        factory
+            .interface(function* () {
+                yield this.method([fn]).Declare("run")
+                yield this.method([fn, fn]).Declare("overloaded")
+                yield this.property(callable).Declare("callback")
+            })
+            .Declare("Contract")
     ]) {
-        const members = [...(declaration.body as ZsMemberBody).declarations]
-        expect(members[0]).toBeInstanceOf(ZsDeclMethod)
-        expect(members[1]).toBeInstanceOf(ZsDeclMethod)
-        expect(members[2]).toBeInstanceOf(ZsDeclProperty)
-        expect(declaration.shape.run).toBe(fn)
-        expect(declaration.shape.overloaded).toBe(fn)
+        const members = [...declaration.members]
+        expect(members[0]).toBeInstanceOf(ZsMethod)
+        expect(members[1]).toBeInstanceOf(ZsMethod)
+        expect(members[2]).toBeInstanceOf(ZsProperty)
+        expect(members[0].def).toMatchObject({ overloads: [fn] })
+        expect(members[1].def).toMatchObject({ overloads: [fn, fn] })
         const callback = (value: string) => value.length
         expect(
             declaration.actsLike.safeParse({
@@ -94,43 +98,45 @@ it("builds method nodes and keeps methods in runtime shapes", () => {
     }
 })
 
-it("accepts generic methods and inherits their shapes", () => {
+it("accepts generic methods", () => {
     const variable = ZsTypeVar.create("T")
     const generic = ZsGenericFunction.create(
         [variable],
         ZsFunction.create(variable.arg).returns(variable.arg)
     )
-    const factory = new ModuleScopedFactory()
-    const contract = factory.Interface("Contract", function* () {
-        yield this.Method("identity", generic)
-    })
-    const implementation = factory.Class("Worker", function* () {
-        yield this.Implements(contract)
-    })
+    const contract = new DeclarationFactory(owner)
+        .interface(function* () {
+            yield this.method([generic]).Declare("identity")
+        })
+        .Declare("Contract")
 
-    expect(contract.shape.identity).toBe(generic)
-    expect(implementation.shape.identity).toBe(contract.shape.identity)
-    expect([...implementation.body.declarations]).toHaveLength(1)
-    expect([...implementation.body.declarations][0].def).toMatchObject({
-        kind: "implements",
-        implemented: contract
-    })
+    expect([...contract.members][0].def).toMatchObject({ overloads: [generic] })
     expect(
-        implementation.actsLike.safeParse({
+        contract.actsLike.safeParse({
             identity: (value: unknown) => value
         }).success
     ).toBe(true)
 })
 
 it("rejects duplicate names across methods and properties", () => {
-    const original = new ModuleScopedFactory().Class("Worker", function* () {
-        yield this.Method("run", fn)
-    }).body
+    const factory = new DeclarationFactory(owner)
+    const propertyAfterMethod = factory
+        .class(function* () {
+            yield this.method([fn]).Declare("run")
+            yield this.property(z.string()).Declare("run")
+        })
+        .Declare("Worker")
+    const methodAfterMethod = factory
+        .class(function* () {
+            yield this.method([fn]).Declare("run")
+            yield this.method(overloads).Declare("run")
+        })
+        .Declare("Other")
 
-    expect(
-        () => original.add(ZsDeclProperty.create("run", z.string())).shape
-    ).toThrow("Duplicate field name run")
-    expect(
-        () => original.add(ZsDeclMethod.create("run", overloads)).schema
-    ).toThrow("Duplicate field name run")
+    expect(() => propertyAfterMethod.body.schema).toThrow(
+        'A member named "run" already exists'
+    )
+    expect(() => methodAfterMethod.body.schema).toThrow(
+        'A member named "run" already exists'
+    )
 })

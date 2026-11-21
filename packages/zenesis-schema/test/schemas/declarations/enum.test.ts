@@ -1,22 +1,22 @@
-import { ZsEnum, ZsDeclKind } from "@lib"
+import { jest } from "@jest/globals"
+import { ZsEnum, ZsDeclKind, REGISTER } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../d-helpers.js"
 
+const owner = { [REGISTER]: jest.fn(() => "0") }
 const definition = { Red: "red", Blue: "blue" } as const
-const colors = ZsEnum.create("Color", definition)
-const directions = ZsEnum.create("Direction", { Up: 0, Down: 1 } as const)
+const colors = ZsEnum.create(definition, owner).Declare("Color")
+const directions = ZsEnum.create({ Up: 0, Down: 1 } as const, owner).Declare("Direction")
 
 it("creates a named enum from its values", () => {
     expect(colors).toBeInstanceOf(ZsEnum)
-    expect(colors).toMatchObject({
+    expect(colors.name).toBe("Color")
+    expect(colors.def).toMatchObject({
+        type: "custom",
+        zsType: ZsDeclKind.Enum,
         name: "Color",
-        def: {
-            type: "custom",
-            zsType: ZsDeclKind.Enum,
-            name: "Color",
-            definition
-        }
+        definition
     })
 })
 

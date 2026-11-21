@@ -1,15 +1,14 @@
-import { ZsDeclKind } from "../_new_2/declarations/kinds.js"
-import { ZsGeneric } from "../generics/generic.js"
-import { ZsTypeAlias } from "./alias.js"
-import { ZsClass } from "./classlike/class.js"
-import { ZsInterface } from "./classlike/interface.js"
-import { ZsEnum } from "./enum.js"
-import { ZsValue } from "./value.js"
-import { ZsExternalImport } from "../containers/foreign-import.js"
-import { ZsTypeArg } from "../generics/type-arg.js"
-import { ZsGenericClass } from "../_new_2/declarations/generic-class/generic-class.js"
-import { ZsGenericInterface } from "../_new_2/declarations/generic-interface/generic-interface.js"
-import { ZsGenericTypeAlias } from "../_new_2/declarations/generic-type-alias/generic-type-alias.js"
+import { ZsDeclKind } from "./kinds.js"
+import type { ZsTypeAlias } from "./type-alias/type-alias.js"
+import type { ZsClass } from "./class/class.js"
+import type { ZsInterface } from "./interface/interface.js"
+import type { ZsEnum } from "./enum/enum.js"
+import type { ZsValue } from "./value/value.js"
+import type { ZsGenericClass } from "./generic-class/generic-class.js"
+import type { ZsGenericInterface } from "./generic-interface/generic-interface.js"
+import type { ZsGenericTypeAlias } from "./generic-type-alias/generic-type-alias.js"
+import type { ZsExternalImport } from "../modules/external-module/external-import.js"
+import type { ZsTypeArg } from "../core/generics/type-arg.js"
 
 export abstract class ZsDeclarationNodeTable {
     [ZsDeclKind.Class]!: ZsClass;
@@ -17,10 +16,9 @@ export abstract class ZsDeclarationNodeTable {
     [ZsDeclKind.Enum]!: ZsEnum;
     [ZsDeclKind.TypeAlias]!: ZsTypeAlias;
     [ZsDeclKind.Value]!: ZsValue;
-    [ZsDeclKind.Generic]!: ZsGeneric
-    [ZsDeclKind.GenericClass]!: ZsGenericClass
-    [ZsDeclKind.GenericInterface]!: ZsGenericInterface
-    [ZsDeclKind.GenericTypeAlias]!: ZsGenericTypeAlias
-    [ZsDeclKind.ExternalImport]!: ZsExternalImport
+    [ZsDeclKind.GenericClass]!: ZsGenericClass;
+    [ZsDeclKind.GenericInterface]!: ZsGenericInterface;
+    [ZsDeclKind.GenericTypeAlias]!: ZsGenericTypeAlias;
+    [ZsDeclKind.ExternalImport]!: ZsExternalImport;
     [ZsDeclKind.TypeArg]!: ZsTypeArg
 }

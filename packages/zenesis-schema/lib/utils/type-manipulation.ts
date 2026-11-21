@@ -1,7 +1,7 @@
-import type { TypeOfZodLike } from "../_new_2/core/constraints.js"
-import type { OrderedIntersection } from "../_new_2/utils/type-tools.js"
+import type { TypeOfZodLike } from "../core/constraints.js"
+import type { OrderedIntersection } from "./type-tools.js"
 
-export type { UnionToIntersection, OrderedIntersection } from "../_new_2/utils/type-tools.js"
+export type { UnionToIntersection, OrderedIntersection } from "./type-tools.js"
 
 export type Replace<Target, Overwrite> = Omit<Target, keyof Overwrite> & {
     [K in keyof Overwrite]: Overwrite[K]

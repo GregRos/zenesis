@@ -2,7 +2,7 @@ import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import { ZsMonoType } from "../../core/bases/mono-type.js"
 import { type ZsMonoLike } from "../../core/constraints.js"
 import type { ZsDef } from "../../core/bases/struct.js"
-import { ZsTypeKind } from "../../../core/type-kind.js"
+import { ZsTypeKind } from "../../core/type-kind.js"
 import type {
     $Get_GenericSignature,
     $Has_ClassShape,
