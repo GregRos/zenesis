@@ -11,15 +11,14 @@ import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owners/owner.js"
 import type {
-    CLASS_SHAPE,
+    __INTERNAL__,
     $MembersShape,
     ZsClassShaped,
-    ZsDeclarationDef,
-    $TypeArgs
+    ZsDeclarationDef
 } from "../shared.js"
 import type { ZsGenericClassAttrs } from "./builder.js"
 import { ZsGenericClassBuilder } from "./builder.js"
-import { INSTANCE_CLASS_SHAPE, type INSTANCE_TYPE, type TYPE_VARS } from "../index.js"
+import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"
 
 export interface ZsGenericClassDef<
     Name extends string = string,
@@ -51,9 +50,15 @@ export class ZsGenericClass<
 > extends ZsOwnedStruct<
     ZsGenericClassDef<Name, Members, Abstract, Parent, Vars>
 > {
-    declare [INSTANCE_TYPE]: $MembersShape<Members>;
-    declare [INSTANCE_CLASS_SHAPE]: $MembersShape<Members>;
-    declare [TYPE_VARS]: $TypeArgs<Vars>
+    declare [__INTERNAL__]: {
+        vars: Vars
+        instanceType: $MembersShape<Members>
+        classShape: true
+    }
+    make: $MakeFunction<this> = (...args) => _ZsInstantiation.create(this, args)
+    get instanceSchema() {
+        return this.body.schema
+    }
     @doddlify
     get body() {
         return this.def.members.provide(this)

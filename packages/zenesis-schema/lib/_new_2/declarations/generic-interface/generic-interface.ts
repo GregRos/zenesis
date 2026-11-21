@@ -9,14 +9,17 @@ import { ZsMemberProvider } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owners/owner.js"
 import type { GenericMemberProducer } from "../generic-class/generic-class.js"
 import type {
-    CLASS_SHAPE,
+    __INTERNAL__,
     $MembersShape,
     ZsClassShaped,
-    ZsDeclarationDef,
-    $TypeArgs
+    ZsDeclarationDef
 } from "../shared.js"
 import type { ZsGenericInterfaceAttrs } from "./builder.js"
 import { ZsGenericInterfaceBuilder } from "./builder.js"
+import {
+    _ZsInstantiation,
+    type $MakeFunction
+} from "../generics/instantiation.js"
 
 export interface ZsGenericInterfaceDef<
     Name extends string = string,
@@ -28,18 +31,22 @@ export interface ZsGenericInterfaceDef<
     zsType: ZsDeclKind.GenericInterface
     name: Name
 }
-export const TYPE_VARS = Symbol("VARS_SHAPE")
-export const INSTANCE_TYPE = Symbol("INSTANCE_SHAPE")
-export const INSTANCE_CLASS_SHAPE = Symbol("INSTANCE_CLASS_SHAPE")
 export class ZsGenericInterface<
     Name extends string = string,
     Members extends ZsMemberShaped = ZsMemberShaped,
     Extends extends ZsClassShaped[] = ZsClassShaped[],
     Vars extends ZsTypeVar[] = ZsTypeVar[]
 > extends ZsOwnedStruct<ZsGenericInterfaceDef<Name, Members, Extends, Vars>> {
-    declare [TYPE_VARS]: $TypeArgs<Vars>;
-    declare [INSTANCE_CLASS_SHAPE]: $MembersShape<Members>;
-    declare [INSTANCE_TYPE]: $MembersShape<Members>
+    declare [__INTERNAL__]: {
+        vars: Vars
+        instanceType: $MembersShape<Members>
+        classShape: true
+    }
+
+    make: $MakeFunction<this> = (...args) => _ZsInstantiation.create(this, args)
+    get instanceSchema() {
+        return this.body.schema
+    }
     @doddlify
     get body() {
         return this.def.members.provide(this)

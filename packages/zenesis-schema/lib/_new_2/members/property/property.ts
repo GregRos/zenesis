@@ -3,7 +3,7 @@ import type { ZsMonoLike } from "../../../index.js"
 import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../bases/struct.js"
 import {
-    MEMBER_SHAPE,
+    __INTERNAL__,
     type _PropertyShape,
     type Mutability,
     type Optionality
@@ -24,7 +24,9 @@ export class ZsProperty<
     Readonly extends Mutability = Mutability,
     Optional extends Optionality = Optionality
 > extends ZsOwnedStruct<ZsPropertyDef<Name>> {
-    declare [MEMBER_SHAPE]: _PropertyShape<Name, Type, Readonly, Optional>
+    declare [__INTERNAL__]: {
+        memberShape: _PropertyShape<Name, Type, Readonly, Optional>
+    }
 
     static create<ZType extends ZsMonoLike>(schema: ZType) {
         return new ZsPropertyBuilder<ZType, "mutable", "required">(

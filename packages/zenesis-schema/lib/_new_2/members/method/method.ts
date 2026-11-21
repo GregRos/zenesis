@@ -8,7 +8,7 @@ import {
 } from "../../../index.js"
 import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../bases/struct.js"
-import { type _PropertyShape, type Optionality } from "../shared.js"
+import { type __INTERNAL__, type _PropertyShape, type Optionality } from "../shared.js"
 import { ZsMethodBuilder } from "./builder.js"
 import type { ZsMethodAttrs } from "./builder.js"
 
@@ -27,12 +27,14 @@ export class ZsMethod<
     Overloads extends ZsOverloads = ZsOverloads,
     Optional extends Optionality = Optionality
 > extends ZsOwnedStruct<ZsMethodDef<Name, Overloads, Optional>> {
-    declare __MEMBER_SHAPE__: _PropertyShape<
-        Name,
-        ZsMonoLike<$OverloadSignature<Overloads>>,
-        "mutable",
-        Optional
-    >
+    declare [__INTERNAL__]: {
+        memberShape: _PropertyShape<
+            Name,
+            ZsMonoLike<$OverloadSignature<Overloads>>,
+            "mutable",
+            Optional
+        >
+    }
 
     static create<const Overloads extends ZsOverloads>(overloads: Overloads) {
         return new ZsMethodBuilder<Overloads, "required">(

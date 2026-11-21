@@ -7,7 +7,7 @@ import { ZsValue } from "../lib/_new_2/declarations/value/value.js"
 import { ZsConstructorBuilder } from "../lib/_new_2/members/constructor/builder.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
 import { ZsIndexerBuilder } from "../lib/_new_2/members/indexer/builder.js"
-import { MEMBER_SHAPE } from "../lib/_new_2/members/shared.js"
+import { __INTERNAL__ } from "../lib/_new_2/members/shared.js"
 import { ZsFunction } from "../lib/expressions/function.js"
 import { ZsMemberProvider } from "../lib/_new_2/members/provider/provider.js"
 import {
@@ -39,7 +39,10 @@ function fakeMethod(
         owner,
         id: ""
     }
-    const member = { [MEMBER_SHAPE]: { [name]: () => "" }, def }
+    const member = {
+        [__INTERNAL__]: { memberShape: { [name]: () => "" } },
+        def
+    }
     def.id = owner[REGISTER](member)
     return member
 }

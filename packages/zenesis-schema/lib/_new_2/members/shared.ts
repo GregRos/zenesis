@@ -1,12 +1,14 @@
 import type { output } from "zod/v4/mini"
 import type { ZsMonoLike } from "../../core/mono-type.js"
+import type { __INTERNAL__ } from "../bases/struct.js"
 
-export const MEMBER_SHAPE = Symbol("__MEMBER_SHAPE__")
+export { __INTERNAL__ } from "../bases/struct.js"
 
 export interface ZsMemberShaped<Shape extends object = object> {
-    [MEMBER_SHAPE]: Shape
+    [__INTERNAL__]: { memberShape: Shape }
 }
-export type $MemberShape<T extends ZsMemberShaped> = T[typeof MEMBER_SHAPE]
+export type $MemberShape<T extends ZsMemberShaped> =
+    T[typeof __INTERNAL__]["memberShape"]
 
 export type Mutability = "readonly" | "mutable"
 export type Optionality = "optional" | "required"

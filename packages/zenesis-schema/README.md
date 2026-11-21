@@ -107,6 +107,20 @@ exhaustive even when the emitted properties are optional.
 
 ## Generic instantiations
 
+Experimental `_new_2` generic classes, interfaces, and type aliases also expose
+`.make(...args)` with the legacy positional constraints: each declared type
+variable requires one compatible schema argument. The shared `$MakeFunction`
+type returns `ZsInstantiation<Generic, Args>`, retaining the generic target and
+the inferred argument tuple in `.def.generic` and `.def.args`. Validation
+delegates to the generic's `.instanceSchema` without substituting the arguments.
+Type-only generic metadata is grouped under the `__INTERNAL__` symbol:
+`vars`, `instanceType`, and, for classes and interfaces, `classShape`.
+Experimental class and member shape metadata uses that same symbol, with
+`classShape` and `memberShape` fields read through `$ClassShape` and
+`$MemberShape`.
+Import experimental nodes and builders directly from their implementation
+modules; folders with fewer than three other files do not have barrel modules.
+
 `ZsGeneric.make(...typeArgs)` and `ZsExternalImport.make(...typeArgs)` now return
 `ZsInstantiation` schemas rather than proxy references. Their definitions contain
 `type: "custom"`, `zsType: ZsTypeKind.ZsInstantiation`, `generic`, and `typeArgs`; use `.def.generic`

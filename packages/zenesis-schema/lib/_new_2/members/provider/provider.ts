@@ -2,7 +2,7 @@ import { seq } from "doddle"
 import { isFunction } from "what-are-you"
 
 import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
-import type { CLASS_SHAPE } from "../../declarations/shared.js"
+import type { __INTERNAL__ } from "../../bases/struct.js"
 import { type $MemberShape, type ZsMemberShaped } from "../shared.js"
 import { ZsStruct } from "../../bases/struct.js"
 import type { ZsParent } from "../../owners/owner.js"
@@ -39,7 +39,9 @@ export class ZsMemberProvider<
             produce: body
         })
     }
-    declare [CLASS_SHAPE]: UnionToIntersection<$MemberShape<Members>>
+    declare [__INTERNAL__]: {
+        classShape: UnionToIntersection<$MemberShape<Members>>
+    }
 
     /**
      * Executes the producer with a fresh owner and IDs derived from the parent.

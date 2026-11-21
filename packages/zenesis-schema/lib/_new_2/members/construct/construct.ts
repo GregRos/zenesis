@@ -4,7 +4,7 @@ import type { ZsOverloads } from "../../../core/types.js"
 import type { OrderedIntersection } from "../../../utils/type-manipulation.js"
 import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../bases/struct.js"
-import { MEMBER_SHAPE } from "../shared.js"
+import type { __INTERNAL__ } from "../shared.js"
 import type { ZsConstructAttrs } from "./builder.js"
 
 type getConstructSignatureType<F> = F extends (...args: infer Args) => infer R
@@ -25,5 +25,5 @@ export interface ZsConstructDef<Overloads extends ZsOverloads = ZsOverloads>
 export class ZsConstruct<
     Overloads extends ZsOverloads = ZsOverloads
 > extends ZsOwnedStruct<ZsConstructDef<Overloads>> {
-    declare [MEMBER_SHAPE]: $ConstructSignature<Overloads>
+    declare [__INTERNAL__]: { memberShape: $ConstructSignature<Overloads> }
 }

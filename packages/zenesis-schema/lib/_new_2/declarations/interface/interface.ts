@@ -6,7 +6,7 @@ import { MemberFactory } from "../../members/provider/factory.js"
 import { ZsMemberProvider } from "../../members/provider/provider.js"
 import type { ZsOwner } from "../../owners/owner.js"
 import type {
-    CLASS_SHAPE,
+    __INTERNAL__,
     $MembersShape,
     ZsClassShaped,
     ZsDeclarationDef
@@ -32,7 +32,7 @@ export class ZsInterface<
     $MembersShape<Members>,
     ZsInterfaceDef<Name, Members, Extends> & { type: "custom" }
 > {
-    declare [CLASS_SHAPE]: this["_zod"]["output"]
+    declare [__INTERNAL__]: { classShape: $MembersShape<Members> }
     @doddlify
     get body() {
         return this.def.members.provide(this)

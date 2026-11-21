@@ -1,19 +1,19 @@
-import { ZsDeclKind } from "../../core/declaration-kind.js"
-import type { ZsMonoLike } from "../../core/mono-type.js"
-import type { ZsTypeVar, ZsTypeVars } from "../../generics/type-var.js"
+import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import type { ZsMonoLike } from "../../../core/mono-type.js"
+import type { ZsTypeVar, ZsTypeVars } from "../../../generics/type-var.js"
 import {
     getTypeArgObject,
     type TypeVarRefsByName
-} from "../../generics/ref-objects.js"
-import { ZsBuilder } from "../bases/builder.js"
-import { type ZsMemberShaped } from "../members/shared.js"
+} from "../../../generics/ref-objects.js"
+import { ZsBuilder } from "../../bases/builder.js"
+import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     ZsGenericClass,
     type GenericMemberProducer
-} from "./generic-class/generic-class.js"
-import { ZsGenericInterface } from "./generic-interface/generic-interface.js"
-import { ZsGenericTypeAlias } from "./generic-type-alias/generic-type-alias.js"
-import type { GenericTypeProducer } from "./generic-type-alias/builder.js"
+} from "../generic-class/generic-class.js"
+import { ZsGenericInterface } from "../generic-interface/generic-interface.js"
+import { ZsGenericTypeAlias } from "../generic-type-alias/generic-type-alias.js"
+import type { GenericTypeProducer } from "../generic-type-alias/builder.js"
 
 export interface GenericAttrs<Vars extends ZsTypeVars = ZsTypeVars> {
     vars: Vars

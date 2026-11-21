@@ -3,7 +3,7 @@ import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../../core/mono-type.js"
 import { ZsOwnedStruct } from "../../owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../bases/struct.js"
-import { MEMBER_SHAPE, type Mutability } from "../shared.js"
+import { __INTERNAL__, type Mutability } from "../shared.js"
 import type { $PropertyKey, ZsIndexerAttrs } from "./builder.js"
 
 export type _IndexerShape<
@@ -28,5 +28,7 @@ export class ZsIndexer<
     Value extends ZsMonoLike = ZsMonoLike,
     Readonly extends Mutability = Mutability
 > extends ZsOwnedStruct<ZsIndexerDef<Key, Value, Readonly>> {
-    declare [MEMBER_SHAPE]: _IndexerShape<Key, Value, Readonly>
+    declare [__INTERNAL__]: {
+        memberShape: _IndexerShape<Key, Value, Readonly>
+    }
 }

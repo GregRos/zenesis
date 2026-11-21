@@ -2,12 +2,15 @@ import type { UnionToIntersection } from "../../utils/type-manipulation.js"
 import { type $MemberShape, type ZsMemberShaped } from "../members/shared.js"
 import type { ZsOwnedStructDef } from "../bases/struct.js"
 import type { ZsTypeVar } from "../../generics/type-var.js"
+import type { ZsMonoLike } from "../../core/mono-type.js"
+import type { __INTERNAL__ } from "../bases/struct.js"
 
-export const CLASS_SHAPE = Symbol("__CLASS_SHAPE__")
+export { __INTERNAL__ } from "../bases/struct.js"
 export interface ZsClassShaped {
-    [CLASS_SHAPE]: any
+    [__INTERNAL__]: { classShape: any }
 }
-export type $ClassShape<T extends ZsClassShaped> = T[typeof CLASS_SHAPE]
+export type $ClassShape<T extends ZsClassShaped> =
+    T[typeof __INTERNAL__]["classShape"]
 
 export interface ZsDeclarationDef extends ZsOwnedStructDef {
     exported?: boolean
