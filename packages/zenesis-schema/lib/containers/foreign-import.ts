@@ -2,7 +2,7 @@ import { z } from "zod"
 import { declarationIds } from "../core/id-provider.js"
 import type { $ZsExportableTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
-import { ZsDeclKind } from "../declarations/kinds.js"
+import { ZsDeclKind } from "../_new_2/declarations/kinds.js"
 import { ZsExternalModule } from "./foreign-module.js"
 import { ZsInstantiation } from "../generics/instantiation.js"
 

@@ -1,17 +1,16 @@
-import { ZsRefKind } from "../../../core/references.js"
 import type { ZsModule } from "../../../containers/base-module.js"
-import type { ZsExportableTypeLike } from "../../../utils/unions.js"
-import { createReference, type ZsReferenceDef, type ZsRefInput } from "../../core/references.js"
+import type { ZsDeclarationLike } from "./declaration-provider.js"
+import { createReference, ZsRefKind, type ZsReferenceDef, type ZsRefInput } from "../../core/references.js"
 
-export interface ZsImportRefDef<ZType extends ZsExportableTypeLike> extends ZsReferenceDef<ZType> {
+export interface ZsImportRefDef<ZType extends ZsDeclarationLike> extends ZsReferenceDef<ZType> {
     readonly via: ZsRefKind.Import
     readonly origin: ZsModule
 }
 
-export type $ZsImportRef<ZType extends ZsExportableTypeLike = ZsExportableTypeLike> = ZType &
+export type $ZsImportRef<ZType extends ZsDeclarationLike = ZsDeclarationLike> = ZType &
     ZsImportRefDef<ZType>
 
-export function createImportReference<ZType extends ZsExportableTypeLike>(
+export function createImportReference<ZType extends ZsDeclarationLike>(
     importInfo: ZsRefInput<ZsImportRefDef<ZType>>
 ): $ZsImportRef<ZType> {
     return createReference(ZsRefKind.Import, importInfo)

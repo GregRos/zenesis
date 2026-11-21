@@ -1,4 +1,4 @@
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../kinds.js"
 import type { EnumLike } from "../../members/shared.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

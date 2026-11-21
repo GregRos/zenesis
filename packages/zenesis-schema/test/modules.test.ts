@@ -4,6 +4,7 @@ import { z } from "zod"
 import { OriginContextTracker, REGISTER } from "../lib/_new_2/core/index.js"
 import { _ZsInstantiation } from "../lib/_new_2/declarations/index.js"
 import { ZsExternalModule, ZsFile } from "../lib/_new_2/modules/index.js"
+import { createImportReference } from "../lib/_new_2/modules/declaration-provider/create-import-reference.js"
 import { ZsWorld } from "../lib/_new_2/world.js"
 import type { $FileName } from "../lib/_new_2/modules/file/builder.js"
 import { zs_type_of } from "./d-helpers.js"
@@ -135,6 +136,16 @@ declare.it("infers named modules, external types, and instantiation metadata", e
         .Declare("types.ts")
     expect(type_of(file.name)).to_equal(type<"types.ts">)
     expect(zs_type_of(file.proxy.Text)).to_equal(type<string>)
+    const declaration = file.body.pull("Text")
+    const reference = createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: file,
+        deref: () => declaration
+    })
+    expect(type_of(reference.deref())).to_equal(type<typeof declaration>)
+    // @ts-expect-error References must target declarations.
+    createImportReference({ name: "Text", text: "Text", origin: file, deref: () => z.string() })
     // @ts-expect-error External instantiations require an argument.
     imported.make()
     // @ts-expect-error File names must end in .ts.

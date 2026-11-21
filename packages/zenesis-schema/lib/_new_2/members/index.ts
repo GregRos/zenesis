@@ -1,4 +1,5 @@
 export * from "./shared.js"
+export * from "./kinds.js"
 export * from "./call/builder.js"
 export * from "./call/call.js"
 export * from "./construct/builder.js"

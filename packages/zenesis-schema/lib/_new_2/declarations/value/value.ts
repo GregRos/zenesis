@@ -1,4 +1,4 @@
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../kinds.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

@@ -2,7 +2,7 @@ import type { $Has_MemberShape } from "../../core/constraints.js"
 import { doddle, seq } from "doddle"
 import { z } from "zod"
 
-import { ZsMemberKind } from "../../../members/kinds.js"
+import { ZsMemberKind } from "../../members/kinds.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { ZsStruct } from "../../core/bases/struct.js"

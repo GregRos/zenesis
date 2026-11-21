@@ -1,7 +1,8 @@
 import type { output } from "zod/v4/mini"
-import type { TypeOfZodLike, ZsMonoLike } from "../core/constraints.js"
+import type { TypeOfZodLike, ZsFunctionLike, ZsMonoLike } from "../core/constraints.js"
 import type { OrderedIntersection } from "../utils/type-tools.js"
-import type { ZsFunctionLike } from "../../utils/unions.js"
+
+export type Access = "public" | "protected" | "private" | ""
 
 export type EnumLike = Record<string, string | number>
 

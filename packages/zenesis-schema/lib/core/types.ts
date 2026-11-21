@@ -6,7 +6,11 @@ import type { $ZsTypeDef } from "../_new_2/core/bases/zod-type.js"
 export type { ZsDef } from "../_new_2/core/bases/struct.js"
 export type { $ZsTypeDef } from "../_new_2/core/bases/zod-type.js"
 export type { AnyZodTuple } from "../_new_2/core/constraints.js"
-export type { EnumLike, ZsOverloads, $OverloadSignature } from "../_new_2/members/shared.js"
+export type { EnumLike, $OverloadSignature } from "../_new_2/members/shared.js"
+export type ZsOverloads = (
+    | import("../expressions/function.js").ZsFunction
+    | import("../expressions/generic-function.js").ZsGenericFunction
+)[]
 
 export interface ZsDeclarationDef extends ZsDef {
     readonly id: number

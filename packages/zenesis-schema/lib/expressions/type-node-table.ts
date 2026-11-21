@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ZsDeclKind } from "../declarations/kinds.js"
+import { ZsDeclKind } from "../_new_2/declarations/kinds.js"
 import { ZodTypeKind, ZsTypeKind } from "../core/type-kind.js"
 import { ZsInstantiation } from "../generics/instantiation.js"
 import { ZsExternalImport } from "../containers/foreign-import.js"

@@ -1,1 +1,1 @@
-export { ZsMemberKind } from "../members/kinds.js"
+export { ZsMemberKind } from "../_new_2/members/kinds.js"

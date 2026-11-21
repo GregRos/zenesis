@@ -1,4 +1,4 @@
-import { ZsDeclKind } from "./kinds.js"
+import { ZsDeclKind } from "../_new_2/declarations/kinds.js"
 import { ZsGeneric } from "../generics/generic.js"
 import { ZsTypeAlias } from "./alias.js"
 import { ZsClass } from "./classlike/class.js"

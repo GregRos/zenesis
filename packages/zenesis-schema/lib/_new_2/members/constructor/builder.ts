@@ -1,5 +1,5 @@
-import { ZsMemberKind } from "../../../members/kinds.js"
-import type { Access } from "../../../members/common.js"
+import { ZsMemberKind } from "../kinds.js"
+import type { Access } from "../shared.js"
 import type { AnyZodTuple } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

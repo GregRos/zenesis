@@ -1,5 +1,5 @@
 import { z, type output } from "zod"
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../../declarations/kinds.js"
 import { ZsMonoType } from "../bases/mono-type.js"
 import type { $ZsTypeDef } from "../bases/zod-type.js"
 import type { ZsMonoLike } from "../constraints.js"

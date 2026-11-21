@@ -1,4 +1,4 @@
-import { ZsModuleKind } from "../../../modules/kinds.js"
+import { ZsModuleKind } from "../kinds.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsWorld } from "../../world.js"
 import { ZsExternalModule } from "./external-module.js"

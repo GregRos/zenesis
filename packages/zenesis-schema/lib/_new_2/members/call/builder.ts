@@ -1,4 +1,4 @@
-import { ZsMemberKind } from "../../../members/kinds.js"
+import { ZsMemberKind } from "../kinds.js"
 import type { ZsOverloads } from "../shared.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

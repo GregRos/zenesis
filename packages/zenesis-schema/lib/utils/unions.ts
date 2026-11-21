@@ -46,7 +46,7 @@ export type ZodLike<T> = {
 }
 export type { TypeOfZodLike } from "../_new_2/core/constraints.js"
 
-export type ZsFunctionLike = ZsFunction | ZsGenericFunction
+export type { ZsFunctionLike } from "../_new_2/core/constraints.js"
 
 type A = ZsFunction["_zod"]["output"]
 /**

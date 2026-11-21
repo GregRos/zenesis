@@ -1,9 +1,9 @@
-import type { ZsMemberKind } from "./kinds.js"
+import type { ZsMemberKind } from "../_new_2/members/kinds.js"
 import type { ZsStructural } from "../core/misc-node.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import type { ZsDeclMethod } from "./method.js"
 
-export type Access = "public" | "protected" | "private" | ""
+export type { Access } from "../_new_2/members/shared.js"
 
 export interface ZsMemberDef {
     zsType: ZsMemberKind

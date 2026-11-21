@@ -1,12 +1,12 @@
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import { declarationIds } from "../core/id-provider.js"
-import { ZsMemberKind } from "./kinds.js"
+import { ZsMemberKind } from "../_new_2/members/kinds.js"
 import { ZsMemberDef } from "./common.js"
-import { ZsFunctionLike, ZsMember } from "../utils/unions.js"
+import { ZsMember } from "../utils/unions.js"
 import type { output } from "zod"
-import type { $OverloadSignature } from "../core/types.js"
+import type { $OverloadSignature, ZsOverloads } from "../core/types.js"
 
-export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
+export interface ZsCallSignaturesDef<ZOverloads extends ZsOverloads>
     extends ZsMemberDef {
     zsType: ZsMemberKind.CallSignature
     overloads: ZOverloads
@@ -16,7 +16,7 @@ export interface ZsCallSignaturesDef<ZOverloads extends ZsFunctionLike[]>
  * Represents one or more call signatures in an interface or object type literal.
  */
 export class ZsCall<
-    ZOverloads extends ZsFunctionLike[] = ZsFunctionLike[]
+    ZOverloads extends ZsOverloads = ZsOverloads
 > extends ZsMemberNode<
     $OverloadSignature<ZOverloads>,
     ZsCallSignaturesDef<ZOverloads>
@@ -29,7 +29,7 @@ export class ZsCall<
         }
     }
 
-    static create<ZOverloads extends ZsFunctionLike[]>(overloads: ZOverloads) {
+    static create<ZOverloads extends ZsOverloads>(overloads: ZOverloads) {
         return new ZsCall<ZOverloads>({
             zsType: ZsMemberKind.CallSignature,
             overloads: overloads

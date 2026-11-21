@@ -1,5 +1,5 @@
 import { ZodOptional } from "zod"
-import { AnyZodTuple, ZsShapedRef } from "../../core/types.js"
+import { AnyZodTuple, ZsShapedRef, type ZsOverloads } from "../../core/types.js"
 import { ZsMonoLike } from "../../core/mono-type.js"
 import { ZsCall } from "../../members/call-signatures.js"
 import { ZsThis } from "../../expressions/this.js"
@@ -12,7 +12,6 @@ import {
     ZsClassTypeLike,
     type ZsDeclarableType,
     type ZsDeclarableTypeLike,
-    type ZsFunctionLike,
     type ZsGeneralizableType
 } from "../../utils/unions.js"
 import type { ZsShapedInstantiation } from "../../generics/instantiation.js"
@@ -30,7 +29,7 @@ export class ClasslikeContext<Self extends ZsClassTypeLike> {
         return ZsDeclProperty.create(name, type)
     }
 
-    Method<Name extends string, Func extends ZsFunctionLike>(
+    Method<Name extends string, Func extends ZsOverloads[number]>(
         name: Name,
         func: Func | Func[]
     ) {

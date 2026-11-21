@@ -1,4 +1,4 @@
-import { ZsModuleKind } from "../modules/kinds.js"
+import { ZsModuleKind } from "./modules/kinds.js"
 import { zenesisError } from "./core/errors/errors.js"
 import { ZsStruct } from "./core/bases/struct.js"
 import { REGISTER, type ZsOwner } from "./core/owners/owner.js"

@@ -1,5 +1,5 @@
 import { core } from "zod"
-export { ZsModuleKind } from "../modules/kinds.js"
+export { ZsModuleKind } from "../_new_2/modules/kinds.js"
 
 export enum ZsTypeKind {
     ZsInstantiation = "zs_instantiation",

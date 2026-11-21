@@ -1,4 +1,4 @@
-import { ZsModuleKind } from "../modules/kinds.js"
+import { ZsModuleKind } from "../_new_2/modules/kinds.js"
 
 export interface ZsModuleDef<Kind extends ZsModuleKind = ZsModuleKind> {
     readonly zsType: Kind

@@ -1,6 +1,6 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../kinds.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import type { ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject } from "../../core/generics/type-var-utils.js"

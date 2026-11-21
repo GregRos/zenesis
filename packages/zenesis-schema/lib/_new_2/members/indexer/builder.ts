@@ -1,4 +1,4 @@
-import { ZsMemberKind } from "../../../members/kinds.js"
+import { ZsMemberKind } from "../kinds.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import type { $SchemaSubtypeOf } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"

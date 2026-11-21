@@ -1,6 +1,6 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import type { output } from "zod"
-import { ZsMemberKind } from "../../../members/kinds.js"
+import { ZsMemberKind } from "../kinds.js"
 import type { ZsOverloads } from "../shared.js"
 import type { OrderedIntersection } from "../../utils/type-tools.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"

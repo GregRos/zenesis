@@ -1,7 +1,7 @@
 import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
 import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../kinds.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"

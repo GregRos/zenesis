@@ -1,1 +1,1 @@
-export { ZsDeclKind } from "../declarations/kinds.js"
+export { ZsDeclKind } from "../_new_2/declarations/kinds.js"

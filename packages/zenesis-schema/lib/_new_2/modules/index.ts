@@ -1,4 +1,5 @@
 export * from "../world.js"
+export * from "./kinds.js"
 export * from "./file/builder.js"
 export * from "./file/file.js"
 export * from "./external-module/builder.js"

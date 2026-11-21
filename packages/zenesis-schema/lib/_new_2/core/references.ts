@@ -1,6 +1,10 @@
 import { doddle } from "doddle"
-import type { ZsRefKind } from "../../core/references.js"
 import { zenesisError } from "./errors/errors.js"
+
+export enum ZsRefKind {
+    Import = "zs_import",
+    SelfRef = "zs_selfref"
+}
 
 export const symVia = Symbol("via")
 

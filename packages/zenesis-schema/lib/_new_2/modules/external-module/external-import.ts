@@ -1,7 +1,7 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { z } from "zod"
 import type { ZsMonoLike } from "../../core/constraints.js"
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import { ZsMonoType } from "../../core/bases/mono-type.js"

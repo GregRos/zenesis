@@ -1,4 +1,4 @@
-import { ZsDeclKind } from "../../../declarations/kinds.js"
+import { ZsDeclKind } from "../kinds.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import type { TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import type { ZsTypeVars } from "../../core/generics/type-var.js"

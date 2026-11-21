@@ -1,6 +1,7 @@
 import { __INTERNAL__ } from "../lib/_new_2/symbols.js"
 import { z } from "zod"
 import { jest } from "@jest/globals"
+import { declare, type } from "declare-it"
 import { ZsMemberKind } from "../lib/core/member-kind.js"
 import { ZsDeclarationProvider } from "../lib/_new_2/modules/declaration-provider/declaration-provider.js"
 import { ZsTypeAlias } from "../lib/_new_2/declarations/type-alias/type-alias.js"
@@ -8,7 +9,11 @@ import { ZsValue } from "../lib/_new_2/declarations/value/value.js"
 import { ZsConstructor } from "../lib/_new_2/members/constructor/constructor.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
 import { ZsIndexer } from "../lib/_new_2/members/indexer/indexer.js"
+import { ZsMethod } from "../lib/_new_2/members/method/method.js"
 import { ZsFunction } from "../lib/expressions/function.js"
+import { ZsGenericFunction } from "../lib/expressions/generic-function.js"
+import { ZsTypeVar } from "../lib/_new_2/core/generics/type-var.js"
+import type { $Get_MemberShape } from "../lib/_new_2/core/constraints.js"
 import { ZsMemberProvider } from "../lib/_new_2/declarations/member-provider/member-provider.js"
 import {
     type ZsOwner,
@@ -228,6 +233,28 @@ it("validates optional method fields and reports missing overloads", () => {
     expect(() => invalid.provide({ def: { id: "parent" } }).schema).toThrow(
         'Method "empty" requires at least one overload'
     )
+})
+
+it("accepts native Zod functions as method overloads", () => {
+    const fn = z.function({ input: z.tuple([z.string()]), output: z.number() })
+    const provider = ZsMemberProvider.create(() => [ZsMethod.create([fn]).Declare("run")])
+    const schema = provider.provide({ def: { id: "parent" } }).schema
+    const result = schema.parse({ run: (value: string) => value.length })
+    expect(result.run("hello")).toBe(5)
+    expect(schema.safeParse({ run: "not callable" }).success).toBe(false)
+})
+
+declare.it("infers native and Zenesis function overloads", expect => {
+    const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
+    const member = ZsMethod.create([native]).Declare("run", outerOwner())
+    expect(type<$Get_MemberShape<typeof member>>).to_equal(
+        type<{ run: (value: string) => number }>
+    )
+    const legacy = ZsFunction.create(z.string()).returns(z.number())
+    const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], legacy)
+    ZsMethod.create([legacy, generic])
+    // @ts-expect-error Method overloads must be function schemas.
+    ZsMethod.create([z.string()])
 })
 
 it("allows indexed keys while validating declared properties and every indexer", () => {

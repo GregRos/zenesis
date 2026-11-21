@@ -1,5 +1,5 @@
 import { z, ZodOptional, type ZodType } from "zod"
-import { ZsMemberKind } from "./kinds.js"
+import { ZsMemberKind } from "../_new_2/members/kinds.js"
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import { Access, ZsMemberDef } from "./common.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
