@@ -2,6 +2,7 @@ import type { ZodType, z } from "zod"
 import type { __INTERNAL__ } from "../symbols.js"
 import type { ZsTypeVars } from "./generics/type-var.js"
 import type { $MakeFunction, ZsDeclKind } from "../declarations/index.js"
+import type { ZsModuleKind } from "../modules/kinds.js"
 import type { ZsTypeKind } from "../../core/type-kind.js"
 
 export type ZsMonoLike<Type = any> = ZodType<Type, Type>
@@ -11,7 +12,7 @@ export type ZodTypeOf<T extends ZodType["def"]["type"]> = {
         type: T
     }
 }
-export type ZsTypeOf<T extends ZsDeclKind | ZsTypeKind> = {
+export type ZsTypeOf<T extends ZsDeclKind | ZsModuleKind | ZsTypeKind> = {
     def: {
         zsType: T
     }

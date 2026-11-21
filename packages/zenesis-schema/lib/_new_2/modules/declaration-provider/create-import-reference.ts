@@ -1,10 +1,11 @@
-import type { ZsModule } from "../../../containers/base-module.js"
+import type { ZsTypeOf } from "../../core/constraints.js"
+import type { ZsModuleKind } from "../kinds.js"
 import type { ZsDeclarationLike } from "./declaration-provider.js"
 import { createReference, ZsRefKind, type ZsReferenceDef, type ZsRefInput } from "../../core/references.js"
 
 export interface ZsImportRefDef<ZType extends ZsDeclarationLike> extends ZsReferenceDef<ZType> {
     readonly via: ZsRefKind.Import
-    readonly origin: ZsModule
+    readonly origin: ZsTypeOf<ZsModuleKind>
 }
 
 export type $ZsImportRef<ZType extends ZsDeclarationLike = ZsDeclarationLike> = ZType &

@@ -2,8 +2,8 @@ import { jest } from "@jest/globals"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { OriginContextTracker, REGISTER } from "../lib/_new_2/core/index.js"
-import { _ZsInstantiation } from "../lib/_new_2/declarations/index.js"
-import { ZsExternalModule, ZsFile } from "../lib/_new_2/modules/index.js"
+import { _ZsInstantiation, ZsDeclKind } from "../lib/_new_2/declarations/index.js"
+import { ZsExternalModule, ZsFile, ZsModuleKind } from "../lib/_new_2/modules/index.js"
 import { createImportReference } from "../lib/_new_2/modules/declaration-provider/create-import-reference.js"
 import { ZsWorld } from "../lib/_new_2/world.js"
 import type { $FileName } from "../lib/_new_2/modules/file/builder.js"
@@ -59,6 +59,15 @@ it("provides a lazy cached file body with owned declarations and export referenc
     expect([...file.body]).toEqual(declarations)
     expect(file.body).toBe(file.body)
     expect(file.proxy.Text.parse("hello")).toBe("hello")
+    const origin = { def: { zsType: ZsModuleKind.File } }
+    const reference = createImportReference({
+        name: "Text",
+        text: "Text",
+        origin,
+        deref: () => text
+    })
+    expect(reference.origin).toBe(origin)
+    expect(reference.parse("hello")).toBe("hello")
     expect(calls).toBe(1)
     expect(OriginContextTracker.current).toBeUndefined()
 })
@@ -144,6 +153,16 @@ declare.it("infers named modules, external types, and instantiation metadata", e
         deref: () => declaration
     })
     expect(type_of(reference.deref())).to_equal(type<typeof declaration>)
+    createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: { def: { zsType: ZsModuleKind.External } },
+        deref: () => declaration
+    })
+    // @ts-expect-error Reference origins must have a module kind.
+    createImportReference({ name: "Text", text: "Text", origin: { def: { zsType: ZsDeclKind.Class } }, deref: () => declaration })
+    // @ts-expect-error A name alone does not identify a module.
+    file.body.ref({ name: "types.ts" }, "Text")
     // @ts-expect-error References must target declarations.
     createImportReference({ name: "Text", text: "Text", origin: file, deref: () => z.string() })
     // @ts-expect-error External instantiations require an argument.

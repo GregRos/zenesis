@@ -2,6 +2,8 @@ import { seq, Seq } from "doddle"
 import { createImportReference } from "./create-import-reference.js"
 import { symVia } from "../../core/references.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
+import type { ZsTypeOf } from "../../core/constraints.js"
+import type { ZsModuleKind } from "../kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
@@ -156,19 +158,19 @@ export class ZsDeclarationBody<
      * `origin`.
      */
     ref<Name extends keyof typeof this._last & string>(
-        origin: { name: string },
+        origin: ZsTypeOf<ZsModuleKind> & { name: string },
         name: Name
     ): (typeof this._last)[Name] {
         return createImportReference({
             name,
             text: `import ${name} from ${origin.name}`,
             deref: () => this.pull(name as any) as any,
-            origin: origin as any
+            origin
         }) as any
     }
 
     /** Returns a proxy giving lazy access to this provider's exports, checked at compile time. */
-    proxy<Module extends { name: string }>(actual: Module): $DeclsShape<Decls> {
+    proxy<Module extends ZsTypeOf<ZsModuleKind> & { name: string }>(actual: Module): $DeclsShape<Decls> {
         return new Proxy(actual, {
             get: (target, prop) => {
                 if (typeof prop === "string") {
