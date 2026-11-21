@@ -1,0 +1,27 @@
+core/:
+  errors/:
+    errors.ts:
+  constraints.ts:
+    - AnyZodTuple
+    - ZsMonoLike
+    - $SchemaSubtypeOf
+    - ZodType (the typed version)
+  bases/:
+    zod-type.ts:
+      - ZodType
+    mono-type.ts:
+      - ZsMonoType
+  references/:
+    - create-reference.ts
+  shared.ts:
+    - EnumLike
+    - ZsOverloads
+    - $OverloadSignature
+modules/:
+  external-import/:
+    - create-import-reference.ts
+
+utils/:
+  type-tools.ts:
+    - UnionToIntersection
+    - OrderedIntersection

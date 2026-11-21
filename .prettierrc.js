@@ -1,8 +1,0 @@
-export default {
-    tabWidth: 4,
-    arrowParens: "avoid",
-    trailingComma: "none",
-    printWidth: 80,
-    semi: false,
-    plugins: ["prettier-plugin-organize-imports"]
-}
