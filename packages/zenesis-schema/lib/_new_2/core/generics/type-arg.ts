@@ -1,5 +1,5 @@
 import { z, type output } from "zod"
-import { ZsTypeKind } from "../../../core/type-kind.js"
+import { ZsDeclKind } from "../../../declarations/kinds.js"
 import { ZsMonoType } from "../bases/mono-type.js"
 import type { $ZsTypeDef } from "../bases/zod-type.js"
 import type { ZsMonoLike } from "../constraints.js"
@@ -7,7 +7,7 @@ import type { ZsTypeVar } from "./type-var.js"
 
 export interface ZsTypeArgDef<Name extends string, Extends extends ZsMonoLike> extends $ZsTypeDef {
     readonly id: number
-    readonly zsType: ZsTypeKind.ZsTypeArg
+    readonly zsType: ZsDeclKind.TypeArg
     readonly var: ZsTypeVar<Name, Extends>
 }
 export class ZsTypeArg<
@@ -23,7 +23,7 @@ export class ZsTypeArg<
         typeVar: ZsTypeVar<Name, Extends>
     ) {
         return new ZsTypeArg({
-            zsType: ZsTypeKind.ZsTypeArg,
+            zsType: ZsDeclKind.TypeArg,
             var: typeVar,
             get id() {
                 return this.var.id

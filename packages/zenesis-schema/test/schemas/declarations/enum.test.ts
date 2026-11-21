@@ -1,4 +1,4 @@
-import { ZsEnum, ZsTypeKind } from "@lib"
+import { ZsEnum, ZsDeclKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../d-helpers.js"
@@ -13,7 +13,7 @@ it("creates a named enum from its values", () => {
         name: "Color",
         def: {
             type: "custom",
-            zsType: ZsTypeKind.ZsEnum,
+            zsType: ZsDeclKind.Enum,
             name: "Color",
             definition
         }

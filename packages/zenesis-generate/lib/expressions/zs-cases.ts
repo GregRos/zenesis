@@ -1,9 +1,6 @@
-import { ZsTypeKind, type ZsTypeNodeTable } from "../index.js"
+import { ZsDeclKind, ZsTypeKind, type ZsTypeNodeTable } from "../index.js"
 import { _createAmbientTypeNode } from "../utils/create-ambient-type.js"
-import {
-    _createKeyOfNode,
-    _createMappedTypeNode
-} from "../utils/create-nodes.js"
+import { _createKeyOfNode, _createMappedTypeNode } from "../utils/create-nodes.js"
 import { tf } from "../utils/tf.js"
 import type { ZsTsTable } from "./table.js"
 import type { TypeExprContext } from "./type-expr-context.js"
@@ -14,13 +11,25 @@ export const zsCases: {
         node: ZsTypeNodeTable[Kind]
     ) => ZsTsTable[Kind]
 } = {
+    [ZsDeclKind.Value](node) {
+        throw new Error("???")
+    },
+    [ZsDeclKind.GenericClass](node) {
+        return this.get(node)
+    },
+    [ZsDeclKind.GenericInterface](node) {
+        return this.get(node)
+    },
+    [ZsDeclKind.GenericTypeAlias](node) {
+        return this.get(node)
+    },
     [ZsTypeKind.ZsThis](node) {
         return tf.createThisTypeNode()
     },
-    [ZsTypeKind.ZsEnum](node) {
+    [ZsDeclKind.Enum](node) {
         return this.get(node)
     },
-    [ZsTypeKind.ZsExternalImport](node) {
+    [ZsDeclKind.ExternalImport](node) {
         return this.get(node)
     },
     [ZsTypeKind.ZsInstantiation](node) {
@@ -28,16 +37,16 @@ export const zsCases: {
         const typeArgs = node.def.typeArgs.map(typeArg => this.recurse(typeArg))
         return tf.createTypeReferenceNode(generic.typeName, typeArgs)
     },
-    [ZsTypeKind.ZsClass](node) {
+    [ZsDeclKind.Class](node) {
         return this.get(node)
     },
-    [ZsTypeKind.ZsInterface](node) {
+    [ZsDeclKind.Interface](node) {
         return this.get(node)
     },
-    [ZsTypeKind.TypeAlias](node) {
+    [ZsDeclKind.TypeAlias](node) {
         return this.get(node)
     },
-    [ZsTypeKind.ZsTypeArg](node) {
+    [ZsDeclKind.TypeArg](node) {
         return this.get(node)
     },
     [ZsTypeKind.ZsMappingKeyRef](node) {

@@ -1,20 +1,15 @@
 import { core } from "zod"
+export { ZsModuleKind } from "../modules/kinds.js"
 
 export enum ZsTypeKind {
-    ZsLookup = "zs_lookup",
-    ZsClass = "zs_class",
     ZsInstantiation = "zs_instantiation",
-    ZsInterface = "zs_interface",
-    TypeAlias = "zs_type_alias",
+    ZsLookup = "zs_lookup",
     ZsFunction = "zs_function",
     ZsIf = "zs_if",
-    ZsTypeArg = "zs_type_arg",
     ZsMapped = "zs_mapped",
     ZsMappingKeyRef = "zs_mapping_key_ref",
     ZsKeyof = "zs_keyof",
-    ZsEnum = "zs_enum",
     ZsAstExpr = "zs_ast_expr",
-    ZsExternalImport = "zs_external_import",
     ZsGenericFunction = "zs_generic_function",
     ZsThis = "zs_this",
     ZsInferredTypeRef = "zs_inferred_type_ref"
@@ -68,8 +63,3 @@ export const AnyTypeKind = {
     ...ZsTypeKind
 } as const
 export type AnyTypeKind = ZodTypeKind | ZsTypeKind
-export enum ZsModuleKind {
-    File = "zs_file",
-    Namespace = "zs_namespace",
-    External = "zs_external"
-}

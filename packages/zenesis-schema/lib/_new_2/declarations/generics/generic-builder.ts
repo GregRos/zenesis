@@ -1,5 +1,5 @@
 import type { $Has_MemberShape } from "../../core/constraints.js"
-import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import { ZsDeclKind } from "../../../declarations/kinds.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"

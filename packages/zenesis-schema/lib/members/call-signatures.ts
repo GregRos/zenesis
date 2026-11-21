@@ -1,6 +1,6 @@
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import { declarationIds } from "../core/id-provider.js"
-import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberKind } from "./kinds.js"
 import { ZsMemberDef } from "./common.js"
 import { ZsFunctionLike, ZsMember } from "../utils/unions.js"
 import type { output } from "zod"

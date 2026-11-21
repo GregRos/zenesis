@@ -2,13 +2,13 @@ import { z } from "zod"
 import { declarationIds } from "../core/id-provider.js"
 import type { $ZsExportableTypeDef } from "../core/types.js"
 import { ZsMonoType, type ZsMonoLike } from "../core/mono-type.js"
-import { ZsTypeKind } from "../core/type-kind.js"
+import { ZsDeclKind } from "../declarations/kinds.js"
 import { ZsExternalModule } from "./foreign-module.js"
 import { ZsInstantiation } from "../generics/instantiation.js"
 
 export interface ZsExternalImportDef<As extends any>
     extends $ZsExportableTypeDef {
-    readonly zsType: ZsTypeKind.ZsExternalImport
+    readonly zsType: ZsDeclKind.ExternalImport
     readonly name: string
     readonly origin: ZsExternalModule
     staticType(): As
@@ -55,7 +55,7 @@ export class ZsExternalImport<As = any> extends ZsMonoType<
     ): ZsExternalImport<As> {
         return new ZsExternalImport<As>({
             id: declarationIds.next(),
-            zsType: ZsTypeKind.ZsExternalImport,
+            zsType: ZsDeclKind.ExternalImport,
             origin: exporter,
             name,
             staticType() {

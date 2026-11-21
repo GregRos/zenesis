@@ -1,6 +1,6 @@
 import { ZodOptional, type output, type ZodType } from "zod"
 import { declarationIds } from "../core/id-provider.js"
-import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberKind } from "./kinds.js"
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import { ZsMonoLike } from "../core/mono-type.js"
 import { ZsMemberDef } from "./common.js"

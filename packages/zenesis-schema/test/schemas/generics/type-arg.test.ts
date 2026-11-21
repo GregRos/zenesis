@@ -1,4 +1,4 @@
-import { ZsTypeArg, ZsTypeKind, ZsTypeVar } from "@lib"
+import { ZsTypeArg, ZsDeclKind, ZsTypeVar } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../d-helpers.js"
@@ -15,7 +15,7 @@ it("creates an argument linked to a type variable", () => {
         actsLike: constraint,
         def: {
             type: "custom",
-            zsType: ZsTypeKind.ZsTypeArg,
+            zsType: ZsDeclKind.TypeArg,
             var: variable
         }
     })

@@ -1,7 +1,7 @@
 import { seq, Seq } from "doddle"
 import { createImportReference } from "./create-import-reference.js"
 import { symVia } from "../../core/references.js"
-import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import { ZsDeclKind } from "../../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"

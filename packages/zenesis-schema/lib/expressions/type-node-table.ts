@@ -1,13 +1,19 @@
 import { z } from "zod"
-import { ZsExternalImport } from "../containers/foreign-import.js"
+import { ZsDeclKind } from "../declarations/kinds.js"
 import { ZodTypeKind, ZsTypeKind } from "../core/type-kind.js"
+import { ZsInstantiation } from "../generics/instantiation.js"
+import { ZsExternalImport } from "../containers/foreign-import.js"
+import { ZsTypeArg } from "../generics/type-arg.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import { ZsTypeAlias } from "../declarations/alias.js"
 import { ZsClass } from "../declarations/classlike/class.js"
 import { ZsInterface } from "../declarations/classlike/interface.js"
 import { ZsEnum } from "../declarations/enum.js"
-import { ZsTypeArg } from "../generics/type-arg.js"
-import { ZsInstantiation } from "../generics/instantiation.js"
+import { ZsValue } from "../declarations/value.js"
+import { ZsGeneric } from "../generics/generic.js"
+import { ZsGenericClass } from "../_new_2/declarations/generic-class/generic-class.js"
+import { ZsGenericInterface } from "../_new_2/declarations/generic-interface/generic-interface.js"
+import { ZsGenericTypeAlias } from "../_new_2/declarations/generic-type-alias/generic-type-alias.js"
 import { ZsAstExpr } from "./ast-expr.js"
 import { ZsFunction } from "./function.js"
 import { ZsGenericFunction } from "./generic-function.js"
@@ -67,16 +73,21 @@ export abstract class ZodTypeNodeTable {
 }
 
 export abstract class ZsTypeNodeTable {
-    [ZsTypeKind.ZsEnum]!: ZsEnum;
-    [ZsTypeKind.ZsExternalImport]!: ZsExternalImport;
+    [ZsDeclKind.Class]!: ZsClass;
+    [ZsDeclKind.Interface]!: ZsInterface;
+    [ZsDeclKind.Enum]!: ZsEnum;
+    [ZsDeclKind.TypeAlias]!: ZsTypeAlias;
+    [ZsDeclKind.Generic]!: ZsGeneric;
+    [ZsDeclKind.GenericClass]!: ZsGenericClass;
+    [ZsDeclKind.GenericInterface]!: ZsGenericInterface;
+    [ZsDeclKind.GenericTypeAlias]!: ZsGenericTypeAlias;
+    [ZsDeclKind.Value]!: ZsValue;
+    [ZsDeclKind.ExternalImport]!: ZsExternalImport;
+    [ZsDeclKind.TypeArg]!: ZsTypeArg;
+
     [ZsTypeKind.ZsInstantiation]!: ZsInstantiation;
     [ZsTypeKind.ZsThis]!: ZsThis;
-
-    [ZsTypeKind.ZsClass]!: ZsClass;
-    [ZsTypeKind.ZsInterface]!: ZsInterface;
-    [ZsTypeKind.TypeAlias]!: ZsTypeAlias;
     [ZsTypeKind.ZsGenericFunction]!: ZsGenericFunction;
-    [ZsTypeKind.ZsTypeArg]!: ZsTypeArg;
     [ZsTypeKind.ZsMappingKeyRef]!: ZsMappedKeyRef;
     [ZsTypeKind.ZsAstExpr]!: ZsAstExpr;
 

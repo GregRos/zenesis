@@ -1,7 +1,7 @@
 import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
 import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
-import { ZsDeclKind } from "../../../core/declaration-kind.js"
+import { ZsDeclKind } from "../../../declarations/kinds.js"
 import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
 import { MemberFactory } from "../member-provider/member-factory.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

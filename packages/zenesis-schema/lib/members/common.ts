@@ -1,4 +1,4 @@
-import type { ZsMemberKind } from "../core/member-kind.js"
+import type { ZsMemberKind } from "./kinds.js"
 import type { ZsStructural } from "../core/misc-node.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import type { ZsDeclMethod } from "./method.js"

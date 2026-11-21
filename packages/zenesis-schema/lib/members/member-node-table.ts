@@ -1,4 +1,4 @@
-import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberKind } from "./kinds.js"
 import { ZsCall } from "./call-signatures.js"
 import { ZsConstruct } from "./construct-signature.js"
 import { ZsConstructor } from "./constructor.js"

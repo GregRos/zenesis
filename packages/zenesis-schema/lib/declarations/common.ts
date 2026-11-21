@@ -1,4 +1,4 @@
-import type { ZsDeclKind } from "../core/declaration-kind.js"
+import type { ZsDeclKind } from "./kinds.js"
 
 export interface ZsDeclarationDef {
     readonly id: number

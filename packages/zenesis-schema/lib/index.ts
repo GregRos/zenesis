@@ -92,8 +92,10 @@ export {
 export { $ExportsShape, ZsModuleBody } from "./containers/module-body.js"
 export { ZsImportRefDef, $ZsImportRef } from "./containers/zenesis-import.js"
 export { ZsModule, ZsModuleDef } from "./containers/base-module.js"
-export { ZsDeclKind } from "./core/declaration-kind.js"
-export { ZsMemberKind } from "./core/member-kind.js"
+export { ZsDeclKind } from "./declarations/kinds.js"
+export { ZsMemberKind } from "./members/kinds.js"
+export { ZsModuleKind } from "./modules/kinds.js"
+export { ZsRefKind } from "./core/references.js"
 export { ZsDeclarationNodeTable } from "./declarations/declaration-node-table.js"
 export {
     ZsGenericSelfref,

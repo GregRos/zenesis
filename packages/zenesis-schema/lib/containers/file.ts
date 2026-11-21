@@ -1,4 +1,4 @@
-import { ZsModuleKind } from "../core/type-kind.js"
+import { ZsModuleKind } from "../modules/kinds.js"
 import { ZsModule, type ZsModuleDef } from "./base-module.js"
 import { ZsExportable } from "../utils/unions.js"
 import { ZsModuleBody } from "./module-body.js"

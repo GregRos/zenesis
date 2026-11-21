@@ -1,9 +1,8 @@
 import type { $ZsExportableTypeDef } from "../../core/types.js"
 import { declarationIds } from "../../core/id-provider.js"
-import { ZsDeclKind } from "../../core/declaration-kind.js"
+import { ZsDeclKind } from "../kinds.js"
 import { ZsMonoType } from "../../core/mono-type.js"
 import { $CombinedObjectType } from "../../core/operators.js"
-import { ZsTypeKind } from "../../core/type-kind.js"
 import { ZsImplements } from "../../members/implements.js"
 import { ZsIndexer } from "../../members/indexer.js"
 import { ZsDeclProperty } from "../../members/property.js"
@@ -15,7 +14,7 @@ import type { ZsConstruct } from "../../members/construct-signature.js"
 export interface ZsInterfaceDef<Name extends string, Body extends ZsMemberBody>
     extends $ZsExportableTypeDef {
     name: Name
-    zsType: ZsTypeKind.ZsInterface
+    zsType: ZsDeclKind.Interface
     body: Body
 }
 export type ZsClasslikeItem =
@@ -48,7 +47,7 @@ export class ZsInterface<
         const result = new ZsInterface({
             id: declarationIds.next(),
             name,
-            zsType: ZsTypeKind.ZsInterface,
+            zsType: ZsDeclKind.Interface,
             body
         })
         return result

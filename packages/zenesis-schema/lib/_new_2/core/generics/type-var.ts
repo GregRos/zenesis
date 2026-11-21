@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ZsMemberKind } from "../../../core/member-kind.js"
+import { ZsMemberKind } from "../../../members/kinds.js"
 import { ZsStruct, type ZsStructDef } from "../bases/struct.js"
 import type { $SchemaSubtypeOf, ZsMonoLike } from "../constraints.js"
 import { ZsTypeArg } from "./type-arg.js"

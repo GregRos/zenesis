@@ -10,6 +10,7 @@ import {
     ZsMappedKeyRef,
     ZsThis,
     ZsTypeAlias,
+    ZsDeclKind,
     ZsTypeKind,
     ZsTypeVar,
     ZsEnum,
@@ -23,18 +24,12 @@ it("uses zs-prefixed snake_case values for every custom type kind", () => {
     expect(ZsTypeKind).toEqual({
         ZsInstantiation: "zs_instantiation",
         ZsLookup: "zs_lookup",
-        ZsClass: "zs_class",
-        ZsInterface: "zs_interface",
-        TypeAlias: "zs_type_alias",
         ZsFunction: "zs_function",
         ZsIf: "zs_if",
-        ZsTypeArg: "zs_type_arg",
         ZsMapped: "zs_mapped",
         ZsMappingKeyRef: "zs_mapping_key_ref",
         ZsKeyof: "zs_keyof",
-        ZsEnum: "zs_enum",
         ZsAstExpr: "zs_ast_expr",
-        ZsExternalImport: "zs_external_import",
         ZsGenericFunction: "zs_generic_function",
         ZsThis: "zs_this",
         ZsInferredTypeRef: "zs_inferred_type_ref"
@@ -50,20 +45,20 @@ it("stores native custom types and Zenesis discriminators across definitions and
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const object = z.object({ name: z.string() })
     const cases = [
-        [ZsTypeAlias.create("Text", () => z.string()), ZsTypeKind.TypeAlias],
+        [ZsTypeAlias.create("Text", () => z.string()), ZsDeclKind.TypeAlias],
         [
             factory.Class("Class", function* () {
                 yield this.Property("name", z.string())
             }),
-            ZsTypeKind.ZsClass
+            ZsDeclKind.Class
         ],
         [
             factory.Interface("Interface", function* () {
                 yield this.Property("name", z.string())
             }),
-            ZsTypeKind.ZsInterface
+            ZsDeclKind.Interface
         ],
-        [ZsEnum.create("Color", { Red: "red" }), ZsTypeKind.ZsEnum],
+        [ZsEnum.create("Color", { Red: "red" }), ZsDeclKind.Enum],
         [fn, ZsTypeKind.ZsFunction],
         [
             ZsGenericFunction.create([variable], fn),
@@ -88,10 +83,10 @@ it("stores native custom types and Zenesis discriminators across definitions and
             ZsMappedKeyRef.create("K", z.enum(["a", "b"])),
             ZsTypeKind.ZsMappingKeyRef
         ],
-        [variable.arg, ZsTypeKind.ZsTypeArg],
+        [variable.arg, ZsDeclKind.TypeArg],
         [
             ZsExternalModule.create("external").import("Entity"),
-            ZsTypeKind.ZsExternalImport
+            ZsDeclKind.ExternalImport
         ],
         [ZsAstExpr.create({} as TypeNode, z.string()), ZsTypeKind.ZsAstExpr],
         [ZsThis.create(), ZsTypeKind.ZsThis]

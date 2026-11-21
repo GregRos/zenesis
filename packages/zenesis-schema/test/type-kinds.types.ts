@@ -4,6 +4,7 @@ import {
     ZsDeclProperty,
     ZsFunction,
     ZsTypeAlias,
+    ZsDeclKind,
     ZsTypeKind,
     ZsMonoLike,
     ZodTypeNodeTable,
@@ -17,20 +18,20 @@ import { zs_type_of } from "./d-helpers.js"
 
 declare.it("retains exact type discriminators and decoded outputs", expect => {
     const alias = ZsTypeAlias.create("Text", () => z.string())
-    expect(type_of(alias.def.zsType)).to_equal(type<ZsTypeKind.TypeAlias>)
+    expect(type_of(alias.def.zsType)).to_equal(type<ZsDeclKind.TypeAlias>)
     expect(type_of(alias.type)).to_equal(type<"custom">)
     expect(type_of(alias.def.type)).to_equal(type<"custom">)
     expect(
         type<typeof alias.def extends z.core.$ZodTypeDef ? true : false>
     ).to_equal(type<true>)
-    expect(type<$ZsTypeOf<typeof alias>>).to_equal(type<ZsTypeKind.TypeAlias>)
+    expect(type<$ZsTypeOf<typeof alias>>).to_equal(type<ZsDeclKind.TypeAlias>)
     expect(
-        type<$ZsTypeOf<ZsMonoLike & { def: { zsType: ZsTypeKind.TypeAlias } }>>
-    ).to_equal(type<ZsTypeKind.TypeAlias>)
+        type<$ZsTypeOf<ZsMonoLike & { def: { zsType: ZsDeclKind.TypeAlias } }>>
+    ).to_equal(type<ZsDeclKind.TypeAlias>)
     expect(zs_type_of(alias)).to_equal(type<string>)
 
     const aliasKind = getZsType(alias)
-    expect(type_of(aliasKind)).to_equal(type<ZsTypeKind.TypeAlias>)
+    expect(type_of(aliasKind)).to_equal(type<ZsDeclKind.TypeAlias>)
 
     const native = z.string()
     const nativeKind = getZsType(native)
@@ -62,13 +63,13 @@ declare.it("separates native and Zenesis schema node tables", expect => {
     type NativeNodes = ZodTypeNodeTable[keyof ZodTypeNodeTable]
     type ZenesisNodes = ZsTypeNodeTable[keyof ZsTypeNodeTable]
     expect(
-        type<Extract<NativeNodes, { def: { zsType: ZsTypeKind } }>>
+        type<Extract<NativeNodes, { def: { zsType: ZsTypeKind | ZsDeclKind } }>>
     ).to_equal(type<never>)
     expect(
         type<
             Exclude<
                 ZenesisNodes,
-                { def: { type: "custom"; zsType: ZsTypeKind } }
+                { def: { zsType: ZsTypeKind | ZsDeclKind } }
             >
         >
     ).to_equal(type<never>)

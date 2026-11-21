@@ -1,5 +1,5 @@
 import { $ZsImportRef } from "../../containers/zenesis-import.js"
-import { ZsRefKind } from "../../core/ref-kind.js"
+import { ZsRefKind } from "../../core/references.js"
 import { symVia } from "../../core/reference.js"
 import { ZsGenericSelfref } from "../../declarations/generic-selfref.js"
 import { ZsTypeSelfref } from "../../declarations/selfref.js"

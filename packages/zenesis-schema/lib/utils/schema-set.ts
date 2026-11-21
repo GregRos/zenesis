@@ -1,4 +1,4 @@
-import type { ZsDeclKind } from "../core/declaration-kind.js"
+import type { ZsDeclKind } from "../declarations/kinds.js"
 import { SchemaMap } from "./schema-map.js"
 import type { ZsDeclarable } from "./unions.js"
 

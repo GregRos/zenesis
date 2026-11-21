@@ -1,5 +1,5 @@
 import type { ZsMonoLike } from "../core/mono-type.js"
-import { ZsModuleKind } from "../core/type-kind.js"
+import { ZsModuleKind } from "../modules/kinds.js"
 import { ZsModule, ZsModuleDef } from "./base-module.js"
 import { ZsExternalImport } from "./foreign-import.js"
 

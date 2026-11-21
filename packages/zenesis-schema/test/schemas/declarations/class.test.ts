@@ -6,7 +6,7 @@ import {
     ZsFunction,
     ZsImplements,
     ZsInterface,
-    ZsTypeKind
+    ZsDeclKind
 } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
@@ -33,7 +33,7 @@ it("creates a class with a body and default class flags", () => {
         body,
         def: {
             type: "custom",
-            zsType: ZsTypeKind.ZsClass,
+            zsType: ZsDeclKind.Class,
             name: "Worker",
             body,
             parent: null,

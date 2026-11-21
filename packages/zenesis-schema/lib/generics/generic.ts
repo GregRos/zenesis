@@ -1,4 +1,4 @@
-import { ZsDeclKind } from "../core/declaration-kind.js"
+import { ZsDeclKind } from "../declarations/kinds.js"
 import { declarationIds } from "../core/id-provider.js"
 import { ZsDeclaration, ZsStructural } from "../core/misc-node.js"
 import { $SchemaSubtypeOf } from "../core/operators.js"

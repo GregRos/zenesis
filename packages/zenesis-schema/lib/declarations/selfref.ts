@@ -1,4 +1,4 @@
-import { ZsRefKind } from "../core/ref-kind.js"
+import { ZsRefKind } from "../core/references.js"
 import {
     ZsReferenceDef,
     ZsRefInput,

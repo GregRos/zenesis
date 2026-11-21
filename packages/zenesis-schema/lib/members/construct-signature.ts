@@ -1,5 +1,5 @@
 import type { output } from "zod"
-import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberKind } from "./kinds.js"
 import { declarationIds } from "../core/id-provider.js"
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import type { $OverloadSignature, ZsOverloads } from "../core/types.js"

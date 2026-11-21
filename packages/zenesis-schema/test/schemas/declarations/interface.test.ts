@@ -5,7 +5,7 @@ import {
     ZsFunction,
     ZsImplements,
     ZsInterface,
-    ZsTypeKind
+    ZsDeclKind
 } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
@@ -32,7 +32,7 @@ it("creates an interface with its member body", () => {
         body,
         def: {
             type: "custom",
-            zsType: ZsTypeKind.ZsInterface,
+            zsType: ZsDeclKind.Interface,
             name: "Contract",
             body
         }

@@ -1,8 +1,7 @@
 import { declarationIds } from "../../core/id-provider.js"
-import { ZsDeclKind } from "../../core/declaration-kind.js"
+import { ZsDeclKind } from "../kinds.js"
 import { ZsMonoType } from "../../core/mono-type.js"
 import { $CombinedObjectType } from "../../core/operators.js"
-import { ZsTypeKind } from "../../core/type-kind.js"
 import { ZsShapedRef, type $ZsExportableTypeDef } from "../../core/types.js"
 import { ZsConstructor } from "../../members/constructor.js"
 import { ZsMemberBody, type Ref_ZsClassBody } from "./class-body.js"
@@ -14,7 +13,7 @@ export interface ZsClassDef<
     Body extends ZsMemberBody
 > extends $ZsExportableTypeDef {
     name: Name
-    zsType: ZsTypeKind.ZsClass
+    zsType: ZsDeclKind.Class
     body: Body
     parent: Parent
     abstract: boolean
@@ -58,7 +57,7 @@ export class ZsClass<
         const result = new ZsClass({
             id: declarationIds.next(),
             name,
-            zsType: ZsTypeKind.ZsClass,
+            zsType: ZsDeclKind.Class,
             abstract: false,
             body,
             parent: null

@@ -1,4 +1,4 @@
-import { ZsModuleKind } from "../../../core/type-kind.js"
+import { ZsModuleKind } from "../../../modules/kinds.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"

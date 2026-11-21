@@ -1,7 +1,7 @@
 import { ZodTuple } from "zod"
 import { AnyZodTuple } from "../core/types.js"
 import type { Access } from "./common.js"
-import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberKind } from "./kinds.js"
 import { ZsMemberNode, ZsStructural } from "../core/misc-node.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import { ZsMemberDef } from "./common.js"

@@ -1,5 +1,5 @@
 import { declarationIds } from "../core/id-provider.js"
-import { ZsMemberKind } from "../core/member-kind.js"
+import { ZsMemberKind } from "./kinds.js"
 import { ZsStructural } from "../core/misc-node.js"
 import type { ZsMonoLike } from "../core/mono-type.js"
 import { ZsShape, ZsShapedRef } from "../core/types.js"

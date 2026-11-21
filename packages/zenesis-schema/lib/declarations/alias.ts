@@ -2,14 +2,13 @@ import { doddle } from "doddle"
 import { output } from "zod"
 import { declarationIds } from "../core/id-provider.js"
 import type { $ZsExportableTypeDef } from "../core/types.js"
-import { ZsDeclKind } from "../core/declaration-kind.js"
+import { ZsDeclKind } from "./kinds.js"
 import { ZsMonoLike, ZsMonoType } from "../core/mono-type.js"
-import { ZsTypeKind } from "../core/type-kind.js"
 
 export interface ZsTypeAliasDef<Name extends string, Type extends ZsMonoLike>
     extends $ZsExportableTypeDef {
     name: Name
-    zsType: ZsTypeKind.TypeAlias
+    zsType: ZsDeclKind.TypeAlias
     definition: () => Type
 }
 
@@ -29,7 +28,7 @@ export class ZsTypeAlias<
     ) {
         return new ZsTypeAlias({
             id: declarationIds.next(),
-            zsType: ZsTypeKind.TypeAlias,
+            zsType: ZsDeclKind.TypeAlias,
             name,
             definition: doddle(definition).pull as () => T
         })

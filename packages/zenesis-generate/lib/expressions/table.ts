@@ -17,7 +17,7 @@ import {
     UnionTypeNode
 } from "@typescript/native/ast"
 
-import { ZodTypeKind, ZsTypeKind, ZsMonoLike } from "@zenesis/schema"
+import { ZodTypeKind, ZsTypeKind, ZsDeclKind, ZsMonoLike } from "@zenesis/schema"
 export type JsDocHandler = (node: JSDoc) => void
 export type MissingDeclHandler = (node: ZsMonoLike) => TypeReferenceNode
 
@@ -61,15 +61,20 @@ export abstract class ZodTsTable {
 }
 
 export abstract class ZsTsTable {
+    [ZsDeclKind.Class]!: TypeReferenceNode;
+    [ZsDeclKind.Interface]!: TypeReferenceNode;
+    [ZsDeclKind.Enum]!: TypeReferenceNode;
+    [ZsDeclKind.TypeAlias]!: TypeReferenceNode;
+    [ZsDeclKind.GenericClass]!: TypeReferenceNode;
+    [ZsDeclKind.GenericInterface]!: TypeReferenceNode;
+    [ZsDeclKind.GenericTypeAlias]!: TypeReferenceNode;
+    [ZsDeclKind.Value]!: TypeReferenceNode;
+    [ZsDeclKind.ExternalImport]!: TypeReferenceNode;
+    [ZsDeclKind.TypeArg]!: TypeReferenceNode;
+
     [ZsTypeKind.ZsGenericFunction]!: FunctionTypeNode;
     [ZsTypeKind.ZsThis]!: ThisTypeNode;
-    [ZsTypeKind.ZsEnum]!: TypeReferenceNode;
-    [ZsTypeKind.ZsClass]!: TypeReferenceNode;
-    [ZsTypeKind.ZsInterface]!: TypeReferenceNode;
-    [ZsTypeKind.ZsTypeArg]!: TypeReferenceNode;
     [ZsTypeKind.ZsMappingKeyRef]!: TypeReferenceNode;
-    [ZsTypeKind.TypeAlias]!: TypeReferenceNode;
-    [ZsTypeKind.ZsExternalImport]!: TypeReferenceNode;
     [ZsTypeKind.ZsInstantiation]!: TypeReferenceNode;
     [ZsTypeKind.ZsFunction]!: FunctionTypeNode;
     [ZsTypeKind.ZsMapped]!: MappedTypeNode;

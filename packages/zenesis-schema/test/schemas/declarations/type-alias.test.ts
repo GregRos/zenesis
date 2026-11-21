@@ -1,4 +1,4 @@
-import { ZsTypeAlias, ZsTypeKind } from "@lib"
+import { ZsTypeAlias, ZsDeclKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../d-helpers.js"
@@ -17,7 +17,7 @@ it("creates a named alias with its definition", () => {
         actsLike: shape,
         def: {
             type: "custom",
-            zsType: ZsTypeKind.TypeAlias,
+            zsType: ZsDeclKind.TypeAlias,
             name: "Profile",
             definition: expect.any(Function)
         }
