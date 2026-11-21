@@ -1,5 +1,5 @@
 import type { ZodType, z } from "zod"
-import type { __INTERNAL__ } from "./bases/struct.js"
+import type { __INTERNAL__ } from "../symbols.js"
 import type { ZsTypeVars } from "./generics/type-var.js"
 import type { $MakeFunction } from "../declarations/index.js"
 
@@ -21,13 +21,17 @@ export type $With_Internal<Type> = {
     [__INTERNAL__]: Type
 }
 
-export type $Has_ClassShape<Type> = $With_Internal<{
+export type $Has_ClassShape<Type = any> = $With_Internal<{
     classShape: Type
 }>
 
-export type $Has_MemberShape<Shape> = $With_Internal<{
+export type $Get_ClassShape<T> = T extends $Has_ClassShape<infer Shape> ? Shape : never
+
+export type $Has_MemberShape<Shape = object> = $With_Internal<{
     memberShape: Shape
 }>
+
+export type $Get_MemberShape<T> = T extends $Has_MemberShape<infer Shape> ? Shape : never
 
 export type $Has_GenericSignature<
     Vars extends ZsTypeVars = ZsTypeVars,

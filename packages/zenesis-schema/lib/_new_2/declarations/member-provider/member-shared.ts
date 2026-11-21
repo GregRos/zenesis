@@ -1,5 +1,5 @@
+import type { $Has_MemberShape, $Get_MemberShape } from "../../core/constraints.js"
 import type { UnionToIntersection } from "../../utils/type-tools.js"
-import { type $MemberShape, type ZsMemberShaped } from "../../members/shared.js"
 import type { ZsIndexer } from "../../members/indexer/indexer.js"
 import type { ZsMethod } from "../../members/method/method.js"
 import type { ZsProperty } from "../../members/property/property.js"
@@ -16,9 +16,9 @@ export interface RegisteredMember {
 type SchemaMember = ZsProperty | ZsMethod<string> | ZsIndexer
 
 export function isMemberKind<Kind extends SchemaMember["def"]["zsType"]>(
-    member: ZsMemberShaped,
+    member: $Has_MemberShape,
     kind: Kind
-): member is ZsMemberShaped & Extract<SchemaMember, { def: { zsType: Kind } }> {
+): member is $Has_MemberShape & Extract<SchemaMember, { def: { zsType: Kind } }> {
     return (
         "def" in member &&
         typeof member.def === "object" &&
@@ -28,6 +28,6 @@ export function isMemberKind<Kind extends SchemaMember["def"]["zsType"]>(
     )
 }
 
-export type $BodyShape<Members extends ZsMemberShaped> = UnionToIntersection<
-    $MemberShape<Members>
+export type $BodyShape<Members extends $Has_MemberShape> = UnionToIntersection<
+    $Get_MemberShape<Members>
 >

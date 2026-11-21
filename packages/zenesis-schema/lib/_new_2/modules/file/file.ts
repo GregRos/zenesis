@@ -2,13 +2,13 @@ import { ZsModuleKind } from "../../../core/type-kind.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
-import { DeclarationFactory } from "../../providers/declaration/declaration-factory.js"
-import type { ZsDeclarationBody } from "../../providers/declaration/declaration-body.js"
+import { DeclarationFactory } from "../declaration-provider/declaration-factory.js"
+import type { ZsDeclarationBody } from "../declaration-provider/declaration-body.js"
 import {
     ZsDeclarationProvider,
     type ZsDeclarationLike
-} from "../../providers/declaration/declaration-provider.js"
-import type { ZsWorld } from "../world.js"
+} from "../declaration-provider/declaration-provider.js"
+import type { ZsWorld } from "../../world.js"
 import { ZsFileBuilder, type $FileName, type ZsFileAttrs } from "./builder.js"
 
 export type FileProducer<Decls extends ZsDeclarationLike> = (

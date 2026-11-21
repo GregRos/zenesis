@@ -1,23 +1,24 @@
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
-import { type ZsMemberShaped } from "../../members/shared.js"
-import { MemberFactory } from "../../providers/member/member-factory.js"
-import { ZsMemberProvider } from "../../providers/member/member-provider.js"
+import { MemberFactory } from "../member-provider/member-factory.js"
+import { ZsMemberProvider } from "../member-provider/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
-import type { __INTERNAL__, $MembersShape, ZsClassShaped, ZsDeclarationDef } from "../shared.js"
+import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsGenericClassAttrs } from "./builder.js"
 import { ZsGenericClassBuilder } from "./builder.js"
 import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"
 
 export interface ZsGenericClassDef<
     Name extends string = string,
-    Members extends ZsMemberShaped = ZsMemberShaped,
+    Members extends $Has_MemberShape = $Has_MemberShape,
     Abstract extends boolean = boolean,
-    Parent extends ZsClassShaped | null = ZsClassShaped | null,
+    Parent extends $Has_ClassShape | null = $Has_ClassShape | null,
     Vars extends ZsTypeVar[] = ZsTypeVar[]
 > extends ZsDeclarationDef,
         ZsGenericClassAttrs<Members, Abstract, Parent, Vars> {
@@ -25,16 +26,16 @@ export interface ZsGenericClassDef<
     name: Name
 }
 
-export type GenericMemberProducer<Self, Members extends ZsMemberShaped, Vars extends ZsTypeVars> = (
+export type GenericMemberProducer<Self, Members extends $Has_MemberShape, Vars extends ZsTypeVars> = (
     this: MemberFactory<Self>,
     vars: TypeVarRefsByName<Vars>
 ) => Iterable<Members>
 
 export class ZsGenericClass<
     Name extends string = string,
-    Members extends ZsMemberShaped = ZsMemberShaped,
+    Members extends $Has_MemberShape = $Has_MemberShape,
     Abstract extends boolean = boolean,
-    Parent extends ZsClassShaped | null = ZsClassShaped | null,
+    Parent extends $Has_ClassShape | null = $Has_ClassShape | null,
     Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsOwnedStruct<ZsGenericClassDef<Name, Members, Abstract, Parent, Vars>> {
     declare [__INTERNAL__]: {
@@ -57,7 +58,7 @@ export class ZsGenericClass<
         return this.def.vars
     }
 
-    static create<Members extends ZsMemberShaped, Vars extends ZsTypeVars>(
+    static create<Members extends $Has_MemberShape, Vars extends ZsTypeVars>(
         vars: Vars,
         producer: GenericMemberProducer<ZsGenericClass, Members, Vars>,
         owner?: ZsOwner

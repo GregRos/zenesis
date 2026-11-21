@@ -1,10 +1,10 @@
+import type { __INTERNAL__ } from "../../symbols.js"
 import type { output } from "zod"
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsOverloads } from "../shared.js"
 import type { OrderedIntersection } from "../../utils/type-tools.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
-import type { __INTERNAL__ } from "../shared.js"
 import { ZsConstructBuilder, type ZsConstructAttrs } from "./builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 

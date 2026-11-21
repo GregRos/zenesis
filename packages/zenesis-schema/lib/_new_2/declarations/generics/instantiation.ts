@@ -1,5 +1,4 @@
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
-import type { __INTERNAL__ } from "../../core/bases/struct.js"
 import { ZsMonoType } from "../../core/bases/mono-type.js"
 import { type ZsMonoLike } from "../../core/constraints.js"
 import type { ZsDef } from "../../core/bases/struct.js"

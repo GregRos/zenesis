@@ -1,7 +1,7 @@
+import type { $Has_MemberShape } from "../../core/constraints.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import { ZsTypeVar } from "../../core/generics/type-var.js"
-import { MemberFactory } from "../member/member-factory.js"
-import type { ZsMemberShaped } from "../../members/shared.js"
+import { MemberFactory } from "../../declarations/member-provider/member-factory.js"
 import { ZsClass } from "../../declarations/class/class.js"
 import { ZsInterface } from "../../declarations/interface/interface.js"
 import { ZsTypeAlias } from "../../declarations/type-alias/type-alias.js"
@@ -25,13 +25,13 @@ export class DeclarationFactory {
         )
     }
 
-    class<Members extends ZsMemberShaped>(
+    class<Members extends $Has_MemberShape>(
         producer: (this: MemberFactory<ZsClass>) => Iterable<Members>
     ) {
         return ZsClass.create(producer, this._owner)
     }
 
-    interface<Members extends ZsMemberShaped>(
+    interface<Members extends $Has_MemberShape>(
         producer: (this: MemberFactory<ZsInterface>) => Iterable<Members>
     ) {
         return ZsInterface.create(producer, this._owner)

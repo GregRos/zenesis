@@ -1,9 +1,9 @@
 import { seq, Seq } from "doddle"
-import { createImportReference } from "../../modules/external-import/create-import-reference.js"
+import { createImportReference } from "./create-import-reference.js"
 import { symVia } from "../../core/references.js"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { zenesisError } from "../../core/errors/errors.js"
-import { REGISTER, type ZsOwner, type ZsParent } from "../../core/owners/owner.js"
+import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import type {
@@ -17,26 +17,23 @@ export const symActual = Symbol("actual")
 
 export interface ZsDeclarationBodyDef<
     Decls extends ZsDeclarationLike,
-    Parent extends ZsParent = ZsParent
+    Parent extends ZsOwned = ZsOwned
 > {
     producer: DeclarationProducer<Parent, Decls>
     parent: Parent
 }
 
-/**
- * Holds one invocation's exports, local registrations and lookup caches.
- */
+/** Holds one invocation's exports, local registrations and lookup caches. */
 export class ZsDeclarationBody<
     Decls extends ZsDeclarationLike = ZsDeclarationLike,
-    Parent extends ZsParent = ZsParent
+    Parent extends ZsOwned = ZsOwned
 > extends ZsStruct<ZsDeclarationBodyDef<Decls, Parent>> {
     private readonly _all = new Set<ZsDeclarationLike>()
     private readonly _names = new Set<string>()
     private readonly _ids = new Set<string>()
     _last = {} as $DeclsShape<Decls>
     private readonly _owner: ZsOwner = {
-        [REGISTER]: (node: ZsDeclarationLike) =>
-            this._register(node, this.def.parent)
+        [REGISTER]: (node: ZsDeclarationLike) => this._register(node, this.def.parent)
     }
     private _declarations = seq(() => {
         const self = this
@@ -67,8 +64,8 @@ export class ZsDeclarationBody<
     }).cache()
 
     /**
-     * Validates that `node` is an actual declaration owned by this provider, not a
-     * reference or a foreign node.
+     * Validates that `node` is an actual declaration owned by this provider, not a reference or a
+     * foreign node.
      */
     private _assertOwned(node: ZsDeclarationLike, verb: string) {
         if (symVia in node) {
@@ -112,7 +109,7 @@ export class ZsDeclarationBody<
         }
     }
 
-    private _register(node: ZsDeclarationLike, parent: ZsParent): string {
+    private _register(node: ZsDeclarationLike, parent: ZsOwned): string {
         this._assertOwned(node, "registered")
         this._assertNameAvailable(node.def.name)
         const id = `${parent.def.id}:${node.def.name}`
@@ -132,8 +129,8 @@ export class ZsDeclarationBody<
     }
 
     /**
-     * Pulls an export out of the provider, evaluating the scope as it does so. Returns the
-     * actual declaration, not a proxy.
+     * Pulls an export out of the provider, evaluating the scope as it does so. Returns the actual
+     * declaration, not a proxy.
      */
     pull<Name extends $DeclName<Decls>>(name: Name): $DeclsShape<Decls>[Name] {
         if (this._last[name]) {
@@ -155,8 +152,8 @@ export class ZsDeclarationBody<
     }
 
     /**
-     * Returns a lazy reference to one of this provider's exports, said to come from the
-     * given `origin`.
+     * Returns a lazy reference to one of this provider's exports, said to come from the given
+     * `origin`.
      */
     ref<Name extends keyof typeof this._last & string>(
         origin: { name: string },
@@ -170,13 +167,8 @@ export class ZsDeclarationBody<
         }) as any
     }
 
-    /**
-     * Returns a proxy giving lazy access to this provider's exports, checked at compile
-     * time.
-     */
-    proxy<Module extends { name: string }>(
-        actual: Module
-    ): $DeclsShape<Decls> {
+    /** Returns a proxy giving lazy access to this provider's exports, checked at compile time. */
+    proxy<Module extends { name: string }>(actual: Module): $DeclsShape<Decls> {
         return new Proxy(actual, {
             get: (target, prop) => {
                 if (typeof prop === "string") {

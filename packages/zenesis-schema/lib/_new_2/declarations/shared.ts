@@ -1,22 +1,14 @@
 import type { UnionToIntersection } from "../utils/type-tools.js"
-import { type $MemberShape, type ZsMemberShaped } from "../members/shared.js"
+import type { $Get_MemberShape, $Has_MemberShape } from "../core/constraints.js"
 import type { ZsOwnedStructDef } from "../core/bases/struct.js"
 import type { ZsTypeVar } from "../core/generics/type-var.js"
-import type { __INTERNAL__ } from "../core/bases/struct.js"
-
-export { __INTERNAL__ } from "../core/bases/struct.js"
-export interface ZsClassShaped {
-    [__INTERNAL__]: { classShape: any }
-}
-export type $ClassShape<T extends ZsClassShaped> =
-    T[typeof __INTERNAL__]["classShape"]
 
 export interface ZsDeclarationDef extends ZsOwnedStructDef {
     exported?: boolean
 }
 
-export type $MembersShape<Members extends ZsMemberShaped> = UnionToIntersection<
-    $MemberShape<Members>
+export type $MembersShape<Members extends $Has_MemberShape> = UnionToIntersection<
+    $Get_MemberShape<Members>
 >
 export type $TypeArgs<Vars extends ZsTypeVar[]> = {
     [K in keyof Vars]: Vars[K]["extends"]

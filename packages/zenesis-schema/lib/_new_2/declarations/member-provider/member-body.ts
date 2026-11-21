@@ -1,31 +1,29 @@
+import type { $Has_MemberShape } from "../../core/constraints.js"
 import { doddle, seq } from "doddle"
 import { z } from "zod"
 
 import { ZsMemberKind } from "../../../core/member-kind.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import { zenesisError } from "../../core/errors/errors.js"
-import { type ZsMemberShaped } from "../../members/shared.js"
 import { ZsStruct } from "../../core/bases/struct.js"
-import { REGISTER, type ZsOwner, type ZsParent } from "../../core/owners/owner.js"
+import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { MemberProducer } from "./member-provider.js"
 import { isMemberKind, type $BodyShape, type RegisteredMember } from "./member-shared.js"
 
 export interface ZsMemberBodyDef<
-    Members extends ZsMemberShaped,
-    Parent extends ZsParent = ZsParent
+    Members extends $Has_MemberShape,
+    Parent extends ZsOwned = ZsOwned
 > {
     producer: MemberProducer<Parent, Members>
     parent: Parent
 }
 
-/**
- * Holds one invocation's parent, owner, registrations and cached members.
- */
+/** Holds one invocation's parent, owner, registrations and cached members. */
 export class ZsMemberBody<
-    Members extends ZsMemberShaped = ZsMemberShaped,
-    Parent extends ZsParent = ZsParent
->
+        Members extends $Has_MemberShape = $Has_MemberShape,
+        Parent extends ZsOwned = ZsOwned
+    >
     extends ZsStruct<ZsMemberBodyDef<Members, Parent>>
     implements Iterable<Members>
 {
@@ -42,7 +40,7 @@ export class ZsMemberBody<
                 self.def.producer,
                 self._owner
             )({ owner: self._owner, parent: self.def.parent })
-            const yielded = new Set<ZsMemberShaped>()
+            const yielded = new Set<$Has_MemberShape>()
             for (const member of members) {
                 self._assertOwned(member, "yielded")
                 if (yielded.has(member)) {
@@ -58,14 +56,11 @@ export class ZsMemberBody<
     }).cache()
     private readonly _schema = doddle(() => this._toSchema(this._members))
 
-    /**
-     * Validates that `member` was registered with this body's owner rather than a
-     * foreign one.
-     */
+    /** Validates that `member` was registered with this body's owner rather than a foreign one. */
     private _assertOwned(
-        member: ZsMemberShaped,
+        member: $Has_MemberShape,
         verb: string
-    ): asserts member is ZsMemberShaped & RegisteredMember {
+    ): asserts member is $Has_MemberShape & RegisteredMember {
         const def = (member as Partial<RegisteredMember>).def
         if (def?.owner !== this._owner) {
             throw zenesisError({
@@ -94,15 +89,13 @@ export class ZsMemberBody<
     }
 
     private _register(member: RegisteredMember): string {
-        this._assertOwned(member as RegisteredMember & ZsMemberShaped, "registered")
+        this._assertOwned(member as RegisteredMember & $Has_MemberShape, "registered")
         const { name, zsType } = member.def
         if (name !== undefined) {
             this._assertNameAvailable(name)
         }
         const id =
-            name !== undefined
-                ? `${this.def.parent.def.id}.${name}`
-                : `${zsType}_${this._all.size}`
+            name !== undefined ? `${this.def.parent.def.id}.${name}` : `${zsType}_${this._all.size}`
         this._assertIdAvailable(id)
         if (name !== undefined) {
             this._names.add(name)
@@ -112,9 +105,7 @@ export class ZsMemberBody<
         return id
     }
 
-    private _toSchema(
-        members: Iterable<Members>
-    ): ZsMonoLike<$BodyShape<Members>> {
+    private _toSchema(members: Iterable<Members>): ZsMonoLike<$BodyShape<Members>> {
         const shape: Record<string, ZsMonoLike> = Object.create(null)
         const indexers: ZsMonoLike[] = []
         for (const member of members) {
@@ -144,9 +135,7 @@ export class ZsMemberBody<
             }
             shape[name] = optional === "optional" ? type.optional() : type
         }
-        let schema: ZsMonoLike = indexers.length
-            ? z.looseObject(shape)
-            : z.strictObject(shape)
+        let schema: ZsMonoLike = indexers.length ? z.looseObject(shape) : z.strictObject(shape)
         for (const indexer of indexers) {
             schema = schema.and(indexer)
         }

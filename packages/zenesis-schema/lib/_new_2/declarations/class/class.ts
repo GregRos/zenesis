@@ -1,28 +1,24 @@
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
-import { type ZsMemberShaped } from "../../members/shared.js"
-import { MemberFactory } from "../../providers/member/member-factory.js"
+import { MemberFactory } from "../member-provider/member-factory.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
 import {
     ZsMemberProvider,
     type MemberProducer
-} from "../../providers/member/member-provider.js"
-import type {
-    __INTERNAL__,
-    $MembersShape,
-    ZsClassShaped,
-    ZsDeclarationDef
-} from "../shared.js"
+} from "../member-provider/member-provider.js"
+import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsClassAttrs } from "./builder.js"
 import { ZsClassBuilder } from "./builder.js"
 
 export interface ZsClassDef<
     Name extends string = string,
-    Members extends ZsMemberShaped = ZsMemberShaped,
+    Members extends $Has_MemberShape = $Has_MemberShape,
     Abstract extends boolean = boolean,
-    Parent extends ZsClassShaped | null = ZsClassShaped | null
+    Parent extends $Has_ClassShape | null = $Has_ClassShape | null
 > extends ZsDeclarationDef,
         ZsClassAttrs<Members, Abstract, Parent> {
     name: Name
@@ -31,9 +27,9 @@ export interface ZsClassDef<
 
 export class ZsClass<
     Name extends string = string,
-    Members extends ZsMemberShaped = ZsMemberShaped,
+    Members extends $Has_MemberShape = $Has_MemberShape,
     Abstract extends boolean = boolean,
-    Parent extends ZsClassShaped | null = ZsClassShaped | null
+    Parent extends $Has_ClassShape | null = $Has_ClassShape | null
 > extends ZsOwnedMonoType<
     $MembersShape<Members>,
     ZsClassDef<Name, Members, Abstract, Parent> & { type: "custom" }
@@ -49,7 +45,7 @@ export class ZsClass<
     get actsLike() {
         return this.body.schema
     }
-    child(producer: MemberProducer<ZsClass, ZsMemberShaped>) {
+    child(producer: MemberProducer<ZsClass, $Has_MemberShape>) {
         return new ZsClassBuilder(
             {
                 members: new ZsMemberProvider({
@@ -62,7 +58,7 @@ export class ZsClass<
         )
     }
 
-    static create<Members extends ZsMemberShaped>(
+    static create<Members extends $Has_MemberShape>(
         producer: (this: MemberFactory<ZsClass>) => Iterable<Members>,
         owner?: ZsOwner
     ) {

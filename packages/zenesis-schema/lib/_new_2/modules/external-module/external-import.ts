@@ -1,9 +1,9 @@
+import type { __INTERNAL__ } from "../../symbols.js"
 import { z } from "zod"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import { ZsTypeKind } from "../../../core/type-kind.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
-import type { __INTERNAL__ } from "../../core/bases/struct.js"
 import { ZsMonoType } from "../../core/bases/mono-type.js"
 import type { ZsStructDef } from "../../core/bases/struct.js"
 import {

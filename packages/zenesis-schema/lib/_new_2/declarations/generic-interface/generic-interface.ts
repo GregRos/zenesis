@@ -1,23 +1,24 @@
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
-import { type ZsMemberShaped } from "../../members/shared.js"
-import { MemberFactory } from "../../providers/member/member-factory.js"
-import { ZsMemberProvider } from "../../providers/member/member-provider.js"
+import { MemberFactory } from "../member-provider/member-factory.js"
+import { ZsMemberProvider } from "../member-provider/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
 import type { GenericMemberProducer } from "../generic-class/generic-class.js"
-import type { __INTERNAL__, $MembersShape, ZsClassShaped, ZsDeclarationDef } from "../shared.js"
+import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsGenericInterfaceAttrs } from "./builder.js"
 import { ZsGenericInterfaceBuilder } from "./builder.js"
 import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"
 
 export interface ZsGenericInterfaceDef<
     Name extends string = string,
-    Members extends ZsMemberShaped = ZsMemberShaped,
-    Extends extends ZsClassShaped[] = ZsClassShaped[],
+    Members extends $Has_MemberShape = $Has_MemberShape,
+    Extends extends $Has_ClassShape[] = $Has_ClassShape[],
     Vars extends ZsTypeVar[] = ZsTypeVar[]
 > extends ZsDeclarationDef,
         ZsGenericInterfaceAttrs<Members, Extends, Vars> {
@@ -26,8 +27,8 @@ export interface ZsGenericInterfaceDef<
 }
 export class ZsGenericInterface<
     Name extends string = string,
-    Members extends ZsMemberShaped = ZsMemberShaped,
-    Extends extends ZsClassShaped[] = ZsClassShaped[],
+    Members extends $Has_MemberShape = $Has_MemberShape,
+    Extends extends $Has_ClassShape[] = $Has_ClassShape[],
     Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsOwnedStruct<ZsGenericInterfaceDef<Name, Members, Extends, Vars>> {
     declare [__INTERNAL__]: {
@@ -51,7 +52,7 @@ export class ZsGenericInterface<
         return this.def.vars
     }
 
-    static create<Members extends ZsMemberShaped, Vars extends ZsTypeVars>(
+    static create<Members extends $Has_MemberShape, Vars extends ZsTypeVars>(
         vars: Vars,
         producer: GenericMemberProducer<ZsGenericInterface, Members, Vars>,
         owner?: ZsOwner

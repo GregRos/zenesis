@@ -1,23 +1,15 @@
-export interface ZsOwnedDeclaration {
-    readonly def: {
-        readonly zsType: "declaration"
-        readonly id: number
-        readonly inner: { readonly def: { readonly zsType: string } }
-    }
-}
-
 export const REGISTER = Symbol("register")
 export interface ZsOwner {
     [REGISTER](thing: any): string
 }
 
-export interface ZsParent {
+export interface ZsOwned {
     readonly def: {
         readonly id: string
     }
 }
 
-export interface ZsProducerContext<Parent extends ZsParent = ZsParent> {
+export interface ZsProducerContext<Parent extends ZsOwned = ZsOwned> {
     owner: ZsOwner
     parent: Parent
 }

@@ -8,7 +8,7 @@ export class ZsOwnedStruct<
     Def extends ZsOwnedStructDef = ZsOwnedStructDef
 > extends ZsStruct<Def> {
     constructor(def: Omit<Def, "id">) {
-        super({ ...def, id: "" } as Def, false)
+        super({ ...def, id: "" } as Def)
         this.def.id = def.owner[REGISTER](this)
     }
 }

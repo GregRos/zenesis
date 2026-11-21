@@ -1,6 +1,6 @@
 import { ZsModuleKind } from "../../../core/type-kind.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
-import type { ZsWorld } from "../world.js"
+import type { ZsWorld } from "../../world.js"
 import { ZsExternalModule } from "./external-module.js"
 
 export class ZsExternalModuleBuilder extends ZsBuilder<{}> {

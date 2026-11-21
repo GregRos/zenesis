@@ -1,7 +1,7 @@
+import type { $Has_MemberShape } from "../../core/constraints.js"
 import type { ZsMonoLike } from "../../core/constraints.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
-import type { ZsMemberShaped } from "../../members/shared.js"
 import {
     ZsGenericClass,
     type GenericMemberProducer
@@ -35,13 +35,13 @@ export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
         )
     }
 
-    class<Members extends ZsMemberShaped>(
+    class<Members extends $Has_MemberShape>(
         producer: GenericMemberProducer<ZsGenericClass, Members, Vars>
     ) {
         return ZsGenericClass.create(this._vars, producer, this._owner)
     }
 
-    interface<Members extends ZsMemberShaped>(
+    interface<Members extends $Has_MemberShape>(
         producer: GenericMemberProducer<ZsGenericInterface, Members, Vars>
     ) {
         return ZsGenericInterface.create(this._vars, producer, this._owner)

@@ -1,21 +1,19 @@
 import { ZsModuleKind } from "../../../core/type-kind.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
-import type { ZsParent } from "../../core/owners/owner.js"
+import type { ZsOwned } from "../../core/owners/owner.js"
 import type {
     ZsDeclarationLike,
     ZsDeclarationProvider
-} from "../../providers/declaration/declaration-provider.js"
-import type { ZsWorld } from "../world.js"
+} from "../declaration-provider/declaration-provider.js"
+import type { ZsWorld } from "../../world.js"
 import { ZsFile } from "./file.js"
 
 export interface ZsFileAttrs<Decls extends ZsDeclarationLike> {
-    declarations: ZsDeclarationProvider<ZsParent, Decls>
+    declarations: ZsDeclarationProvider<ZsOwned, Decls>
 }
 
 export type $FileName = `${string}.ts`
-export class ZsFileBuilder<Decls extends ZsDeclarationLike> extends ZsBuilder<
-    ZsFileAttrs<Decls>
-> {
+export class ZsFileBuilder<Decls extends ZsDeclarationLike> extends ZsBuilder<ZsFileAttrs<Decls>> {
     describe(description: string) {
         return this._withExtras({ description })
     }

@@ -1,19 +1,18 @@
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
-import type { ZsClassShaped } from "../shared.js"
-import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
     type MemberProvider,
     type ZsMemberProvider
-} from "../../providers/member/member-provider.js"
+} from "../member-provider/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsClass } from "./class.js"
 
 export interface ZsClassAttrs<
-    Members extends ZsMemberShaped = ZsMemberShaped,
+    Members extends $Has_MemberShape = $Has_MemberShape,
     Abstract extends boolean = boolean,
-    Parent extends ZsClassShaped | null = ZsClassShaped | null
+    Parent extends $Has_ClassShape | null = $Has_ClassShape | null
 > {
     members: ZsMemberProvider<ZsClass, Members>
     abstract: Abstract
@@ -21,24 +20,24 @@ export interface ZsClassAttrs<
 }
 
 export class ZsClassBuilder<
-    Members extends ZsMemberShaped,
+    Members extends $Has_MemberShape,
     Abstract extends boolean,
-    Parent extends ZsClassShaped | null
+    Parent extends $Has_ClassShape | null
 > extends ZsBuilder<ZsClassAttrs<Members, Abstract, Parent>> {
     _withAttrs<
-        Members extends ZsMemberShaped,
+        Members extends $Has_MemberShape,
         Abstract extends boolean,
-        Parent extends ZsClassShaped | null
+        Parent extends $Has_ClassShape | null
     >(attrs: ZsClassAttrs<Members, Abstract, Parent>) {
         return new ZsClassBuilder(attrs, this._extras)
     }
     abstract<NewAbstract extends boolean>(value: NewAbstract) {
         return this._withAttrs({ ...this._attrs, abstract: value })
     }
-    extends<NewParent extends ZsClassShaped | null>(value: NewParent) {
+    extends<NewParent extends $Has_ClassShape | null>(value: NewParent) {
         return this._withAttrs({ ...this._attrs, parent: value })
     }
-    mixin<NewMembers extends ZsMemberShaped>(
+    mixin<NewMembers extends $Has_MemberShape>(
         moreMembers:
             | MemberProducer<ZsClass, NewMembers>
             | MemberProvider<ZsClass, NewMembers>

@@ -1,11 +1,11 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { ZsOwner, ZsParent, ZsProducerContext } from "../../core/owners/owner.js"
+import type { ZsOwner, ZsOwned, ZsProducerContext } from "../../core/owners/owner.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import { ZsDeclarationBody } from "./declaration-body.js"
 
 /**
- * Structural marker for anything a {@link ZsDeclarationProvider} can hold. Used in place
- * of a union of the concrete declaration classes.
+ * Structural marker for anything a {@link ZsDeclarationProvider} can hold. Used in place of a union
+ * of the concrete declaration classes.
  */
 export interface ZsDeclarationLike {
     readonly def: {
@@ -24,22 +24,17 @@ export type $DeclsShape<Decls extends ZsDeclarationLike> = {
 }
 
 export type DeclarationProducer<
-    Parent extends ZsParent,
+    Parent extends ZsOwned,
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > = (context: ZsProducerContext<Parent>) => Iterable<Decls>
 
-export interface ZsDeclarationProviderDef<
-    Parent extends ZsParent,
-    Decls extends ZsDeclarationLike
-> {
+export interface ZsDeclarationProviderDef<Parent extends ZsOwned, Decls extends ZsDeclarationLike> {
     produce: DeclarationProducer<Parent, Decls>
 }
 
-/**
- * Executes a declaration producer independently for each parent.
- */
+/** Executes a declaration producer independently for each parent. */
 export class ZsDeclarationProvider<
-    Parent extends ZsParent = ZsParent,
+    Parent extends ZsOwned = ZsOwned,
     Decls extends ZsDeclarationLike = ZsDeclarationLike
 > extends ZsStruct<ZsDeclarationProviderDef<Parent, Decls>> {
     provide(parent: Parent): ZsDeclarationBody<Decls, Parent> {
@@ -49,21 +44,16 @@ export class ZsDeclarationProvider<
         })
     }
 
-    static create<Parent extends ZsParent, Decls extends ZsDeclarationLike>(
+    static create<Parent extends ZsOwned, Decls extends ZsDeclarationLike>(
         produce: DeclarationProducer<Parent, Decls>
     ) {
         return new ZsDeclarationProvider<Parent, Decls>({ produce })
     }
 
     add<Decls extends ZsDeclarationLike>(
-        produce:
-            | DeclarationProducer<Parent, Decls>
-            | ZsDeclarationProvider<Parent, Decls>
+        produce: DeclarationProducer<Parent, Decls> | ZsDeclarationProvider<Parent, Decls>
     ) {
-        const producer =
-            produce instanceof ZsDeclarationProvider
-                ? produce.def.produce
-                : produce
+        const producer = produce instanceof ZsDeclarationProvider ? produce.def.produce : produce
         return new ZsDeclarationProvider<Parent, Decls>({ produce: producer })
     }
 }

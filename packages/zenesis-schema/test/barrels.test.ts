@@ -1,12 +1,15 @@
 import { z } from "zod"
+import { __INTERNAL__ as coreInternal } from "../lib/_new_2/core/index.js"
+import { __INTERNAL__ } from "../lib/_new_2/symbols.js"
 import { ZsInterface } from "../lib/_new_2/declarations/index.js"
 import { ZsProperty } from "../lib/_new_2/members/index.js"
 import {
     DeclarationFactory,
     ZsDeclarationProvider
-} from "../lib/_new_2/providers/index.js"
+} from "../lib/_new_2/modules/index.js"
 
 it("imports top-level barrels and composes declarations, members, and providers", () => {
+    expect(coreInternal).toBe(__INTERNAL__)
     const provider = ZsDeclarationProvider.create(({ owner }) => {
         return [
             new DeclarationFactory(owner).interface(function* () {

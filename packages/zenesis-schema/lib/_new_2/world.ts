@@ -1,10 +1,10 @@
-import { ZsModuleKind } from "../../core/type-kind.js"
-import { zenesisError } from "../core/errors/errors.js"
-import { ZsStruct } from "../core/bases/struct.js"
-import { REGISTER, type ZsOwner } from "../core/owners/owner.js"
-import { ZsFile, type FileProducer } from "./file/file.js"
-import { ZsExternalModule } from "./external-module/external-module.js"
-import type { ZsDeclarationLike } from "../providers/declaration/declaration-provider.js"
+import { ZsModuleKind } from "../core/type-kind.js"
+import { zenesisError } from "./core/errors/errors.js"
+import { ZsStruct } from "./core/bases/struct.js"
+import { REGISTER, type ZsOwner } from "./core/owners/owner.js"
+import { ZsFile, type FileProducer } from "./modules/file/file.js"
+import { ZsExternalModule } from "./modules/external-module/external-module.js"
+import type { ZsDeclarationLike } from "./modules/declaration-provider/declaration-provider.js"
 
 export interface ZsWorldDef {
     zsType: "zs_world"

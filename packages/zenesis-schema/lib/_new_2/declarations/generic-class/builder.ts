@@ -1,20 +1,19 @@
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
-import type { ZsClassShaped } from "../shared.js"
-import { type ZsMemberShaped } from "../../members/shared.js"
 import {
     type MemberProducer,
     type MemberProvider,
     type ZsMemberProvider
-} from "../../providers/member/member-provider.js"
+} from "../member-provider/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsGenericClass } from "./generic-class.js"
 
 export interface ZsGenericClassAttrs<
-    Members extends ZsMemberShaped = ZsMemberShaped,
+    Members extends $Has_MemberShape = $Has_MemberShape,
     Abstract extends boolean = boolean,
-    Parent extends ZsClassShaped | null = ZsClassShaped | null,
+    Parent extends $Has_ClassShape | null = $Has_ClassShape | null,
     Vars extends ZsTypeVar[] = ZsTypeVar[]
 > {
     members: ZsMemberProvider<ZsGenericClass, Members>
@@ -24,15 +23,15 @@ export interface ZsGenericClassAttrs<
 }
 
 export class ZsGenericClassBuilder<
-    Members extends ZsMemberShaped,
+    Members extends $Has_MemberShape,
     Abstract extends boolean,
-    Parent extends ZsClassShaped | null,
+    Parent extends $Has_ClassShape | null,
     Vars extends ZsTypeVars
 > extends ZsBuilder<ZsGenericClassAttrs<Members, Abstract, Parent, Vars>> {
     _withAttrs<
-        Members extends ZsMemberShaped,
+        Members extends $Has_MemberShape,
         Abstract extends boolean,
-        Parent extends ZsClassShaped | null,
+        Parent extends $Has_ClassShape | null,
         Vars extends ZsTypeVars
     >(attrs: ZsGenericClassAttrs<Members, Abstract, Parent, Vars>) {
         return new ZsGenericClassBuilder(attrs, this._extras)
@@ -40,10 +39,10 @@ export class ZsGenericClassBuilder<
     abstract<NewAbstract extends boolean>(value: NewAbstract) {
         return this._withAttrs({ ...this._attrs, abstract: value })
     }
-    extends<NewParent extends ZsClassShaped | null>(value: NewParent) {
+    extends<NewParent extends $Has_ClassShape | null>(value: NewParent) {
         return this._withAttrs({ ...this._attrs, parent: value })
     }
-    add<NewMembers extends ZsMemberShaped>(
+    add<NewMembers extends $Has_MemberShape>(
         moreMembers:
             | MemberProducer<ZsGenericClass, NewMembers>
             | MemberProvider<ZsGenericClass, NewMembers>

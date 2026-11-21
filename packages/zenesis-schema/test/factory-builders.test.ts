@@ -1,19 +1,18 @@
+import type { $Get_MemberShape, $Get_ClassShape } from "../lib/_new_2/core/constraints.js"
 import { jest } from "@jest/globals"
 import { z } from "zod"
 import { REGISTER } from "../lib/_new_2/core/owners/owner.js"
 import { OriginContextTracker } from "../lib/_new_2/core/owners/owner-tracker.js"
-import { ZsDeclarationProvider } from "../lib/_new_2/providers/declaration/declaration-provider.js"
+import { ZsDeclarationProvider } from "../lib/_new_2/modules/declaration-provider/declaration-provider.js"
 import { ZsProperty } from "../lib/_new_2/members/property/property.js"
 import { ZsCall, ZsConstruct, ZsConstructor, ZsIndexer } from "../lib/_new_2/members/index.js"
-import { MemberFactory } from "../lib/_new_2/providers/member/member-factory.js"
+import { MemberFactory } from "../lib/_new_2/declarations/member-provider/member-factory.js"
 import { declare, type, type_of } from "declare-it"
 import { zs_type_of } from "./d-helpers.js"
-import type { $ClassShape } from "../lib/_new_2/declarations/shared.js"
-import type { $MemberShape } from "../lib/_new_2/members/shared.js"
 import { ZsMethod } from "../lib/_new_2/members/method/method.js"
 import { ZsFunction } from "../lib/expressions/function.js"
 
-import { DeclarationFactory } from "../lib/_new_2/providers/declaration/declaration-factory.js"
+import { DeclarationFactory } from "../lib/_new_2/modules/declaration-provider/declaration-factory.js"
 import { ZsTypeAlias } from "../lib/_new_2/declarations/type-alias/type-alias.js"
 import { ZsEnum } from "../lib/_new_2/declarations/enum/enum.js"
 import { _ZsInstantiation } from "../lib/_new_2/declarations/generics/instantiation.js"
@@ -204,12 +203,12 @@ declare.it("retains class and member shapes through internal metadata", expect =
     const members = () => [property]
     const clss = factory.class(members).Declare("Class")
     const iface = factory.interface(members).Declare("Interface")
-    expect(type<$MemberShape<typeof property>>).to_equal(type<{ value: string }>)
-    expect(type<$ClassShape<typeof clss>>).to_equal(type<{ value: string }>)
-    expect(type<$ClassShape<typeof iface>>).to_equal(type<{ value: string }>)
-    expect(type<$ClassShape<typeof clss.def.members>>).to_equal(type<{ value: string }>)
+    expect(type<$Get_MemberShape<typeof property>>).to_equal(type<{ value: string }>)
+    expect(type<$Get_ClassShape<typeof clss>>).to_equal(type<{ value: string }>)
+    expect(type<$Get_ClassShape<typeof iface>>).to_equal(type<{ value: string }>)
+    expect(type<$Get_ClassShape<typeof clss.def.members>>).to_equal(type<{ value: string }>)
     const fn = ZsFunction.create().args(z.string()).returns(z.number())
-    expect(type<$MemberShape<ZsMethod<"run", [typeof fn], "required">>>).to_equal(
+    expect(type<$Get_MemberShape<ZsMethod<"run", [typeof fn], "required">>>).to_equal(
         type<{ run: (value: string) => number }>
     )
 })

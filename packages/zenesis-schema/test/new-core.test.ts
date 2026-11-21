@@ -19,7 +19,7 @@ import {
     symVia,
     type ZsReferenceDef
 } from "../lib/_new_2/core/index.js"
-import { createImportReference } from "../lib/_new_2/modules/external-import/create-import-reference.js"
+import { createImportReference } from "../lib/_new_2/modules/declaration-provider/create-import-reference.js"
 import { ZsMonoType as BasesMonoType } from "../lib/_new_2/core/bases/index.js"
 import { ZsTypeVar as GenericsTypeVar } from "../lib/_new_2/core/generics/index.js"
 import { REGISTER as OwnersRegister } from "../lib/_new_2/core/owners/index.js"
@@ -38,11 +38,11 @@ it("shares class and reference identities between old and moved entry points", (
     expect(mergedCreateReference).toBe(createReference)
 })
 
-it("uses immutable struct definitions for type variables and preserves linked argument validation", () => {
+it("preserves type variable definitions and linked argument validation", () => {
     const original = ZsTypeVar.create("T")
     const variable = original.extends(z.string().min(2)).default(z.literal("ok"))
     expect(variable).toBeInstanceOf(ZsStruct)
-    expect(Object.isFrozen(variable.def)).toBe(true)
+    expect(Object.isFrozen(variable.def)).toBe(false)
     expect(original.def.extends).toBeInstanceOf(z.ZodUnknown)
     expect(variable.arg).toBeInstanceOf(LegacyTypeArg)
     expect(variable.arg.declaration).toBe(variable)
