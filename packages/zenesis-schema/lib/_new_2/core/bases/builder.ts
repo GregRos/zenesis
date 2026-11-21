@@ -1,4 +1,4 @@
-import { zenesisError } from "../../../errors.js"
+import { zenesisError } from "../errors/errors.js"
 import type { ZsOwner } from "../owners/owner.js"
 import { OriginContextTracker } from "../owners/owner-tracker.js"
 

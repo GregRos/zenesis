@@ -1,11 +1,7 @@
-import { z, type ZodType } from "zod"
-import { ZsShape } from "./types.js"
-import type { ZsMonoLike, ZsMonoType } from "./mono-type.js"
+import type { z } from "zod"
+import type { ZsShape } from "./types.js"
 
-export type $SchemaSubtypeOf<Sub extends ZsMonoLike> = z.ZodType<
-    any,
-    z.output<Sub>
->
+export type { $SchemaSubtypeOf } from "../_new_2/core/constraints.js"
 
 export type $CombineClassShapes<
     OwnShape extends ZsShape,

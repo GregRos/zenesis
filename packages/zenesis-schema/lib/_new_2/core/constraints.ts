@@ -1,0 +1,48 @@
+import type { ZodType, z } from "zod"
+import type { __INTERNAL__ } from "./bases/struct.js"
+import type { ZsTypeVars } from "./generics/type-var.js"
+import type { $MakeFunction } from "../declarations/index.js"
+
+export type ZsMonoLike<Type = any> = ZodType<Type, Type>
+
+export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
+
+export type $SchemaSubtypeOf<Sub extends ZsMonoLike> = z.ZodType<any, z.output<Sub>>
+
+export type TypeOfZodLike<T> = T extends {
+    _zod: {
+        output: infer U
+    }
+}
+    ? U
+    : never
+
+export type $With_Internal<Type> = {
+    [__INTERNAL__]: Type
+}
+
+export type $Has_ClassShape<Type> = $With_Internal<{
+    classShape: Type
+}>
+
+export type $Has_MemberShape<Shape> = $With_Internal<{
+    memberShape: Shape
+}>
+
+export type $Has_GenericSignature<
+    Vars extends ZsTypeVars = ZsTypeVars,
+    InstanceType = any
+> = $With_Internal<{
+    vars: Vars
+    instanceType: InstanceType
+}> & {
+    readonly instanceSchema: ZsMonoLike<InstanceType>
+}
+
+export type $Get_GenericSignature<T> = T extends $Has_GenericSignature
+    ? T[typeof __INTERNAL__]
+    : never
+
+export interface $With_MakeFunction extends $Has_GenericSignature {
+    readonly make: $MakeFunction<this>
+}

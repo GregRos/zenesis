@@ -1,8 +1,19 @@
 import type { output } from "zod/v4/mini"
-import type { ZsMonoLike } from "../../core/mono-type.js"
 import type { __INTERNAL__ } from "../core/bases/struct.js"
+import type { TypeOfZodLike, ZsMonoLike } from "../core/constraints.js"
+import type { OrderedIntersection } from "../utils/type-tools.js"
+import type { ZsFunctionLike } from "../../utils/unions.js"
 
 export { __INTERNAL__ } from "../core/bases/struct.js"
+
+export type EnumLike = Record<string, string | number>
+
+export type ZsOverloads = ZsFunctionLike[]
+
+export type $OverloadSignature<Overloads extends ZsOverloads> =
+    OrderedIntersection<{
+        [K in keyof Overloads]: TypeOfZodLike<Overloads[K]>
+    }>
 
 export interface ZsMemberShaped<Shape extends object = object> {
     [__INTERNAL__]: { memberShape: Shape }

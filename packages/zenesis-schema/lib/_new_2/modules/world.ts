@@ -1,5 +1,5 @@
 import { ZsModuleKind } from "../../core/type-kind.js"
-import { zenesisError } from "../../errors.js"
+import { zenesisError } from "../core/errors/errors.js"
 import { ZsStruct } from "../core/bases/struct.js"
 import { REGISTER, type ZsOwner } from "../core/owners/owner.js"
 import { ZsFile, type FileProducer } from "./file/file.js"

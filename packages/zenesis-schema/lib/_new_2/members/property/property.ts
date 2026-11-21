@@ -1,13 +1,8 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
-import type { ZsMonoLike } from "../../../index.js"
+import type { ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
-import {
-    __INTERNAL__,
-    type _PropertyShape,
-    type Mutability,
-    type Optionality
-} from "../shared.js"
+import { __INTERNAL__, type _PropertyShape, type Mutability, type Optionality } from "../shared.js"
 import { ZsPropertyBuilder } from "./builder.js"
 import type { ZsPropertyAttrs } from "./builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

@@ -1,22 +1,14 @@
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { ZsTypeVar, ZsTypeVars } from "../../../generics/type-var.js"
-import {
-    getTypeArgObject,
-    type TypeVarRefsByName
-} from "../../../generics/ref-objects.js"
+import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
+import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { MemberFactory } from "../../providers/member/member-factory.js"
 import { ZsMemberProvider } from "../../providers/member/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
-import type {
-    __INTERNAL__,
-    $MembersShape,
-    ZsClassShaped,
-    ZsDeclarationDef
-} from "../shared.js"
+import type { __INTERNAL__, $MembersShape, ZsClassShaped, ZsDeclarationDef } from "../shared.js"
 import type { ZsGenericClassAttrs } from "./builder.js"
 import { ZsGenericClassBuilder } from "./builder.js"
 import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"

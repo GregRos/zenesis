@@ -1,13 +1,9 @@
 import { seq, Seq } from "doddle"
-import { createImportReference } from "../../../containers/zenesis-import.js"
-import { symVia } from "../../../core/reference.js"
+import { createImportReference } from "../../modules/external-import/create-import-reference.js"
+import { symVia } from "../../core/references/reference.js"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import { zenesisError } from "../../../errors.js"
-import {
-    REGISTER,
-    type ZsOwner,
-    type ZsParent
-} from "../../core/owners/owner.js"
+import { zenesisError } from "../../core/errors/errors.js"
+import { REGISTER, type ZsOwner, type ZsParent } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import type {

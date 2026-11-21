@@ -1,7 +1,10 @@
-import type { ZsDef } from "../../../core/types.js"
 import type { ZsOwner } from "../owners/owner.js"
 
 export const __INTERNAL__ = Symbol("__INTERNAL__")
+
+export interface ZsDef {
+    zsType: string
+}
 
 export interface ZsStructDef extends ZsDef {
     description?: string

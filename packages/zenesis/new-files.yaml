@@ -5,14 +5,20 @@ core/:
     - AnyZodTuple
     - ZsMonoLike
     - $SchemaSubtypeOf
-    - ZodType (the typed version)
+    - TypeOfZodLike
   bases/:
     zod-type.ts:
       - ZodType
     mono-type.ts:
       - ZsMonoType
   references/:
+    - reference.ts
     - create-reference.ts
+  generics/:
+    - type-var.ts # Fix to use ZsStruct
+    - type-arg.ts # Keep old ownership model for now
+    - type-var-utils.ts
+members/:
   shared.ts:
     - EnumLike
     - ZsOverloads
@@ -20,8 +26,11 @@ core/:
 modules/:
   external-import/:
     - create-import-reference.ts
-
 utils/:
   type-tools.ts:
     - UnionToIntersection
     - OrderedIntersection
+# DO NOT MOVE EXPRESSIONS OR OTHER STUFF
+# MAke sure Zs
+# Keep ZsFunctionLike as it is for now
+# Avoid importing from barrels higher up in the hierarchy.

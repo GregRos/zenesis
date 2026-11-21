@@ -1,9 +1,6 @@
-import type { ZsMonoLike } from "../../../core/mono-type.js"
-import type { ZsTypeVar, ZsTypeVars } from "../../../generics/type-var.js"
-import {
-    getTypeArgObject,
-    type TypeVarRefsByName
-} from "../../../generics/ref-objects.js"
+import type { ZsMonoLike } from "../../core/constraints.js"
+import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
+import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import type { ZsMemberShaped } from "../../members/shared.js"
 import {
     ZsGenericClass,

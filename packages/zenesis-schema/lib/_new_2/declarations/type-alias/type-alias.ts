@@ -1,7 +1,7 @@
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
 import type { output } from "zod"
-import { type ZsMonoLike } from "../../../core/mono-type.js"
+import { type ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"

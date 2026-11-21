@@ -1,8 +1,7 @@
-import type { UnionToIntersection } from "../../utils/type-manipulation.js"
+import type { UnionToIntersection } from "../utils/type-tools.js"
 import { type $MemberShape, type ZsMemberShaped } from "../members/shared.js"
 import type { ZsOwnedStructDef } from "../core/bases/struct.js"
-import type { ZsTypeVar } from "../../generics/type-var.js"
-import type { ZsMonoLike } from "../../core/mono-type.js"
+import type { ZsTypeVar } from "../core/generics/type-var.js"
 import type { __INTERNAL__ } from "../core/bases/struct.js"
 
 export { __INTERNAL__ } from "../core/bases/struct.js"

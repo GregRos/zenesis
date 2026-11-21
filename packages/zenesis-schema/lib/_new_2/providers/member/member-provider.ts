@@ -1,7 +1,7 @@
 import { seq } from "doddle"
 import { isFunction } from "what-are-you"
 
-import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
+import type { UnionToIntersection } from "../../utils/type-tools.js"
 import type { __INTERNAL__ } from "../../core/bases/struct.js"
 import { type $MemberShape, type ZsMemberShaped } from "../../members/shared.js"
 import { ZsStruct } from "../../core/bases/struct.js"

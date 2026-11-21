@@ -2,22 +2,14 @@ import { doddle, seq } from "doddle"
 import { z } from "zod"
 
 import { ZsMemberKind } from "../../../core/member-kind.js"
-import type { ZsMonoLike } from "../../../core/mono-type.js"
-import { zenesisError } from "../../../errors.js"
+import type { ZsMonoLike } from "../../core/constraints.js"
+import { zenesisError } from "../../core/errors/errors.js"
 import { type ZsMemberShaped } from "../../members/shared.js"
 import { ZsStruct } from "../../core/bases/struct.js"
-import {
-    REGISTER,
-    type ZsOwner,
-    type ZsParent
-} from "../../core/owners/owner.js"
+import { REGISTER, type ZsOwner, type ZsParent } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { MemberProducer } from "./member-provider.js"
-import {
-    isMemberKind,
-    type $BodyShape,
-    type RegisteredMember
-} from "./member-shared.js"
+import { isMemberKind, type $BodyShape, type RegisteredMember } from "./member-shared.js"
 
 export interface ZsMemberBodyDef<
     Members extends ZsMemberShaped,

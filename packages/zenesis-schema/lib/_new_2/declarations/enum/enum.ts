@@ -1,7 +1,7 @@
 import { doddlify } from "doddle"
 import { z } from "zod"
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { EnumLike } from "../../../core/types.js"
+import type { EnumLike } from "../../members/shared.js"
 import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsDeclarationDef } from "../shared.js"

@@ -1,40 +1,40 @@
 import { z } from "zod"
-import type { ZsMonoLike } from "../../../core/mono-type.js"
+import type { ZsMonoLike } from "../../core/constraints.js"
 import { ZsTypeKind } from "../../../core/type-kind.js"
-import { zenesisError } from "../../../errors.js"
-import type { ZsTypeVar } from "../../../generics/type-var.js"
+import { zenesisError } from "../../core/errors/errors.js"
+import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import type { __INTERNAL__ } from "../../core/bases/struct.js"
 import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
 import type { ZsDeclarationDef } from "../../declarations/shared.js"
 import {
     _ZsInstantiation,
+    type $MakeFunction,
     type ZsInstantiation
 } from "../../declarations/generics/instantiation.js"
 import type { ZsExternalModule } from "../external-module/external-module.js"
-import {
-    ZsExternalImportBuilder,
-    type ZsExternalImportAttrs
-} from "./builder.js"
+import type { $TypesToVars } from "../../core/index.js"
 
-export interface ZsExternalImportDef<
-    Name extends string = string,
-    As = any
-> extends ZsDeclarationDef, ZsExternalImportAttrs<As> {
+export interface ZsExternalImportDef<Shape = any> extends ZsDeclarationDef {
     zsType: ZsTypeKind.ZsExternalImport
-    name: Name
+    name: string
     owner: ZsExternalModule
+    schema: ZsMonoLike<Shape>
 }
 
-export class ZsExternalImport<Name extends string = string, As = any>
-    extends ZsOwnedMonoType<
-        As,
-        ZsExternalImportDef<Name, As> & { type: "custom" }
-    >
-{
+export interface ImportAttrs {
+    instance: any
+    vars: [ZsMonoLike, ...ZsMonoLike[]]
+    classLike: boolean
+}
+
+export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends ZsOwnedMonoType<
+    Attrs,
+    ZsExternalImportDef<Attrs["instance"]> & { type: "custom" }
+> {
     declare [__INTERNAL__]: {
-        vars: ZsTypeVar[]
-        instanceType: As
-        classShape: As
+        vars: $TypesToVars<Attrs["vars"]>
+        instanceType: Attrs["instance"]
+        classShape: Attrs["classLike"] extends true ? Attrs["instance"] : never
     }
     get name() {
         return this.def.name
@@ -42,16 +42,14 @@ export class ZsExternalImport<Name extends string = string, As = any>
     get origin() {
         return this.def.owner
     }
-    get actsLike(): ZsMonoLike<As> {
+    get actsLike(): ZsMonoLike<Attrs["instance"]> {
         return this.def.schema
     }
     get instanceSchema() {
         return this.actsLike
     }
 
-    make<Args extends [z.ZodType, ...z.ZodType[]]>(
-        ...args: Args
-    ): ZsInstantiation<this, Args> {
+    make: $MakeFunction<this> = (...args: any) => {
         if (args.length === 0) {
             return zenesisError({
                 code: "import/empty-type-args",
@@ -61,10 +59,12 @@ export class ZsExternalImport<Name extends string = string, As = any>
         return _ZsInstantiation.create(this, args)
     }
 
-    static create<As = any>(owner?: ZsExternalModule) {
-        return new ZsExternalImportBuilder<As>(
-            { schema: z.custom<As>() },
-            { owner }
-        )
+    static create<Shape = any>(name: string, owner: ZsExternalModule) {
+        return new ZsExternalImport({
+            name,
+            owner: owner,
+            schema: z.custom<Shape>(),
+            zsType: ZsTypeKind.ZsExternalImport
+        })
     }
 }

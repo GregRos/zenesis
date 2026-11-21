@@ -1,5 +1,5 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { EnumLike } from "../../../core/types.js"
+import type { EnumLike } from "../../members/shared.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsEnum } from "./enum.js"

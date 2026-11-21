@@ -1,25 +1,31 @@
-import type { ZsTypeVar } from "../../../generics/type-var.js"
+import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import type { __INTERNAL__ } from "../../core/bases/struct.js"
-import { ZsMonoType, type ZsMonoLike } from "../../../core/mono-type.js"
-import type { ZsDef } from "../../../core/types.js"
+import { ZsMonoType } from "../../core/bases/mono-type.js"
+import { type ZsMonoLike } from "../../core/constraints.js"
+import type { ZsDef } from "../../core/bases/struct.js"
 import { ZsTypeKind } from "../../../core/type-kind.js"
-import type { $SchemaSubtypeOf } from "../../../core/operators.js"
+import type {
+    $Get_GenericSignature,
+    $Has_ClassShape,
+    $Has_GenericSignature,
+    $SchemaSubtypeOf
+} from "../../core/constraints.js"
 import type { output, z } from "zod"
 
-type MakeArgs<Vars extends ZsTypeVar[]> = [
+type $MakeArgs<Vars extends ZsTypeVar[]> = [
     ...{
         [I in keyof Vars]: $SchemaSubtypeOf<Vars[I]["def"]["extends"]>
     }
 ]
 
-export type $MakeFunction<Generic extends GenericTypeLike> = <
-    Args extends MakeArgs<Generic[typeof __INTERNAL__]["vars"]>
+export type $MakeFunction<Generic extends $Has_GenericSignature> = <
+    Args extends $MakeArgs<$Get_GenericSignature<Generic>["vars"]>
 >(
     ...args: Args
-) => ZsInstantiation<Generic, Args>
+) => ZsInstantiation<Generic>
 
 export interface ZsInstantiationDef<
-    Generic extends GenericTypeLike,
+    Generic extends $Has_GenericSignature,
     Args extends z.ZodType[] = z.ZodType[]
 > extends ZsDef {
     type: "custom"
@@ -29,51 +35,25 @@ export interface ZsInstantiationDef<
 }
 
 export class _ZsInstantiation<
-    Generic extends GenericTypeLike = GenericTypeLike,
+    Generic extends $Has_GenericSignature = $Has_GenericSignature,
     Args extends z.ZodType[] = z.ZodType[]
-> extends ZsMonoType<
-    output<Generic["instanceSchema"]>,
-    ZsInstantiationDef<Generic, Args>
-> {
+> extends ZsMonoType<output<Generic["instanceSchema"]>, ZsInstantiationDef<Generic, Args>> {
     get actsLike() {
         return this.def.generic.instanceSchema
     }
 
-    static create<Generic extends GenericTypeLike, Args extends z.ZodType[]>(
+    static create<Generic extends $Has_GenericSignature>(
         generic: Generic,
-        args: Args
-    ): ZsInstantiation<Generic, Args> {
-        return new _ZsInstantiation<Generic, Args>({
+        args: ZsMonoLike[]
+    ): ZsInstantiation<Generic> {
+        return new _ZsInstantiation<Generic>({
             type: "custom",
             zsType: ZsTypeKind.ZsInstantiation,
             generic,
             args
-        }) as ZsInstantiation<Generic, Args>
+        }) as any
     }
 }
 
-export interface GenericTypeLike {
-    [__INTERNAL__]: {
-        vars: ZsTypeVar[]
-        instanceType: any
-    }
-    readonly instanceSchema: ZsMonoLike
-}
-
-export type ZsInstantiation<
-    Generic extends GenericTypeLike,
-    Args extends z.ZodType[] = z.ZodType[]
-> = _ZsInstantiation<Generic, Args> &
-    Omit<
-        Generic["instanceSchema"],
-        keyof _ZsInstantiation<Generic, Args>
-    > &
-    (Generic extends {
-        [__INTERNAL__]: { classShape: infer Shape }
-    }
-        ? {
-              [__INTERNAL__]: {
-                  classShape: Shape
-              }
-          }
-        : {})
+export type ZsInstantiation<Generic extends $Has_GenericSignature> = ZsMonoLike<Generic[]> &
+    (Generic["instanceSchema"] extends $Has_ClassShape<infer Shape> ? $Has_ClassShape<Shape> : {})

@@ -1,5 +1,5 @@
 import { ZsDeclKind } from "../../../core/declaration-kind.js"
-import type { ZsTypeVar } from "../../../generics/type-var.js"
+import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsClassShaped } from "../shared.js"
 import { type ZsMemberShaped } from "../../members/shared.js"

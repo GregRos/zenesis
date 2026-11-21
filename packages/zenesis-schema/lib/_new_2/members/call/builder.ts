@@ -1,5 +1,5 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
-import type { ZsOverloads } from "../../../core/types.js"
+import type { ZsOverloads } from "../shared.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsCall } from "./call.js"

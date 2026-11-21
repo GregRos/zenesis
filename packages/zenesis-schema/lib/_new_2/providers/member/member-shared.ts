@@ -1,4 +1,4 @@
-import type { UnionToIntersection } from "../../../utils/type-manipulation.js"
+import type { UnionToIntersection } from "../../utils/type-tools.js"
 import { type $MemberShape, type ZsMemberShaped } from "../../members/shared.js"
 import type { ZsIndexer } from "../../members/indexer/indexer.js"
 import type { ZsMethod } from "../../members/method/method.js"

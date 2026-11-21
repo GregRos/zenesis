@@ -1,5 +1,6 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
-import type { Access, ZsMonoLike } from "../../../index.js"
+import type { Access } from "../../../members/common.js"
+import type { ZsMonoLike } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import {

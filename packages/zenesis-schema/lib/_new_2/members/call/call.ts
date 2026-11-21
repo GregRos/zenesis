@@ -1,5 +1,5 @@
 import { ZsMemberKind } from "../../../core/member-kind.js"
-import type { $OverloadSignature, ZsOverloads } from "../../../core/types.js"
+import type { $OverloadSignature, ZsOverloads } from "../shared.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import type { __INTERNAL__ } from "../shared.js"
