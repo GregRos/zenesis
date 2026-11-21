@@ -15,7 +15,7 @@ import { ZsFunction } from "../lib/expressions/function.js"
 import { DeclarationFactory } from "../lib/modules/declaration-provider/declaration-factory.js"
 import { ZsTypeAlias } from "../lib/declarations/type-alias/type-alias.js"
 import { ZsEnum } from "../lib/declarations/enum/enum.js"
-import { _ZsInstantiation } from "../lib/declarations/generics/instantiation.js"
+import { _ZsInstantiation } from "../lib/expressions/instantiation.js"
 
 function owner() {
     return { [REGISTER]: jest.fn(() => "0") }

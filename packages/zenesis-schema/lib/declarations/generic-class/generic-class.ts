@@ -12,7 +12,7 @@ import type { ZsProducerContext } from "../../core/owners/owner.js"
 import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsGenericClassAttrs } from "./builder.js"
 import { ZsGenericClassBuilder } from "./builder.js"
-import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"
+import { _ZsInstantiation, type $MakeFunction } from "../../expressions/instantiation.js"
 
 export interface ZsGenericClassDef<
     Name extends string = string,

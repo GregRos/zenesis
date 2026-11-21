@@ -1,21 +1,19 @@
 import { ZsMemberKind } from "../kinds.js"
 import type { Access } from "../shared.js"
-import type { AnyZodTuple } from "../../core/constraints.js"
+import type { $ZodTuple } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsConstructor } from "./constructor.js"
 
-export interface ZsConstructorAttrs<Args extends AnyZodTuple = AnyZodTuple> {
+export interface ZsConstructorAttrs<Args extends $ZodTuple = $ZodTuple> {
     args: Args
     access: Access
 }
 
-export class ZsConstructorBuilder<
-    Args extends AnyZodTuple
-> extends ZsBuilder<ZsConstructorAttrs<Args>> {
-    private _withAttrs<Args extends AnyZodTuple>(
-        attrs: ZsConstructorAttrs<Args>
-    ) {
+export class ZsConstructorBuilder<Args extends $ZodTuple> extends ZsBuilder<
+    ZsConstructorAttrs<Args>
+> {
+    private _withAttrs<Args extends $ZodTuple>(attrs: ZsConstructorAttrs<Args>) {
         return new ZsConstructorBuilder<Args>(attrs, this._extras)
     }
     access<NewAccess extends Access>(access: NewAccess) {

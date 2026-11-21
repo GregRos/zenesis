@@ -2,24 +2,24 @@ import { z, type output } from "zod"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { ZsMonoType } from "../bases/mono-type.js"
 import type { $ZsTypeDef } from "../bases/zod-type.js"
-import type { ZsMonoLike } from "../constraints.js"
+import type { $ZsMonoLike } from "../constraints.js"
 import type { ZsTypeVar } from "./type-var.js"
 
-export interface ZsTypeArgDef<Name extends string, Extends extends ZsMonoLike> extends $ZsTypeDef {
+export interface ZsTypeArgDef<Name extends string, Extends extends $ZsMonoLike> extends $ZsTypeDef {
     readonly id: number
     readonly zsType: ZsDeclKind.TypeArg
     readonly var: ZsTypeVar<Name, Extends>
 }
 export class ZsTypeArg<
     Name extends string = string,
-    Extends extends ZsMonoLike = ZsMonoLike
+    Extends extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<output<Extends>, ZsTypeArgDef<Name, Extends>> {
     readonly declaration = this.def.var
     get actsLike() {
         return this.def.var.def.extends ?? z.any()
     }
     readonly name = this.def.var.name
-    static create<Name extends string, Extends extends ZsMonoLike>(
+    static create<Name extends string, Extends extends $ZsMonoLike>(
         typeVar: ZsTypeVar<Name, Extends>
     ) {
         return new ZsTypeArg({

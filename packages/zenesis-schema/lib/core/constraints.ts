@@ -1,32 +1,36 @@
 import type { ZodType, z } from "zod"
 import type { __INTERNAL__ } from "../symbols.js"
 import type { ZsTypeVars } from "./generics/type-var.js"
-import type { $MakeFunction, ZsDeclKind } from "../declarations/index.js"
+import type { ZsDeclKind } from "../declarations/kinds.js"
+import type { $MakeFunction } from "../expressions/instantiation.js"
 import type { ZsModuleKind } from "../modules/kinds.js"
 import type { ZsTypeKind } from "./type-kind.js"
 
-export type ZsMonoLike<Type = any> = ZodType<Type, Type>
+export type $ZsMonoLike<Type = any> = ZodType<Type, Type>
 
-export type ZodTypeOf<T extends ZodType["def"]["type"]> = {
+export type $ZodTypeWithShape<T extends ZodType["def"]["type"]> = {
     def: {
         type: T
     }
 }
-export type ZsTypeOf<T extends ZsDeclKind | ZsModuleKind | ZsTypeKind> = {
+export type $ZsNodeWithKind<T extends ZsDeclKind | ZsModuleKind | ZsTypeKind> = {
     def: {
         zsType: T
     }
 }
-export type ZsFunctionLike = ZsMonoLike &
-    (ZodTypeOf<"function"> | ZsTypeOf<ZsTypeKind.ZsFunction | ZsTypeKind.ZsGenericFunction>)
+export type $ZsFunctionLike = $ZsMonoLike &
+    (
+        | $ZodTypeWithShape<"function">
+        | $ZsNodeWithKind<ZsTypeKind.ZsFunction | ZsTypeKind.ZsGenericFunction>
+    )
 
-export type AnyZodTuple = z.ZodTuple<any, ZsMonoLike | null>
+export type $ZodTuple = z.ZodTuple<any, $ZsMonoLike | null>
 
-export type ZodTupleItems = [ZsMonoLike, ...ZsMonoLike[]]
+export type $ZodTupleItems = [$ZsMonoLike, ...$ZsMonoLike[]]
 
-export type $SchemaSubtypeOf<Sub extends ZsMonoLike> = z.ZodType<any, z.output<Sub>>
+export type $SchemaSubtypeOf<Sub extends $ZsMonoLike> = z.ZodType<any, z.output<Sub>>
 
-export type TypeOfZodLike<T> = T extends {
+export type $ZodOfType<T> = T extends {
     _zod: {
         output: infer U
     }
@@ -57,7 +61,7 @@ export type $Has_GenericSignature<
     vars: Vars
     instanceType: InstanceType
 }> & {
-    readonly instanceSchema: ZsMonoLike<InstanceType>
+    readonly instanceSchema: $ZsMonoLike<InstanceType>
 }
 
 export type $Get_GenericSignature<T> = T extends $Has_GenericSignature

@@ -1,20 +1,17 @@
 import { output, z } from "zod"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { ZsMonoType } from "../core/bases/mono-type.js"
-import type { ZsMonoLike } from "../core/constraints.js"
+import type { $ZsMonoLike } from "../core/constraints.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 export class ZsIf<
-    ZSubject extends ZsMonoLike = ZsMonoLike,
-    ZExtends extends ZsMonoLike = ZsMonoLike,
-    Then extends ZsMonoLike = ZsMonoLike,
-    Else extends ZsMonoLike = ZsMonoLike
-> extends ZsMonoType<
-    output<Then> | output<Else>,
-    ZsIfDef<ZSubject, ZExtends, Then, Else>
-> {
+    ZSubject extends $ZsMonoLike = $ZsMonoLike,
+    ZExtends extends $ZsMonoLike = $ZsMonoLike,
+    Then extends $ZsMonoLike = $ZsMonoLike,
+    Else extends $ZsMonoLike = $ZsMonoLike
+> extends ZsMonoType<output<Then> | output<Else>, ZsIfDef<ZSubject, ZExtends, Then, Else>> {
     readonly actsLike = this.def.true.or(this.def.false)
 
-    extends<ZExtends extends ZsMonoLike>(
+    extends<ZExtends extends $ZsMonoLike>(
         extends_: () => ZExtends
     ): ZsIf<ZSubject, ZExtends, Then, Else> {
         return new ZsIf({
@@ -23,27 +20,21 @@ export class ZsIf<
         })
     }
 
-    true<ZThen extends ZsMonoLike>(
-        then: () => ZThen
-    ): ZsIf<ZSubject, ZExtends, ZThen, Else> {
+    true<ZThen extends $ZsMonoLike>(then: () => ZThen): ZsIf<ZSubject, ZExtends, ZThen, Else> {
         return new ZsIf({
             ...this.def,
             true: then()
         })
     }
 
-    false<ZElse extends ZsMonoLike>(
-        else_: ZElse
-    ): ZsIf<ZSubject, ZExtends, Then, ZElse> {
+    false<ZElse extends $ZsMonoLike>(else_: ZElse): ZsIf<ZSubject, ZExtends, Then, ZElse> {
         return new ZsIf({
             ...this.def,
             false: else_
         })
     }
 
-    static create<ZSubject extends ZsMonoLike>(
-        subject: ZSubject
-    ): ZsConditionalExtends<ZSubject> {
+    static create<ZSubject extends $ZsMonoLike>(subject: ZSubject): ZsConditionalExtends<ZSubject> {
         return new ZsIf({
             zsType: ZsTypeKind.ZsIf,
             subject: subject,
@@ -55,10 +46,10 @@ export class ZsIf<
 }
 
 export interface ZsIfDef<
-    ZSubject extends ZsMonoLike,
-    ZExtends extends ZsMonoLike,
-    ZThen extends ZsMonoLike,
-    ZElse extends ZsMonoLike
+    ZSubject extends $ZsMonoLike,
+    ZExtends extends $ZsMonoLike,
+    ZThen extends $ZsMonoLike,
+    ZElse extends $ZsMonoLike
 > extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsIf
     subject: ZSubject
@@ -67,27 +58,20 @@ export interface ZsIfDef<
     false: ZElse
 }
 
-export interface ZsConditionalExtends<ZWhat extends ZsMonoLike> {
-    extends<ZExtends extends ZsMonoLike>(
+export interface ZsConditionalExtends<ZWhat extends $ZsMonoLike> {
+    extends<ZExtends extends $ZsMonoLike>(
         extends_: () => ZExtends
     ): ZsConditionalThen<ZWhat, ZExtends>
 }
 
-export interface ZsConditionalThen<
-    ZWhat extends ZsMonoLike,
-    ZExtends extends ZsMonoLike
-> {
-    true<ZThen extends ZsMonoLike>(
-        then: () => ZThen
-    ): ZsConditionalElse<ZWhat, ZExtends, ZThen>
+export interface ZsConditionalThen<ZWhat extends $ZsMonoLike, ZExtends extends $ZsMonoLike> {
+    true<ZThen extends $ZsMonoLike>(then: () => ZThen): ZsConditionalElse<ZWhat, ZExtends, ZThen>
 }
 
 export interface ZsConditionalElse<
-    ZWhat extends ZsMonoLike,
-    ZExtends extends ZsMonoLike,
-    ZThen extends ZsMonoLike
+    ZWhat extends $ZsMonoLike,
+    ZExtends extends $ZsMonoLike,
+    ZThen extends $ZsMonoLike
 > {
-    false<ZElse extends ZsMonoLike>(
-        else_: ZElse
-    ): ZsIf<ZWhat, ZExtends, ZThen, ZElse>
+    false<ZElse extends $ZsMonoLike>(else_: ZElse): ZsIf<ZWhat, ZExtends, ZThen, ZElse>
 }

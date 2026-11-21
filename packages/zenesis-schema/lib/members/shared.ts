@@ -1,24 +1,23 @@
 import type { output } from "zod/v4/mini"
-import type { TypeOfZodLike, ZsFunctionLike, ZsMonoLike } from "../core/constraints.js"
+import type { $ZodOfType, $ZsFunctionLike, $ZsMonoLike } from "../core/constraints.js"
 import type { OrderedIntersection } from "../utils/type-tools.js"
 
 export type Access = "public" | "protected" | "private" | ""
 
 export type EnumLike = Record<string, string | number>
 
-export type ZsOverloads = ZsFunctionLike[]
+export type ZsOverloads = $ZsFunctionLike[]
 
-export type $OverloadSignature<Overloads extends ZsOverloads> =
-    OrderedIntersection<{
-        [K in keyof Overloads]: TypeOfZodLike<Overloads[K]>
-    }>
+export type $OverloadSignature<Overloads extends ZsOverloads> = OrderedIntersection<{
+    [K in keyof Overloads]: $ZodOfType<Overloads[K]>
+}>
 
 export type Mutability = "readonly" | "mutable"
 export type Optionality = "optional" | "required"
 
 export type _PropertyShape<
     Name extends string,
-    Type extends ZsMonoLike,
+    Type extends $ZsMonoLike,
     Readonly extends Mutability,
     Optional extends Optionality
 > = Readonly extends "readonly"

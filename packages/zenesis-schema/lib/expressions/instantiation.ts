@@ -1,14 +1,14 @@
-import type { ZsTypeVar } from "../../core/generics/type-var.js"
-import { ZsMonoType } from "../../core/bases/mono-type.js"
-import { type ZsMonoLike } from "../../core/constraints.js"
-import type { ZsDef } from "../../core/bases/struct.js"
-import { ZsTypeKind } from "../../core/type-kind.js"
+import type { ZsTypeVar } from "../core/generics/type-var.js"
+import { ZsMonoType } from "../core/bases/mono-type.js"
+import { type $ZsMonoLike } from "../core/constraints.js"
+import type { ZsDef } from "../core/bases/struct.js"
+import { ZsTypeKind } from "../core/type-kind.js"
 import type {
     $Get_GenericSignature,
     $Has_ClassShape,
     $Has_GenericSignature,
     $SchemaSubtypeOf
-} from "../../core/constraints.js"
+} from "../core/constraints.js"
 import type { output, z } from "zod"
 
 type $MakeArgs<Vars extends ZsTypeVar[]> = [
@@ -43,7 +43,7 @@ export class _ZsInstantiation<
 
     static create<Generic extends $Has_GenericSignature>(
         generic: Generic,
-        args: ZsMonoLike[]
+        args: $ZsMonoLike[]
     ): ZsInstantiation<Generic> {
         return new _ZsInstantiation<Generic>({
             type: "custom",

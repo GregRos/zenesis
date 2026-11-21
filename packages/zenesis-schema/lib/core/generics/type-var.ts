@@ -1,12 +1,12 @@
 import { z } from "zod"
 import { ZsMemberKind } from "../../members/kinds.js"
 import { ZsStruct, type ZsStructDef } from "../bases/struct.js"
-import type { $SchemaSubtypeOf, ZsMonoLike } from "../constraints.js"
+import type { $SchemaSubtypeOf, $ZsMonoLike } from "../constraints.js"
 import { ZsTypeArg } from "./type-arg.js"
 
 export interface ZsTypeVarDef<
     Name extends string = string,
-    Extends extends ZsMonoLike = ZsMonoLike,
+    Extends extends $ZsMonoLike = $ZsMonoLike,
     Default extends $SchemaSubtypeOf<Extends> | null = $SchemaSubtypeOf<Extends> | null
 > extends ZsStructDef {
     readonly zsType: ZsMemberKind.TypeVar
@@ -22,7 +22,7 @@ export type ZsTypeVarVariance = "" | "in" | "out" | "inout"
 
 export class ZsTypeVar<
     Name extends string = string,
-    Extends extends ZsMonoLike = ZsMonoLike,
+    Extends extends $ZsMonoLike = $ZsMonoLike,
     Default extends $SchemaSubtypeOf<Extends> | null = $SchemaSubtypeOf<Extends> | null
 > extends ZsStruct<ZsTypeVarDef<Name, Extends, Default>> {
     readonly name = this.def.name
@@ -35,14 +35,14 @@ export class ZsTypeVar<
     }
     extends<
         NewExtends extends Default extends null
-            ? ZsMonoLike
+            ? $ZsMonoLike
             : z.infer<Default> extends z.infer<NewExtends>
-              ? ZsMonoLike
+              ? $ZsMonoLike
               : never
     >(
         extends_: NewExtends
     ): ZsTypeVar<Name, NewExtends, Default & ($SchemaSubtypeOf<NewExtends> | null)>
-    extends(extends_: ZsMonoLike) {
+    extends(extends_: $ZsMonoLike) {
         return new ZsTypeVar({
             ...this.def,
             extends: extends_,

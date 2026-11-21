@@ -1,6 +1,6 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { z } from "zod"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
@@ -10,25 +10,23 @@ import {
     _ZsInstantiation,
     type $MakeFunction,
     type ZsInstantiation
-} from "../../declarations/generics/instantiation.js"
+} from "../../expressions/instantiation.js"
 import type { $TypesToVars } from "../../core/index.js"
 
 export interface ZsExternalImportDef<Shape = any> extends ZsStructDef {
     zsType: ZsDeclKind.ExternalImport
     id: string
     name: string
-    schema: ZsMonoLike<Shape>
+    schema: $ZsMonoLike<Shape>
 }
 
 export interface ImportAttrs {
     instance: any
-    vars: [ZsMonoLike, ...ZsMonoLike[]]
+    vars: [$ZsMonoLike, ...$ZsMonoLike[]]
     classLike: boolean
 }
 
-export class ZsExternalImport<
-    Attrs extends ImportAttrs = ImportAttrs,
-> extends ZsMonoType<
+export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends ZsMonoType<
     Attrs["instance"],
     ZsExternalImportDef<Attrs["instance"]> & { type: "custom" }
 > {
@@ -40,7 +38,7 @@ export class ZsExternalImport<
     get name() {
         return this.def.name
     }
-    get actsLike(): ZsMonoLike<Attrs["instance"]> {
+    get actsLike(): $ZsMonoLike<Attrs["instance"]> {
         return this.def.schema
     }
     get instanceSchema() {

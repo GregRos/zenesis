@@ -1,7 +1,7 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import type { output } from "zod"
 import { ZsMemberKind } from "../kinds.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import { type Mutability } from "../shared.js"
@@ -10,7 +10,7 @@ import type { ZsOwner } from "../../core/owners/owner.js"
 
 export type _IndexerShape<
     Key extends $PropertyKey,
-    Value extends ZsMonoLike,
+    Value extends $ZsMonoLike,
     Readonly extends Mutability
 > = Readonly extends "readonly"
     ? { readonly [K in output<Key>]: output<Value> }
@@ -18,7 +18,7 @@ export type _IndexerShape<
 
 export interface ZsIndexerDef<
     Key extends $PropertyKey = $PropertyKey,
-    Value extends ZsMonoLike = ZsMonoLike,
+    Value extends $ZsMonoLike = $ZsMonoLike,
     Readonly extends Mutability = Mutability
 > extends ZsOwnedStructDef,
         ZsIndexerAttrs<Key, Value, Readonly> {
@@ -27,14 +27,14 @@ export interface ZsIndexerDef<
 
 export class ZsIndexer<
     Key extends $PropertyKey = $PropertyKey,
-    Value extends ZsMonoLike = ZsMonoLike,
+    Value extends $ZsMonoLike = $ZsMonoLike,
     Readonly extends Mutability = Mutability
 > extends ZsOwnedStruct<ZsIndexerDef<Key, Value, Readonly>> {
     declare [__INTERNAL__]: {
         memberShape: _IndexerShape<Key, Value, Readonly>
     }
 
-    static create<Key extends $PropertyKey, Value extends ZsMonoLike>(
+    static create<Key extends $PropertyKey, Value extends $ZsMonoLike>(
         key: Key,
         value: Value,
         owner?: ZsOwner

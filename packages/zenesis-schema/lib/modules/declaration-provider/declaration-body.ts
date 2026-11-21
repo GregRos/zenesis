@@ -2,7 +2,7 @@ import { seq, Seq } from "doddle"
 import { createImportReference } from "./create-import-reference.js"
 import { symVia } from "../../core/references.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
-import type { ZsTypeOf } from "../../core/constraints.js"
+import type { $ZsNodeWithKind } from "../../core/constraints.js"
 import type { ZsModuleKind } from "../kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
@@ -158,7 +158,7 @@ export class ZsDeclarationBody<
      * `origin`.
      */
     ref<Name extends keyof typeof this._last & string>(
-        origin: ZsTypeOf<ZsModuleKind> & { name: string },
+        origin: $ZsNodeWithKind<ZsModuleKind> & { name: string },
         name: Name
     ): (typeof this._last)[Name] {
         return createImportReference({
@@ -170,7 +170,9 @@ export class ZsDeclarationBody<
     }
 
     /** Returns a proxy giving lazy access to this provider's exports, checked at compile time. */
-    proxy<Module extends ZsTypeOf<ZsModuleKind> & { name: string }>(actual: Module): $DeclsShape<Decls> {
+    proxy<Module extends $ZsNodeWithKind<ZsModuleKind> & { name: string }>(
+        actual: Module
+    ): $DeclsShape<Decls> {
         return new Proxy(actual, {
             get: (target, prop) => {
                 if (typeof prop === "string") {

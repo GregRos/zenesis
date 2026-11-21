@@ -1,7 +1,7 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import type { ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
@@ -14,11 +14,11 @@ import {
     type ZsGenericTypeAliasAttrs
 } from "./builder.js"
 import type { z } from "zod"
-import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"
+import { _ZsInstantiation, type $MakeFunction } from "../../expressions/instantiation.js"
 
 export interface ZsGenericTypeAliasDef<
     Name extends string = string,
-    Type extends ZsMonoLike = ZsMonoLike,
+    Type extends $ZsMonoLike = $ZsMonoLike,
     Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsDeclarationDef,
         ZsGenericTypeAliasAttrs<Type, Vars> {
@@ -28,7 +28,7 @@ export interface ZsGenericTypeAliasDef<
 
 export class ZsGenericTypeAlias<
     Name extends string = string,
-    Type extends ZsMonoLike = ZsMonoLike,
+    Type extends $ZsMonoLike = $ZsMonoLike,
     Vars extends ZsTypeVars = ZsTypeVars
 > extends ZsOwnedStruct<ZsGenericTypeAliasDef<Name, Type, Vars>> {
     declare [__INTERNAL__]: {
@@ -48,7 +48,7 @@ export class ZsGenericTypeAlias<
         return this.def.vars
     }
 
-    static create<Type extends ZsMonoLike, Vars extends ZsTypeVars>(
+    static create<Type extends $ZsMonoLike, Vars extends ZsTypeVars>(
         vars: Vars,
         definition: GenericTypeProducer<Type, Vars>,
         owner?: ZsOwner

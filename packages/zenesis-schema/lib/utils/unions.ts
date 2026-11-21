@@ -1,5 +1,5 @@
 import { ZodFunction, type ZodType } from "zod"
-import type { AnyZodTuple, ZsMonoLike } from "../core/constraints.js"
+import type { $ZodTuple, $ZsMonoLike } from "../core/constraints.js"
 import type { ZsTypeArg } from "../core/generics/type-arg.js"
 import type { ZsClass } from "../declarations/class/class.js"
 import type { ZsEnum } from "../declarations/enum/enum.js"
@@ -21,24 +21,10 @@ import type { ZsProperty } from "../members/property/property.js"
 import type { $ZsImportRef } from "../modules/declaration-provider/create-import-reference.js"
 import type { ZsExternalImport } from "../modules/external-module/external-import.js"
 
-export type { TypeOfZodLike, ZsFunctionLike } from "../core/constraints.js"
-
-/**
- * A non-generic function expression, represented using a `zod` or `zenesis` function node.
- */
+/** A non-generic function expression, represented using a `zod` or `zenesis` function node. */
 export type ZsOrZodFunction = ZsFunction | ZodFunction<any, any>
 
-export type NormalizeFunctions<F extends ZsOrZodFunction> =
-    F extends ZodFunction<infer Args, infer Return>
-        ? Args extends AnyZodTuple
-            ? Return extends ZodType
-                ? ZsFunction<Args, Return>
-                : never
-            : never
-        : F
-/**
- * A `zod` or `zenesis` function node, or a `zenesis` generic function node.
- */
+/** A `zod` or `zenesis` function node, or a `zenesis` generic function node. */
 export type ZsOrZodFunctionLike = ZsOrZodFunction | ZsGenericFunction
 
 export type ZodLike<T> = {
@@ -47,30 +33,20 @@ export type ZodLike<T> = {
     }
 }
 
-/**
- * Any generic declaration. That is, a generic class, interface, or type alias.
- */
+/** Any generic declaration. That is, a generic class, interface, or type alias. */
 export type ZsGenericType = ZsGenericClass | ZsGenericInterface | ZsGenericTypeAlias
 
-/**
- * Any declaration or reference to a class-like object-oriented type. That is, a class or interface.
- */
+/** Any declaration or reference to a class-like object-oriented type. That is, a class or interface. */
 export type ZsClassLike = ZsClass | ZsInterface
 
-export type ZsClassTypeLike = ZsClassLike | ZsGenericClass | ZsGenericInterface
-
-/**
- * A type that can be declared generic. That is, a class, interface, or type alias.
- */
+/** A type that can be declared generic. That is, a class, interface, or type alias. */
 export type ZsGeneralizableType = ZsClassLike | ZsTypeAlias
-/**
- * A type or function that can be declared generic.
- */
+/** A type or function that can be declared generic. */
 export type ZsGeneralizable = ZsGeneralizableType | ZsFunction
 
 /**
- * Any declaration or reference to a type that can be declared by a module. That is,
- * a class, interface, type alias, or enum.
+ * Any declaration or reference to a type that can be declared by a module. That is, a class,
+ * interface, type alias, or enum.
  */
 export type ZsModuleDeclarableType = ZsGeneralizableType | ZsEnum
 
@@ -82,25 +58,19 @@ export type ZsImport = ZsExternalImport | $ZsImportRef
  */
 export type ZsDeclarableType = ZsModuleDeclarableType | ZsTypeArg | ZsMappedKeyRef
 
-/**
- * Any type or generic that can be declared in a module.
- */
+/** Any type or generic that can be declared in a module. */
 export type ZsModuleDeclarableTypeLike = ZsModuleDeclarableType | ZsGenericType
 
 /**
- * A type or generic that must be declared in one place and referenced somewhere else.
- * Either {@see ZsDeclarableType} or any generic type.
+ * A type or generic that must be declared in one place and referenced somewhere else. Either {@see
+ * ZsDeclarableType} or any generic type.
  */
 export type ZsDeclarableTypeLike = ZsDeclarableType | ZsGenericType
 
-/**
- * A {@see ZsDeclarableTypeLike}, external import, or value declaration.
- */
+/** A {@see ZsDeclarableTypeLike}, external import, or value declaration. */
 export type ZsDeclarable = ZsDeclarableTypeLike | ZsExternalImport | ZsValue
 
-/**
- * Any module-declarable type or foreign import that can be exported by a module.
- */
+/** Any module-declarable type or foreign import that can be exported by a module. */
 export type ZsExportableType = ZsModuleDeclarableType | ZsExternalImport
 
 /**
@@ -109,32 +79,25 @@ export type ZsExportableType = ZsModuleDeclarableType | ZsExternalImport
  */
 export type ZsExportableTypeLike = ZsExportableType | ZsGenericType
 
-/**
- * Any reference that can be exported by a module.
- */
+/** Any reference that can be exported by a module. */
 export type ZsExportable = ZsExportableTypeLike | ZsValue
 
 /**
- * Any reference to a generic. That is, a schema node that can be instantiated using `make` to produce a complete type.
+ * Any reference to a generic. That is, a schema node that can be instantiated using `make` to
+ * produce a complete type.
  */
 export type ZsMakable = ZsGenericType | ZsExternalImport
 
-/**
- * Any node that can be used as a reference to a type.
- */
+/** Any node that can be used as a reference to a type. */
 export type ZsReferableType = ZsDeclarableType | ZsExternalImport
 
 export type ZsImplementable = ZsClassLike | ZsExternalImport
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGenericType
 
-export type InterfaceMember = ZsProperty | ZsMethod<string> | ZsIndexer
+type _SharedMembers = ZsProperty | ZsMethod | ZsIndexer
+export type InterfaceMember = _SharedMembers | ZsCall | ZsConstruct
 
-export type ClassMember = InterfaceMember | ZsConstructor
+export type ClassMember = _SharedMembers | ZsConstructor
 
-export type ObjectTypeLiteralMember = ZsCall | ZsProperty | ZsMethod<string> | ZsIndexer | ZsConstruct
-
-export type ZsMember = ObjectTypeLiteralMember | ClassMember
-export type Ctor<Schema extends ZsMonoLike> = {
-    new (...args: any[]): Schema
-}
+export type TypeLiteralMembers = InterfaceMember

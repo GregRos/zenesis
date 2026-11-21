@@ -13,7 +13,7 @@ import type { GenericMemberProducer } from "../generic-class/generic-class.js"
 import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsGenericInterfaceAttrs } from "./builder.js"
 import { ZsGenericInterfaceBuilder } from "./builder.js"
-import { _ZsInstantiation, type $MakeFunction } from "../generics/instantiation.js"
+import { _ZsInstantiation, type $MakeFunction } from "../../expressions/instantiation.js"
 
 export interface ZsGenericInterfaceDef<
     Name extends string = string,

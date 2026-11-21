@@ -1,6 +1,6 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { ZsMemberKind } from "../kinds.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import { type _PropertyShape, type Mutability, type Optionality } from "../shared.js"
@@ -8,16 +8,14 @@ import { ZsPropertyBuilder } from "./builder.js"
 import type { ZsPropertyAttrs } from "./builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 
-export interface ZsPropertyDef<Name extends string>
-    extends ZsOwnedStructDef,
-        ZsPropertyAttrs {
+export interface ZsPropertyDef<Name extends string> extends ZsOwnedStructDef, ZsPropertyAttrs {
     zsType: ZsMemberKind.Property
     name: Name
 }
 
 export class ZsProperty<
     Name extends string = string,
-    Type extends ZsMonoLike = ZsMonoLike,
+    Type extends $ZsMonoLike = $ZsMonoLike,
     Readonly extends Mutability = Mutability,
     Optional extends Optionality = Optionality
 > extends ZsOwnedStruct<ZsPropertyDef<Name>> {
@@ -25,7 +23,7 @@ export class ZsProperty<
         memberShape: _PropertyShape<Name, Type, Readonly, Optional>
     }
 
-    static create<ZType extends ZsMonoLike>(schema: ZType, owner?: ZsOwner) {
+    static create<ZType extends $ZsMonoLike>(schema: ZType, owner?: ZsOwner) {
         return new ZsPropertyBuilder<ZType, "mutable", "required">(
             {
                 access: "",

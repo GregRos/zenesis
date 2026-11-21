@@ -1,7 +1,7 @@
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { output } from "zod"
-import { type ZsMonoLike } from "../../core/constraints.js"
+import { type $ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
@@ -11,7 +11,7 @@ import type { TypeAliasProducer, ZsTypeAliasAttrs } from "./builder.js"
 
 export interface ZsTypeAliasDef<
     Name extends string = string,
-    Type extends ZsMonoLike = ZsMonoLike
+    Type extends $ZsMonoLike = $ZsMonoLike
 > extends ZsDeclarationDef,
         ZsTypeAliasAttrs<Type> {
     name: Name
@@ -20,23 +20,14 @@ export interface ZsTypeAliasDef<
 
 export class ZsTypeAlias<
     Name extends string = string,
-    Type extends ZsMonoLike = ZsMonoLike
-> extends ZsOwnedMonoType<
-    output<Type>,
-    ZsTypeAliasDef<Name, Type> & { type: "custom" }
-> {
+    Type extends $ZsMonoLike = $ZsMonoLike
+> extends ZsOwnedMonoType<output<Type>, ZsTypeAliasDef<Name, Type> & { type: "custom" }> {
     @doddlify
     get actsLike() {
-        return bindProducer(this.def.definition, this.def.owner).call(
-            this.def,
-            this
-        )
+        return bindProducer(this.def.definition, this.def.owner).call(this.def, this)
     }
 
-    static create<Type extends ZsMonoLike>(
-        definition: TypeAliasProducer<Type>,
-        owner?: ZsOwner
-    ) {
+    static create<Type extends $ZsMonoLike>(definition: TypeAliasProducer<Type>, owner?: ZsOwner) {
         return new ZsTypeAliasBuilder<Type>({ definition }, { owner })
     }
 }

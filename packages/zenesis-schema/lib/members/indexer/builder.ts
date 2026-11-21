@@ -1,16 +1,16 @@
 import { ZsMemberKind } from "../kinds.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import type { $SchemaSubtypeOf } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { fromReadonlyBoolean, type Mutability } from "../shared.js"
 import { ZsIndexer } from "./indexer.js"
 
-export type $PropertyKey = $SchemaSubtypeOf<ZsMonoLike<PropertyKey>>
+export type $PropertyKey = $SchemaSubtypeOf<$ZsMonoLike<PropertyKey>>
 
 export interface ZsIndexerAttrs<
     Key extends $PropertyKey = $PropertyKey,
-    Value extends ZsMonoLike = ZsMonoLike,
+    Value extends $ZsMonoLike = $ZsMonoLike,
     Readonly extends Mutability = Mutability
 > {
     key: Key
@@ -20,12 +20,12 @@ export interface ZsIndexerAttrs<
 
 export class ZsIndexerBuilder<
     Key extends $PropertyKey,
-    Value extends ZsMonoLike,
+    Value extends $ZsMonoLike,
     Readonly extends Mutability
 > extends ZsBuilder<ZsIndexerAttrs<Key, Value, Readonly>> {
     private _withAttrs<
         Key extends $PropertyKey,
-        Value extends ZsMonoLike,
+        Value extends $ZsMonoLike,
         Readonly extends Mutability
     >(attrs: ZsIndexerAttrs<Key, Value, Readonly>) {
         return new ZsIndexerBuilder(attrs, this._extras)
@@ -33,7 +33,7 @@ export class ZsIndexerBuilder<
     key<NewKey extends $PropertyKey>(key: NewKey) {
         return this._withAttrs({ ...this._attrs, key })
     }
-    value<NewValue extends ZsMonoLike>(value: NewValue) {
+    value<NewValue extends $ZsMonoLike>(value: NewValue) {
         return this._withAttrs({ ...this._attrs, value })
     }
     readonly<NewReadonly extends boolean = true>(readonly?: NewReadonly) {

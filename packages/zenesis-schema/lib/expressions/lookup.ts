@@ -1,29 +1,29 @@
 import { output, z } from "zod"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { ZsMonoType } from "../core/bases/mono-type.js"
-import type { ZsMonoLike } from "../core/constraints.js"
+import type { $ZsMonoLike } from "../core/constraints.js"
 import { ZsTypeKind } from "../core/type-kind.js"
 
-export interface ZsLookupDef<ZResult extends ZsMonoLike = ZsMonoLike>
-    extends $ZsTypeDef {
+export interface ZsLookupDef<ZResult extends $ZsMonoLike = $ZsMonoLike> extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsLookup
-    target: ZsMonoLike
-    key: ZsMonoLike
+    target: $ZsMonoLike
+    key: $ZsMonoLike
 }
 
 type getLookup<
-    ZTarget extends ZsMonoLike,
-    ZKey extends ZsMonoLike<keyof output<ZTarget>>
+    ZTarget extends $ZsMonoLike,
+    ZKey extends $ZsMonoLike<keyof output<ZTarget>>
 > = output<ZTarget>[output<ZKey>]
 
-export class ZsLookup<
-    TResult extends ZsMonoLike = ZsMonoLike
-> extends ZsMonoType<TResult, ZsLookupDef<TResult>> {
+export class ZsLookup<TResult extends $ZsMonoLike = $ZsMonoLike> extends ZsMonoType<
+    TResult,
+    ZsLookupDef<TResult>
+> {
     readonly actsLike = z.any()
-    static create<
-        ZTarget extends ZsMonoLike,
-        ZKey extends ZsMonoLike<keyof output<ZTarget>>
-    >(what: ZTarget, key: ZKey) {
+    static create<ZTarget extends $ZsMonoLike, ZKey extends $ZsMonoLike<keyof output<ZTarget>>>(
+        what: ZTarget,
+        key: ZKey
+    ) {
         return new ZsLookup<getLookup<ZTarget, ZKey>>({
             zsType: ZsTypeKind.ZsLookup,
             target: what,

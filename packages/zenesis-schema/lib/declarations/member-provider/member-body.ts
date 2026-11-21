@@ -3,7 +3,7 @@ import { doddle, seq } from "doddle"
 import { z } from "zod"
 
 import { ZsMemberKind } from "../../members/kinds.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
@@ -105,9 +105,9 @@ export class ZsMemberBody<
         return id
     }
 
-    private _toSchema(members: Iterable<Members>): ZsMonoLike<$BodyShape<Members>> {
-        const shape: Record<string, ZsMonoLike> = Object.create(null)
-        const indexers: ZsMonoLike[] = []
+    private _toSchema(members: Iterable<Members>): $ZsMonoLike<$BodyShape<Members>> {
+        const shape: Record<string, $ZsMonoLike> = Object.create(null)
+        const indexers: $ZsMonoLike[] = []
         for (const member of members) {
             if (isMemberKind(member, ZsMemberKind.Indexer)) {
                 indexers.push(z.record(member.def.key, member.def.value))
@@ -120,7 +120,7 @@ export class ZsMemberBody<
                 continue
             }
             const { name, optional } = member.def
-            let type: ZsMonoLike
+            let type: $ZsMonoLike
             if (isMemberKind(member, ZsMemberKind.Property)) {
                 type = member.def.type
             } else {
@@ -135,18 +135,18 @@ export class ZsMemberBody<
             }
             shape[name] = optional === "optional" ? type.optional() : type
         }
-        let schema: ZsMonoLike = indexers.length ? z.looseObject(shape) : z.strictObject(shape)
+        let schema: $ZsMonoLike = indexers.length ? z.looseObject(shape) : z.strictObject(shape)
         for (const indexer of indexers) {
             schema = schema.and(indexer)
         }
-        return schema as ZsMonoLike<$BodyShape<Members>>
+        return schema as $ZsMonoLike<$BodyShape<Members>>
     }
 
     get members() {
         return this._members
     }
 
-    get schema(): ZsMonoLike<$BodyShape<Members>> {
+    get schema(): $ZsMonoLike<$BodyShape<Members>> {
         return this._schema.pull()
     }
 

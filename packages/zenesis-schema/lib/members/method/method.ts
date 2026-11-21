@@ -1,7 +1,7 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { ZsMemberKind } from "../kinds.js"
 import { type $OverloadSignature, type ZsOverloads } from "../shared.js"
-import { type ZsMonoLike } from "../../core/constraints.js"
+import { type $ZsMonoLike } from "../../core/constraints.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
 import { type _PropertyShape, type Optionality } from "../shared.js"
@@ -20,23 +20,20 @@ export interface ZsMethodDef<
 }
 
 export class ZsMethod<
-    Name extends string,
+    Name extends string = string,
     Overloads extends ZsOverloads = ZsOverloads,
     Optional extends Optionality = Optionality
 > extends ZsOwnedStruct<ZsMethodDef<Name, Overloads, Optional>> {
     declare [__INTERNAL__]: {
         memberShape: _PropertyShape<
             Name,
-            ZsMonoLike<$OverloadSignature<Overloads>>,
+            $ZsMonoLike<$OverloadSignature<Overloads>>,
             "mutable",
             Optional
         >
     }
 
-    static create<const Overloads extends ZsOverloads>(
-        overloads: Overloads,
-        owner?: ZsOwner
-    ) {
+    static create<const Overloads extends ZsOverloads>(overloads: Overloads, owner?: ZsOwner) {
         return new ZsMethodBuilder<Overloads, "required">(
             {
                 optional: "required",
@@ -47,4 +44,3 @@ export class ZsMethod<
         )
     }
 }
-

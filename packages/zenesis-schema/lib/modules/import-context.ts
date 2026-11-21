@@ -1,16 +1,9 @@
 import { zenesisError } from "../core/errors/errors.js"
 import { isImport, isSelfref } from "../utils/check/is-reference.js"
-import {
-    isForeignImport,
-    isModuleDeclarableTypeLike
-} from "../utils/check/is-type.js"
+import { isForeignImport, isModuleDeclarableTypeLike } from "../utils/check/is-type.js"
 import { describeZenesisNode } from "../utils/describe.js"
 import { SchemaMap } from "../utils/schema-map.js"
-import {
-    ZsImport,
-    ZsModuleDeclarableTypeLike,
-    ZsReferableTypeLike
-} from "../utils/unions.js"
+import { ZsImport, ZsModuleDeclarableTypeLike, ZsReferableTypeLike } from "../utils/unions.js"
 
 export type ImportResolver = (node: ZsImport) => string
 
@@ -39,12 +32,7 @@ export class ImportContext {
                 message: `Module body has already declared this node: ${describeZenesisNode(node)}`
             })
         }
-        if (isSelfref(node)) {
-            throw zenesisError({
-                code: "selfref/out-of-scope",
-                message: `Selfref node ${describeZenesisNode(node)} has escaped its scope!`
-            })
-        }
+
         if (this._namespace.has(name)) {
             throw zenesisError({
                 code: "module/name-collision",

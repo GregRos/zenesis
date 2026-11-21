@@ -2319,6 +2319,7 @@ __metadata:
     doddle: "npm:^7.3.1"
     typescript: "npm:7.1.0-beta"
     what-are-you: "npm:^0.3.0"
+    zod: "npm:4.6.7"
   languageName: unknown
   linkType: soft
 

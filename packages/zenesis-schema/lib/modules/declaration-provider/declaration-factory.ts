@@ -1,5 +1,5 @@
 import type { $Has_MemberShape } from "../../core/constraints.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsTypeVar } from "../../core/generics/type-var.js"
 import { MemberFactory } from "../../declarations/member-provider/member-factory.js"
 import { ZsClass } from "../../declarations/class/class.js"
@@ -37,23 +37,23 @@ export class DeclarationFactory {
         return ZsInterface.create(producer, this._owner)
     }
 
-    typeAlias<Type extends ZsMonoLike>(definition: TypeAliasProducer<Type>) {
+    typeAlias<Type extends $ZsMonoLike>(definition: TypeAliasProducer<Type>) {
         return ZsTypeAlias.create(definition, this._owner)
     }
 
-    const<Type extends ZsMonoLike>(type: Type) {
+    const<Type extends $ZsMonoLike>(type: Type) {
         return ZsValue.create(type, this._owner).style("const")
     }
 
-    let<Type extends ZsMonoLike>(type: Type) {
+    let<Type extends $ZsMonoLike>(type: Type) {
         return ZsValue.create(type, this._owner).style("let")
     }
 
-    var<Type extends ZsMonoLike>(type: Type) {
+    var<Type extends $ZsMonoLike>(type: Type) {
         return ZsValue.create(type, this._owner).style("var")
     }
 
-    function<Type extends ZsMonoLike>(type: Type) {
+    function<Type extends $ZsMonoLike>(type: Type) {
         return ZsValue.create(type, this._owner).style("function")
     }
 

@@ -1,6 +1,6 @@
 import { ZsMemberKind } from "../kinds.js"
 import type { Access } from "../shared.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import {
@@ -12,7 +12,7 @@ import {
 import { ZsProperty } from "./property.js"
 
 export interface ZsPropertyAttrs<
-    Type extends ZsMonoLike = ZsMonoLike,
+    Type extends $ZsMonoLike = $ZsMonoLike,
     Readonly extends Mutability = Mutability,
     Optional extends Optionality = Optionality
 > {
@@ -23,12 +23,12 @@ export interface ZsPropertyAttrs<
 }
 
 export class ZsPropertyBuilder<
-    Type extends ZsMonoLike,
+    Type extends $ZsMonoLike,
     Readonly extends Mutability,
     Optional extends Optionality
 > extends ZsBuilder<ZsPropertyAttrs<Type, Readonly, Optional>> {
     protected _withAttrs<
-        Type extends ZsMonoLike,
+        Type extends $ZsMonoLike,
         Readonly extends Mutability,
         Optional extends Optionality
     >(attrs: ZsPropertyAttrs<Type, Readonly, Optional>) {

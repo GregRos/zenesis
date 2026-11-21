@@ -1,5 +1,5 @@
 import { ZodFunction, ZodType } from "zod"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsTypeArg } from "../../core/generics/type-arg.js"
 import { ZsClass } from "../../declarations/class/class.js"
 import { ZsEnum } from "../../declarations/enum/enum.js"
@@ -43,7 +43,7 @@ export function isGenericType(obj: any): obj is ZsGenericType {
     )
 }
 
-export function isZodType(obj: any): obj is ZsMonoLike {
+export function isZodType(obj: any): obj is $ZsMonoLike {
     return obj instanceof ZodType
 }
 
@@ -64,31 +64,21 @@ export function isClassLike(obj: any): obj is ZsClassLike {
 }
 
 export function isGeneralizable(obj: any): obj is ZsGeneralizable {
-    return (
-        isClassLike(obj) || obj instanceof ZsTypeAlias || isZsOrZodFunction(obj)
-    )
+    return isClassLike(obj) || obj instanceof ZsTypeAlias || isZsOrZodFunction(obj)
 }
 
 export function isGeneralizableType(obj: any): obj is ZsGeneralizableType {
     return isClassLike(obj) || obj instanceof ZsTypeAlias
 }
 
-export function isModuleDeclarableType(
-    obj: any
-): obj is ZsModuleDeclarableType {
+export function isModuleDeclarableType(obj: any): obj is ZsModuleDeclarableType {
     return isGeneralizableType(obj) || obj instanceof ZsEnum
 }
 
 export function isDeclarableType(obj: any): obj is ZsDeclarableType {
-    return (
-        isModuleDeclarableType(obj) ||
-        obj instanceof ZsTypeArg ||
-        obj instanceof ZsMappedKeyRef
-    )
+    return isModuleDeclarableType(obj) || obj instanceof ZsTypeArg || obj instanceof ZsMappedKeyRef
 }
-export function isModuleDeclarableTypeLike(
-    obj: any
-): obj is ZsModuleDeclarableTypeLike {
+export function isModuleDeclarableTypeLike(obj: any): obj is ZsModuleDeclarableTypeLike {
     return isModuleDeclarableType(obj) || isGenericType(obj)
 }
 
@@ -97,11 +87,7 @@ export function isDeclarableTypeLike(obj: any): obj is ZsDeclarableTypeLike {
 }
 
 export function isDeclarable(obj: any): obj is ZsDeclarable {
-    return (
-        isDeclarableTypeLike(obj) ||
-        isForeignImport(obj) ||
-        obj instanceof ZsValue
-    )
+    return isDeclarableTypeLike(obj) || isForeignImport(obj) || obj instanceof ZsValue
 }
 
 export function isForeignImport(obj: any): obj is ZsExternalImport {
@@ -125,11 +111,7 @@ export function isMakable(obj: any): obj is ZsMakable {
 }
 
 export function isReferableType(obj: any): obj is ZsReferableType {
-    return (
-        isDeclarableType(obj) ||
-        obj instanceof ZsExternalImport ||
-        obj instanceof ZsThis
-    )
+    return isDeclarableType(obj) || obj instanceof ZsExternalImport || obj instanceof ZsThis
 }
 
 export function isReferableTypeLike(obj: any): obj is ZsReferableTypeLike {

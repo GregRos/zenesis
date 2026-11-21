@@ -1,19 +1,17 @@
 import { ZsDeclKind } from "../kinds.js"
-import type { ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsBuilder } from "../../core/bases/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsValue } from "./value.js"
 
 export type ZsValueKind = "const" | "let" | "var" | "function"
 
-export interface ZsValueAttrs<Type extends ZsMonoLike = ZsMonoLike> {
+export interface ZsValueAttrs<Type extends $ZsMonoLike = $ZsMonoLike> {
     annotation: Type
     style: ZsValueKind
 }
 
-export class ZsValueBuilder<Type extends ZsMonoLike> extends ZsBuilder<
-    ZsValueAttrs<Type>
-> {
+export class ZsValueBuilder<Type extends $ZsMonoLike> extends ZsBuilder<ZsValueAttrs<Type>> {
     private _withAttrs(attrs: ZsValueAttrs<Type>) {
         return new ZsValueBuilder<Type>(attrs, this._extras)
     }
@@ -23,10 +21,7 @@ export class ZsValueBuilder<Type extends ZsMonoLike> extends ZsBuilder<
     describe(description: string) {
         return this._withExtras({ description })
     }
-    Declare<Name extends string>(
-        name: Name,
-        owner?: ZsOwner
-    ): ZsValue<Name, Type> {
+    Declare<Name extends string>(name: Name, owner?: ZsOwner): ZsValue<Name, Type> {
         return new ZsValue<Name, Type>({
             name,
             ...this._attrs,
