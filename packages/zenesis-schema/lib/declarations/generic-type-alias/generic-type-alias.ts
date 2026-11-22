@@ -1,4 +1,4 @@
-import type { __INTERNAL__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { $ZsMonoLike } from "../../core/constraints.js"
@@ -36,13 +36,15 @@ export class ZsGenericTypeAlias<
         instanceType: z.output<Type>
     }
     make: $MakeFunction<this> = (...args) => _ZsInstantiation.create(this, args)
-    @doddlify
-    get instanceSchema() {
+    resolveDefinition() {
         return bindProducer(this.def.definition, this.def.owner).call(
             this.def,
             this as ZsGenericTypeAlias,
             getTypeArgObject(this.def.vars)
         )
+    }
+    protected [__VALIDATES_LIKE__]() {
+        return this.resolveDefinition()
     }
     get vars() {
         return this.def.vars

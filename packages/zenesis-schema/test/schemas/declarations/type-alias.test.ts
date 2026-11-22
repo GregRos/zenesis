@@ -14,7 +14,7 @@ const alias = ZsTypeAlias.create(() => shape, owner).Declare("Profile")
 
 it("creates a named alias with its definition", () => {
     expect(alias).toBeInstanceOf(ZsTypeAlias)
-    expect(alias.actsLike).toBe(shape)
+    expect(alias.resolveDefinition()).toBe(shape)
     expect(alias.def).toMatchObject({
         type: "custom",
         zsType: ZsDeclKind.TypeAlias,
@@ -29,9 +29,12 @@ it("evaluates and caches a lazy definition", () => {
         evaluations++
         return shape
     }, owner).Declare("Lazy")
+    expect("actsLike" in lazy).toBe(false)
     expect(evaluations).toBe(0)
-    expect(lazy.actsLike).toBe(shape)
-    expect(lazy.actsLike).toBe(shape)
+    expect(lazy._zod.optin).toBeUndefined()
+    expect(evaluations).toBe(1)
+    expect(lazy.parse({ name: "Ada", tags: [] })).toEqual({ name: "Ada", tags: [] })
+    expect(lazy.resolveDefinition()).toBe(shape)
     expect(evaluations).toBe(1)
 })
 

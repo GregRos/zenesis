@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { output, z } from "zod"
 import { ZsMonoType } from "../core/bases/mono-type.js"
@@ -15,7 +16,7 @@ export class ZsKeyof<ZOf extends $ZsMonoLike = $ZsMonoLike> extends ZsMonoType<
     keyof output<ZOf>,
     ZsKeyofDef<ZOf>
 > {
-    readonly actsLike = PropertyKey
+    protected readonly [__VALIDATES_LIKE__] = PropertyKey
 
     get of() {
         return this.def.of

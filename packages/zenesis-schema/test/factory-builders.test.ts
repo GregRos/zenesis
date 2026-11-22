@@ -127,11 +127,11 @@ it("preserves factory ownership when declaring builders outside their scope", ()
         const enumDeclaration = factory.enum({ Red: "red" }).Declare("Color")
         expect(enumDeclaration).toBeInstanceOf(ZsEnum)
         expect(enumDeclaration.def.owner).toBe(scope)
-        expect(enumDeclaration.actsLike.parse("red")).toBe("red")
+        expect(enumDeclaration.parse("red")).toBe("red")
         const declared = alias.Declare("Alias")
         expect(declared.def.owner).toBe(scope)
         expect(declared.def.description).toBe("description")
-        expect(declared.actsLike).toBe(schema)
+        expect(declared.resolveDefinition()).toBe(schema)
         expect(alias.Declare("Override", other).def.owner).toBe(other)
         expect(ZsTypeAlias.create(() => schema).Declare("Ambient").def.owner).toBe(other)
     })
@@ -188,10 +188,6 @@ it("makes generic class, interface, and alias instances without substituting arg
         expect(instance).toBeInstanceOf(_ZsInstantiation)
         expect(instance.def.generic).toBe(generic)
         expect(instance.def.args).toEqual(args)
-        expect(instance.actsLike).toBe(generic.instanceSchema)
-        expect(generic.instanceSchema.parse({ value: "other" })).toEqual({
-            value: "other"
-        })
         expect(instance.parse({ value: "other" })).toEqual({ value: "other" })
         expect(instance.safeParse({ value: 1 }).success).toBe(false)
     }
@@ -228,9 +224,9 @@ declare.it("preserves make argument tuples and enforces legacy constraints", exp
     expect(type_of(instance.def.generic)).to_equal(type<typeof clss>)
 
     expect(zs_type_of(instance)).to_equal(type<{ value: string }>)
-    expect(zs_type_of(clss.instanceSchema)).to_equal(type<{ value: string }>)
-    expect(zs_type_of(iface.instanceSchema)).to_equal(type<{ value: string }>)
-    expect(zs_type_of(alias.instanceSchema)).to_equal(type<boolean>)
+    expect(zs_type_of(clss.body.resolveValidator())).to_equal(type<{ value: string }>)
+    expect(zs_type_of(iface.body.resolveValidator())).to_equal(type<{ value: string }>)
+    expect(zs_type_of(alias.resolveDefinition())).to_equal(type<boolean>)
     expect(zs_type_of(iface.make(z.string(), z.number()))).to_equal(type<{ value: string }>)
     expect(zs_type_of(alias.make(z.string(), z.number()))).to_equal(type<boolean>)
     alias.make(

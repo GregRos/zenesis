@@ -112,7 +112,8 @@ Experimental `_new_2` generic classes, interfaces, and type aliases also expose
 variable requires one compatible schema argument. The shared `$MakeFunction`
 type returns `ZsInstantiation<Generic, Args>`, retaining the generic target and
 the inferred argument tuple in `.def.generic` and `.def.args`. Validation
-delegates to the generic's `.instanceSchema` without substituting the arguments.
+calls `resolveDefinition()` for aliases and `body.resolveValidator()` for classes
+and interfaces, without substituting the arguments.
 Type-only generic metadata is grouped under the `__INTERNAL__` symbol:
 `vars`, `instanceType`, and, for classes and interfaces, `classShape`.
 Experimental class and member shape metadata uses that same symbol, with
@@ -346,7 +347,8 @@ member/schema caches and self-references. Low-level `ZsMemberBody.create`,
 `createType`, and `createGeneric` callbacks receive self explicitly and do not
 bind a `this` parameter. Ordinary and generic structure factories reject bodies
 with the opposite selfref category. Their `declarations(self)` method supplies members;
-the declaration's bound `body` exposes cached members, `.shape`, and `.schema`.
+the declaration's bound `body` exposes cached members and builds its validator
+on the first call to `resolveValidator()`.
 
 Only declared entities can enter module/member bodies. Yielded module
 declarations are exported; registered declarations that are not yielded remain

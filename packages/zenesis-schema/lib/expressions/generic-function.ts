@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import { output, z } from "zod"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { ZsMonoType } from "../core/bases/mono-type.js"
@@ -18,7 +19,7 @@ export class ZsGenericFunction<
     Vars extends ZsTypeVars = ZsTypeVars,
     Func extends ZsFunction = ZsFunction
 > extends ZsMonoType<output<Func>, ZsGenericFunctionDef<Vars, Func>> {
-    readonly actsLike = this.def.innerType
+    protected readonly [__VALIDATES_LIKE__] = this.def.innerType
 
     static create<Vars extends ZsTypeVars, Func extends ZsFunction>(
         vars: Vars,

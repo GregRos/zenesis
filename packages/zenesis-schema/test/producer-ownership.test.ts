@@ -179,8 +179,8 @@ it("builds and caches a strict schema with optional properties and safe field na
         def: { id: "parent" }
     })
     expect(produce).not.toHaveBeenCalled()
-    const schema = result.schema
-    expect(result.schema).toBe(schema)
+    const schema = result.resolveValidator()
+    expect(result.resolveValidator()).toBe(schema)
     expect(produce).toHaveBeenCalledTimes(1)
     expect(schema.parse({ name: "test", constructor: "valid" })).toEqual({
         name: "test",
@@ -225,12 +225,12 @@ it("validates optional method fields and reports missing overloads", () => {
     const provider = ZsMemberProvider.create(() => [
         fakeMethod("run", "optional", [ZsFunction.create().returns(z.string())])
     ])
-    const schema = provider.provide({ def: { id: "parent" } }).schema
+    const schema = provider.provide({ def: { id: "parent" } }).resolveValidator()
     expect(schema.safeParse({}).success).toBe(true)
     expect(schema.safeParse({ run: () => "ok" }).success).toBe(true)
     expect(schema.safeParse({ run: "not callable" }).success).toBe(false)
     const invalid = ZsMemberProvider.create(() => [fakeMethod("empty", "required", [])])
-    expect(() => invalid.provide({ def: { id: "parent" } }).schema).toThrow(
+    expect(() => invalid.provide({ def: { id: "parent" } }).resolveValidator()).toThrow(
         'Method "empty" requires at least one overload'
     )
 })
@@ -238,7 +238,7 @@ it("validates optional method fields and reports missing overloads", () => {
 it("accepts native Zod functions as method overloads", () => {
     const fn = z.function({ input: z.tuple([z.string()]), output: z.number() })
     const provider = ZsMemberProvider.create(() => [ZsMethod.create([fn]).Declare("run")])
-    const schema = provider.provide({ def: { id: "parent" } }).schema
+    const schema = provider.provide({ def: { id: "parent" } }).resolveValidator()
     const result = schema.parse({ run: (value: string) => value.length })
     expect(result.run("hello")).toBe(5)
     expect(schema.safeParse({ run: "not callable" }).success).toBe(false)
@@ -261,7 +261,7 @@ it("allows indexed keys while validating declared properties and every indexer",
         yield ZsIndexer.create(z.string(), z.number()).Declare()
         yield ZsIndexer.create(z.string(), z.number().nonnegative()).Declare()
     })
-    const schema = provider.provide({ def: { id: "parent" } }).schema
+    const schema = provider.provide({ def: { id: "parent" } }).resolveValidator()
     expect(schema.parse({ count: 1, extra: 2 })).toEqual({ count: 1, extra: 2 })
     expect(schema.safeParse({ count: 1, extra: "bad" }).success).toBe(false)
     expect(schema.safeParse({ count: 1, extra: -1 }).success).toBe(false)
@@ -284,7 +284,7 @@ it("keeps declaration lookups separate even when invoked again for the same pare
     expect(firstAlias.def.owner).not.toBe(secondAlias.def.owner)
     expect(first.pull("Thing")).toBe(firstAlias)
     expect(definition).not.toHaveBeenCalled()
-    expect(firstAlias.actsLike).toBeInstanceOf(z.ZodString)
+    expect(firstAlias.resolveDefinition()).toBeInstanceOf(z.ZodString)
     expect(definition).toHaveBeenCalledTimes(1)
 })
 

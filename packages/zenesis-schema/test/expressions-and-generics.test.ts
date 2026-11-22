@@ -32,7 +32,7 @@ it("builds function schemas", () => {
     expect(fn.def.args).toBeInstanceOf(z.ZodTuple)
     expect(fn.def.args.def.rest).toBeInstanceOf(z.ZodNumber)
     expect(fn.def.returns).toBeInstanceOf(z.ZodBoolean)
-    const parsed = fn.actsLike.parse(
+    const parsed = fn.parse(
         (text: string, ...numbers: number[]) => !!(text.length + numbers.length)
     )
     expect(parsed("hello", 1, 2)).toBe(true)
@@ -45,7 +45,7 @@ it("creates generic functions and structural call signatures", () => {
     const generic = ZsGenericFunction.create([variable], fn)
     const overloads = ZsCall.create([fn], owner()).Declare()
 
-    expect(generic.actsLike).toBe(fn)
+    expect(generic.def.innerType).toBe(fn)
     expect(generic.def.vars).toEqual([variable])
     expect(overloads.def.overloads).toEqual([fn])
     expect(isZsCallSignatures(overloads)).toBe(true)
@@ -83,7 +83,6 @@ it("creates and instantiates generic declarations", () => {
     expect(instance.def.zsType).toBe(ZsTypeKind.ZsInstantiation)
     expect(instance.def.generic).toBe(generic)
     expect(instance.def.args).toEqual([typeArgument])
-    expect(instance.actsLike).toBe(generic.instanceSchema)
     expect(instance.parse("value")).toBe("value")
     expect(instance.safeParse(42).success).toBe(false)
 })
@@ -124,8 +123,6 @@ it.each(["class", "interface"] as const)("exposes the underlying generic %s body
                   .Declare("Box")
     const instance = generic.make(z.number())
 
-    expect(instance.actsLike).toBe(generic.instanceSchema)
-    expect(instance.actsLike).toBe(generic.body.schema)
     expect(instance.parse({ name: "value" })).toEqual({ name: "value" })
     expect(instance.safeParse({ name: 1 }).success).toBe(false)
 })
@@ -157,9 +154,9 @@ it("builds conditional, keyof, lookup, and mapping expressions", () => {
     expect(lookup).toBeInstanceOf(ZsLookup)
     expect(mappedRef).toBeInstanceOf(ZsMappedKeyRef)
     expect(mapped).toBeInstanceOf(ZsMapped)
-    expect(mappedRef.actsLike).toBe(mappedRef.def.in)
+    expect(mappedRef.safeParse("c").success).toBe(false)
     expect(mapped.def.modifiers.readonly).toBe("+")
-    expect(mapped.actsLike.parse({ a: 1, b: 2 })).toEqual({ a: 1, b: 2 })
+    expect(mapped.parse({ a: 1, b: 2 })).toEqual({ a: 1, b: 2 })
 })
 
 it("wraps AST expressions and the this type", () => {
@@ -168,10 +165,9 @@ it("wraps AST expressions and the this type", () => {
     const thisType = ZsThis.create()
 
     expect(expression.ast).toBe(node)
-    expect(expression.actsLike).toBeInstanceOf(z.ZodString)
+    expect(expression.safeParse(42).success).toBe(false)
     expect(expression.parse("text")).toBe("text")
     expect(() => expression.def.staticType()).toThrow("Should not be called.")
-    expect(thisType.actsLike).toBeInstanceOf(z.ZodAny)
     expect(thisType.parse({})).toEqual({})
 })
 

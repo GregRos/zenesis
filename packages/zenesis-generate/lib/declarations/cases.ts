@@ -50,7 +50,7 @@ export const cases: {
         return this.emitTypeAlias({
             name: node.def.name,
             modifiers,
-            definition: () => node.actsLike
+            definition: () => node.resolveDefinition()
         })
     },
     [ZsDeclKind.GenericTypeAlias](modifiers, node) {
@@ -58,7 +58,7 @@ export const cases: {
             name: node.def.name,
             modifiers,
             typeVars: node.def.vars,
-            definition: () => node.instanceSchema
+            definition: () => node.resolveDefinition()
         })
     },
     [ZsDeclKind.Enum]() {

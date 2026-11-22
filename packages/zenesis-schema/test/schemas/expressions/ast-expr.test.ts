@@ -13,12 +13,11 @@ it("creates an AST expression with an explicit validator", () => {
     expect(expression).toBeInstanceOf(ZsAstExpr)
     expect(expression).toMatchObject({
         ast: node,
-        actsLike: validator,
         def: {
             type: "custom",
             zsType: ZsTypeKind.ZsAstExpr,
             astNode: node,
-            actsLike: validator
+            validatesLike: validator
         }
     })
 })

@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import { output } from "zod"
 import { declarationIds } from "../core/id-provider.js"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
@@ -16,7 +17,7 @@ export class ZsMappedKeyRef<ZIn extends $ZsMonoLike = $ZsMonoLike> extends ZsMon
     output<ZIn>,
     ZsMappedKeyRefDef<ZIn>
 > {
-    readonly actsLike = this.def.in
+    protected readonly [__VALIDATES_LIKE__] = this.def.in
     readonly name = this.def.name
     static create<In extends $ZsMonoLike>(name: string, in_: In) {
         return new ZsMappedKeyRef<In>({

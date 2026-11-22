@@ -8,8 +8,7 @@ const self = ZsThis.create()
 it("creates an unrestricted this expression", () => {
     expect(self).toBeInstanceOf(ZsThis)
     expect(self).toMatchObject({
-        def: { type: "custom", zsType: ZsTypeKind.ZsThis },
-        actsLike: expect.any(z.ZodAny)
+        def: { type: "custom", zsType: ZsTypeKind.ZsThis }
     })
 })
 

@@ -1,4 +1,4 @@
-import type { __INTERNAL__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { z } from "zod"
 import type { $ZsMonoLike } from "../../core/constraints.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
@@ -43,11 +43,11 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
     get origin() {
         return this.def.origin
     }
-    get actsLike(): $ZsMonoLike<Attrs["instance"]> {
+    protected get [__VALIDATES_LIKE__](): $ZsMonoLike<Attrs["instance"]> {
         return this.def.schema
     }
-    get instanceSchema() {
-        return this.actsLike
+    resolveInstanceValidator() {
+        return this[__VALIDATES_LIKE__]
     }
 
     make: $MakeFunction<this> = (...args: any) => {

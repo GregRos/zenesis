@@ -125,7 +125,7 @@ declare.it("decodes composed member shapes", expect => {
         type<{ name: string; run: (arg: string) => number }>
     )
     expect(zs_type_of(implementation)).to_equal(type<{ enabled: boolean }>)
-    expect(zs_type_of(implementation.body.schema)).to_equal(type<{ enabled: boolean }>)
+    expect(zs_type_of(implementation.body.resolveValidator())).to_equal(type<{ enabled: boolean }>)
 })
 
 declare.it("decodes type arguments after each variable modifier", expect => {

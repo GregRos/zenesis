@@ -60,9 +60,8 @@ it("exposes class bodies whose schema backs the declaration", () => {
         .Declare("Named")
     const body = declaration.body
 
-    expect(declaration.actsLike).toBe(body.schema)
-    expect(body.schema.parse({ name: "Ada" })).toEqual({ name: "Ada" })
-    expect(body.schema.safeParse({ external: true }).success).toBe(false)
+    expect(declaration.parse({ name: "Ada" })).toEqual({ name: "Ada" })
+    expect(body.resolveValidator().safeParse({ external: true }).success).toBe(false)
 })
 
 it("creates aliases, values, and enums", () => {
@@ -92,7 +91,7 @@ it("changes property access while preserving its schema", () => {
 
     expect(changed).not.toBe(builder)
     expect(property.def).toMatchObject({ access: "protected", type: schema })
-    expect(declaration.body.schema.safeParse({}).success).toBe(true)
+    expect(declaration.body.resolveValidator().safeParse({}).success).toBe(true)
 })
 
 it("builds class members and combines mixed-in members", () => {
@@ -145,20 +144,20 @@ it("recomputes mixed-in properties after the original class has been evaluated",
         yield this.property(z.string()).Declare("name")
     })
     const original = builder.Declare("Original")
-    const originalSchema = original.body.schema
+    const originalSchema = original.body.resolveValidator()
     const extended = builder
         .mixin(function* () {
             yield ZsProperty.create(z.boolean()).Declare("active")
         })
         .Declare("Extended")
 
-    expect(extended.body.schema.parse({ name: "Ada", active: true })).toEqual({
+    expect(extended.body.resolveValidator().parse({ name: "Ada", active: true })).toEqual({
         name: "Ada",
         active: true
     })
-    expect(extended.body.schema.safeParse({ name: "Ada" }).success).toBe(false)
-    expect(original.body.schema).toBe(originalSchema)
-    expect(original.body.schema.safeParse({ name: "Ada" }).success).toBe(true)
+    expect(extended.body.resolveValidator().safeParse({ name: "Ada" }).success).toBe(false)
+    expect(original.body.resolveValidator()).toBe(originalSchema)
+    expect(original.body.resolveValidator().safeParse({ name: "Ada" }).success).toBe(true)
 })
 
 it("rejects duplicate mixed-in properties", () => {
@@ -171,5 +170,5 @@ it("rejects duplicate mixed-in properties", () => {
         })
         .Declare("Duplicate")
 
-    expect(() => duplicate.body.schema).toThrow('A member named "name" already exists')
+    expect(() => duplicate.body.resolveValidator()).toThrow('A member named "name" already exists')
 })

@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import type { ZodType as BaseZodType } from "zod"
 import { ZodType, type $ZsTypeDef } from "./zod-type.js"
 
@@ -12,7 +13,7 @@ export abstract class ZsMonoType<
     constructor(def: Omit<Def, "type"> & { type?: "custom" }) {
         super({ ...def, type: "custom" } as Def)
         this._zod.constr = this.constructor as typeof this._zod.constr
-        this._zod.parse = (payload, context) => this.actsLike._zod.run(payload, context)
+        this._zod.parse = (payload, context) => this[__VALIDATES_LIKE__]._zod.run(payload, context)
         // Zod runs its deferred initializer before subclass parsing is installed.
         if (!this._zod.run) {
             this._zod.run = this._zod.parse
@@ -20,10 +21,10 @@ export abstract class ZsMonoType<
         for (const key of ["values", "optin", "optout"] as const) {
             Object.defineProperty(this._zod, key, {
                 configurable: true,
-                get: () => this.actsLike._zod[key]
+                get: () => this[__VALIDATES_LIKE__]._zod[key]
             })
         }
     }
 
-    abstract readonly actsLike: BaseZodType
+    protected abstract readonly [__VALIDATES_LIKE__]: BaseZodType
 }

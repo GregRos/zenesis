@@ -77,9 +77,7 @@ export type $Has_GenericSignature<
 > = $With_Internal<{
     vars: Vars
     instanceType: InstanceType
-}> & {
-    readonly instanceSchema: $ZsMonoLike<InstanceType>
-}
+}>
 
 export type $Get_GenericSignature<T> = T extends $Has_GenericSignature
     ? T[typeof __INTERNAL__]

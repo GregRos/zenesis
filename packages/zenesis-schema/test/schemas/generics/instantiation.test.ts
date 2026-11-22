@@ -23,7 +23,6 @@ it("creates an instantiation linked to its generic and argument schemas", () => 
         generic,
         args: [argument]
     })
-    expect(instance.actsLike).toBe(generic.instanceSchema)
 })
 
 it("validates using the inner schema's constraint without substituting arguments", () => {
@@ -56,8 +55,6 @@ it.each(["class", "interface"] as const)("exposes the instantiated %s instance s
                   })
                   .Declare("Box")
     const shaped = shapedGeneric.make(argument)
-    expect(shaped.actsLike).toBe(shapedGeneric.instanceSchema)
-    expect(shapedGeneric.instanceSchema).toBe(shapedGeneric.body.schema)
     expect(shaped.parse({ value: "hello" })).toEqual({ value: "hello" })
     expect(shaped.safeParse({ value: 1 })).toMatchObject({ success: false })
 })
@@ -72,5 +69,5 @@ declare.it("infers instantiated constraints and native embedding", expect => {
         .Declare("Box")
     const shaped = shapedGeneric.make(argument)
     expect(zs_type_of(shaped)).to_equal(type<{ value: string }>)
-    expect(zs_type_of(shapedGeneric.body.schema)).to_equal(type<{ value: string }>)
+    expect(zs_type_of(shapedGeneric.body.resolveValidator())).to_equal(type<{ value: string }>)
 })

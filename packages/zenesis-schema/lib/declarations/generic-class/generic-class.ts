@@ -1,5 +1,5 @@
 import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
-import type { __INTERNAL__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
@@ -26,10 +26,11 @@ export interface ZsGenericClassDef<
     name: Name
 }
 
-export type GenericMemberProducer<Self, Members extends $Has_MemberShape, Vars extends ZsTypeVars> = (
-    this: MemberFactory<Self>,
-    vars: TypeVarRefsByName<Vars>
-) => Iterable<Members>
+export type GenericMemberProducer<
+    Self,
+    Members extends $Has_MemberShape,
+    Vars extends ZsTypeVars
+> = (this: MemberFactory<Self>, vars: TypeVarRefsByName<Vars>) => Iterable<Members>
 
 export class ZsGenericClass<
     Name extends string = string,
@@ -44,9 +45,10 @@ export class ZsGenericClass<
         classShape: true
     }
     make: $MakeFunction<this> = (...args) => _ZsInstantiation.create(this, args)
-    get instanceSchema() {
-        return this.body.schema
+    protected [__VALIDATES_LIKE__]() {
+        return this.body.resolveValidator()
     }
+
     @doddlify
     get body() {
         return this.def.members.provide(this)

@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import type { $ZodTuple, $ZodTupleItems } from "../core/constraints.js"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { z, ZodTuple, type ZodType } from "zod"
@@ -24,7 +25,7 @@ export class ZsFunction<
     ZArgs extends ZodTuple<any, any> = ZodTuple<any, any>,
     ZReturns extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<$InferOuterFunctionType<ZArgs, ZReturns>, ZsFunctionDef<ZArgs, ZReturns>> {
-    readonly actsLike = z.function({
+    protected readonly [__VALIDATES_LIKE__] = z.function({
         input: this.def.args,
         output: this.def.returns
     })

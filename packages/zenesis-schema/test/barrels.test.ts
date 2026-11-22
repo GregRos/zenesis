@@ -15,6 +15,7 @@ it("exports the same kind enums from the public and experimental barrels", () =>
 it("imports top-level barrels and composes declarations, members, and providers", () => {
     expect(coreInternal).toBe(__INTERNAL__)
     expect(schema.__ZENESIS_IMPORT__).toBe(__ZENESIS_IMPORT__)
+    expect(schema).not.toHaveProperty("__VALIDATES_LIKE__")
     const provider = ZsDeclarationProvider.create(({ owner }) => {
         return [
             new DeclarationFactory(owner)

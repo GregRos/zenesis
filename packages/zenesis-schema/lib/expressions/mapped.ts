@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { output, z } from "zod"
 import { ZsMonoType } from "../core/bases/mono-type.js"
@@ -74,7 +75,7 @@ export class ZsMapped<
         }
     }
 
-    readonly actsLike = z.record(this.def.keyType, this.def.value)
+    protected readonly [__VALIDATES_LIKE__] = z.record(this.def.keyType, this.def.value)
 }
 
 export interface ZsMappedBuilderValue<

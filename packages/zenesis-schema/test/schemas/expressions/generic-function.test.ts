@@ -10,7 +10,6 @@ const generic = ZsGenericFunction.create([variable], inner)
 it("creates a generic function with its variables and inner function", () => {
     expect(generic).toBeInstanceOf(ZsGenericFunction)
     expect(generic).toMatchObject({
-        actsLike: inner,
         def: {
             type: "custom",
             zsType: ZsTypeKind.ZsGenericFunction,

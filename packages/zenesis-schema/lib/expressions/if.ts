@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import { output, z } from "zod"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { ZsMonoType } from "../core/bases/mono-type.js"
@@ -9,7 +10,7 @@ export class ZsIf<
     Then extends $ZsMonoLike = $ZsMonoLike,
     Else extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<output<Then> | output<Else>, ZsIfDef<ZSubject, ZExtends, Then, Else>> {
-    readonly actsLike = this.def.true.or(this.def.false)
+    protected readonly [__VALIDATES_LIKE__] = this.def.true.or(this.def.false)
 
     extends<ZExtends extends $ZsMonoLike>(
         extends_: () => ZExtends

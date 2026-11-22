@@ -22,7 +22,7 @@ it("sets argument, rest, and return schemas", () => {
     expect(fn.def.args.def.rest).toBeInstanceOf(z.ZodNumber)
     expect(fn.def.returns).toBeInstanceOf(z.ZodBoolean)
 
-    const parsed = fn.actsLike.parse(
+    const parsed = fn.parse(
         (text: string, ...numbers: number[]) => text.length + numbers.length > 0
     )
     expect(parsed("hello", 1)).toBe(true)

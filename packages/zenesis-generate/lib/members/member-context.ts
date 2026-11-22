@@ -4,7 +4,10 @@ import {
     ZsMemberNodeTable,
     ZsCall,
     ZsTypeVar,
-    type ZsOverloads
+    type ZsOverloads,
+    type $ZsFunctionLike,
+    isZsFunction,
+    isZsGenericFunction
 } from "@zenesis/schema"
 import { $ZodTuple, $ZsMonoLike } from "@zenesis/schema"
 import {
@@ -61,13 +64,10 @@ export class MemberContext extends BaseContext {
     convertTypeVarToDeclaration(typeVarx: ZsTypeVar) {
         const ctx = this.createExpressionContext()
         const constraint =
-            typeVarx.def.extends &&
-            !(typeVarx.def.extends instanceof ZodUnknown)
+            typeVarx.def.extends && !(typeVarx.def.extends instanceof ZodUnknown)
                 ? ctx.recurse(typeVarx.def.extends)
                 : undefined
-        const defaultType = typeVarx.def.default
-            ? ctx.recurse(typeVarx.def.default)
-            : undefined
+        const defaultType = typeVarx.def.default ? ctx.recurse(typeVarx.def.default) : undefined
         return _createTypeParameter(typeVarx, constraint, defaultType)
     }
 
@@ -91,7 +91,7 @@ export class MemberContext extends BaseContext {
         })
     }
     convertZsFunctionToSomething<T>(
-        signature: ZsFunction | ZsGenericFunction,
+        signature: $ZsFunctionLike,
         mapper: (
             typeVars: TypeParameterDeclaration[] | undefined,
             args: ParameterDeclaration[],
@@ -100,12 +100,17 @@ export class MemberContext extends BaseContext {
     ) {
         let typeVars: ZsTypeVar[]
         let f: ZsFunction
-        if (signature instanceof ZsGenericFunction) {
-            typeVars = signature.def.vars
-            f = signature.def.innerType
-        } else {
-            typeVars = []
-            f = signature
+        switch (true) {
+            case isZsGenericFunction(signature):
+                typeVars = signature.def.vars
+                f = signature.def.innerType
+                break
+            case isZsFunction(signature):
+                typeVars = []
+                f = signature
+                break
+            default:
+                throw new Error(`Unknown function signature: ${signature}`)
         }
         const nested = this.withTypeVars(typeVars)
         const typeArgs = nested.convertTypeVarsToDeclarations(typeVars)

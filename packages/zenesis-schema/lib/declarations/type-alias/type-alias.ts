@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { output } from "zod"
@@ -23,12 +24,11 @@ export class ZsTypeAlias<
     Type extends $ZsMonoLike = $ZsMonoLike
 > extends ZsOwnedMonoType<output<Type>, ZsTypeAliasDef<Name, Type> & { type: "custom" }> {
     @doddlify
-    get definition() {
+    resolveDefinition() {
         return bindProducer(this.def.definition, this.def.owner).call(this.def, this)
     }
-    @doddlify
-    get actsLike() {
-        return this.definition
+    protected get [__VALIDATES_LIKE__]() {
+        return this.resolveDefinition()
     }
 
     static create<Type extends $ZsMonoLike>(definition: TypeAliasProducer<Type>, owner?: ZsOwner) {

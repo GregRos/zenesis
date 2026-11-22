@@ -10,7 +10,6 @@ it("creates a mapped key reference with its source schema", () => {
     expect(key).toBeInstanceOf(ZsMappedKeyRef)
     expect(key).toMatchObject({
         name: "K",
-        actsLike: source,
         def: {
             type: "custom",
             zsType: ZsTypeKind.ZsMappingKeyRef,

@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { z } from "zod"
 import { ZsDeclKind } from "../kinds.js"
@@ -28,7 +29,7 @@ export class ZsEnum<
     }
 
     @doddlify
-    get actsLike() {
+    protected get [__VALIDATES_LIKE__]() {
         return z.enum(this.def.definition)
     }
 

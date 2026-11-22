@@ -73,5 +73,5 @@ declare.it("infers the full class output before and after abstract", expect => {
     const abstract = builder.abstract(true).Declare("AbstractWorker")
     expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Worker>)
     expect(type<Flat<z.output<typeof abstract>>>).to_equal(type<Worker>)
-    expect(type<Flat<z.output<typeof declaration.body.schema>>>).to_equal(type<Worker>)
+    expect(type<Flat<z.output<ReturnType<typeof declaration.body.resolveValidator>>>>).to_equal(type<Worker>)
 })

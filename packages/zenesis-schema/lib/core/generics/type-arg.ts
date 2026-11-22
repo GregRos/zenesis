@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import { z, type output } from "zod"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { ZsMonoType } from "../bases/mono-type.js"
@@ -15,7 +16,7 @@ export class ZsTypeArg<
     Extends extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<output<Extends>, ZsTypeArgDef<Name, Extends>> {
     readonly declaration = this.def.var
-    get actsLike() {
+    protected get [__VALIDATES_LIKE__]() {
         return this.def.var.def.extends ?? z.any()
     }
     readonly name = this.def.var.name

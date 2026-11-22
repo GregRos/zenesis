@@ -60,5 +60,5 @@ declare.it("infers the full interface output and body schema", expect => {
         run: (value: string) => number
     }
     expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Contract>)
-    expect(type<Flat<z.output<typeof declaration.body.schema>>>).to_equal(type<Contract>)
+    expect(type<Flat<z.output<ReturnType<typeof declaration.body.resolveValidator>>>>).to_equal(type<Contract>)
 })

@@ -117,7 +117,6 @@ it("makes external instantiations with permissive validation and retained argume
     expect(instance).toBeInstanceOf(_ZsInstantiation)
     expect(instance.def.generic).toBe(imported)
     expect(instance.def.args).toEqual([first, second])
-    expect(instance.actsLike).toBe(imported.instanceSchema)
     expect(imported.parse(42)).toBe(42)
     expect(instance.parse(42)).toBe(42)
     expect(z.object({ value: instance }).parse({ value: undefined })).toEqual({

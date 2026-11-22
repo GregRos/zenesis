@@ -51,7 +51,7 @@ it("requires methods in class body validation", () => {
             yield this.method([fn]).Declare("run")
         })
         .Declare("Worker")
-    const schema = declaration.body.schema
+    const schema = declaration.body.resolveValidator()
 
     expect(schema.safeParse({}).success).toBe(false)
     expect(schema.safeParse({ run: undefined }).success).toBe(false)
@@ -86,13 +86,13 @@ it("builds method nodes and keeps methods in runtime shapes", () => {
         expect(members[1].def).toMatchObject({ overloads: [fn, fn] })
         const callback = (value: string) => value.length
         expect(
-            declaration.actsLike.safeParse({
+            declaration.safeParse({
                 run: callback,
                 overloaded: callback,
                 callback
             }).success
         ).toBe(true)
-        expect(declaration.actsLike.safeParse({ callback }).success).toBe(false)
+        expect(declaration.safeParse({ callback }).success).toBe(false)
     }
 })
 
@@ -110,7 +110,7 @@ it("accepts generic methods", () => {
 
     expect([...contract.members][0].def).toMatchObject({ overloads: [generic] })
     expect(
-        contract.actsLike.safeParse({
+        contract.safeParse({
             identity: (value: unknown) => value
         }).success
     ).toBe(true)
@@ -131,6 +131,6 @@ it("rejects duplicate names across methods and properties", () => {
         })
         .Declare("Other")
 
-    expect(() => propertyAfterMethod.body.schema).toThrow('A member named "run" already exists')
-    expect(() => methodAfterMethod.body.schema).toThrow('A member named "run" already exists')
+    expect(() => propertyAfterMethod.body.resolveValidator()).toThrow('A member named "run" already exists')
+    expect(() => methodAfterMethod.body.resolveValidator()).toThrow('A member named "run" already exists')
 })

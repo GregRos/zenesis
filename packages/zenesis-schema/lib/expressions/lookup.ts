@@ -1,3 +1,4 @@
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import { output, z } from "zod"
 import type { $ZsTypeDef } from "../core/bases/zod-type.js"
 import { ZsMonoType } from "../core/bases/mono-type.js"
@@ -19,7 +20,7 @@ export class ZsLookup<TResult extends $ZsMonoLike = $ZsMonoLike> extends ZsMonoT
     TResult,
     ZsLookupDef<TResult>
 > {
-    readonly actsLike = z.any()
+    protected readonly [__VALIDATES_LIKE__] = z.any()
     static create<ZTarget extends $ZsMonoLike, ZKey extends $ZsMonoLike<keyof output<ZTarget>>>(
         what: ZTarget,
         key: ZKey

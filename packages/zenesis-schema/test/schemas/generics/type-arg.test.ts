@@ -12,7 +12,6 @@ it("creates an argument linked to a type variable", () => {
     expect(arg).toMatchObject({
         name: "T",
         declaration: variable,
-        actsLike: constraint,
         def: {
             type: "custom",
             zsType: ZsDeclKind.TypeArg,

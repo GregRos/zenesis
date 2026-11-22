@@ -66,6 +66,22 @@ afterEach(() => {
     jest.restoreAllMocks()
 })
 
+it("emits classlike declarations without resolving their validators", () => {
+    const factory = new DeclarationFactory(testOwner)
+    const generic = factory.forall("T")
+    const declarations = [
+        factory.class(() => []).Declare("PlainClass"),
+        factory.interface(() => []).Declare("PlainInterface"),
+        generic.class(() => []).Declare("GenericClass"),
+        generic.interface(() => []).Declare("GenericInterface")
+    ]
+    for (const declaration of declarations) {
+        const resolveValidator = jest.spyOn(declaration.body, "resolveValidator")
+        expect(context.convert([], declaration).name.text).toBe(declaration.def.name)
+        expect(resolveValidator).not.toHaveBeenCalled()
+    }
+})
+
 it("shares replacement reference maps with declarations and child contexts", () => {
     const dependency = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const alias = ZsTypeAlias.create(() => z.array(dependency)).Declare("Values", testOwner)

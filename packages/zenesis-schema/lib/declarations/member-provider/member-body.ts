@@ -54,7 +54,7 @@ export class ZsMemberBody<
             }
         })
     }).cache()
-    private readonly _schema = doddle(() => this._toSchema(this._members))
+    private readonly _validator = doddle(() => this._toSchema(this._members))
 
     /** Validates that `member` was registered with this body's owner rather than a foreign one. */
     private _assertOwned(
@@ -146,8 +146,8 @@ export class ZsMemberBody<
         return this._members as Iterable<Members>
     }
 
-    get schema(): $ZsMonoLike<$BodyShape<Members>> {
-        return this._schema.pull()
+    resolveValidator(): $ZsMonoLike<$BodyShape<Members>> {
+        return this._validator.pull()
     }
 
     *[Symbol.iterator]() {

@@ -1,3 +1,4 @@
+import { __INTERNAL__, __VALIDATES_LIKE__ } from "../symbols.js"
 import type { ZsTypeVar } from "../core/generics/type-var.js"
 import { ZsMonoType } from "../core/bases/mono-type.js"
 import { type $ZsMonoLike } from "../core/constraints.js"
@@ -10,6 +11,7 @@ import type {
     $SchemaSubtypeOf
 } from "../core/constraints.js"
 import type { output, z } from "zod"
+import { isZsGeneric, type ZsGenericType } from "../utils/check/is-type.js"
 
 type $MakeArgs<Vars extends ZsTypeVar[]> = [
     ...{
@@ -36,9 +38,12 @@ export interface ZsInstantiationDef<
 export class _ZsInstantiation<
     Generic extends $Has_GenericSignature = $Has_GenericSignature,
     Args extends z.ZodType[] = z.ZodType[]
-> extends ZsMonoType<output<Generic["instanceSchema"]>, ZsInstantiationDef<Generic, Args>> {
-    get actsLike() {
-        return this.def.generic.instanceSchema
+> extends ZsMonoType<
+    Generic[typeof __INTERNAL__]["instanceType"],
+    ZsInstantiationDef<Generic, Args>
+> {
+    protected get [__VALIDATES_LIKE__]() {
+        return (this.def.generic as any)[__VALIDATES_LIKE__]()
     }
 
     static create<Generic extends $Has_GenericSignature>(
@@ -56,7 +61,7 @@ export class _ZsInstantiation<
 
 export type ZsInstantiation<Generic extends $Has_GenericSignature = $Has_GenericSignature> =
     _ZsInstantiation<Generic> &
-        (Generic["instanceSchema"] extends $Has_ClassShape<infer Shape>
+        (ReturnType<Generic["resolveInstanceValidator"]> extends $Has_ClassShape<infer Shape>
             ? $Has_ClassShape<Shape>
             : {})
 
