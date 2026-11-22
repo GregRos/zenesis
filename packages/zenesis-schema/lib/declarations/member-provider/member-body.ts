@@ -143,7 +143,7 @@ export class ZsMemberBody<
     }
 
     get members() {
-        return this._members
+        return this._members as Iterable<Members>
     }
 
     get schema(): $ZsMonoLike<$BodyShape<Members>> {
