@@ -1,13 +1,12 @@
 import {
     ZsFunction,
     ZsGenericFunction,
-    ZsImplements,
     ZsMemberNodeTable,
     ZsCall,
     ZsTypeVar,
     type ZsOverloads
 } from "@zenesis/schema"
-import { AnyZodTuple, ZsMonoLike } from "@zenesis/schema"
+import { $ZodTuple, $ZsMonoLike } from "@zenesis/schema"
 import {
     Identifier,
     MethodDeclaration,
@@ -17,7 +16,6 @@ import {
     TypeNode,
     TypeParameterDeclaration,
     TypeReferenceNode,
-    isTypeReferenceNode,
     type MethodSignatureDeclaration,
     type PropertySignatureDeclaration
 } from "@typescript/native/ast"
@@ -39,7 +37,7 @@ import { ZsToTsMemberTable } from "./table.js"
 
 export class MemberContext extends BaseContext {
     convertZodFunctionToZsFunction(
-        zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodType>
+        zodFunction: core.$ZodFunctionDef<$ZodTuple, ZodType>
     ): ZsFunction {
         return zodToZsFunction(zodFunction)
     }
@@ -51,15 +49,6 @@ export class MemberContext extends BaseContext {
     ): ZsToTsMemberTable[Node["def"]["zsType"]] {
         return (cases as any)[member.def.zsType].call(this, member)
     }
-    getTypeExprForHeritageClause(subject: ZsImplements) {
-        const ctx = this.createExpressionContext()
-        const typeRefNode = ctx.recurse(subject.def.implemented)
-        if (!isTypeReferenceNode(typeRefNode)) {
-            throw new Error("Heritage type must resolve to a type reference")
-        }
-        return this.convertTypeRefToExpr(typeRefNode)
-    }
-
     createExpressionContext() {
         return new TypeExprContext(this._refs)
     }
@@ -125,9 +114,9 @@ export class MemberContext extends BaseContext {
         return mapper(typeArgs, args, returns)
     }
 
-    convertParamsToDeclarations(tuple: AnyZodTuple) {
+    convertParamsToDeclarations(tuple: $ZodTuple) {
         const exprContext = this.createExpressionContext()
-        const params = tuple.def.items.map((param: ZsMonoLike, i: number) => {
+        const params = tuple.def.items.map((param: $ZsMonoLike, i: number) => {
             const { optional, innerType } = extractModifiers(param, "optional")
             const info = getParamInfo(i, param.meta())
             const paramType = exprContext.recurse(innerType)

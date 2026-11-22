@@ -17,9 +17,9 @@ import {
     UnionTypeNode
 } from "@typescript/native/ast"
 
-import { ZodTypeKind, ZsTypeKind, ZsDeclKind, ZsMonoLike } from "@zenesis/schema"
+import { ZodTypeKind, ZsTypeKind, ZsDeclKind, $ZsMonoLike } from "@zenesis/schema"
 export type JsDocHandler = (node: JSDoc) => void
-export type MissingDeclHandler = (node: ZsMonoLike) => TypeReferenceNode
+export type MissingDeclHandler = (node: $ZsMonoLike) => TypeReferenceNode
 
 export abstract class ZodTsTable {
     [ZodTypeKind.ZodTransform]!: never;

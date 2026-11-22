@@ -1,3 +1,4 @@
+import { testOwner } from "./test-owner.js"
 import { jest } from "@jest/globals"
 import { TypeDeclContext } from "@lib/declarations/type-decl-context"
 import { NodeMap } from "@lib/utils/node-map"
@@ -13,21 +14,21 @@ import {
     type TypeReferenceNode
 } from "@typescript/native/ast"
 import {
-    ModuleScopedFactory,
+    DeclarationFactory,
     ZsClass,
-    ZsMemberBody,
     ZsConstructor,
-    ZsDeclMethod,
-    ZsDeclProperty,
+    ZsMethod,
+    ZsProperty,
     ZsEnum,
     ZsFunction,
-    ZsGeneric,
-    ZsImplements,
+    ZsGenericClass,
+    ZsGenericInterface,
+    ZsGenericTypeAlias,
     ZsIndexer,
     ZsInterface,
     ZsTypeAlias,
     ZsTypeVar,
-    type ZsMonoLike,
+    type $ZsMonoLike,
     type ZsReferableTypeLike
 } from "@zenesis/schema"
 import { z } from "zod"
@@ -41,17 +42,17 @@ function reference(name: string) {
 
 function createDeclaration(
     kind: "alias" | "class" | "interface",
-    type: ZsMonoLike
+    type: $ZsMonoLike
 ) {
     if (kind === "alias") {
-        return ZsTypeAlias.create("Container", () => type)
+        return ZsTypeAlias.create(() => type).Declare("Container", testOwner)
     }
-    const body = ZsMemberBody.create(() => [
-        ZsDeclProperty.create("value", type)
-    ])
+    const producer = function* (this: any) {
+        yield this.property(type).Declare("value")
+    }
     return kind === "class"
-        ? ZsClass.create("Container", body)
-        : ZsInterface.create("Container", body)
+        ? ZsClass.create(producer).Declare("Container", testOwner)
+        : ZsInterface.create(producer).Declare("Container", testOwner)
 }
 
 beforeEach(() => {
@@ -66,8 +67,8 @@ afterEach(() => {
 })
 
 it("shares replacement reference maps with declarations and child contexts", () => {
-    const dependency = ZsTypeAlias.create("Value", () => z.string())
-    const alias = ZsTypeAlias.create("Values", () => z.array(dependency))
+    const dependency = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
+    const alias = ZsTypeAlias.create(() => z.array(dependency)).Declare("Values", testOwner)
     const original = reference("Original")
     const replacement = reference("Replacement")
     const bound = context.create(
@@ -94,17 +95,15 @@ it("shares replacement reference maps with declarations and child contexts", () 
     expect(
         recreated
             .createMemberContext()
-            .convert(ZsDeclProperty.create("value", dependency))[0].type
+            .convert(ZsProperty.create(dependency).Declare("value", testOwner))[0].type
     ).toBe(replacement)
     expect(missing).not.toHaveBeenCalled()
 })
 
 it("preserves export modifiers and marks abstract classes as ambient", () => {
-    const clss = new ModuleScopedFactory()
-        .Class("Worker", function* () {
-            yield this.Property("enabled", z.boolean())
-        })
-        .abstract()
+    const clss = new DeclarationFactory(testOwner).class(function* () {
+            yield this.property(z.boolean()).Declare("enabled")
+        }).abstract(true).Declare("Worker")
     const exported = tf.createToken(SyntaxKind.ExportKeyword)
 
     const declaration: ClassDeclaration = context.convert([exported], clss)
@@ -123,7 +122,7 @@ it("preserves export modifiers and marks abstract classes as ambient", () => {
 it.each(["alias", "class", "interface"] as const)(
     "binds dependent generic variables before converting a %s declaration",
     kind => {
-        const dependency = ZsTypeAlias.create("Value", () => z.string())
+        const dependency = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
         const resolved = reference("ResolvedValue")
         const scoped = context.create(
             NodeMap.create(missing).set(dependency, resolved)
@@ -134,10 +133,12 @@ it.each(["alias", "class", "interface"] as const)(
         const second = ZsTypeVar.create("U")
             .extends(first.arg)
             .default(first.arg)
-        const generic = ZsGeneric.create(
-            createDeclaration(kind, z.array(second.arg)),
-            [first, second]
-        )
+        const vars: [typeof first, typeof second] = [first, second]
+        const generic = kind === "alias"
+            ? ZsGenericTypeAlias.create(vars, () => z.array(second.arg)).Declare("Container", testOwner)
+            : kind === "class"
+              ? ZsGenericClass.create(vars, function* () { yield this.property(z.array(second.arg)).Declare("value") }).Declare("Container", testOwner)
+              : ZsGenericInterface.create(vars, function* () { yield this.property(z.array(second.arg)).Declare("value") }).Declare("Container", testOwner)
 
         const declaration:
             | TypeAliasDeclaration
@@ -192,18 +193,16 @@ it.each(["alias", "class", "interface"] as const)(
 )
 
 it("separates ordered interface heritage from its own member signatures", () => {
-    const factory = new ModuleScopedFactory()
-    const first = factory.Interface("First", function* () {
-        yield this.Property("inheritedFirst", z.string())
-    })
-    const second = factory.Interface("Second", function* () {
-        yield this.Property("inheritedSecond", z.number())
-    })
-    const iface = factory.Interface("Combined", function* () {
-        yield this.Property("own", z.boolean())
-        yield this.Extends(second)
-        yield this.Extends(first)
-    })
+    const factory = new DeclarationFactory(testOwner)
+    const first = factory.interface(function* () {
+        yield this.property(z.string()).Declare("inheritedFirst")
+    }).Declare("First")
+    const second = factory.interface(function* () {
+        yield this.property(z.number()).Declare("inheritedSecond")
+    }).Declare("Second")
+    const iface = factory.interface(function* () {
+        yield this.property(z.boolean()).Declare("own")
+    }).extends(second, first).Declare("Combined")
     const scoped = context.create(
         NodeMap.create(missing)
             .set(first, reference("ResolvedFirst"))
@@ -213,11 +212,10 @@ it("separates ordered interface heritage from its own member signatures", () => 
     const declaration: InterfaceDeclaration = scoped.convert([], iface)
 
     expect(declaration.heritageClauses?.map(clause => clause.token)).toEqual([
-        SyntaxKind.ExtendsKeyword,
         SyntaxKind.ExtendsKeyword
     ])
     expect(
-        declaration.heritageClauses?.map(clause => clause.types[0])
+        declaration.heritageClauses?.[0].types
     ).toMatchObject([
         { expression: { text: "ResolvedSecond" } },
         { expression: { text: "ResolvedFirst" } }
@@ -232,102 +230,17 @@ it("separates ordered interface heritage from its own member signatures", () => 
     expect(missing).not.toHaveBeenCalled()
 })
 
-it("does not traverse implemented bodies to generate members", () => {
-    const factory = new ModuleScopedFactory()
-    const property = ZsDeclProperty.create("inherited", z.string())
-    const method = ZsDeclMethod.create("run", [
-        ZsFunction.create(z.string()).returns(z.number())
-    ])
-    const indexer = ZsIndexer.create(z.string(), z.number())
-    const base = factory.Class("Base", function* () {
-        yield ZsConstructor.create(z.tuple([z.string()]))
-        yield property
-        yield method
-        yield indexer
-    })
-    const own = ZsDeclProperty.create("own", z.boolean())
-    const middle = factory.Interface("Middle", function* () {
-        yield own
-        yield this.Extends(base)
-    })
-
-    const body = ZsMemberBody.create(() => [
-        ZsImplements.create(middle, "implements")
-    ])
-    const scoped = context.create(
-        NodeMap.create(missing).set(middle, reference("Middle"))
-    )
-    const converted: Node[] = [...scoped.convertClassBody(body)]
-
-    expect(converted.map(node => node.kind)).toEqual([
-        SyntaxKind.HeritageClause
-    ])
-    expect([...body.declarations]).toHaveLength(1)
-    expect(missing).not.toHaveBeenCalled()
-})
-
-it("sorts heritage before members while retaining stable order within each group", () => {
-    const factory = new ModuleScopedFactory()
-    const base = factory.Class("Base", function* () {})
-    const first = factory.Interface("First", function* () {
-        yield this.Property("first", z.string())
-        yield this.Indexer(z.string(), z.number())
-    })
-    const second = factory.Interface("Second", function* () {
-        yield this.Property("second", z.number())
-    })
-    const body = ZsMemberBody.create(() => [
-        ZsDeclProperty.create("own", z.boolean()),
-        ZsImplements.create(first, "implements"),
-        ZsImplements.create(base, "extends"),
-        ZsImplements.create(second, "implements"),
-        ZsDeclMethod.create("finish", [ZsFunction.create().returns(z.void())])
-    ])
-    const scoped = context.create(
-        NodeMap.create(missing)
-            .set(base, reference("ResolvedBase"))
-            .set(first, reference("ResolvedFirst"))
-            .set(second, reference("ResolvedSecond"))
-    )
-
-    const converted: Node[] = [...scoped.convertClassBody(body)]
-    const heritage = converted.filter(isHeritageClause)
-
-    expect(converted.map(node => node.kind)).toEqual([
-        SyntaxKind.HeritageClause,
-        SyntaxKind.HeritageClause,
-        SyntaxKind.HeritageClause,
-        SyntaxKind.PropertyDeclaration,
-        SyntaxKind.MethodDeclaration
-    ])
-    expect(heritage.map(clause => clause.token)).toEqual([
-        SyntaxKind.ExtendsKeyword,
-        SyntaxKind.ImplementsKeyword,
-        SyntaxKind.ImplementsKeyword
-    ])
-    expect(heritage.map(clause => clause.types[0])).toMatchObject([
-        { expression: { text: "ResolvedBase" } },
-        { expression: { text: "ResolvedFirst" } },
-        { expression: { text: "ResolvedSecond" } }
-    ])
-    expect(converted.slice(3)).toMatchObject([
-        { name: { text: "own" } },
-        { name: { text: "finish" } }
-    ])
-    expect(missing).not.toHaveBeenCalled()
-})
-
 it("caches flattened member conversions across repeated body iteration", () => {
     const members = context.createMemberContext()
     jest.spyOn(context, "createMemberContext").mockReturnValue(members)
     const convert = jest.spyOn(members, "convert")
-    const body = ZsMemberBody.create(() => [
-        ZsDeclProperty.create("value", z.string()),
-        ZsDeclMethod.create("run", [
+    const body = ZsClass.create(function* () {
+        yield this.property(z.string()).Declare("value")
+        yield this.method([
             ZsFunction.create(z.string()).returns(z.number()),
             ZsFunction.create(z.number()).returns(z.string())
-        ])
-    ])
+        ]).Declare("run")
+    }).Declare("Body", testOwner).body
     const converted = context.convertClassBody(body)
 
     const first: Node[] = [...converted]
@@ -343,52 +256,15 @@ it("caches flattened member conversions across repeated body iteration", () => {
     expect(convert).toHaveBeenCalledTimes(2)
 })
 
-it("emits only explicit members for diamond-shaped implemented heritage", () => {
-    const factory = new ModuleScopedFactory()
-    const fn = ZsFunction.create(z.string()).returns(z.number())
-    const other = ZsFunction.create(z.number()).returns(z.string())
-    const root = factory.Interface("Root", function* () {
-        yield this.Property("shared", z.boolean())
-        yield this.Method("inherited", [fn, other])
-        yield this.Property("override", fn)
-    })
-    const left = factory.Interface("Left", function* () {
-        yield this.Extends(root)
-        yield this.Property("left", z.string())
-    })
-    const right = factory.Interface("Right", function* () {
-        yield this.Extends(root)
-        yield this.Property("right", z.string())
-    })
-    const clss = factory.Class("Worker", function* () {
-        yield this.Implements(left)
-        yield this.Implements(right)
-        yield this.Method("override", fn)
-    })
-    const scoped = context.create(
-        NodeMap.create(missing)
-            .set(left, reference("Left"))
-            .set(right, reference("Right"))
-    )
-
-    const declaration: ClassDeclaration = scoped.convert([], clss)
-
-    expect(declaration.heritageClauses).toHaveLength(2)
-    expect(declaration.members.map(member => member)).toMatchObject([
-        { kind: SyntaxKind.MethodDeclaration, name: { text: "override" } }
-    ])
-    expect(missing).not.toHaveBeenCalled()
-})
-
 it.each([
     {
         kind: "enum",
-        declaration: ZsEnum.create("Choice", { First: "first" }),
+        declaration: ZsEnum.create({ First: "first" }).Declare("Choice", testOwner),
         message: "Enums not implemented"
     },
     {
         kind: "value",
-        declaration: new ModuleScopedFactory().Const("value", z.string()),
+        declaration: new DeclarationFactory(testOwner).const(z.string()).Declare("value"),
         message: "Values not implemented"
     }
 ])(
@@ -406,7 +282,7 @@ it.each([
 it.each(["alias", "class", "interface"] as const)(
     "propagates reference failures from %s declaration bodies",
     kind => {
-        const dependency = ZsTypeAlias.create("Value", () => z.string())
+        const dependency = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
         const error = new Error("Cannot resolve Value")
         missing.mockImplementation(() => {
             throw error
@@ -419,16 +295,15 @@ it.each(["alias", "class", "interface"] as const)(
 )
 
 it("stops before converting a generic body when its constraint cannot resolve", () => {
-    const dependency = ZsTypeAlias.create("Value", () => z.string())
+    const dependency = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const error = new Error("Cannot resolve constraint")
     missing.mockImplementation(() => {
         throw error
     })
     const definition = jest.fn(() => z.string())
-    const generic = ZsGeneric.create(
-        ZsTypeAlias.create("Generic", definition),
-        [ZsTypeVar.create("T").extends(dependency)]
-    )
+    const generic = ZsGenericTypeAlias.create(
+        [ZsTypeVar.create("T").extends(dependency)], definition
+    ).Declare("Generic", testOwner)
     definition.mockClear()
 
     expect(() => context.convert([], generic)).toThrow(error)

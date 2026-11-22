@@ -6,7 +6,7 @@ import {
 import {
     getZsType,
     $ZsTypeOf,
-    type $ZsMonoLike as ZsMonoLike,
+    type $ZsMonoLike,
     ZsReferableTypeLike,
     type ZsTypeKind,
     ZodTypeKind
@@ -42,7 +42,7 @@ export class TypeExprContext extends BaseContext {
         return this._refs.get(node)
     }
 
-    recurse<Node extends ZsMonoLike>(
+    recurse<Node extends $ZsMonoLike>(
         node: Node
     ): TypeExprResult<$ZsTypeOf<Node>> {
         const kind = getZsType(node)
@@ -62,7 +62,7 @@ export class TypeExprContext extends BaseContext {
         return new MemberContext(this._refs)
     }
 
-    convertZodShape(shape: Record<string, ZsMonoLike>) {
+    convertZodShape(shape: Record<string, $ZsMonoLike>) {
         return Object.entries(shape).map(([name, schema]) => {
             const { optional, readonly, innerType } = extractModifiers(schema, "optional", "readonly")
             return tf.createPropertySignatureDeclaration(

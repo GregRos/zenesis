@@ -4,12 +4,7 @@ import {
     zenesisError,
     OriginContextTracker
 } from "@zenesis/schema"
-import {
-    Modifier,
-    SyntaxKind,
-    TypeParameterDeclaration,
-    isHeritageClause
-} from "@typescript/native/ast"
+import { Modifier, SyntaxKind, TypeParameterDeclaration } from "@typescript/native/ast"
 import { tf } from "../utils/tf.js"
 import { ZsToTsDeclTable } from "./table.js"
 import { TypeDeclContext } from "./type-decl-context.js"
@@ -38,10 +33,7 @@ export const cases: {
         const all = this.convertClassBody(clss.body)
         const heritages = clss.def.parent ? [this.extendsClause([clss.def.parent])] : []
 
-        const others = all
-            .filter(x => !isHeritageClause(x))
-            .toArray()
-            .pull()
+        const others = all.toArray().pull()
         return tf.createClassDeclaration(
             modifiers,
             tf.createIdentifier(clss.def.name),
@@ -55,10 +47,7 @@ export const cases: {
         const parts = this.convertClassBody(iface.body, "interface")
         const heritages = iface.def.extends.length ? [this.extendsClause(iface.def.extends)] : []
 
-        const others = parts
-            .filter(x => !isHeritageClause(x))
-            .toArray()
-            .pull()
+        const others = parts.toArray().pull()
         return tf.createInterfaceDeclaration(
             modifiers,
             tf.createIdentifier(iface.def.name),
@@ -76,7 +65,9 @@ export const cases: {
     [ZsDeclKind.TypeAlias](modifiers, alias, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const ctx = this.createExpressionContext()
-        const definition = OriginContextTracker.run(alias.def.owner, () => alias.def.definition(alias))
+        const definition = OriginContextTracker.run(alias.def.owner, () =>
+            alias.def.definition(alias)
+        )
         const type = ctx.recurse(definition)
         return tf.createTypeAliasDeclaration(
             modifiers,

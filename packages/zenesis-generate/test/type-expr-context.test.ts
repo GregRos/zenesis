@@ -1,3 +1,4 @@
+import { testOwner, testWorld } from "./test-owner.js"
 import { jest } from "@jest/globals"
 import { TypeExprContext } from "@lib/expressions/type-expr-context"
 import { NodeMap } from "@lib/utils/node-map"
@@ -13,12 +14,12 @@ import {
     type TypeReferenceNode
 } from "@typescript/native/ast"
 import {
-    ZsDeclProperty,
+    ZsProperty,
     ZsEnum,
     ZsExternalModule,
     ZsFunction,
     ZsGenericFunction,
-    ZsGeneric,
+    ZsGenericTypeAlias,
     ZsIf,
     ZsKeyof,
     ZsLookup,
@@ -49,15 +50,15 @@ beforeEach(() => {
 it.each([
     {
         name: "aliases",
-        schema: ZsTypeAlias.create("Value", () => z.string())
+        schema: ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     },
     {
         name: "enums",
-        schema: ZsEnum.create("Choice", { First: "first" })
+        schema: ZsEnum.create({ First: "first" }).Declare("Choice", testOwner)
     },
     {
         name: "external imports",
-        schema: ZsExternalModule.create("library").import("Value")
+        schema: testWorld().externalModule().Declare("library").import("Value")
     },
     {
         name: "type arguments",
@@ -78,7 +79,7 @@ it.each([
 })
 
 it("reuses declaration references for metadata clones during recursion", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const clone = schema.meta({ title: "Another use" })
     const resolved = reference("Resolved")
     missing.mockReturnValue(resolved)
@@ -95,7 +96,7 @@ it("reuses declaration references for metadata clones during recursion", () => {
 })
 
 it("uses explicit bindings and replacement reference maps", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const original = reference("Original")
     const replacement = reference("Replacement")
     const bound = context.set(schema, original)
@@ -111,10 +112,9 @@ it("uses explicit bindings and replacement reference maps", () => {
 it("resolves generic instantiations with scoped arguments without mutating the target reference", () => {
     const first = ZsTypeVar.create("T")
     const second = ZsTypeVar.create("U")
-    const generic = ZsGeneric.create(
-        ZsTypeAlias.create("Pair", () => z.tuple([first.arg, second.arg])),
-        [first, second]
-    )
+    const generic = ZsGenericTypeAlias.create(
+        [first, second], () => z.tuple([first.arg, second.arg])
+    ).Declare("Pair", testOwner)
     const variable = ZsTypeVar.create("V")
     const target = reference("RenamedPair")
     const scoped = context.set(generic, target).withTypeVars([variable])
@@ -140,8 +140,8 @@ it("resolves generic instantiations with scoped arguments without mutating the t
 })
 
 it("recursively resolves nested foreign instantiations and caches only their declarations", () => {
-    const imported = ZsExternalModule.create("external").import("Container")
-    const value = ZsTypeAlias.create("Value", () => z.string())
+    const imported = testWorld().externalModule().Declare("external").import("Container")
+    const value = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const importedReference = reference("ImportedContainer")
     const valueReference = reference("ResolvedValue")
     missing.mockImplementation(node => {
@@ -175,7 +175,7 @@ it("recursively resolves nested foreign instantiations and caches only their dec
 })
 
 it("propagates failures while resolving instantiation arguments", () => {
-    const imported = ZsExternalModule.create("external").import("Container")
+    const imported = testWorld().externalModule().Declare("external").import("Container")
     const scoped = context.set(imported, reference("Container"))
 
     expect(() => scoped.recurse(imported.make(z.custom()))).toThrow(
@@ -190,7 +190,7 @@ it("shares type-variable bindings with newly created member contexts", () => {
     const members = scoped.createMemberContext()
 
     const [property] = members.convert(
-        ZsDeclProperty.create("value", variable.arg)
+        ZsProperty.create(variable.arg).Declare("value", testOwner)
     )
 
     expect(property.type).toBe(scoped.recurse(variable.arg))
@@ -199,7 +199,7 @@ it("shares type-variable bindings with newly created member contexts", () => {
 })
 
 it("converts shapes in order and shares references with function properties", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const resolved = reference("Resolved")
     const scoped = context.set(schema, resolved)
 
@@ -235,8 +235,8 @@ it("converts shapes in order and shares references with function properties", ()
 })
 
 it("recurses through both map arguments and nested ambient containers", () => {
-    const key = ZsTypeAlias.create("Key", () => z.string())
-    const value = ZsTypeAlias.create("Value", () => z.number())
+    const key = ZsTypeAlias.create(() => z.string()).Declare("Key", testOwner)
+    const value = ZsTypeAlias.create(() => z.number()).Declare("Value", testOwner)
     const keyReference = reference("ResolvedKey")
     const valueReference = reference("ResolvedValue")
     const scoped = context.set(key, keyReference).set(value, valueReference)
@@ -264,7 +264,7 @@ it("recurses through both map arguments and nested ambient containers", () => {
 })
 
 it("resolves tuple items, union branches, and array-valued rest elements", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const resolved = reference("Resolved")
     const scoped = context.set(schema, resolved)
 
@@ -301,7 +301,7 @@ it("resolves tuple items, union branches, and array-valued rest elements", () =>
 })
 
 it("passes through stacked default, prefault, and catch wrappers", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const resolved = reference("Resolved")
     const scoped = context.set(schema, resolved)
     const wrapped = schema
@@ -314,7 +314,7 @@ it("passes through stacked default, prefault, and catch wrappers", () => {
 })
 
 it("resolves lazy schemas using the current reference bindings", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const resolved = reference("Resolved")
     const scoped = context.set(schema, resolved)
     const getter = jest.fn(() => schema)
@@ -418,9 +418,8 @@ it("resolves all conditional branches within the current variable bindings", () 
 })
 
 it("resolves declaration targets in keyof and indexed access expressions", () => {
-    const schema = ZsTypeAlias.create("Model", () =>
-        z.object({ name: z.string() })
-    )
+    const schema = ZsTypeAlias.create(() =>
+        z.object({ name: z.string() })).Declare("Model", testOwner)
     const resolved = reference("ResolvedModel")
     const scoped = context.set(schema, resolved)
 
@@ -460,7 +459,7 @@ it("rejects nonoptional wrappers rather than dropping the wrapper", () => {
 })
 
 it("propagates reference resolution failures from nested expressions", () => {
-    const schema = ZsTypeAlias.create("Value", () => z.string())
+    const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const error = new Error("Cannot resolve Value")
     missing.mockImplementation(() => {
         throw error

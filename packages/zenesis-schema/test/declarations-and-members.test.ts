@@ -42,9 +42,6 @@ it("uses zsType consistently for every structural member definition", () => {
         expect(node.def.zsType).toBe(kind)
         expect(node).not.toBeInstanceOf(z.ZodType)
     }
-    expect(new Set(cases.map(([node]) => node.def.zsType))).toEqual(
-        new Set(Object.values(ZsMemberKind).filter(kind => kind !== ZsMemberKind.Implements))
-    )
 })
 
 it("stores structural definitions", () => {

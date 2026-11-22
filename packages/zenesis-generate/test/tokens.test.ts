@@ -1,3 +1,4 @@
+import { testOwner } from "./test-owner.js"
 import { tf } from "@lib/utils/tf"
 import {
     getAccess,
@@ -8,7 +9,7 @@ import {
     toVarianceToken
 } from "@lib/utils/tokens"
 import { SyntaxKind } from "@typescript/native/ast"
-import { ZsDeclProperty, ZsTypeVar } from "@zenesis/schema"
+import { ZsProperty, ZsTypeVar } from "@zenesis/schema"
 import { z } from "zod"
 
 it.each([
@@ -36,8 +37,8 @@ it.each([
 ] as const)(
     "builds property modifiers for access=$access and readonly=$readonly",
     ({ access, readonly, kinds }) => {
-        const property = ZsDeclProperty.create("value", z.string())
-        property.def.access = access
+        const property = ZsProperty.create(z.string()).Declare("value", testOwner)
+        property.def.access = access as typeof property.def.access
         const token = readonly
             ? tf.createToken(SyntaxKind.ReadonlyKeyword)
             : undefined

@@ -1,13 +1,13 @@
+import { testOwner, testWorld } from "./test-owner.js"
 import { jest } from "@jest/globals"
 import { TypeDeclContext } from "@lib/declarations/type-decl-context"
 import { TsModuleContext } from "@lib/modules/module"
 import { NodeMap } from "@lib/utils/node-map"
 import { tf } from "@lib/utils/tf"
 import {
-    ModuleScopedFactory,
+    DeclarationFactory,
     ZsFile,
     ZsClass,
-    ZsImplements,
     ZsTypeAlias,
     ZsTypeVar
 } from "@zenesis/schema"
@@ -15,7 +15,7 @@ import { SyntaxKind } from "@typescript/native/ast"
 import { z } from "zod"
 
 it("reuses cached references for cloned declarations and scoped arguments", () => {
-    const declaration = ZsTypeAlias.create("Name", () => z.string())
+    const declaration = ZsTypeAlias.create(() => z.string()).Declare("Name", testOwner)
     const variable = ZsTypeVar.create("T").arg
     const missing = jest.fn(() =>
         tf.createTypeReferenceNode(tf.createIdentifier("Name"))
@@ -31,17 +31,16 @@ it("reuses cached references for cloned declarations and scoped arguments", () =
 })
 
 it("emits scoped local declarations without exporting them", () => {
-    const file = ZsFile.create("models", function* () {
-        const local = this.Class("Local", function* () {})
-        const alias = this.TypeAlias("LocalAlias", z.string())
+    const file = testWorld().file(function* () {
+        const local = this.class(function* () {}).Declare("Local")
+        const alias = this.typeAlias(() => z.string()).Declare("LocalAlias")
         this.forall("T")
-            .where("T", variable => variable.extends(z.string()))
-            .TypeAlias("LocalGeneric", args => args.T)
-        yield this.Interface("Public", function* () {
-            yield this.Property("local", local)
-            yield this.Property("name", alias)
-        })
-    })
+            .where("T", variable => variable.extends(z.string())).typeAlias((_, args) => args.T).Declare("LocalGeneric")
+        yield this.interface(function* () {
+            yield this.property(local).Declare("local")
+            yield this.property(alias).Declare("name")
+        }).Declare("Public")
+    }).Declare("models.ts")
     const context = new TsModuleContext(() => {
         throw new Error("Unexpected import")
     })
@@ -76,11 +75,8 @@ it("emits scoped local declarations without exporting them", () => {
 })
 
 it("emits inherited classes without ownership metadata", () => {
-    const parent = new ModuleScopedFactory().Class("Parent", function* () {})
-    const child = ZsClass.create(
-        "Child",
-        parent.body.add(ZsImplements.create(parent, "extends"))
-    )
+    const parent = new DeclarationFactory(testOwner).class(function* () {}).Declare("Parent")
+    const child = ZsClass.create(function* () {}).extends(parent).Declare("Child", parent.def.owner)
     const refs = NodeMap.create(() => {
         throw new Error("Unexpected declaration reference")
     }).set(
@@ -95,6 +91,6 @@ it("emits inherited classes without ownership metadata", () => {
     expect(generated.heritageClauses[0].token).toBe(SyntaxKind.ExtendsKeyword)
     expect(generated.heritageClauses[0].types[0].expression.text).toBe("Parent")
     expect(generated.members).toHaveLength(0)
-    expect(child.def.parent).toBeNull()
-    expect([...child.body.declarations]).toHaveLength(1)
+    expect(child.def.parent).toBe(parent)
+    expect([...child.body]).toHaveLength(0)
 })

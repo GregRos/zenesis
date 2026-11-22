@@ -1,29 +1,25 @@
-import { TsEmitter, zs } from "../lib/index.js"
-const W = zs.World("example")
+import { TsEmitter } from "../lib/index.js"
+import { ZsWorld } from "@zenesis/schema"
+import { z } from "zod"
 
-const f1 = W.File("hello", function* () {
-    const cl1 = this.Class("Hello", function* () {
-        yield this.Property("value", zs.string())
-        yield this.Property("value2", zs.number())
-    })
-    yield cl1
-})
+const world = ZsWorld.create("example")
+const first = world.file(function* () {
+    yield this.class(function* () {
+        yield this.property(z.string()).Declare("value")
+        yield this.property(z.number()).Declare("value2")
+    }).Declare("Hello")
+}).Declare("hello.ts")
 
-W.File("hello2", function* () {
-    const cl1 = this.Class("Goodbye", function* () {
-        yield this.Constructor(zs.tuple([zs.string(), zs.number()]))
-        const m = this.Method("hello", [
-            zs.function(zs.string()).returns(zs.string())
-        ])
-        yield this.Indexer(zs.string(), zs.number())
-        yield m
-    })
+world.file(function* () {
+    yield this.class(function* () {
+        yield this.classConstructor(z.tuple([z.string(), z.number()])).Declare()
+        yield this.method([z.function({ input: [z.string()], output: z.string() })]).Declare("hello")
+        yield this.indexer(z.string(), z.number()).Declare()
+    }).Declare("Goodbye")
+    yield this.interface(function* () {
+        yield this.property(z.string()).Declare("value")
+        yield this.property(first.proxy.Hello).Declare("value2")
+    }).Declare("Iface1")
+}).Declare("hello2.ts")
 
-    yield cl1
-    yield this.Interface("Iface1", function* () {
-        yield this.Property("value", zs.string())
-        yield this.Property("value2", f1.Hello)
-    })
-})
-
-new TsEmitter({ root: "out" })._generateWorld(W)
+new TsEmitter({ root: "out" })._generateWorld(world)

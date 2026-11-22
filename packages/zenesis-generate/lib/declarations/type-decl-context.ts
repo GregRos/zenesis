@@ -11,7 +11,6 @@ import {
     Modifier,
     SyntaxKind,
     TypeParameterDeclaration,
-    isHeritageClause,
     isTypeReferenceNode,
     isMethodSignatureDeclaration,
     isPropertySignatureDeclaration
@@ -76,12 +75,7 @@ export class TypeDeclContext extends BaseContext {
                 }
                 return x
             })
-            .orderBy(x => {
-                if (isHeritageClause(x)) {
-                    return x.token === SyntaxKind.ExtendsKeyword ? 0 : 1
-                }
-                return 2
-            })
+
         return converted.cache()
     }
 }

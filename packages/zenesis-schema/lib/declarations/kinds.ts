@@ -3,7 +3,6 @@ export enum ZsDeclKind {
     Interface = "zs_interface",
     Enum = "zs_enum",
     TypeAlias = "zs_type_alias",
-    Generic = "zs_generic",
     GenericClass = "zs_generic_class",
     GenericInterface = "zs_generic_interface",
     GenericTypeAlias = "zs_generic_type_alias",

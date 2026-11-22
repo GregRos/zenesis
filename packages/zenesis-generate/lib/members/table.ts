@@ -3,7 +3,6 @@ import {
     CallSignatureDeclaration,
     ConstructSignatureDeclaration,
     ConstructorDeclaration,
-    HeritageClause,
     IndexSignatureDeclaration,
     MethodSignatureDeclaration,
     PropertySignatureDeclaration

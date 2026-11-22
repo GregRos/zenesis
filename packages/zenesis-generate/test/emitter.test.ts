@@ -9,12 +9,12 @@ it("combines building and printing for every file in a world", () => {
     const directory = mkdtempSync(join(tmpdir(), "zenesis-emitter-"))
     try {
         const world = ZsWorld.create("models")
-        world.File("first", function* () {
-            yield this.TypeAlias("Name", z.string())
-        })
-        world.File("nested/second", function* () {
-            yield this.TypeAlias("Value", z.number())
-        })
+        world.file(function* () {
+            yield this.typeAlias(() => z.string()).Declare("Name")
+        }).Declare("first.ts").proxy
+        world.file(function* () {
+            yield this.typeAlias(() => z.number()).Declare("Value")
+        }).Declare("nested/second.ts").proxy
 
         new TsEmitter({ root: directory })._generateWorld(world)
 

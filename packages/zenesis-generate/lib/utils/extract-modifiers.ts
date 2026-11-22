@@ -1,22 +1,22 @@
-import { ZsMonoLike, getZsType } from "@zenesis/schema"
+import { $ZsMonoLike, getZsType } from "@zenesis/schema"
 import { QuestionToken, ReadonlyKeyword } from "@typescript/native/ast"
 import { getOptional, getReadonly } from "./tokens.js"
 import { z } from "zod"
 
 export interface ExtractedType {
-    innerType: ZsMonoLike
+    innerType: $ZsMonoLike
     readonly?: ReadonlyKeyword
     optional?: QuestionToken
 }
 type ExtractableType = "optional" | "readonly"
 export function extractModifiers(
-    typeWithModifiers: ZsMonoLike,
+    typeWithModifiers: $ZsMonoLike,
     ...modifierTypes: ExtractableType[]
 ) {
     const onlyTypes = new Set(modifierTypes)
     const extracted: ExtractedType = {} as any
 
-    const nodes: ZsMonoLike[] = []
+    const nodes: $ZsMonoLike[] = []
     for (
         let node = typeWithModifiers;
         node;

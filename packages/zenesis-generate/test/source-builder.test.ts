@@ -1,3 +1,4 @@
+import { testOwner, testWorld } from "./test-owner.js"
 import { TsSourceBuilder } from "@lib"
 import {
     SyntaxKind,
@@ -15,6 +16,7 @@ import {
     isUnionTypeNode
 } from "@typescript/native/ast"
 import {
+    type $Has_ClassShape,
     ZsFile,
     ZsKeyof,
     ZsMapped,
@@ -38,16 +40,16 @@ afterEach(() => {
 
 it("builds blueprints and source files without writing to disk", () => {
     const world = ZsWorld.create("models")
-    const shared = world.File("shared/models", function* () {
-        yield this.TypeAlias("Identifier", z.string())
-    })
-    const entity = world.External("external-library").import("Entity")
-    const file = ZsFile.create("features/consumer", function* () {
-        yield this.Interface("Consumer", function* () {
-            yield this.Property("id", shared.Identifier)
-            yield this.Property("entity", entity)
-        })
-    })
+    const shared = world.file(function* () {
+        yield this.typeAlias(() => z.string()).Declare("Identifier")
+    }).Declare("shared/models.ts").proxy
+    const entity = world.externalModule().Declare("external-library").import("Entity")
+    const file = testWorld().file(function* () {
+        yield this.interface(function* () {
+            yield this.property(shared.Identifier).Declare("id")
+            yield this.property(entity).Declare("entity")
+        }).Declare("Consumer")
+    }).Declare("features/consumer.ts")
     const root = join(directory, "unwritten")
     const builder = new TsSourceBuilder({ root })
 
@@ -65,12 +67,12 @@ it("builds blueprints and source files without writing to disk", () => {
 })
 
 it("builds blueprints with unexported local declarations", () => {
-    const file = ZsFile.create("models", function* () {
-        const local = this.TypeAlias("Local", z.string())
-        yield this.Interface("Public", function* () {
-            yield this.Property("name", local)
-        })
-    })
+    const file = testWorld().file(function* () {
+        const local = this.typeAlias(() => z.string()).Declare("Local")
+        yield this.interface(function* () {
+            yield this.property(local).Declare("name")
+        }).Declare("Public")
+    }).Declare("models.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -103,30 +105,24 @@ it("builds blueprints with unexported local declarations", () => {
 
 it("builds local, imported, and recursive generic instantiations with their type arguments", () => {
     const world = ZsWorld.create("models")
-    const shared = world.File("shared", function* () {
-        yield this.forall("T").Interface("Remote", function* (args) {
-            yield this.Property("value", args.T)
-        })
-    })
-    const imported = world.External("external-library").import("Container")
-    const file = ZsFile.create("consumer", function* () {
-        const local = this.forall("T").TypeAlias("Local", args =>
-            z.array(args.T)
-        )
-        yield this.forall("T").Interface("Recursive", function* (args) {
-            yield this.Property("next", this.self.make(args.T).optional())
-        })
-        yield this.TypeAlias(
-            "Result",
-            imported.make(
+    const shared = world.file(function* () {
+        yield this.forall("T").interface(function* (args) {
+            yield this.property(args.T).Declare("value")
+        }).Declare("Remote")
+    }).Declare("shared.ts").proxy
+    const imported = world.externalModule().Declare("external-library").import("Container")
+    const file = testWorld().file(function* () {
+        const local = this.forall("T").typeAlias((_, args) =>
+            z.array(args.T)).Declare("Local")
+        yield this.forall("T").interface(function* (args) {
+            yield this.property(this.self.make(args.T).optional()).Declare("next")
+        }).Declare("Recursive")
+        yield this.typeAlias(() => imported.make(
                 shared.Remote.make(local.make(z.string())),
                 local.make(z.number())
-            )
-        )
-        yield this.Interface("Extended", function* () {
-            yield this.Extends(shared.Remote.make(z.string()))
-        })
-    })
+            )).Declare("Result")
+        yield this.interface(function* () {}).extends(shared.Remote.make(z.string()) as unknown as $Has_ClassShape).Declare("Extended")
+    }).Declare("consumer.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -210,23 +206,23 @@ it("builds local, imported, and recursive generic instantiations with their type
 })
 it("builds deduplicated local and external imports before declarations", () => {
     const world = ZsWorld.create("models")
-    const shared = world.File("shared/models", function* () {
-        yield this.TypeAlias("Identifier", z.string())
-    })
-    const entity = world.External("external-library").import("Entity")
-    world.File("features/consumer", function* () {
-        yield this.Interface("Consumer", function* () {
-            yield this.Property("id", shared.Identifier)
-            yield this.Property("otherId", shared.Identifier)
-            yield this.Property("entity", entity)
-            yield this.Property("other", entity.meta({ title: "Entity" }))
-        })
-    })
-    world.File("shared/consumer", function* () {
-        yield this.Interface("LocalConsumer", function* () {
-            yield this.Property("id", shared.Identifier)
-        })
-    })
+    const shared = world.file(function* () {
+        yield this.typeAlias(() => z.string()).Declare("Identifier")
+    }).Declare("shared/models.ts").proxy
+    const entity = world.externalModule().Declare("external-library").import("Entity")
+    world.file(function* () {
+        yield this.interface(function* () {
+            yield this.property(shared.Identifier).Declare("id")
+            yield this.property(shared.Identifier).Declare("otherId")
+            yield this.property(entity).Declare("entity")
+            yield this.property(entity.meta({ title: "Entity" })).Declare("other")
+        }).Declare("Consumer")
+    }).Declare("features/consumer.ts").proxy
+    world.file(function* () {
+        yield this.interface(function* () {
+            yield this.property(shared.Identifier).Declare("id")
+        }).Declare("LocalConsumer")
+    }).Declare("shared/consumer.ts").proxy
     const builder = new TsSourceBuilder({ root: directory })
     const [sharedSource, consumerSource, localSource] = world.files.map(file =>
         builder._buildSourceFile(file)
@@ -289,10 +285,10 @@ it("builds deduplicated local and external imports before declarations", () => {
 })
 
 it("builds discovered declaration dependencies once without exporting them", () => {
-    const dependency = ZsTypeAlias.create("Dependency", () => z.string())
-    const file = ZsFile.create("models", function* () {
-        yield this.TypeAlias("Public", dependency)
-    })
+    const file = testWorld().file(function* () {
+        const dependency = this.typeAlias(() => z.string()).Declare("Dependency")
+        yield this.typeAlias(() => dependency).Declare("Public")
+    }).Declare("models.ts")
 
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
@@ -320,18 +316,17 @@ it("builds discovered declaration dependencies once without exporting them", () 
 })
 
 it("builds cloned declarations and metadata references using their original identity", () => {
-    const file = ZsFile.create("models", function* () {
-        const local = this.TypeAlias("Local", z.string())
-        const publicType = this.Interface("Public", function* () {
-            yield this.Property("name", local.describe("Name"))
-            yield this.Property("other", local.meta({ title: "Other" }))
-            yield this.Property("original", local)
-        })
+    const file = testWorld().file(function* () {
+        const local = this.typeAlias(() => z.string()).Declare("Local")
+        const publicType = this.interface(function* () {
+            yield this.property(local.describe("Name")).Declare("name")
+            yield this.property(local.meta({ title: "Other" })).Declare("other")
+            yield this.property(local).Declare("original")
+        }).Declare("Public")
         yield publicType.meta({ title: "Public" })
-        yield this.forall("T").TypeAlias("Generic", args =>
-            args.T.describe("Argument")
-        )
-    })
+        yield this.forall("T").typeAlias((_, args) =>
+            args.T.describe("Argument")).Declare("Generic")
+    }).Declare("models.ts")
 
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
@@ -473,9 +468,9 @@ it.each([
         type: { kind: SyntaxKind.UndefinedKeyword }
     }
 ])("builds $name literal types", ({ schema, type }) => {
-    const file = ZsFile.create("literals", function* () {
-        yield this.TypeAlias("Value", schema)
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => schema).Declare("Value")
+    }).Declare("literals.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -484,13 +479,10 @@ it.each([
 })
 
 it("builds mixed literal unions and enum members without nested literal types", () => {
-    const file = ZsFile.create("literals", function* () {
-        yield this.TypeAlias(
-            "Mixed",
-            z.literal(["text", -1, false, null, undefined])
-        )
-        yield this.TypeAlias("Enum", z.enum(["a", "b"]))
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => z.literal(["text", -1, false, null, undefined])).Declare("Mixed")
+        yield this.typeAlias(() => z.enum(["a", "b"])).Declare("Enum")
+    }).Declare("literals.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -558,9 +550,9 @@ it.each([
         member: { kind: SyntaxKind.UndefinedKeyword }
     }
 ])("builds $name unions with shared literal types", ({ schema, member }) => {
-    const file = ZsFile.create("literals", function* () {
-        yield this.TypeAlias("Value", schema)
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => schema).Declare("Value")
+    }).Declare("literals.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -578,13 +570,13 @@ it.each([
 })
 
 it("builds keyof operators around resolved declaration references", () => {
-    const file = ZsFile.create("keys", function* () {
-        const target = this.Interface("Target", function* () {
-            yield this.Property("name", z.string())
-        })
+    const file = testWorld().file(function* () {
+        const target = this.interface(function* () {
+            yield this.property(z.string()).Declare("name")
+        }).Declare("Target")
         yield target
-        yield this.TypeAlias("Keys", ZsKeyof.create(target))
-    })
+        yield this.typeAlias(() => ZsKeyof.create(target)).Declare("Keys")
+    }).Declare("keys.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -603,15 +595,15 @@ it("builds keyof operators around resolved declaration references", () => {
 })
 
 it("builds ambient types with zero, one, and two resolved type arguments", () => {
-    const file = ZsFile.create("ambient", function* () {
-        const key = this.TypeAlias("Key", z.string())
-        const value = this.TypeAlias("Value", z.number())
+    const file = testWorld().file(function* () {
+        const key = this.typeAlias(() => z.string()).Declare("Key")
+        const value = this.typeAlias(() => z.number()).Declare("Value")
         yield key
         yield value
-        yield this.TypeAlias("CalendarDate", z.date())
-        yield this.TypeAlias("Values", z.set(value))
-        yield this.TypeAlias("Lookup", z.map(key, value))
-    })
+        yield this.typeAlias(() => z.date()).Declare("CalendarDate")
+        yield this.typeAlias(() => z.set(value)).Declare("Values")
+        yield this.typeAlias(() => z.map(key, value)).Declare("Lookup")
+    }).Declare("ambient.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -643,13 +635,13 @@ it("builds ambient types with zero, one, and two resolved type arguments", () =>
 })
 
 it("wraps resolved references in promise, exact optional, and nullable types", () => {
-    const file = ZsFile.create("wrappers", function* () {
-        const value = this.TypeAlias("Value", z.object({ name: z.string() }))
+    const file = testWorld().file(function* () {
+        const value = this.typeAlias(() => z.object({ name: z.string() })).Declare("Value")
         yield value
-        yield this.TypeAlias("AsyncValue", z.promise(value))
-        yield this.TypeAlias("OptionalValue", value.exactOptional())
-        yield this.TypeAlias("NullableValue", value.nullable())
-    })
+        yield this.typeAlias(() => z.promise(value)).Declare("AsyncValue")
+        yield this.typeAlias(() => value.exactOptional()).Declare("OptionalValue")
+        yield this.typeAlias(() => value.nullable()).Declare("NullableValue")
+    }).Declare("wrappers.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -699,15 +691,12 @@ it("wraps resolved references in promise, exact optional, and nullable types", (
 it.each([false, true])(
     "builds required and optional tuple items (rest: %s)",
     rest => {
-        const file = ZsFile.create("tuples", function* () {
-            const value = this.TypeAlias("Value", z.string())
+        const file = testWorld().file(function* () {
+            const value = this.typeAlias(() => z.string()).Declare("Value")
             const tuple = z.tuple([value, value.optional()])
             yield value
-            yield this.TypeAlias(
-                "Items",
-                rest ? tuple.rest(z.array(value)) : tuple
-            )
-        })
+            yield this.typeAlias(() => rest ? tuple.rest(z.array(value)) : tuple).Declare("Items")
+        }).Declare("tuples.ts")
         const blueprint = new TsSourceBuilder({
             root: directory
         })._buildBlueprint(file)
@@ -755,15 +744,12 @@ it.each([false, true])(
 it.each([false, true])(
     "builds records with resolved key and value types (partial: %s)",
     partial => {
-        const file = ZsFile.create("records", function* () {
-            const values = this.TypeAlias("Values", z.array(z.number()))
+        const file = testWorld().file(function* () {
+            const values = this.typeAlias(() => z.array(z.number())).Declare("Values")
             const keys = z.enum(["a", "b"])
             yield values
-            yield this.TypeAlias(
-                "Records",
-                partial ? z.partialRecord(keys, values) : z.record(keys, values)
-            )
-        })
+            yield this.typeAlias(() => partial ? z.partialRecord(keys, values) : z.record(keys, values)).Declare("Records")
+        }).Declare("records.ts")
         const blueprint = new TsSourceBuilder({
             root: directory
         })._buildBlueprint(file)
@@ -804,15 +790,12 @@ it.each([
 ] as const)(
     "preserves $access property modifiers alongside readonly and optional",
     ({ access, accessKind }) => {
-        const file = ZsFile.create("properties", function* () {
-            yield this.Class("Worker", function* () {
-                yield this.Property(
-                    "value",
-                    z.string().readonly().optional()
-                ).access(access)
-                yield this.Property("plain", z.number())
-            })
-        })
+        const file = testWorld().file(function* () {
+            yield this.class(function* () {
+                yield this.property(z.string().readonly().optional()).access(access).Declare("value")
+                yield this.property(z.number()).Declare("plain")
+            }).Declare("Worker")
+        }).Declare("properties.ts")
         const blueprint = new TsSourceBuilder({
             root: directory
         })._buildBlueprint(file)
@@ -843,9 +826,9 @@ it("preserves native function inputs and output when converting to Zenesis", () 
             .rest(z.boolean().describe("flags")),
         output: z.array(z.string())
     })
-    const file = ZsFile.create("functions", function* () {
-        yield this.TypeAlias("Callback", schema)
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => schema).Declare("Callback")
+    }).Declare("functions.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -897,9 +880,9 @@ it("uses explicit metadata names for required, optional, and rest parameters", (
             ),
         output: z.void()
     })
-    const file = ZsFile.create("metadata", function* () {
-        yield this.TypeAlias("Callback", schema)
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => schema).Declare("Callback")
+    }).Declare("metadata.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -936,9 +919,9 @@ it("preserves default parameter names and array-valued rest elements", () => {
             .rest(z.array(z.boolean())),
         output: z.void()
     })
-    const file = ZsFile.create("parameters", function* () {
-        yield this.TypeAlias("Callback", schema)
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => schema).Declare("Callback")
+    }).Declare("parameters.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -971,38 +954,8 @@ it("preserves default parameter names and array-valued rest elements", () => {
     ])
 })
 
-it("builds extends and implements clauses with their resolved expressions", () => {
-    const file = ZsFile.create("heritage", function* () {
-        const parent = this.Interface("Parent", function* () {})
-        yield parent
-        yield this.Interface("Child", function* () {
-            yield this.Extends(parent)
-        })
-        yield this.Class("Worker", function* () {
-            yield this.Implements(parent)
-        })
-    })
-    const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
-        file
-    )
-    const declarations = [...blueprint.declarations.values()]
-    const child = declarations
-        .filter(isInterfaceDeclaration)
-        .find(declaration => declaration.name.text === "Child")
-    const [worker] = declarations.filter(isClassDeclaration)
-
-    expect(child?.heritageClauses?.[0].token).toBe(SyntaxKind.ExtendsKeyword)
-    expect(child?.heritageClauses?.[0].types[0]).toMatchObject({
-        expression: { text: "Parent" }
-    })
-    expect(worker.heritageClauses?.[0].token).toBe(SyntaxKind.ImplementsKeyword)
-    expect(worker.heritageClauses?.[0].types[0]).toMatchObject({
-        expression: { text: "Parent" }
-    })
-})
-
 it("preserves type-variable modifiers, constraints, and defaults", () => {
-    const file = ZsFile.create("generics", function* () {
+    const file = testWorld().file(function* () {
         yield this.forall("T")
             .where("T", variable =>
                 variable
@@ -1010,10 +963,9 @@ it("preserves type-variable modifiers, constraints, and defaults", () => {
                     .variance("inout")
                     .extends(z.string())
                     .default(z.literal("fallback"))
-            )
-            .TypeAlias("Modified", args => z.array(args.T))
-        yield this.forall("U").TypeAlias("Plain", args => args.U)
-    })
+            ).typeAlias((_, args) => z.array(args.T)).Declare("Modified")
+        yield this.forall("U").typeAlias((_, args) => args.U).Declare("Plain")
+    }).Declare("generics.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -1038,12 +990,9 @@ it("preserves type-variable modifiers, constraints, and defaults", () => {
 })
 
 it("preserves resolved types through nested readonly wrappers", () => {
-    const file = ZsFile.create("readonly", function* () {
-        yield this.TypeAlias(
-            "Values",
-            z.array(z.string()).readonly().readonly()
-        )
-    })
+    const file = testWorld().file(function* () {
+        yield this.typeAlias(() => z.array(z.string()).readonly().readonly()).Declare("Values")
+    }).Declare("readonly.ts")
     const blueprint = new TsSourceBuilder({ root: directory })._buildBlueprint(
         file
     )
@@ -1096,9 +1045,9 @@ it.each([
             .to(key => z.array(key))
             .modify("readonly", state)
             .modify("optional", state)
-        const file = ZsFile.create("mapped", function* () {
-            yield this.TypeAlias("Mapped", mapped)
-        })
+        const file = testWorld().file(function* () {
+            yield this.typeAlias(() => mapped).Declare("Mapped")
+        }).Declare("mapped.ts")
         const blueprint = new TsSourceBuilder({
             root: directory
         })._buildBlueprint(file)

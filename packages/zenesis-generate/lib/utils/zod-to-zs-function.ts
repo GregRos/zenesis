@@ -1,8 +1,8 @@
-import { AnyTypeKind, AnyZodTuple, ZsFunction } from "@zenesis/schema"
+import { AnyTypeKind, $ZodTuple, ZsFunction } from "@zenesis/schema"
 import { core, ZodType } from "zod"
 
 export function zodToZsFunction(
-    zodFunction: core.$ZodFunctionDef<AnyZodTuple, ZodType>
+    zodFunction: core.$ZodFunctionDef<$ZodTuple, ZodType>
 ): ZsFunction {
     return new ZsFunction({
         zsType: AnyTypeKind.ZsFunction,

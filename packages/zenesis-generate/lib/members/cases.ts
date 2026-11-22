@@ -1,7 +1,6 @@
 import { ZsMemberKind, ZsMemberNodeTable } from "@zenesis/schema"
 import { Modifier } from "@typescript/native/ast"
 import { extractModifiers } from "../utils/extract-modifiers.js"
-import { _getHeritageClause } from "../utils/get-heritage-clause.js"
 import { tf } from "../utils/tf.js"
 import { getAccess, getPropertyModifiers } from "../utils/tokens.js"
 import { MemberContext } from "./member-context.js"

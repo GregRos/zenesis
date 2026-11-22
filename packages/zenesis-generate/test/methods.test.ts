@@ -1,14 +1,15 @@
+import { testOwner } from "./test-owner.js"
 import { TypeDeclContext } from "@lib/declarations/type-decl-context"
 import { TypeExprContext } from "@lib/expressions/type-expr-context"
 import { MemberContext } from "@lib/members/member-context"
 import { NodeMap } from "@lib/utils/node-map"
 import { tf } from "@lib/utils/tf"
 import {
-    ModuleScopedFactory,
+    DeclarationFactory,
     ZsFunction,
     ZsGenericFunction,
-    ZsDeclMethod,
-    ZsDeclProperty,
+    ZsMethod,
+    ZsProperty,
     ZsTypeVar
 } from "@zenesis/schema"
 import { SyntaxKind, isIdentifier, type Node } from "@typescript/native/ast"
@@ -32,7 +33,7 @@ it("always emits callable properties as properties", () => {
         callable
     ]) {
         const generated = members.convert(
-            ZsDeclProperty.create("callback", type)
+            ZsProperty.create(type).Declare("callback", testOwner)
         )
         expect(generated).toHaveLength(1)
         expect(generated[0].kind).toBe(SyntaxKind.PropertySignature)
@@ -43,7 +44,7 @@ it("always emits callable properties as properties", () => {
         )
     }
     const generated = members.convert(
-        ZsDeclProperty.create("callback", callable.optional().readonly())
+        ZsProperty.create(callable.optional().readonly()).Declare("callback", testOwner)
     )
     expect(generated[0].kind).toBe(SyntaxKind.PropertySignature)
     expect(generated[0].postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
@@ -59,7 +60,7 @@ it("always emits callable properties as properties", () => {
 })
 
 it("emits one method signature per overload with method modifiers", () => {
-    const method = ZsDeclMethod.create("run", overloads)
+    const method = ZsMethod.create(overloads).Declare("run", testOwner)
     const generated = members.convert(method)
     expect(generated).toHaveLength(2)
     expect(generated.map(signature => signature.kind)).toEqual([
@@ -77,7 +78,7 @@ it("emits one method signature per overload with method modifiers", () => {
     expect(generated[0].postfixToken).toBeUndefined()
     expect(generated[0].modifiers).toHaveLength(0)
 
-    const protectedSignatures = members.convert(method.access("protected"))
+    const protectedSignatures = members.convert(ZsMethod.create(overloads).access("protected").Declare("protectedRun", testOwner))
     for (const signature of protectedSignatures) {
         expect(signature.postfixToken).toBeUndefined()
         expect(signature.modifiers?.map(modifier => modifier.kind)).toEqual([
@@ -93,7 +94,7 @@ it("preserves generic method type parameters and rest parameters", () => {
         ZsFunction.create(variable.arg).rest(variable.arg).returns(variable.arg)
     )
     const generated = members.convert(
-        ZsDeclMethod.create("identity", [generic])
+        ZsMethod.create([generic]).Declare("identity", testOwner)
     )
     const signature = generated[0]
     expect(signature.kind).toBe(SyntaxKind.MethodSignature)
@@ -112,15 +113,15 @@ it("preserves generic method type parameters and rest parameters", () => {
 })
 
 it("preserves the distinction in class and interface declarations", () => {
-    const factory = new ModuleScopedFactory()
-    const clss = factory.Class("Worker", function* () {
-        yield this.Method("run", [fn, second])
-        yield this.Property("callback", callable)
-    })
-    const iface = factory.Interface("Contract", function* () {
-        yield this.Method("run", [fn, second])
-        yield this.Property("callback", callable)
-    })
+    const factory = new DeclarationFactory(testOwner)
+    const clss = factory.class(function* () {
+        yield this.method([fn, second]).Declare("run")
+        yield this.property(callable).Declare("callback")
+    }).Declare("Worker")
+    const iface = factory.interface(function* () {
+        yield this.method([fn, second]).Declare("run")
+        yield this.property(callable).Declare("callback")
+    }).Declare("Contract")
     for (const [node, methodKind, propertyKind] of [
         [clss, SyntaxKind.MethodDeclaration, SyntaxKind.PropertyDeclaration],
         [iface, SyntaxKind.MethodSignature, SyntaxKind.PropertySignature]
@@ -133,37 +134,4 @@ it("preserves the distinction in class and interface declarations", () => {
         ])
         expect(generated.members[0].postfixToken).toBeUndefined()
     }
-})
-
-it("emits implemented heritage without generating inherited members", () => {
-    const factory = new ModuleScopedFactory()
-    const parent = factory.Interface("Parent", function* () {
-        yield this.Method("inherited", fn)
-    })
-    const contract = factory.Interface("Contract", function* () {
-        yield this.Extends(parent)
-        yield this.Method("run", [fn, second])
-        yield this.Property("callback", callable)
-    })
-    const clss = factory.Class("Worker", function* () {
-        yield this.Implements(contract)
-        yield this.Implements(contract)
-        yield this.Property("run", z.string())
-    })
-    const scoped = new TypeDeclContext(
-        refs.set(
-            contract,
-            tf.createTypeReferenceNode(
-                tf.createIdentifier("Contract"),
-                undefined
-            )
-        )
-    )
-    const converted = [...scoped.convertClassBody(clss.body)]
-    const named = converted.filter(member => member.name)
-    expect(named.map(member => [member.name.text, member.kind])).toEqual([
-        ["run", SyntaxKind.PropertyDeclaration]
-    ])
-    expect(converted.filter(member => member.kind === SyntaxKind.HeritageClause))
-        .toHaveLength(2)
 })
