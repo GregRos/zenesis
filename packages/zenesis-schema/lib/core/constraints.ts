@@ -5,6 +5,7 @@ import type { ZsDeclKind } from "../declarations/kinds.js"
 import type { $MakeFunction } from "../expressions/instantiation.js"
 import type { ZsModuleKind } from "../modules/kinds.js"
 import type { ZsTypeKind } from "./type-kind.js"
+import type { ZsOwner } from "./owners/owner.js"
 
 export type $ZsMonoLike<Type = any> = ZodType<Type, Type>
 
@@ -18,6 +19,22 @@ export type $ZsNodeWithKind<T extends ZsDeclKind | ZsModuleKind | ZsTypeKind> = 
         zsType: T
     }
 }
+export type $Has_DeclarationShape = {
+    readonly def: {
+        readonly zsType: ZsDeclKind
+        readonly name: string
+        readonly id: string
+        readonly owner: ZsOwner
+        exported?: boolean
+    }
+}
+
+export type $DeclName<Decl extends $Has_DeclarationShape> = Decl["def"]["name"]
+
+export type $DeclsShape<Decls extends $Has_DeclarationShape> = {
+    [Decl in Decls as $DeclName<Decl>]: Decl
+}
+
 export type $ZsFunctionLike = $ZsMonoLike &
     (
         | $ZodTypeWithShape<"function">

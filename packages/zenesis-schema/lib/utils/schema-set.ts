@@ -1,11 +1,7 @@
-import type { ZsDeclKind } from "../declarations/kinds.js"
-import { SchemaMap } from "./schema-map.js"
-import type { ZsDeclarable } from "./unions.js"
-
 export class SchemaSet<Schema extends { def: { id: string | number } }>
     implements Iterable<Schema>
 {
-    private readonly _map = new SchemaMap<Schema, undefined>()
+    private readonly _map = new Map<Schema["def"]["id"], Schema>()
 
     constructor(schemas?: Iterable<Schema>) {
         if (schemas) {
@@ -19,17 +15,23 @@ export class SchemaSet<Schema extends { def: { id: string | number } }>
         return this._map.size
     }
 
+    get(id: Schema["def"]["id"]): Schema | undefined {
+        return this._map.get(id)
+    }
+
     has(schema: Schema): boolean {
-        return this._map.has(schema)
+        return this._map.has(schema.def.id)
     }
 
     add(schema: Schema): this {
-        this._map.set(schema, undefined)
+        if (!this.has(schema)) {
+            this._map.set(schema.def.id, schema)
+        }
         return this
     }
 
     delete(schema: Schema): boolean {
-        return this._map.delete(schema)
+        return this._map.delete(schema.def.id)
     }
 
     clear(): void {
@@ -41,7 +43,7 @@ export class SchemaSet<Schema extends { def: { id: string | number } }>
     }
 
     values(): IterableIterator<Schema> {
-        return this._map.keys()
+        return this._map.values()
     }
 
     *entries(): IterableIterator<[Schema, Schema]> {

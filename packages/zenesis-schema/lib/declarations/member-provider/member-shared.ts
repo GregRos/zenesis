@@ -7,6 +7,7 @@ import type { ZsOwner } from "../../core/owners/owner.js"
 
 export interface RegisteredMember {
     readonly def: {
+        id: string
         readonly zsType: string
         readonly name?: string
         readonly owner: ZsOwner

@@ -8,6 +8,7 @@ import { zenesisError } from "../../core/errors/errors.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
+import { SchemaSet } from "../../utils/schema-set.js"
 import type { MemberProducer } from "./member-provider.js"
 import { isMemberKind, type $BodyShape, type RegisteredMember } from "./member-shared.js"
 
@@ -27,9 +28,8 @@ export class ZsMemberBody<
     extends ZsStruct<ZsMemberBodyDef<Members, Parent>>
     implements Iterable<Members>
 {
-    private readonly _all = new Set<RegisteredMember>()
+    private readonly _all = new SchemaSet<RegisteredMember>()
     private readonly _names = new Set<string>()
-    private readonly _ids = new Set<string>()
     private readonly _owner: ZsOwner = {
         [REGISTER]: (member: RegisteredMember) => this._register(member)
     }
@@ -40,7 +40,7 @@ export class ZsMemberBody<
                 self.def.producer,
                 self._owner
             )({ owner: self._owner, parent: self.def.parent })
-            const yielded = new Set<$Has_MemberShape>()
+            const yielded = new SchemaSet<RegisteredMember>()
             for (const member of members) {
                 self._assertOwned(member, "yielded")
                 if (yielded.has(member)) {
@@ -80,7 +80,7 @@ export class ZsMemberBody<
     }
 
     private _assertIdAvailable(id: string) {
-        if (this._ids.has(id)) {
+        if (this._all.get(id)) {
             throw zenesisError({
                 code: "member/id-collision",
                 message: `A member with id "${id}" already exists in this body`
@@ -100,7 +100,7 @@ export class ZsMemberBody<
         if (name !== undefined) {
             this._names.add(name)
         }
-        this._ids.add(id)
+        member.def.id = id
         this._all.add(member)
         return id
     }

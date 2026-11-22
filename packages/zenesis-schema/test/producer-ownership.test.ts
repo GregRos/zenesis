@@ -209,7 +209,7 @@ it("rejects duplicate member names, foreign members and double yields", () => {
     const repeated = ZsMemberProvider.create(function* () {
         const member = ZsProperty.create(z.string()).Declare("same")
         yield member
-        yield member
+        yield new ZsProperty({ ...member.def })
     })
     expect(() => [...repeated.provide({ def: { id: "parent" } })]).toThrow(
         'Member "same" was yielded more than once'
@@ -247,9 +247,7 @@ it("accepts native Zod functions as method overloads", () => {
 declare.it("infers native and Zenesis function overloads", expect => {
     const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
     const member = ZsMethod.create([native]).Declare("run", outerOwner())
-    expect(type<$Get_MemberShape<typeof member>>).to_equal(
-        type<{ run: (value: string) => number }>
-    )
+    expect(type<$Get_MemberShape<typeof member>>).to_equal(type<{ run: (value: string) => number }>)
     const legacy = ZsFunction.create(z.string()).returns(z.number())
     const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], legacy)
     ZsMethod.create([legacy, generic])
@@ -288,6 +286,63 @@ it("keeps declaration lookups separate even when invoked again for the same pare
     expect(definition).not.toHaveBeenCalled()
     expect(firstAlias.actsLike).toBeInstanceOf(z.ZodString)
     expect(definition).toHaveBeenCalledTimes(1)
+})
+
+it("checks name availability against accrued declarations without advancing the producer", () => {
+    const produce = jest.fn(function* () {
+        ZsValue.create(z.string()).Declare("local")
+        yield ZsValue.create(z.string()).Declare("first")
+        yield ZsValue.create(z.string()).Declare("later")
+    })
+    const provider = ZsDeclarationProvider.create(produce)
+    const parent = { def: { id: "parent" } }
+    const body = provider.provide(parent)
+    const other = provider.provide(parent)
+
+    expect(body.isNameCurrentlyAvailable("local")).toBe(true)
+    expect(body.isNameCurrentlyAvailable("first")).toBe(true)
+    expect(produce).not.toHaveBeenCalled()
+
+    const iterator = body[Symbol.iterator]()
+    expect(iterator.next().value!.def.name).toBe("first")
+    expect(body.isNameCurrentlyAvailable("local")).toBe(false)
+    expect(body.isNameCurrentlyAvailable("first")).toBe(false)
+    expect(body.isNameCurrentlyAvailable("later")).toBe(true)
+    expect(other.isNameCurrentlyAvailable("first")).toBe(true)
+    expect(produce).toHaveBeenCalledTimes(1)
+
+    expect(iterator.next().value!.def.name).toBe("later")
+    expect(body.isNameCurrentlyAvailable("later")).toBe(false)
+    expect(iterator.next().value!.def.name).toBe("local")
+    expect(iterator.next().done).toBe(true)
+    expect([...body].map(node => node.def.id)).toEqual([
+        "parent:first",
+        "parent:later",
+        "parent:local"
+    ])
+    expect(body.isNameCurrentlyAvailable("unused")).toBe(true)
+    expect(produce).toHaveBeenCalledTimes(1)
+})
+
+it("tracks yielded declaration clones by ID", () => {
+    const provider = ZsDeclarationProvider.create(function* () {
+        const node = ZsTypeAlias.create(() => z.string()).Declare("Name")
+        yield node.describe("exported clone")
+    })
+    const declarations = [...provider.provide({ def: { id: "parent" } })]
+    expect(declarations).toHaveLength(1)
+    expect(declarations[0].def.id).toBe("parent:Name")
+    expect(declarations[0].def.exported).toBe(true)
+    expect(declarations[0]).toMatchObject({ description: "exported clone" })
+
+    const repeated = ZsDeclarationProvider.create(function* () {
+        const node = ZsTypeAlias.create(() => z.string()).Declare("Name")
+        yield node
+        yield node.describe("same declaration")
+    })
+    expect(() => [...repeated.provide({ def: { id: "parent" } })]).toThrow(
+        'Declaration "Name" was yielded more than once'
+    )
 })
 
 it("retains per-invocation collision, ownership and double-yield checks", () => {

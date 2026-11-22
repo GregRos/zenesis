@@ -100,6 +100,8 @@ it("sets deduplicate clones and preserve the first declaration instance and orde
     const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
     const set = new SchemaSet([schema, clone, separate])
 
+    expect(set.get(clone.def.id)).toBe(schema)
+    expect(set.get("missing")).toBeUndefined()
     expect(set.size).toBe(2)
     expect(set.has(clone)).toBe(true)
     expect(set.add(schema.meta({ title: "Name" }))).toBe(set)

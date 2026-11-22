@@ -1,24 +1,25 @@
-import { seq, Seq } from "doddle"
+import { seq } from "doddle"
 import { createImportReference } from "./create-import-reference.js"
 import { symVia } from "../../core/references.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
-import type { $ZsNodeWithKind } from "../../core/constraints.js"
+import type {
+    $DeclName,
+    $DeclsShape,
+    $Has_DeclarationShape,
+    $ZsNodeWithKind
+} from "../../core/constraints.js"
 import type { ZsModuleKind } from "../kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import { ZsStruct } from "../../core/bases/struct.js"
-import type {
-    $DeclName,
-    $DeclsShape,
-    DeclarationProducer,
-    ZsDeclarationLike
-} from "./declaration-provider.js"
+import { SchemaSet } from "../../utils/schema-set.js"
+import type { DeclarationProducer } from "./declaration-provider.js"
 
 export const symActual = Symbol("actual")
 
 export interface ZsDeclarationBodyDef<
-    Decls extends ZsDeclarationLike,
+    Decls extends $Has_DeclarationShape,
     Parent extends ZsOwned = ZsOwned
 > {
     producer: DeclarationProducer<Parent, Decls>
@@ -27,24 +28,23 @@ export interface ZsDeclarationBodyDef<
 
 /** Holds one invocation's exports, local registrations and lookup caches. */
 export class ZsDeclarationBody<
-    Decls extends ZsDeclarationLike = ZsDeclarationLike,
+    Decls extends $Has_DeclarationShape = $Has_DeclarationShape,
     Parent extends ZsOwned = ZsOwned
 > extends ZsStruct<ZsDeclarationBodyDef<Decls, Parent>> {
-    private readonly _all = new Set<ZsDeclarationLike>()
+    private readonly _all = new SchemaSet<$Has_DeclarationShape>()
     private readonly _names = new Set<string>()
-    private readonly _ids = new Set<string>()
     _last = {} as $DeclsShape<Decls>
-    private readonly _owner: ZsOwner = {
-        [REGISTER]: (node: ZsDeclarationLike) => this._register(node, this.def.parent)
+    private readonly _childOwner: ZsOwner = {
+        [REGISTER]: (node: $Has_DeclarationShape) => this._register(node, this.def.parent)
     }
     private _declarations = seq(() => {
         const self = this
         return seq(function* () {
             const declarations = bindProducer(
                 self.def.producer,
-                self._owner
-            )({ owner: self._owner, parent: self.def.parent })
-            const yielded = new Set<ZsDeclarationLike>()
+                self._childOwner
+            )({ owner: self._childOwner, parent: self.def.parent })
+            const yielded = new SchemaSet<$Has_DeclarationShape>()
             for (const declaration of declarations) {
                 self._assertOwned(declaration, "yielded")
                 if (yielded.has(declaration)) {
@@ -69,14 +69,14 @@ export class ZsDeclarationBody<
      * Validates that `node` is an actual declaration owned by this provider, not a reference or a
      * foreign node.
      */
-    private _assertOwned(node: ZsDeclarationLike, verb: string) {
+    private _assertOwned(node: $Has_DeclarationShape, verb: string) {
         if (symVia in node) {
             throw zenesisError({
                 code: "module/reference-declared",
                 message: `A reference cannot be ${verb} as a declaration: ${node.def.name}`
             })
         }
-        if (node.def.owner !== this._owner) {
+        if (node.def.owner !== this._childOwner) {
             throw zenesisError({
                 code: "module/foreign-node",
                 message: `Node "${node.def.name}" belongs to a different owner and cannot be ${verb} here`
@@ -84,8 +84,18 @@ export class ZsDeclarationBody<
         }
     }
 
+    resolve() {
+        for (const _ of this._declarations) {
+        }
+    }
+
+    /** Checks registered names without advancing the declaration producer. */
+    isNameCurrentlyAvailable(name: string): boolean {
+        return !this._names.has(name)
+    }
+
     private _assertNameAvailable(name: string) {
-        if (this._names.has(name)) {
+        if (!this.isNameCurrentlyAvailable(name)) {
             throw zenesisError({
                 code: "module/name-collision",
                 message: `A declaration named "${name}" already exists in this module`
@@ -93,16 +103,16 @@ export class ZsDeclarationBody<
         }
     }
 
-    private _assertIdAvailable(id: string) {
-        if (this._ids.has(id)) {
+    private _assertIdAvailable(node: $Has_DeclarationShape) {
+        if (this._all.has(node)) {
             throw zenesisError({
                 code: "module/id-collision",
-                message: `A declaration with id "${id}" already exists in this module`
+                message: `A declaration with id "${node.def.id}" already exists in this module`
             })
         }
     }
 
-    private _assertExported(node: ZsDeclarationLike) {
+    private _assertExported(node: $Has_DeclarationShape) {
         if (!node.def.exported) {
             throw zenesisError({
                 code: "module/not-exported",
@@ -111,13 +121,14 @@ export class ZsDeclarationBody<
         }
     }
 
-    private _register(node: ZsDeclarationLike, parent: ZsOwned): string {
+    private _register(node: $Has_DeclarationShape, parent: ZsOwned): string {
         this._assertOwned(node, "registered")
         this._assertNameAvailable(node.def.name)
         const id = `${parent.def.id}:${node.def.name}`
-        this._assertIdAvailable(id)
+        // SchemaSet needs the final ID before the constructor receives the registration result.
+        Object.assign(node.def, { id })
+        this._assertIdAvailable(node)
         this._names.add(node.def.name)
-        this._ids.add(id)
         this._all.add(node)
         return id
     }

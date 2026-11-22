@@ -16,7 +16,7 @@ import { ZsThis } from "../../expressions/this.js"
 import { ZsExternalImport } from "../../modules/external-module/external-import.js"
 import type {
     ZsGenericType,
-    ZsClasslikeDeclaration,
+    ZsClasslike,
     ZsDeclarable,
     ZsDeclarableType,
     ZsDeclarableTypeLike,
@@ -59,7 +59,7 @@ export function isImplementable(obj: any): obj is ZsImplementable {
     return isClassLike(obj) || isForeignImport(obj)
 }
 
-export function isClassLike(obj: any): obj is ZsClasslikeDeclaration {
+export function isClassLike(obj: any): obj is ZsClasslike {
     return obj instanceof ZsClass || obj instanceof ZsInterface
 }
 

@@ -4,7 +4,7 @@ import { ZsStruct } from "./core/bases/struct.js"
 import { REGISTER, type ZsOwner } from "./core/owners/owner.js"
 import { ZsFile, type FileProducer } from "./modules/file/file.js"
 import { ZsExternalModule } from "./modules/external-module/external-module.js"
-import type { ZsDeclarationLike } from "./modules/declaration-provider/declaration-provider.js"
+import type { $Has_DeclarationShape } from "./core/constraints.js"
 
 export interface ZsWorldDef {
     zsType: "zs_world"
@@ -54,7 +54,7 @@ export class ZsWorld extends ZsStruct<ZsWorldDef> implements ZsOwner {
         return `${this.def.id}:${module.name}`
     }
 
-    file<Decls extends ZsDeclarationLike>(producer: FileProducer<Decls>) {
+    file<Decls extends $Has_DeclarationShape>(producer: FileProducer<Decls>) {
         return ZsFile.create(producer, this)
     }
     externalModule() {

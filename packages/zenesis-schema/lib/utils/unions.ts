@@ -28,29 +28,20 @@ export type ZsOrZodFunction = ZsFunction | ZodFunction<any, any>
 /** A `zod` or `zenesis` function node, or a `zenesis` generic function node. */
 export type ZsOrZodFunctionLike = ZsOrZodFunction | ZsGenericFunction
 
-export type ZodLike<T> = {
-    _zod: {
-        output: T
-    }
-}
-
 /** Any generic declaration. That is, a generic class, interface, or type alias. */
 export type ZsGenericType = ZsGenericClass | ZsGenericInterface | ZsGenericTypeAlias
 
-export type ZsClassExtendableType = ZsClass | ZsInstantiation<ZsGenericClass>
+export type ZsClassExtends = ZsClass | ZsInstantiation<ZsGenericClass>
 
-export type ZsInterfaceExtendableType =
-    | ZsClassExtendableType
-    | ZsInterface
-    | ZsInstantiation<ZsGenericInterface>
+export type ZsInterfaceExtends = ZsClassExtends | ZsInterface | ZsInstantiation<ZsGenericInterface>
 /** Any declaration or reference to a class-like object-oriented type. That is, a class or interface. */
-export type ZsClasslikeDeclaration = ZsClass | ZsInterface
+export type ZsClasslike = ZsClass | ZsInterface
 
 /**
  * Any declaration or reference to a type that can be declared by a module. That is, a class,
  * interface, type alias, or enum.
  */
-export type ZsModuleDeclarableType = ZsClasslikeDeclaration | ZsTypeAlias | ZsEnum
+export type ZsModuleDeclarableType = ZsClasslike | ZsTypeAlias | ZsEnum
 
 export type ZsImport = ZsExternalImport | $ZsImportRef
 
@@ -93,7 +84,7 @@ export type ZsMakable = ZsGenericType | ZsExternalImport
 /** Any node that can be used as a reference to a type. */
 export type ZsReferableType = ZsDeclarableType | ZsExternalImport
 
-export type ZsImplementable = ZsClasslikeDeclaration | ZsExternalImport
+export type ZsImplementable = ZsClasslike | ZsExternalImport
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGenericType
 

@@ -1,41 +1,21 @@
-import { ZsDeclKind } from "../../declarations/kinds.js"
-import type { ZsOwner, ZsOwned, ZsProducerContext } from "../../core/owners/owner.js"
+import type { $Has_DeclarationShape } from "../../core/constraints.js"
+import type { ZsOwned, ZsProducerContext } from "../../core/owners/owner.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import { ZsDeclarationBody } from "./declaration-body.js"
 
-/**
- * Structural marker for anything a {@link ZsDeclarationProvider} can hold. Used in place of a union
- * of the concrete declaration classes.
- */
-export interface ZsDeclarationLike {
-    readonly def: {
-        readonly zsType: ZsDeclKind
-        readonly name: string
-        readonly id: string
-        readonly owner: ZsOwner
-        exported?: boolean
-    }
-}
-
-export type $DeclName<Decl extends ZsDeclarationLike> = Decl["def"]["name"]
-
-export type $DeclsShape<Decls extends ZsDeclarationLike> = {
-    [Decl in Decls as $DeclName<Decl> & string]: Decl
-}
-
 export type DeclarationProducer<
     Parent extends ZsOwned,
-    Decls extends ZsDeclarationLike = ZsDeclarationLike
+    Decls extends $Has_DeclarationShape = $Has_DeclarationShape
 > = (context: ZsProducerContext<Parent>) => Iterable<Decls>
 
-export interface ZsDeclarationProviderDef<Parent extends ZsOwned, Decls extends ZsDeclarationLike> {
+export interface ZsDeclarationProviderDef<Parent extends ZsOwned, Decls extends $Has_DeclarationShape> {
     produce: DeclarationProducer<Parent, Decls>
 }
 
 /** Executes a declaration producer independently for each parent. */
 export class ZsDeclarationProvider<
     Parent extends ZsOwned = ZsOwned,
-    Decls extends ZsDeclarationLike = ZsDeclarationLike
+    Decls extends $Has_DeclarationShape = $Has_DeclarationShape
 > extends ZsStruct<ZsDeclarationProviderDef<Parent, Decls>> {
     provide(parent: Parent): ZsDeclarationBody<Decls, Parent> {
         return new ZsDeclarationBody<Decls, Parent>({
@@ -44,13 +24,13 @@ export class ZsDeclarationProvider<
         })
     }
 
-    static create<Parent extends ZsOwned, Decls extends ZsDeclarationLike>(
+    static create<Parent extends ZsOwned, Decls extends $Has_DeclarationShape>(
         produce: DeclarationProducer<Parent, Decls>
     ) {
         return new ZsDeclarationProvider<Parent, Decls>({ produce })
     }
 
-    add<Decls extends ZsDeclarationLike>(
+    add<Decls extends $Has_DeclarationShape>(
         produce: DeclarationProducer<Parent, Decls> | ZsDeclarationProvider<Parent, Decls>
     ) {
         const producer = produce instanceof ZsDeclarationProvider ? produce.def.produce : produce
