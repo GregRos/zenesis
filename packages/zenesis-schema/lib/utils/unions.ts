@@ -20,6 +20,7 @@ import type { ZsMethod } from "../members/method/method.js"
 import type { ZsProperty } from "../members/property/property.js"
 import type { $ZsImportRef } from "../modules/declaration-provider/create-import-reference.js"
 import type { ZsExternalImport } from "../modules/external-module/external-import.js"
+import type { ZsInstantiation } from "../expressions/index.js"
 
 /** A non-generic function expression, represented using a `zod` or `zenesis` function node. */
 export type ZsOrZodFunction = ZsFunction | ZodFunction<any, any>
@@ -36,19 +37,20 @@ export type ZodLike<T> = {
 /** Any generic declaration. That is, a generic class, interface, or type alias. */
 export type ZsGenericType = ZsGenericClass | ZsGenericInterface | ZsGenericTypeAlias
 
-/** Any declaration or reference to a class-like object-oriented type. That is, a class or interface. */
-export type ZsClassLike = ZsClass | ZsInterface
+export type ZsClassExtendableType = ZsClass | ZsInstantiation<ZsGenericClass>
 
-/** A type that can be declared generic. That is, a class, interface, or type alias. */
-export type ZsGeneralizableType = ZsClassLike | ZsTypeAlias
-/** A type or function that can be declared generic. */
-export type ZsGeneralizable = ZsGeneralizableType | ZsFunction
+export type ZsInterfaceExtendableType =
+    | ZsClassExtendableType
+    | ZsInterface
+    | ZsInstantiation<ZsGenericInterface>
+/** Any declaration or reference to a class-like object-oriented type. That is, a class or interface. */
+export type ZsClasslikeDeclaration = ZsClass | ZsInterface
 
 /**
  * Any declaration or reference to a type that can be declared by a module. That is, a class,
  * interface, type alias, or enum.
  */
-export type ZsModuleDeclarableType = ZsGeneralizableType | ZsEnum
+export type ZsModuleDeclarableType = ZsClasslikeDeclaration | ZsTypeAlias | ZsEnum
 
 export type ZsImport = ZsExternalImport | $ZsImportRef
 
@@ -91,7 +93,7 @@ export type ZsMakable = ZsGenericType | ZsExternalImport
 /** Any node that can be used as a reference to a type. */
 export type ZsReferableType = ZsDeclarableType | ZsExternalImport
 
-export type ZsImplementable = ZsClassLike | ZsExternalImport
+export type ZsImplementable = ZsClasslikeDeclaration | ZsExternalImport
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGenericType
 
