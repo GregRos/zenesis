@@ -1,5 +1,4 @@
-import { ZodFunction, ZodType } from "zod"
-import type { $ZsMonoLike } from "../../core/constraints.js"
+import { ZodType } from "zod"
 import { ZsTypeArg } from "../../core/generics/type-arg.js"
 import { ZsClass } from "../../declarations/class/class.js"
 import { ZsEnum } from "../../declarations/enum/enum.js"
@@ -9,111 +8,142 @@ import { ZsGenericTypeAlias } from "../../declarations/generic-type-alias/generi
 import { ZsInterface } from "../../declarations/interface/interface.js"
 import { ZsTypeAlias } from "../../declarations/type-alias/type-alias.js"
 import { ZsValue } from "../../declarations/value/value.js"
-import { ZsFunction } from "../../expressions/function.js"
-import { ZsGenericFunction } from "../../expressions/generic-function.js"
-import { ZsMappedKeyRef } from "../../expressions/map-arg.js"
-import { ZsThis } from "../../expressions/this.js"
-import { ZsExternalImport } from "../../modules/external-module/external-import.js"
-import type {
-    ZsGenericType,
-    ZsClasslike,
-    ZsDeclarable,
-    ZsDeclarableType,
-    ZsDeclarableTypeLike,
-    ZsExportable,
-    ZsExportableType,
-    ZsExportableTypeLike,
-    ZsGeneralizable,
-    ZsGeneralizableType,
-    ZsImplementable,
-    ZsMakable,
-    ZsModuleDeclarableType,
-    ZsModuleDeclarableTypeLike,
-    ZsOrZodFunction,
-    ZsOrZodFunctionLike,
-    ZsReferableType,
-    ZsReferableTypeLike
-} from "../unions.js"
+import type { ZsInstantiation } from "../../expressions/instantiation.js"
+import type { ZsMappedKeyRef } from "../../expressions/map-arg.js"
+import type { ZsExternalImport } from "../../modules/external-module/external-import.js"
+import { isAny, isInstanceOf } from "./helpers.js"
+import { isZsInstantiationOf, isZsMappedKeyRef } from "./is-expr.js"
+import { isZsExternalImport } from "./is-reference.js"
 
-export function isGenericType(obj: any): obj is ZsGenericType {
-    return (
-        obj instanceof ZsGenericClass ||
-        obj instanceof ZsGenericInterface ||
-        obj instanceof ZsGenericTypeAlias
-    )
-}
+export const isZsClass = isInstanceOf(ZsClass)
 
-export function isZodType(obj: any): obj is $ZsMonoLike {
-    return obj instanceof ZodType
-}
+export const isZsInterface = isInstanceOf(ZsInterface)
 
-export function isZsOrZodFunction(obj: any): obj is ZsOrZodFunction {
-    return obj instanceof ZsFunction || obj instanceof ZodFunction
-}
+export const isZsEnum = isInstanceOf(ZsEnum)
 
-export function isZsFunctionLike(obj: any): obj is ZsOrZodFunctionLike {
-    return isZsOrZodFunction(obj) || obj instanceof ZsGenericFunction
-}
+export const isZsTypeAlias = isInstanceOf(ZsTypeAlias)
 
-export function isImplementable(obj: any): obj is ZsImplementable {
-    return isClassLike(obj) || isForeignImport(obj)
-}
+export const isZsGenericClass = isInstanceOf(ZsGenericClass)
 
-export function isClassLike(obj: any): obj is ZsClasslike {
-    return obj instanceof ZsClass || obj instanceof ZsInterface
-}
+export const isZsGenericInterface = isInstanceOf(ZsGenericInterface)
 
-export function isGeneralizable(obj: any): obj is ZsGeneralizable {
-    return isClassLike(obj) || obj instanceof ZsTypeAlias || isZsOrZodFunction(obj)
-}
+export const isZsGenericTypeAlias = isInstanceOf(ZsGenericTypeAlias)
 
-export function isGeneralizableType(obj: any): obj is ZsGeneralizableType {
-    return isClassLike(obj) || obj instanceof ZsTypeAlias
-}
+export const isZsValue = isInstanceOf(ZsValue)
 
-export function isModuleDeclarableType(obj: any): obj is ZsModuleDeclarableType {
-    return isGeneralizableType(obj) || obj instanceof ZsEnum
-}
+export const isZsTypeArg = isInstanceOf(ZsTypeArg)
 
-export function isDeclarableType(obj: any): obj is ZsDeclarableType {
-    return isModuleDeclarableType(obj) || obj instanceof ZsTypeArg || obj instanceof ZsMappedKeyRef
-}
-export function isModuleDeclarableTypeLike(obj: any): obj is ZsModuleDeclarableTypeLike {
-    return isModuleDeclarableType(obj) || isGenericType(obj)
-}
+export const isZodType = isInstanceOf(ZodType)
 
-export function isDeclarableTypeLike(obj: any): obj is ZsDeclarableTypeLike {
-    return isDeclarableType(obj) || isGenericType(obj)
-}
+/** Any declaration or reference to a class-like object-oriented type. That is, a class or interface. */
+export type ZsClasslike = ZsClass | ZsInterface
 
-export function isDeclarable(obj: any): obj is ZsDeclarable {
-    return isDeclarableTypeLike(obj) || isForeignImport(obj) || obj instanceof ZsValue
-}
+export const isZsClasslike = isAny(isZsClass, isZsInterface)<ZsClasslike>
 
-export function isForeignImport(obj: any): obj is ZsExternalImport {
-    return obj instanceof ZsExternalImport
-}
+export type ZsGenericClasslike = ZsGenericClass | ZsGenericInterface
 
-function isExportableType(obj: any): obj is ZsExportableType {
-    return isModuleDeclarableType(obj) || isForeignImport(obj)
-}
+export const isZsGenericClasslike = isAny(
+    isZsGenericClass,
+    isZsGenericInterface
+)<ZsGenericClasslike>
 
-export function isExportableTypeLike(obj: any): obj is ZsExportableTypeLike {
-    return isExportableType(obj) || isGenericType(obj)
-}
+/** Any generic declaration. That is, a generic class, interface, or type alias. */
+export type ZsGenericType = ZsGenericClass | ZsGenericInterface | ZsGenericTypeAlias
 
-export function isExportable(obj: any): obj is ZsExportable {
-    return isExportableTypeLike(obj) || (obj as any) instanceof ZsValue
-}
+export const isZsGeneric = isAny(isZsGenericClasslike, isZsGenericTypeAlias)<ZsGenericType>
 
-export function isMakable(obj: any): obj is ZsMakable {
-    return isGenericType(obj) || obj instanceof ZsExternalImport
-}
+export type ZsClassImplementable =
+    | ZsClasslike
+    | ZsExternalImport
+    | ZsInstantiation<ZsGenericClasslike>
 
-export function isReferableType(obj: any): obj is ZsReferableType {
-    return isDeclarableType(obj) || obj instanceof ZsExternalImport || obj instanceof ZsThis
-}
+export const isZsClassImplementable = isAny(
+    isZsClasslike,
+    isZsExternalImport,
+    isZsInstantiationOf(isZsGenericClasslike)
+)<ZsClassImplementable>
 
-export function isReferableTypeLike(obj: any): obj is ZsReferableTypeLike {
-    return isReferableType(obj) || isGenericType(obj)
-}
+export type ZsClassExtensible = ZsClass | ZsInstantiation<ZsGenericClass> | ZsExternalImport
+
+export const isZsClassExtensible = isAny(
+    isZsClass,
+    isZsInstantiationOf(isZsGenericClass),
+    isZsExternalImport
+)<ZsClassExtensible>
+
+export type ZsInterfaceExtensible =
+    | ZsClassExtensible
+    | ZsInterface
+    | ZsInstantiation<ZsGenericInterface>
+
+export const isZsInterfaceExtensible = isAny(
+    isZsClassExtensible,
+    isZsInterface,
+    isZsInstantiationOf(isZsGenericInterface)
+)<ZsInterfaceExtensible>
+
+/**
+ * Any declaration or reference to a type that can be declared by a module. That is, a class,
+ * interface, type alias, or enum.
+ */
+export type ZsDeclarableType = ZsClasslike | ZsTypeAlias | ZsEnum
+
+export const isZsDeclarableType = isAny(isZsClasslike, isZsTypeAlias, isZsEnum)<ZsDeclarableType>
+
+/** A type argument or mapped key reference scoped to its enclosing type. */
+export type ZsScopedTypeRef = ZsTypeArg | ZsMappedKeyRef
+
+export const isZsScopedTypeRef = isAny(isZsTypeArg, isZsMappedKeyRef)<ZsScopedTypeRef>
+
+/** Any type or generic that can be declared in a module. */
+export type ZsDeclarableTypeLike = ZsDeclarableType | ZsGenericType
+
+export const isZsDeclarableTypeLike = isAny(isZsDeclarableType, isZsGeneric)<ZsDeclarableTypeLike>
+
+/** A {@see ZsDeclarableTypeLike}, external import, or value declaration. */
+export type ZsDeclarable = ZsDeclarableTypeLike | ZsExternalImport | ZsValue
+
+export const isZsDeclarable = isAny(
+    isZsDeclarableTypeLike,
+    isZsExternalImport,
+    isZsValue
+)<ZsDeclarable>
+
+/** Any module-declarable type or foreign import that can be exported by a module. */
+export type ZsExportableType = ZsDeclarableType | ZsExternalImport
+
+const isExportableType = isAny(isZsDeclarableType, isZsExternalImport)<ZsExportableType>
+
+/**
+ * Any reference to a type or type constructor that can be exported by a module, including
+ * {@link ZsExportableType} or a generic type.
+ */
+export type ZsExportableTypeLike = ZsExportableType | ZsGenericType
+
+export const isExportableTypeLike = isAny(isExportableType, isZsGeneric)<ZsExportableTypeLike>
+
+/** Any reference that can be exported by a module. */
+export type ZsExportable = ZsExportableTypeLike | ZsValue
+
+export const isZsExportable = isAny(isExportableTypeLike, isZsValue)<ZsExportable>
+
+/**
+ * Any reference to a generic. That is, a schema node that can be instantiated using `make` to
+ * produce a complete type.
+ */
+export type ZsPossiblyGeneric = ZsGenericType | ZsExternalImport
+
+export const isPossiblyGeneric = isAny(isZsGeneric, isZsExternalImport)<ZsPossiblyGeneric>
+
+/** Any node that can be used as a reference to a type. */
+export type ZsReferableType = ZsDeclarableType | ZsScopedTypeRef | ZsExternalImport
+
+export const isReferableType = isAny(
+    isZsDeclarableType,
+    isZsScopedTypeRef,
+    isZsExternalImport
+)<ZsReferableType>
+
+export type ZsReferableTypeLike = ZsReferableType | ZsGenericType
+
+export const isReferableTypeLike = isAny(isReferableType, isZsGeneric)<ZsReferableTypeLike>

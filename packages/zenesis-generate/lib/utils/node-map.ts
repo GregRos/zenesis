@@ -1,7 +1,9 @@
 import {
     SchemaMap,
+    isZsDeclarableTypeLike,
     ZsReferableTypeLike,
-    describeZenesisNode,
+    isZsWorldImport,
+    isZsExternalImport,
     isReferableTypeLike
 } from "@zenesis/schema"
 import { Doddle, doddle } from "doddle"
@@ -14,49 +16,48 @@ export interface TypeDeclRef {
 export class NodeMap {
     private readonly _map: SchemaMap<
         ZsReferableTypeLike,
-        TypeReferenceNode | Doddle<TypeReferenceNode>
+        { node: ZsReferableTypeLike; ref: TypeReferenceNode | Doddle<TypeReferenceNode> }
     >
     constructor(
         _map: Iterable<
-            readonly [
-                ZsReferableTypeLike,
-                TypeReferenceNode | Doddle<TypeReferenceNode>
-            ]
+            readonly [ZsReferableTypeLike, TypeReferenceNode | Doddle<TypeReferenceNode>]
         >,
-        private readonly _missingNode: (
-            node: ZsReferableTypeLike
-        ) => TypeReferenceNode
+        private readonly _missingNode: (node: ZsReferableTypeLike) => TypeReferenceNode
     ) {
-        this._map = new SchemaMap(_map)
+        this._map = new SchemaMap()
+        for (const [node, ref] of _map) this._map.set(node, { node, ref })
     }
-    static create(
-        missingNode: (node: ZsReferableTypeLike) => TypeReferenceNode
-    ) {
+    static create(missingNode: (node: ZsReferableTypeLike) => TypeReferenceNode) {
         return new NodeMap([], missingNode)
     }
 
     get(node: ZsReferableTypeLike): TypeReferenceNode {
-        const ref = this._map.get(node)
-        if (ref) {
+        // Imports carry origin information that a declaration ID alone cannot distinguish.
+        if (isZsWorldImport(node) || isZsExternalImport(node)) return this._missingNode(node)
+        const entry = this._map.get(node)
+        if (
+            entry &&
+            (!isZsDeclarableTypeLike(node) ||
+                (isZsDeclarableTypeLike(entry.node) && entry.node.def.owner === node.def.owner))
+        ) {
+            const { ref } = entry
             if (doddle.is(ref)) {
                 return ref.pull()
             }
             return ref
         }
         if (!isReferableTypeLike(node)) {
-            throw new Error(
-                `Node ${describeZenesisNode(node)} is not declarable`
-            )
+            throw new Error("Node is not declarable")
         }
         const newNode = this._missingNode(node)
-        this._map.set(node, newNode)
+        this._map.set(node, { node, ref: newNode })
         return newNode
     }
 
-    set(
-        node: ZsReferableTypeLike,
-        ref: TypeReferenceNode | Doddle<TypeReferenceNode>
-    ) {
-        return new NodeMap(this._map.set(node, ref), this._missingNode)
+    set(node: ZsReferableTypeLike, ref: TypeReferenceNode | Doddle<TypeReferenceNode>) {
+        const scoped = new NodeMap([], this._missingNode)
+        for (const [key, entry] of this._map) scoped._map.set(key, entry)
+        scoped._map.set(node, { node, ref })
+        return scoped
     }
 }

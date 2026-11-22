@@ -6,8 +6,7 @@ import {
 import {
     getZsType,
     $ZsTypeOf,
-    ZsMonoLike,
-    ZsDeclProperty,
+    type $ZsMonoLike as ZsMonoLike,
     ZsReferableTypeLike,
     type ZsTypeKind,
     ZodTypeKind
@@ -16,6 +15,8 @@ import {
 import { BaseContext } from "../common/context-base.js"
 import { MemberContext } from "../members/member-context.js"
 import { NodeMap } from "../utils/node-map.js"
+import { extractModifiers } from "../utils/extract-modifiers.js"
+import { tf } from "../utils/tf.js"
 import { zodCases } from "./zod-cases.js"
 import { ZodTsTable, ZsTsTable } from "./table.js"
 import { zsCases } from "./zs-cases.js"
@@ -62,13 +63,13 @@ export class TypeExprContext extends BaseContext {
     }
 
     convertZodShape(shape: Record<string, ZsMonoLike>) {
-        const memberContext = this.createMemberContext()
-        return Object.entries(shape).flatMap(
-            ([name, schema]): PropertySignatureDeclaration[] => {
-                const member = ZsDeclProperty.create(name, schema)
-                return memberContext.convert(member)
-            }
-        )
+        return Object.entries(shape).map(([name, schema]) => {
+            const { optional, readonly, innerType } = extractModifiers(schema, "optional", "readonly")
+            return tf.createPropertySignatureDeclaration(
+                readonly && [readonly], tf.createIdentifier(name), optional,
+                this.recurse(innerType), tf.createOmittedExpression()
+            )
+        })
     }
 
     set(node: ZsReferableTypeLike, type: TypeReferenceNode): TypeExprContext {

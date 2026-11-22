@@ -8,9 +8,8 @@ zenesis
 
 ## Emitting TypeScript
 
-`ZsWorld` and source-independent `ImportContext` bookkeeping live in
-`@zenesis/schema`. This package keeps AST conversion, source printing, and
-filesystem output.
+`ZsWorld` and file declarations live in `@zenesis/schema`. The generator
+collects imports for each output file as it converts references to TypeScript.
 
 ```ts
 import { ZsWorld } from "@zenesis/schema"

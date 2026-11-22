@@ -22,8 +22,8 @@ export const cases: {
     },
     [ZsMemberKind.Property](member) {
         const ctx = this.createExpressionContext()
-        const name = member.name
-        const type = member.def.innerType
+        const name = member.def.name
+        const type = member.def.type
         const { optional, readonly, innerType } = extractModifiers(
             type,
             "optional",

@@ -1,7 +1,9 @@
 import {
-    ZsMemberBody,
-    ZsClassItem,
-    ZsMemberBodyItem,
+    type $Has_ClassShape,
+    isClassMember,
+    isCallSignatures,
+    ZsConstruct,
+    ZsMonoType,
     ZsDeclarationNodeTable
 } from "@zenesis/schema"
 import { seq } from "doddle"
@@ -10,6 +12,7 @@ import {
     SyntaxKind,
     TypeParameterDeclaration,
     isHeritageClause,
+    isTypeReferenceNode,
     isMethodSignatureDeclaration,
     isPropertySignatureDeclaration
 } from "@typescript/native/ast"
@@ -18,6 +21,7 @@ import { TypeExprContext } from "../expressions/type-expr-context.js"
 import { MemberContext } from "../members/member-context.js"
 import { NodeMap } from "../utils/node-map.js"
 import { cases } from "./cases.js"
+import { tf } from "../utils/tf.js"
 
 export class TypeDeclContext extends BaseContext {
     create(refs: NodeMap): this {
@@ -42,14 +46,28 @@ export class TypeDeclContext extends BaseContext {
         return new MemberContext(this._refs)
     }
 
-    convertClassBody<T extends ZsMemberBodyItem>(
-        body: ZsMemberBody<T>,
+    extendsClause(parents: $Has_ClassShape[]) {
+        const expressions = parents.map(parent => {
+            if (!(parent instanceof ZsMonoType)) throw new Error("Expected a class or interface reference")
+            const type = this.createExpressionContext().recurse(parent)
+            if (!isTypeReferenceNode(type)) throw new Error("Expected a type reference in extends clause")
+            return this.createMemberContext().convertTypeRefToExpr(type)
+        })
+        return tf.createHeritageClause(SyntaxKind.ExtendsKeyword, expressions)
+    }
+    convertClassBody(
+        body: Iterable<unknown>,
         kind: "class" | "interface" = "class"
     ) {
-        const wrapped = seq(body.def.decls).cache()
+        const wrapped = seq(body)
         const memberCtx = this.createMemberContext()
         const converted = wrapped
-            .map(x => memberCtx.convert(x))
+            .map((member: unknown) => {
+                if (isClassMember(member) || isCallSignatures(member) || member instanceof ZsConstruct) {
+                    return memberCtx.convert(member)
+                }
+                throw new Error("Unknown member type")
+            })
             .concatMap(x => (Array.isArray(x) ? x : [x]) as any[])
             .map(x => {
                 if (

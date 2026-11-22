@@ -1,9 +1,8 @@
 import {
     ZsDeclarationNodeTable,
-    ZsImplements,
     ZsDeclKind,
     zenesisError,
-    type ZsMemberBody
+    OriginContextTracker
 } from "@zenesis/schema"
 import {
     Modifier,
@@ -36,15 +35,8 @@ export const cases: {
         if (clss.def.abstract) {
             modifiers.push(tf.createToken(SyntaxKind.AbstractKeyword))
         }
-        let body = clss.def.body as ZsMemberBody
-        if (clss.def.parent) {
-            body = body.add(ZsImplements.create(clss.def.parent, "extends"))
-        }
-        let all = this.convertClassBody(body)
-        const heritages = all
-            .filter(x => isHeritageClause(x))
-            .toArray()
-            .pull()
+        const all = this.convertClassBody(clss.body)
+        const heritages = clss.def.parent ? [this.extendsClause([clss.def.parent])] : []
 
         const others = all
             .filter(x => !isHeritageClause(x))
@@ -52,7 +44,7 @@ export const cases: {
             .pull()
         return tf.createClassDeclaration(
             modifiers,
-            tf.createIdentifier(clss.name),
+            tf.createIdentifier(clss.def.name),
             typeVars,
             heritages,
             others
@@ -60,11 +52,8 @@ export const cases: {
     },
     [ZsDeclKind.Interface](modifiers, iface, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
-        const parts = this.convertClassBody(iface.def.body, "interface")
-        const heritages = parts
-            .filter(x => isHeritageClause(x))
-            .toArray()
-            .pull()
+        const parts = this.convertClassBody(iface.body, "interface")
+        const heritages = iface.def.extends.length ? [this.extendsClause(iface.def.extends)] : []
 
         const others = parts
             .filter(x => !isHeritageClause(x))
@@ -72,7 +61,7 @@ export const cases: {
             .pull()
         return tf.createInterfaceDeclaration(
             modifiers,
-            tf.createIdentifier(iface.name),
+            tf.createIdentifier(iface.def.name),
             typeVars,
             heritages,
             others as any
@@ -87,10 +76,11 @@ export const cases: {
     [ZsDeclKind.TypeAlias](modifiers, alias, typeVars) {
         modifiers.push(tf.createToken(SyntaxKind.DeclareKeyword))
         const ctx = this.createExpressionContext()
-        const type = ctx.recurse(alias.def.definition())
+        const definition = OriginContextTracker.run(alias.def.owner, () => alias.def.definition(alias))
+        const type = ctx.recurse(definition)
         return tf.createTypeAliasDeclaration(
             modifiers,
-            tf.createIdentifier(alias.name),
+            tf.createIdentifier(alias.def.name),
             typeVars,
             type
         )

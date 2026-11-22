@@ -1,5 +1,3 @@
-import type { ZsDeclarable } from "./unions.js"
-
 export class SchemaMap<Schema extends { def: { id: string | number } }, Value>
     implements Iterable<[Schema, Value]>
 {

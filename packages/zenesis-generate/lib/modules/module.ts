@@ -1,9 +1,12 @@
 import {
-    ImportContext,
-    ImportResolver,
-    type ZsExportable,
-    isModuleDeclarableTypeLike,
-    isValue
+    type ZsDeclarationBody,
+    type ZsImport,
+    type ZsDeclarableTypeLike,
+    isZsExternalImport,
+    isZsWorldImport,
+    isZsDeclarableTypeLike,
+    ZsDeclKind,
+    zenesisError
 } from "@zenesis/schema"
 
 import {
@@ -36,43 +39,60 @@ export interface FileBlueprint {
 }
 
 export class TsModuleContext {
-    constructor(private readonly _importResolver: ImportResolver) {}
+    constructor(private readonly _importResolver: (node: ZsImport) => string) {}
 
-    generateModule(body: Iterable<ZsExportable>): FileBlueprint {
-        const imports = new ImportContext(this._importResolver)
+    generateModule(body: ZsDeclarationBody): FileBlueprint {
+        const importedFrom = new Map<string, string>()
+        const locals: ZsDeclarableTypeLike[] = []
         for (const node of body) {
-            if (isModuleDeclarableTypeLike(node)) {
-                imports.addDeclaration(node, node.def.exported === true)
-            } else if (isValue(node)) {
+            if (isZsDeclarableTypeLike(node)) {
+                locals.push(node)
+            } else if (node.def.zsType === ZsDeclKind.Value) {
                 throw new Error("Values are not supported")
             } else {
                 throw new Error("Unknown node type")
             }
         }
-        const refs = NodeMap.create(node =>
-            tf.createTypeReferenceNode(
-                tf.createIdentifier(imports.registerReferable(node))
-            )
+        const refs = new NodeMap(
+            locals.map(node => [node, _createAmbientTypeNode(node.def.name)]),
+            node => {
+                if (!isZsWorldImport(node) && !isZsExternalImport(node)) {
+                    return zenesisError({
+                        code: "scope/out-of-scope",
+                        message: `Reference "${node.def.id}" is outside this file's scope`
+                    })
+                }
+                const { name } = node
+                const path = this._importResolver(node)
+                const previous = importedFrom.get(name)
+                if (
+                    !body.isNameCurrentlyAvailable(name) ||
+                    (previous !== undefined && previous !== path)
+                ) {
+                    return zenesisError({
+                        code: "module/name-collision",
+                        message: `Import "${name}" from "${path}" conflicts with another name in this file`
+                    })
+                }
+                importedFrom.set(name, path)
+                return _createAmbientTypeNode(name)
+            }
         )
         const declarations = new Map<string, MixedDeclarations>()
-        for (const [name, { schema, exported }] of imports.declarations) {
-            refs.set(schema, _createAmbientTypeNode(name))
+        const context = new TypeDeclContext(refs)
+        for (const schema of locals) {
+            const { name, exported } = schema.def
+            const modifiers = exported ? [tf.createToken(SyntaxKind.ExportKeyword)] : []
+
+            declarations.set(name, context.convert(modifiers, schema))
         }
 
-        for (const [name, { schema, exported }] of imports.declarations) {
-            const modifiers = exported
-                ? [tf.createToken(SyntaxKind.ExportKeyword)]
-                : []
-
-            declarations.set(
-                name,
-                new TypeDeclContext(refs).convert(modifiers, schema)
-            )
+        const imports = new Map<string, Set<string>>()
+        for (const [name, path] of importedFrom) {
+            const names = imports.get(path)
+            if (names) names.add(name)
+            else imports.set(path, new Set([name]))
         }
-
-        return {
-            imports: imports.imports,
-            declarations
-        }
+        return { imports, declarations }
     }
 }

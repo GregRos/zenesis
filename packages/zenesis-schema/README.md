@@ -250,20 +250,12 @@ Module declaration registries and import tracking use these shared collections.
 
 ## Worlds and imports
 
-`ZsWorld.create(name)` collects files created by `world.File(name, scope)` and
-external modules created by `world.Import(path)`. The read-only `world.files`
-and `world.imports` collections expose those objects without evaluating file
-scopes. File contents expose a name and iterable body through `ZsFileContents`,
-independently of each file's export-specific proxy type.
-
-Files and external modules extend `ZsModule` directly, sharing its definition
-and name accessors without an intermediate internal-module base class.
-
-`ImportContext` tracks declaration names, export flags, and imported names
-grouped by module path. Its resolver receives an imported schema and returns
-the module path; its bookkeeping has no TypeScript AST or source-generation
-dependency. Repeated references reuse registered names, while duplicate
-declarations, name collisions, and escaped scoped nodes are rejected.
+`ZsWorld.create(name)` collects files created by `world.file(producer).Declare("models.ts")`
+and external modules created by `world.externalModule().Declare("package-name")`.
+A file body tracks its local declarations and marks yielded declarations as exports.
+Use `file.proxy.Name` to reference an export from another file, or
+`externalModule.import("Name")` for a package import. The generator resolves
+these references relative to the file being emitted and groups imports by path.
 
 Worlds do not generate or write source. Use `TsEmitter` from `@zenesis/generate`
 to emit a world.

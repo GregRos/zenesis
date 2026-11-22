@@ -2,7 +2,6 @@ import { ZodAny } from "zod"
 import { ZsStruct } from "../core/bases/struct.js"
 import { ZsFunction } from "../expressions/function.js"
 import { ZsGenericFunction } from "../expressions/generic-function.js"
-import type { ZsGeneralizable } from "../utils/unions.js"
 import { type TypeVarRefsByName, getTypeArgObject } from "../core/generics/type-var-utils.js"
 import { ZsTypeVar, type ZsTypeVars } from "../core/generics/type-var.js"
 
@@ -43,7 +42,7 @@ export class ForallFunctionBuilder<
         })
     }
 
-    private _wrapOne(input: ZsGeneralizable) {
+    private _wrapOne(input: ZsFunction) {
         if (input instanceof ZsFunction) {
             return ZsGenericFunction.create(this.def.vars, input)
         } else {

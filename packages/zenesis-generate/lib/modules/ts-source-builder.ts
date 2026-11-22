@@ -12,9 +12,7 @@ import {
 } from "@typescript/native/path"
 import {
     ZsExternalModule,
-    type ZsFileContents,
     ZsFile,
-    describeZenesisNode,
     zenesisError
 } from "@zenesis/schema"
 import { dirname, relative, resolve, sep } from "path"
@@ -56,8 +54,8 @@ function generateImportDeclarations(imports: Map<string, Set<string>>) {
 export class TsSourceBuilder {
     constructor(readonly options: TsSourceBuilderOptions) {}
 
-    _buildBlueprint(file: ZsFileContents): FileBlueprint {
-        const filePath = resolve(this.options.root, `${file.name}.ts`)
+    _buildBlueprint(file: ZsFile): FileBlueprint {
+        const filePath = resolve(this.options.root, file.name)
         const context = new TsModuleContext(node => {
             const origin = node.origin
             if (origin instanceof ZsExternalModule) {
@@ -66,28 +64,28 @@ export class TsSourceBuilder {
             if (origin instanceof ZsFile) {
                 const path = relative(
                     dirname(filePath),
-                    resolve(this.options.root, `${origin.name}.js`)
+                    resolve(this.options.root, origin.name.replace(/\.ts$/, ".js"))
                 )
                     .split(sep)
                     .join("/")
-                return path.startsWith(".") ? path : `./${path}`
+                return path.startsWith("../") ? path : `./${path}`
             }
             throw zenesisError({
                 code: "import/invalid-origin",
-                message: `Import ${node.name} has an invalid origin type: ${describeZenesisNode(node)}`
+                message: `Import "${node.name}" has no file or external module origin`
             })
         })
         return context.generateModule(file.body)
     }
 
-    _buildSourceFile(file: ZsFileContents): SourceFile {
+    _buildSourceFile(file: ZsFile): SourceFile {
         const blueprint = this._buildBlueprint(file)
         const imports = generateImportDeclarations(blueprint.imports)
         const declarations = [...blueprint.declarations.values()]
         const declStatements = [...imports, ...declarations]
         const eof = tf.createToken(SyntaxKind.EndOfFile)
         const filePath = toRootedFilePath(
-            resolve(this.options.root, `${file.name}.ts`),
+            resolve(this.options.root, file.name),
             undefined
         )
         return tf.createSourceFile(

@@ -1,39 +1,37 @@
 import { ZsCall } from "../../members/call/call.js"
+import { ZsConstruct } from "../../members/construct/construct.js"
 import { ZsConstructor } from "../../members/constructor/constructor.js"
 import { ZsIndexer } from "../../members/indexer/indexer.js"
 import { ZsMethod } from "../../members/method/method.js"
 import { ZsProperty } from "../../members/property/property.js"
-import { ZsValue } from "../../declarations/value/value.js"
-import type { ClassMember, InterfaceMember } from "../unions.js"
+import { isAny, isInstanceOf } from "./helpers.js"
 
-export function isCallSignatures(input: unknown): input is ZsCall {
-    return input instanceof ZsCall
-}
+export const isCallSignatures = isInstanceOf(ZsCall)
 
-export function isProperty(input: unknown): input is ZsProperty {
-    return input instanceof ZsProperty
-}
+export const isConstructSignatures = isInstanceOf(ZsConstruct)
 
-export function isMethod(input: unknown): input is ZsMethod<string> {
-    return input instanceof ZsMethod
-}
+export const isProperty = isInstanceOf(ZsProperty)
 
-export function isConstructor(input: unknown): input is ZsConstructor {
-    return input instanceof ZsConstructor
-}
+export const isMethod = isInstanceOf(ZsMethod)
 
-export function isIndexer(input: unknown): input is ZsIndexer {
-    return input instanceof ZsIndexer
-}
+export const isConstructor = isInstanceOf(ZsConstructor)
 
-export function isInterfaceMember(input: unknown): input is InterfaceMember {
-    return isProperty(input) || isMethod(input) || isIndexer(input)
-}
+export const isIndexer = isInstanceOf(ZsIndexer)
 
-export function isClassMember(input: unknown): input is ClassMember {
-    return isInterfaceMember(input) || isConstructor(input)
-}
+type _SharedMembers = ZsProperty | ZsMethod | ZsIndexer
 
-export function isValue(input: unknown): input is ZsValue {
-    return input instanceof ZsValue && !input.annotation
-}
+const isSharedMember = isAny(isProperty, isMethod, isIndexer)<_SharedMembers>
+
+export type InterfaceMember = _SharedMembers | ZsCall | ZsConstruct
+
+export const isInterfaceMember = isAny(
+    isSharedMember,
+    isCallSignatures,
+    isConstructSignatures
+)<InterfaceMember>
+
+export type ClassMember = _SharedMembers | ZsConstructor
+
+export const isClassMember = isAny(isSharedMember, isConstructor)<ClassMember>
+
+export type TypeLiteralMembers = InterfaceMember

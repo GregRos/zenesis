@@ -12,11 +12,13 @@ import {
     type ZsInstantiation
 } from "../../expressions/instantiation.js"
 import type { $TypesToVars } from "../../core/index.js"
+import type { ZsExternalModule } from "./external-module.js"
 
 export interface ZsExternalImportDef<Shape = any> extends ZsStructDef {
     zsType: ZsDeclKind.ExternalImport
     id: string
     name: string
+    origin?: ZsExternalModule
     schema: $ZsMonoLike<Shape>
 }
 
@@ -38,6 +40,9 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
     get name() {
         return this.def.name
     }
+    get origin() {
+        return this.def.origin
+    }
     get actsLike(): $ZsMonoLike<Attrs["instance"]> {
         return this.def.schema
     }
@@ -56,11 +61,13 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
     }
 
     static create<Shape = any>(
-        name: string
+        name: string,
+        origin?: ZsExternalModule
     ): ZsExternalImport<Omit<ImportAttrs, "instance"> & { instance: Shape }> {
         return new ZsExternalImport<Omit<ImportAttrs, "instance"> & { instance: Shape }>({
             id: name,
             name,
+            origin,
             schema: z.custom<Shape>(),
             zsType: ZsDeclKind.ExternalImport
         })

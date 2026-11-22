@@ -21,8 +21,7 @@ export class ZsExternalModule<Name extends string = string> extends ZsOwnedStruc
     }
 
     import<Shape = any>(name: string) {
-        const import_ = ZsExternalImport.create<Shape>(name)
-        return import_
+        return ZsExternalImport.create<Shape>(name, this)
     }
 
     static create(owner?: ZsWorld) {

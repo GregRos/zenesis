@@ -54,5 +54,12 @@ export class _ZsInstantiation<
     }
 }
 
-export type ZsInstantiation<Generic extends $Has_GenericSignature> = _ZsInstantiation<Generic> &
-    (Generic["instanceSchema"] extends $Has_ClassShape<infer Shape> ? $Has_ClassShape<Shape> : {})
+export type ZsInstantiation<Generic extends $Has_GenericSignature = $Has_GenericSignature> =
+    _ZsInstantiation<Generic> &
+        (Generic["instanceSchema"] extends $Has_ClassShape<infer Shape>
+            ? $Has_ClassShape<Shape>
+            : {})
+
+export function isInstantiation(obj: any): obj is ZsInstantiation {
+    return obj instanceof _ZsInstantiation
+}

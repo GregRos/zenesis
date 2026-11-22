@@ -2,8 +2,7 @@ import { doddle } from "doddle"
 import { zenesisError } from "./errors/errors.js"
 
 export enum ZsRefKind {
-    Import = "zs_import",
-    SelfRef = "zs_selfref"
+    Import = "zs_import"
 }
 
 export const symVia = Symbol("via")

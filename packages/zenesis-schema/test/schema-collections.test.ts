@@ -8,7 +8,7 @@ import {
     ZsExternalImport,
     ZsTypeAlias,
     ZsValue,
-    isDeclarable
+    isZsDeclarable
 } from "@lib"
 import { z } from "zod"
 
@@ -37,8 +37,8 @@ it("uses value declaration IDs while continuing to accept external imports", () 
     expect(set.size).toBe(3)
     expect(set.has(clone)).toBe(true)
     expect([...set][0]).toBe(value)
-    expect(isDeclarable(value)).toBe(true)
-    expect(isDeclarable(imported)).toBe(true)
+    expect(isZsDeclarable(value)).toBe(true)
+    expect(isZsDeclarable(imported)).toBe(true)
 })
 
 it("maps metadata clones to one key while keeping distinct declaration IDs separate", () => {
