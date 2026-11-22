@@ -10,7 +10,7 @@ import { ZsLookup } from "@lib/expressions/lookup"
 import { ZsMappedKeyRef } from "@lib/expressions/map-arg"
 import { ZsMapped } from "@lib/expressions/mapped"
 import { ZsThis } from "@lib/expressions/this"
-import { isCallSignatures } from "@lib/utils/check/is-member"
+import { isZsCallSignatures } from "@lib/utils/check/is-member"
 import {
     DeclarationFactory,
     REGISTER,
@@ -27,9 +27,7 @@ function owner() {
 }
 
 it("builds function schemas", () => {
-    const fn = ZsFunction.create(z.string())
-        .rest(z.number())
-        .returns(z.boolean())
+    const fn = ZsFunction.create(z.string()).rest(z.number()).returns(z.boolean())
 
     expect(fn.def.args).toBeInstanceOf(z.ZodTuple)
     expect(fn.def.args.def.rest).toBeInstanceOf(z.ZodNumber)
@@ -50,8 +48,8 @@ it("creates generic functions and structural call signatures", () => {
     expect(generic.actsLike).toBe(fn)
     expect(generic.def.vars).toEqual([variable])
     expect(overloads.def.overloads).toEqual([fn])
-    expect(isCallSignatures(overloads)).toBe(true)
-    expect(isCallSignatures(fn)).toBe(false)
+    expect(isZsCallSignatures(overloads)).toBe(true)
+    expect(isZsCallSignatures(fn)).toBe(false)
     expect(overloads.def.zsType).toBe(ZsMemberKind.CallSignature)
     expect(overloads).not.toBeInstanceOf(z.ZodType)
     expect(overloads).not.toHaveProperty("parse")
@@ -98,9 +96,7 @@ it("preserves instantiation definitions and validation through metadata clones",
         .Declare("Value")
     const argument = z.string()
     const instance = generic.make(argument)
-    const described = instance
-        .meta({ title: "Value" })
-        .refine(value => value.length > 2)
+    const described = instance.meta({ title: "Value" }).refine(value => value.length > 2)
     const array = z.array(described)
 
     expect(described).toBeInstanceOf(_ZsInstantiation)
@@ -112,30 +108,27 @@ it("preserves instantiation definitions and validation through metadata clones",
     expect(instance.parse("x")).toBe("x")
 })
 
-it.each(["class", "interface"] as const)(
-    "exposes the underlying generic %s body schema",
-    kind => {
-        const factory = new DeclarationFactory(owner()).forall("T")
-        const generic =
-            kind === "class"
-                ? factory
-                      .class(function* () {
-                          yield this.property(z.string()).Declare("name")
-                      })
-                      .Declare("Box")
-                : factory
-                      .interface(function* () {
-                          yield this.property(z.string()).Declare("name")
-                      })
-                      .Declare("Box")
-        const instance = generic.make(z.number())
+it.each(["class", "interface"] as const)("exposes the underlying generic %s body schema", kind => {
+    const factory = new DeclarationFactory(owner()).forall("T")
+    const generic =
+        kind === "class"
+            ? factory
+                  .class(function* () {
+                      yield this.property(z.string()).Declare("name")
+                  })
+                  .Declare("Box")
+            : factory
+                  .interface(function* () {
+                      yield this.property(z.string()).Declare("name")
+                  })
+                  .Declare("Box")
+    const instance = generic.make(z.number())
 
-        expect(instance.actsLike).toBe(generic.instanceSchema)
-        expect(instance.actsLike).toBe(generic.body.schema)
-        expect(instance.parse({ name: "value" })).toEqual({ name: "value" })
-        expect(instance.safeParse({ name: 1 }).success).toBe(false)
-    }
-)
+    expect(instance.actsLike).toBe(generic.instanceSchema)
+    expect(instance.actsLike).toBe(generic.body.schema)
+    expect(instance.parse({ name: "value" })).toEqual({ name: "value" })
+    expect(instance.safeParse({ name: 1 }).success).toBe(false)
+})
 
 it("builds conditional, keyof, lookup, and mapping expressions", () => {
     const conditional = ZsIf.create(z.string())

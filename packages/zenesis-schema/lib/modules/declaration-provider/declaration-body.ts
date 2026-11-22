@@ -1,6 +1,6 @@
 import { seq } from "doddle"
 import { createImportReference } from "./create-import-reference.js"
-import { symVia } from "../../core/references.js"
+import { __ZENESIS_IMPORT__ } from "../../symbols.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import type {
     $DeclName,
@@ -70,7 +70,7 @@ export class ZsDeclarationBody<
      * foreign node.
      */
     private _assertOwned(node: $Has_DeclarationShape, verb: string) {
-        if (symVia in node) {
+        if (__ZENESIS_IMPORT__ in node && node[__ZENESIS_IMPORT__] === true) {
             throw zenesisError({
                 code: "module/reference-declared",
                 message: `A reference cannot be ${verb} as a declaration: ${node.def.name}`

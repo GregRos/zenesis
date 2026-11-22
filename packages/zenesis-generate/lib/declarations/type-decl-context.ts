@@ -1,7 +1,7 @@
 import {
     type $Has_ClassShape,
-    isClassMember,
-    isCallSignatures,
+    isZsClassMember,
+    isZsCallSignatures,
     ZsConstruct,
     ZsMonoType,
     ZsDeclarationNodeTable
@@ -32,12 +32,7 @@ export class TypeDeclContext extends BaseContext {
         decl: ZsDeclarationNodeTable[keyof ZsDeclarationNodeTable],
         typeVars?: TypeParameterDeclaration[] | undefined
     ) {
-        return (cases as any)[decl.def.zsType].call(
-            this,
-            modifiers,
-            decl,
-            typeVars
-        )
+        return (cases as any)[decl.def.zsType].call(this, modifiers, decl, typeVars)
     }
     createExpressionContext() {
         return new TypeExprContext(this._refs)
@@ -48,22 +43,25 @@ export class TypeDeclContext extends BaseContext {
 
     extendsClause(parents: $Has_ClassShape[]) {
         const expressions = parents.map(parent => {
-            if (!(parent instanceof ZsMonoType)) throw new Error("Expected a class or interface reference")
+            if (!(parent instanceof ZsMonoType))
+                throw new Error("Expected a class or interface reference")
             const type = this.createExpressionContext().recurse(parent)
-            if (!isTypeReferenceNode(type)) throw new Error("Expected a type reference in extends clause")
+            if (!isTypeReferenceNode(type))
+                throw new Error("Expected a type reference in extends clause")
             return this.createMemberContext().convertTypeRefToExpr(type)
         })
         return tf.createHeritageClause(SyntaxKind.ExtendsKeyword, expressions)
     }
-    convertClassBody(
-        body: Iterable<unknown>,
-        kind: "class" | "interface" = "class"
-    ) {
+    convertClassBody(body: Iterable<unknown>, kind: "class" | "interface" = "class") {
         const wrapped = seq(body)
         const memberCtx = this.createMemberContext()
         const converted = wrapped
             .map((member: unknown) => {
-                if (isClassMember(member) || isCallSignatures(member) || member instanceof ZsConstruct) {
+                if (
+                    isZsClassMember(member) ||
+                    isZsCallSignatures(member) ||
+                    member instanceof ZsConstruct
+                ) {
                     return memberCtx.convert(member)
                 }
                 throw new Error("Unknown member type")
@@ -72,8 +70,7 @@ export class TypeDeclContext extends BaseContext {
             .map(x => {
                 if (
                     kind === "class" &&
-                    (isMethodSignatureDeclaration(x) ||
-                        isPropertySignatureDeclaration(x))
+                    (isMethodSignatureDeclaration(x) || isPropertySignatureDeclaration(x))
                 ) {
                     return memberCtx.convertSignatureToEmptyDeclaration(x)
                 }

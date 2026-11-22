@@ -1,4 +1,4 @@
-import { isPossiblyGeneric, ZsDeclKind, ZsTypeKind, type ZsTypeNodeTable } from "@zenesis/schema"
+import { isZsPossiblyGeneric, ZsDeclKind, ZsTypeKind, type ZsTypeNodeTable } from "@zenesis/schema"
 import { _createAmbientTypeNode } from "../utils/create-ambient-type.js"
 import { _createKeyOfNode, _createMappedTypeNode } from "../utils/create-nodes.js"
 import { tf } from "../utils/tf.js"
@@ -33,7 +33,7 @@ export const zsCases: {
         return this.get(node)
     },
     [ZsTypeKind.ZsInstantiation](node) {
-        if (!isPossiblyGeneric(node.def.generic)) throw new Error("Unknown generic reference")
+        if (!isZsPossiblyGeneric(node.def.generic)) throw new Error("Unknown generic reference")
         const generic = this.get(node.def.generic)
         const typeArgs = node.def.args.map(typeArg => this.recurse(typeArg))
         return tf.createTypeReferenceNode(generic.typeName, typeArgs)

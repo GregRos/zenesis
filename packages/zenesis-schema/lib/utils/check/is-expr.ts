@@ -3,7 +3,6 @@ import type { $Has_GenericSignature } from "../../core/constraints.js"
 import { ZsFunction } from "../../expressions/function.js"
 import { ZsGenericFunction } from "../../expressions/generic-function.js"
 import { isInstantiation, type ZsInstantiation } from "../../expressions/instantiation.js"
-import { ZsMappedKeyRef } from "../../expressions/map-arg.js"
 import { ZsThis } from "../../expressions/this.js"
 import { isAny, isInstanceOf } from "./helpers.js"
 
@@ -12,8 +11,6 @@ export const isZodFunction = isInstanceOf(ZodFunction)
 export const isZsFunction = isInstanceOf(ZsFunction)
 
 export const isZsGenericFunction = isInstanceOf(ZsGenericFunction)
-
-export const isZsMappedKeyRef = isInstanceOf(ZsMappedKeyRef)
 
 export const isZsThis = isInstanceOf(ZsThis)
 

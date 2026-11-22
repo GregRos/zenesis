@@ -4,7 +4,7 @@ import {
     ZsReferableTypeLike,
     isZsWorldImport,
     isZsExternalImport,
-    isReferableTypeLike
+    isZsReferableTypeLike
 } from "@zenesis/schema"
 import { Doddle, doddle } from "doddle"
 import { Declaration, TypeReferenceNode } from "@typescript/native/ast"
@@ -46,7 +46,7 @@ export class NodeMap {
             }
             return ref
         }
-        if (!isReferableTypeLike(node)) {
+        if (!isZsReferableTypeLike(node)) {
             throw new Error("Node is not declarable")
         }
         const newNode = this._missingNode(node)

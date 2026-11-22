@@ -10,10 +10,10 @@ import {
     ZsThis,
     ZsTypeVar,
     ZsValue,
-    isClassMember,
-    isInterfaceMember,
-    isReferableType,
-    isReferableTypeLike,
+    isZsClassMember,
+    isZsInterfaceMember,
+    isZsReferableType,
+    isZsReferableTypeLike,
     isZsClassExtensible,
     isZsClassImplementable,
     isZsDeclarable,
@@ -33,11 +33,11 @@ it("distinguishes interface signatures from class constructors", () => {
     const constructor = ZsConstructor.create(z.tuple([]), owner).Declare()
 
     for (const signature of [call, construct]) {
-        expect(isInterfaceMember(signature)).toBe(true)
-        expect(isClassMember(signature)).toBe(false)
+        expect(isZsInterfaceMember(signature)).toBe(true)
+        expect(isZsClassMember(signature)).toBe(false)
     }
-    expect(isClassMember(constructor)).toBe(true)
-    expect(isInterfaceMember(constructor)).toBe(false)
+    expect(isZsClassMember(constructor)).toBe(true)
+    expect(isZsInterfaceMember(constructor)).toBe(false)
 })
 
 it("recognizes scoped references without treating values or this as type references", () => {
@@ -52,8 +52,8 @@ it("recognizes scoped references without treating values or this as type referen
     const value = ZsValue.create(z.string(), owner).Declare("value")
 
     for (const reference of [declaration, variable, key, external]) {
-        expect(isReferableType(reference)).toBe(true)
-        expect(isReferableTypeLike(reference)).toBe(true)
+        expect(isZsReferableType(reference)).toBe(true)
+        expect(isZsReferableTypeLike(reference)).toBe(true)
     }
     for (const scoped of [variable, key]) {
         expect(isZsScopedTypeRef(scoped)).toBe(true)
@@ -64,12 +64,12 @@ it("recognizes scoped references without treating values or this as type referen
     expect(isZsDeclarable(external)).toBe(true)
     expect(isZsDeclarableTypeLike(declaration)).toBe(true)
     expect(isZsDeclarableTypeLike(generic)).toBe(true)
-    expect(isReferableType(generic)).toBe(false)
-    expect(isReferableTypeLike(generic)).toBe(true)
+    expect(isZsReferableType(generic)).toBe(false)
+    expect(isZsReferableTypeLike(generic)).toBe(true)
     expect(isZsDeclarable(value)).toBe(true)
     for (const other of [value, ZsThis.create(), null, undefined, {}, 42]) {
-        expect(isReferableType(other)).toBe(false)
-        expect(isReferableTypeLike(other)).toBe(false)
+        expect(isZsReferableType(other)).toBe(false)
+        expect(isZsReferableTypeLike(other)).toBe(false)
     }
 })
 

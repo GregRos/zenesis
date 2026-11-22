@@ -6,21 +6,20 @@ import {
     ZsTypeVar,
     ZsTypeArg,
     getTypeArgObject,
-    createReference,
-    ZsRefKind,
-    symVia,
-    type ZsReferenceDef
+    __ZENESIS_IMPORT__
 } from "../lib/core/index.js"
 import { ZsMonoType as BasesMonoType } from "../lib/core/bases/index.js"
 import { ZsTypeVar as GenericsTypeVar } from "../lib/core/generics/index.js"
 import { REGISTER as OwnersRegister } from "../lib/core/owners/index.js"
-import { createReference as mergedCreateReference } from "../lib/core/references.js"
+import { createImportReference, DeclarationFactory, ZsModuleKind } from "../lib/modules/index.js"
+import { createImportReference as moduleCreateImportReference } from "../lib/modules/declaration-provider/create-import-reference.js"
+import { isZsWorldImport } from "../lib/utils/check/is-reference.js"
 
 it("shares class and reference identities between barrel and module entry points", () => {
     expect(BasesMonoType).toBe(ZsMonoType)
     expect(GenericsTypeVar).toBe(ZsTypeVar)
     expect(OwnersRegister).toBe(REGISTER)
-    expect(mergedCreateReference).toBe(createReference)
+    expect(moduleCreateImportReference).toBe(createImportReference)
 })
 
 it("preserves type variable definitions and linked argument validation", () => {
@@ -37,17 +36,27 @@ it("preserves type variable definitions and linked argument validation", () => {
     expect(variable.arg.def).not.toHaveProperty("owner")
 })
 
-it("keeps moved references lazy, cached, and recognizable through symVia", () => {
+it("keeps import references lazy, cached, and recognizable through their true marker", () => {
     let calls = 0
-    const reference = createReference<ZsReferenceDef<z.ZodString>>(ZsRefKind.Import, {
+    const origin = { def: { zsType: ZsModuleKind.File } }
+    const reference = createImportReference({
         name: "Text",
         text: "Text",
+        origin,
         deref: () => {
             calls++
-            return z.string()
+            return new DeclarationFactory({ [REGISTER]: () => "Text" })
+                .typeAlias(() => z.string())
+                .Declare("Text")
         }
     })
     expect(reference.isResolved).toBe(false)
+    expect(reference[__ZENESIS_IMPORT__]).toBe(true)
+    expect(isZsWorldImport(reference)).toBe(true)
+    expect(isZsWorldImport({ [__ZENESIS_IMPORT__]: false })).toBe(false)
+    expect(isZsWorldImport({ [__ZENESIS_IMPORT__]: "zs_import" })).toBe(false)
+    expect(isZsWorldImport(null)).toBe(false)
+    expect(reference.origin).toBe(origin)
     expect(calls).toBe(0)
     expect(reference.parse("hello")).toBe("hello")
     expect(reference.parse("again")).toBe("again")

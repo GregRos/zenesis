@@ -9,10 +9,10 @@ import { ZsInterface } from "../../declarations/interface/interface.js"
 import { ZsTypeAlias } from "../../declarations/type-alias/type-alias.js"
 import { ZsValue } from "../../declarations/value/value.js"
 import type { ZsInstantiation } from "../../expressions/instantiation.js"
-import type { ZsMappedKeyRef } from "../../expressions/map-arg.js"
+import { ZsMappedKeyRef } from "../../expressions/map-arg.js"
 import type { ZsExternalImport } from "../../modules/external-module/external-import.js"
 import { isAny, isInstanceOf } from "./helpers.js"
-import { isZsInstantiationOf, isZsMappedKeyRef } from "./is-expr.js"
+import { isZsInstantiationOf } from "./is-expr.js"
 import { isZsExternalImport } from "./is-reference.js"
 
 export const isZsClass = isInstanceOf(ZsClass)
@@ -32,6 +32,8 @@ export const isZsGenericTypeAlias = isInstanceOf(ZsGenericTypeAlias)
 export const isZsValue = isInstanceOf(ZsValue)
 
 export const isZsTypeArg = isInstanceOf(ZsTypeArg)
+
+export const isZsMappedKeyRef = isInstanceOf(ZsMappedKeyRef)
 
 export const isZodType = isInstanceOf(ZodType)
 
@@ -133,12 +135,12 @@ export const isZsExportable = isAny(isExportableTypeLike, isZsValue)<ZsExportabl
  */
 export type ZsPossiblyGeneric = ZsGenericType | ZsExternalImport
 
-export const isPossiblyGeneric = isAny(isZsGeneric, isZsExternalImport)<ZsPossiblyGeneric>
+export const isZsPossiblyGeneric = isAny(isZsGeneric, isZsExternalImport)<ZsPossiblyGeneric>
 
 /** Any node that can be used as a reference to a type. */
 export type ZsReferableType = ZsDeclarableType | ZsScopedTypeRef | ZsExternalImport
 
-export const isReferableType = isAny(
+export const isZsReferableType = isAny(
     isZsDeclarableType,
     isZsScopedTypeRef,
     isZsExternalImport
@@ -146,4 +148,4 @@ export const isReferableType = isAny(
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGenericType
 
-export const isReferableTypeLike = isAny(isReferableType, isZsGeneric)<ZsReferableTypeLike>
+export const isZsReferableTypeLike = isAny(isZsReferableType, isZsGeneric)<ZsReferableTypeLike>

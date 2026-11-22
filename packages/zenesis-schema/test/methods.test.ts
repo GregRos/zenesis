@@ -7,10 +7,10 @@ import {
     ZsMethod,
     ZsProperty,
     ZsTypeVar,
-    isClassMember,
-    isInterfaceMember,
-    isMethod,
-    isProperty
+    isZsClassMember,
+    isZsInterfaceMember,
+    isZsMethod,
+    isZsProperty
 } from "@lib"
 import { z } from "zod"
 
@@ -25,12 +25,12 @@ it("distinguishes methods from callable properties", () => {
 
     expect(method.def.zsType).toBe(ZsMemberKind.Method)
     expect(method.def.overloads).toBe(overloads)
-    expect(isMethod(method)).toBe(true)
-    expect(isProperty(method)).toBe(false)
-    expect(isMethod(property)).toBe(false)
-    expect(isProperty(property)).toBe(true)
-    expect(isInterfaceMember(method)).toBe(true)
-    expect(isClassMember(method)).toBe(true)
+    expect(isZsMethod(method)).toBe(true)
+    expect(isZsProperty(method)).toBe(false)
+    expect(isZsMethod(property)).toBe(false)
+    expect(isZsProperty(property)).toBe(true)
+    expect(isZsInterfaceMember(method)).toBe(true)
+    expect(isZsClassMember(method)).toBe(true)
 })
 
 it("applies method access without replacing its overloads", () => {
@@ -55,9 +55,7 @@ it("requires methods in class body validation", () => {
 
     expect(schema.safeParse({}).success).toBe(false)
     expect(schema.safeParse({ run: undefined }).success).toBe(false)
-    expect(
-        schema.safeParse({ run: (value: string) => value.length }).success
-    ).toBe(true)
+    expect(schema.safeParse({ run: (value: string) => value.length }).success).toBe(true)
     expect(schema.safeParse({ run: 42 }).success).toBe(false)
     expect([...declaration.members][0].def.overloads[0]).toBe(fn)
 })
@@ -133,10 +131,6 @@ it("rejects duplicate names across methods and properties", () => {
         })
         .Declare("Other")
 
-    expect(() => propertyAfterMethod.body.schema).toThrow(
-        'A member named "run" already exists'
-    )
-    expect(() => methodAfterMethod.body.schema).toThrow(
-        'A member named "run" already exists'
-    )
+    expect(() => propertyAfterMethod.body.schema).toThrow('A member named "run" already exists')
+    expect(() => methodAfterMethod.body.schema).toThrow('A member named "run" already exists')
 })

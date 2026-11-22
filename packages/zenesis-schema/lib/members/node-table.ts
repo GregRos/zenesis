@@ -10,7 +10,7 @@ export abstract class ZsMemberNodeTable {
     [ZsMemberKind.CallSignature]!: ZsCall;
     [ZsMemberKind.Constructor]!: ZsConstructor;
     [ZsMemberKind.Property]!: ZsProperty;
-    [ZsMemberKind.Method]!: ZsMethod<string>;
+    [ZsMemberKind.Method]!: ZsMethod;
     [ZsMemberKind.Indexer]!: ZsIndexer;
     [ZsMemberKind.ConstructSignature]!: ZsConstruct
 }

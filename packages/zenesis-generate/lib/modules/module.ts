@@ -1,12 +1,12 @@
 import {
     type ZsDeclarationBody,
-    type ZsImport,
+    type ZsAnyImport,
     type ZsDeclarableTypeLike,
-    isZsExternalImport,
-    isZsWorldImport,
+    type ZsReferableTypeLike,
     isZsDeclarableTypeLike,
     ZsDeclKind,
-    zenesisError
+    zenesisError,
+    isAnyImport
 } from "@zenesis/schema"
 
 import {
@@ -39,7 +39,34 @@ export interface FileBlueprint {
 }
 
 export class TsModuleContext {
-    constructor(private readonly _importResolver: (node: ZsImport) => string) {}
+    constructor(private readonly _importResolver: (node: ZsAnyImport) => string) {}
+
+    private _resolveReference(
+        body: ZsDeclarationBody,
+        importedFrom: Map<string, string>,
+        node: ZsReferableTypeLike
+    ) {
+        if (!isAnyImport(node)) {
+            return zenesisError({
+                code: "scope/out-of-scope",
+                message: `Reference "${node.def.id}" is outside this file's scope`
+            })
+        }
+        const { name } = node
+        const path = this._importResolver(node)
+        const previous = importedFrom.get(name)
+        if (
+            !body.isNameCurrentlyAvailable(name) ||
+            (previous !== undefined && previous !== path)
+        ) {
+            return zenesisError({
+                code: "module/name-collision",
+                message: `Import "${name}" from "${path}" conflicts with another name in this file`
+            })
+        }
+        importedFrom.set(name, path)
+        return _createAmbientTypeNode(name)
+    }
 
     generateModule(body: ZsDeclarationBody): FileBlueprint {
         const importedFrom = new Map<string, string>()
@@ -55,28 +82,7 @@ export class TsModuleContext {
         }
         const refs = new NodeMap(
             locals.map(node => [node, _createAmbientTypeNode(node.def.name)]),
-            node => {
-                if (!isZsWorldImport(node) && !isZsExternalImport(node)) {
-                    return zenesisError({
-                        code: "scope/out-of-scope",
-                        message: `Reference "${node.def.id}" is outside this file's scope`
-                    })
-                }
-                const { name } = node
-                const path = this._importResolver(node)
-                const previous = importedFrom.get(name)
-                if (
-                    !body.isNameCurrentlyAvailable(name) ||
-                    (previous !== undefined && previous !== path)
-                ) {
-                    return zenesisError({
-                        code: "module/name-collision",
-                        message: `Import "${name}" from "${path}" conflicts with another name in this file`
-                    })
-                }
-                importedFrom.set(name, path)
-                return _createAmbientTypeNode(name)
-            }
+            this._resolveReference.bind(this, body, importedFrom)
         )
         const declarations = new Map<string, MixedDeclarations>()
         const context = new TypeDeclContext(refs)
