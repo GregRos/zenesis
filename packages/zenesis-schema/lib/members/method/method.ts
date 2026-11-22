@@ -33,6 +33,14 @@ export class ZsMethod<
         >
     }
 
+    get name() {
+        return this.def.name
+    }
+
+    get isOverloaded() {
+        return this.def.overloads.length > 1
+    }
+
     static create<const Overloads extends ZsOverloads>(overloads: Overloads, owner?: ZsOwner) {
         return new ZsMethodBuilder<Overloads, "required">(
             {

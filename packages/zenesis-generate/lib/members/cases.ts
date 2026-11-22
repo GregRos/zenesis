@@ -24,11 +24,7 @@ export const cases: {
         const ctx = this.createExpressionContext()
         const name = member.def.name
         const type = member.def.type
-        const { optional, readonly, innerType } = extractModifiers(
-            type,
-            "optional",
-            "readonly"
-        )
+        const { optional, readonly, innerType } = extractModifiers(type, "optional", "readonly")
         return [
             tf.createPropertySignatureDeclaration(
                 getPropertyModifiers(member, readonly),
@@ -59,9 +55,9 @@ export const cases: {
     },
     [ZsMemberKind.Indexer](indexer) {
         const ctx = this.createExpressionContext()
-        const keyType = indexer.def.keyType
+        const keyType = indexer.def.key
         const paramInfo = getParamInfo(0, keyType.meta())
-        const valueType = ctx.recurse(indexer.def.valueType)
+        const valueType = ctx.recurse(indexer.def.value)
 
         return tf.createIndexSignatureDeclaration(
             undefined,
@@ -86,9 +82,5 @@ export const cases: {
             node.def.overloads,
             tf.createConstructSignatureDeclaration
         )
-    },
-    [ZsMemberKind.Implements](node) {
-        const typeExpr = this.getTypeExprForHeritageClause(node)
-        return _getHeritageClause(node, typeExpr)
     }
 }
