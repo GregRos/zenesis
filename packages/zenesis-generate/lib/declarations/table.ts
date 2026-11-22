@@ -14,8 +14,7 @@ export abstract class ZsToTsDeclTable {
     [ZsDeclKind.Enum]!: EnumDeclaration;
     [ZsDeclKind.TypeAlias]!: TypeAliasDeclaration;
     [ZsDeclKind.Value]!: FunctionDeclaration | VariableStatement;
-    [ZsDeclKind.Generic]!: this[
-        | ZsDeclKind.Class
-        | ZsDeclKind.Interface
-        | ZsDeclKind.TypeAlias]
+    [ZsDeclKind.GenericClass]!: ClassDeclaration;
+    [ZsDeclKind.GenericInterface]!: InterfaceDeclaration;
+    [ZsDeclKind.GenericTypeAlias]!: TypeAliasDeclaration
 }

@@ -23,8 +23,12 @@ export class ZsTypeAlias<
     Type extends $ZsMonoLike = $ZsMonoLike
 > extends ZsOwnedMonoType<output<Type>, ZsTypeAliasDef<Name, Type> & { type: "custom" }> {
     @doddlify
-    get actsLike() {
+    get definition() {
         return bindProducer(this.def.definition, this.def.owner).call(this.def, this)
+    }
+    @doddlify
+    get actsLike() {
+        return this.definition
     }
 
     static create<Type extends $ZsMonoLike>(definition: TypeAliasProducer<Type>, owner?: ZsOwner) {

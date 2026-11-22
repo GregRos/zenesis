@@ -1,5 +1,7 @@
 import {
     type $Has_ClassShape,
+    type $ZsMonoLike,
+    type ZsTypeVar,
     isZsClassMember,
     isZsCallSignatures,
     ZsConstruct,
@@ -10,7 +12,6 @@ import { seq } from "doddle"
 import {
     Modifier,
     SyntaxKind,
-    TypeParameterDeclaration,
     isTypeReferenceNode,
     isMethodSignatureDeclaration,
     isPropertySignatureDeclaration
@@ -22,22 +23,88 @@ import { NodeMap } from "../utils/node-map.js"
 import { cases } from "./cases.js"
 import { tf } from "../utils/tf.js"
 
+export interface DeclarationOptions {
+    name: string
+    modifiers: Modifier[]
+    typeVars?: ZsTypeVar[]
+}
+
+export interface ClassDeclarationOptions extends DeclarationOptions {
+    abstract: boolean
+    parent: $Has_ClassShape | null
+    body: () => Iterable<unknown>
+}
+
+export interface InterfaceDeclarationOptions extends DeclarationOptions {
+    extends: $Has_ClassShape[]
+    body: () => Iterable<unknown>
+}
+
+export interface TypeAliasDeclarationOptions extends DeclarationOptions {
+    definition: () => $ZsMonoLike
+}
+
 export class TypeDeclContext extends BaseContext {
     create(refs: NodeMap): this {
         return new TypeDeclContext(refs) as this
     }
-    convert(
-        modifiers: Modifier[],
-        decl: ZsDeclarationNodeTable[keyof ZsDeclarationNodeTable],
-        typeVars?: TypeParameterDeclaration[] | undefined
-    ) {
-        return (cases as any)[decl.def.zsType].call(this, modifiers, decl, typeVars)
+    convert(modifiers: Modifier[], decl: ZsDeclarationNodeTable[keyof ZsDeclarationNodeTable]) {
+        return (cases as any)[decl.def.zsType].call(this, modifiers, decl)
     }
     createExpressionContext() {
         return new TypeExprContext(this._refs)
     }
     createMemberContext() {
         return new MemberContext(this._refs)
+    }
+
+    private declarationScope(typeVars?: ZsTypeVar[]) {
+        const scoped = typeVars?.length ? this.withTypeVars(typeVars) : this
+        const parameters = typeVars?.length
+            ? scoped.createMemberContext().convertTypeVarsToDeclarations(typeVars)
+            : undefined
+        return { scoped, parameters }
+    }
+
+    emitClass(options: ClassDeclarationOptions) {
+        const { scoped, parameters } = this.declarationScope(options.typeVars)
+        const modifiers = [...options.modifiers, tf.createToken(SyntaxKind.DeclareKeyword)]
+        if (options.abstract) modifiers.push(tf.createToken(SyntaxKind.AbstractKeyword))
+        const heritage = options.parent ? [scoped.extendsClause([options.parent])] : []
+        const members = scoped.convertClassBody(options.body()).toArray().pull()
+        return tf.createClassDeclaration(
+            modifiers,
+            tf.createIdentifier(options.name),
+            parameters,
+            heritage,
+            members
+        )
+    }
+
+    emitInterface(options: InterfaceDeclarationOptions) {
+        const { scoped, parameters } = this.declarationScope(options.typeVars)
+        const modifiers = [...options.modifiers, tf.createToken(SyntaxKind.DeclareKeyword)]
+        const heritage = options.extends.length ? [scoped.extendsClause(options.extends)] : []
+        const members = scoped.convertClassBody(options.body(), "interface").toArray().pull()
+        return tf.createInterfaceDeclaration(
+            modifiers,
+            tf.createIdentifier(options.name),
+            parameters,
+            heritage,
+            members as any
+        )
+    }
+
+    emitTypeAlias(options: TypeAliasDeclarationOptions) {
+        const { scoped, parameters } = this.declarationScope(options.typeVars)
+        const modifiers = [...options.modifiers, tf.createToken(SyntaxKind.DeclareKeyword)]
+        const type = scoped.createExpressionContext().recurse(options.definition())
+        return tf.createTypeAliasDeclaration(
+            modifiers,
+            tf.createIdentifier(options.name),
+            parameters,
+            type
+        )
     }
 
     extendsClause(parents: $Has_ClassShape[]) {
