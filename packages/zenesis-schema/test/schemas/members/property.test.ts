@@ -43,11 +43,17 @@ it("validates a required property as the only interface member", () => {
 
 it("preserves optional property validation", () => {
     const optional = ZsInterface.create(function* () {
-        yield this.property(value.optional()).Declare("name")
+        yield this.property(value.optional()).Declare("optional")
+        yield this.property(value.exactOptional()).Declare("exact")
     }).Declare("MaybeNamed", owner)
     expect(optional.parse({})).toEqual({})
-    expect(optional.parse({ name: "Ada" })).toEqual({ name: "Ada" })
-    expect(optional.safeParse({ name: 1 })).toMatchObject({ success: false })
+    expect(optional.parse({ optional: "Ada", exact: "Lovelace" })).toEqual({
+        optional: "Ada",
+        exact: "Lovelace"
+    })
+    expect(optional.safeParse({ optional: 1 })).toMatchObject({ success: false })
+    expect(optional.safeParse({ optional: undefined })).toMatchObject({ success: true })
+    expect(optional.safeParse({ exact: undefined })).toMatchObject({ success: false })
 })
 
 declare.it(
@@ -63,10 +69,33 @@ declare.it(
         const optional = ZsProperty.create(value).optional().Declare("name", owner)
         expect(zs_member_shape_of(optional)).to_equal(type<{ name?: string }>)
         expect(
+            zs_member_shape_of(ZsProperty.create(value.optional()).Declare("name", owner))
+        ).to_equal(type<{ name?: string | undefined }>)
+        expect(
+            zs_member_shape_of(ZsProperty.create(value.exactOptional()).Declare("name", owner))
+        ).to_equal(type<{ name?: string }>)
+        expect(
+            zs_member_shape_of(ZsProperty.create(value.default("Ada")).Declare("name", owner))
+        ).to_equal(type<{ name: string }>)
+        expect(
             zs_type_of(
                 ZsInterface.create(function* () {
                     yield this.property(value).optional().Declare("name")
                 }).Declare("MaybeNamed", owner)
+            )
+        ).to_equal(type<{ name?: string }>)
+        expect(
+            zs_type_of(
+                ZsInterface.create(function* () {
+                    yield this.property(value.optional()).Declare("name")
+                }).Declare("SchemaOptional", owner)
+            )
+        ).to_equal(type<{ name?: string | undefined }>)
+        expect(
+            zs_type_of(
+                ZsInterface.create(function* () {
+                    yield this.property(value.exactOptional()).Declare("name")
+                }).Declare("ExactOptional", owner)
             )
         ).to_equal(type<{ name?: string }>)
     }

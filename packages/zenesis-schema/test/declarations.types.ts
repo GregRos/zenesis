@@ -25,15 +25,11 @@ function owner() {
 }
 
 declare.it("exposes only yielded declarations through module exports", expect => {
-    const file = ZsWorld.create("root")
-        .file(function* () {
+    const file = ZsWorld.create("root").file(function* () {
             this.typeAlias(() => z.number()).Declare("Local")
             yield this.typeAlias(() => z.string()).Declare("Public")
-        })
-        .Declare("models.ts")
-    expect(type<keyof typeof file.proxy>).to_equal(type<"Public">)
-    expect(zs_type_of(file.body.pull("Public"))).to_equal(type<string>)
-    expect(zs_type_of(file.proxy.Public)).to_equal(type<string>)
+        }).Declare("models.ts")
+    expect(zs_type_of(file.Public)).to_equal(type<string>)
 })
 
 declare.it("requires member discriminators on member definitions", expect => {

@@ -49,10 +49,7 @@ export function createImportReference<ZType extends $Has_DeclarationShape>(
                 const inner = reference.deref()
 
                 if (!(prop in inner)) {
-                    throw zenesisError({
-                        code: "reference/prop-not-found",
-                        message: `Property "${String(prop)}" not found in import reference to "${reference.name}".`
-                    })
+                    return undefined
                 }
                 const result = (inner as any)[prop]
                 if (typeof result === "function") {

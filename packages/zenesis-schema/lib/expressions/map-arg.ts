@@ -17,7 +17,9 @@ export class ZsMappedKeyRef<ZIn extends $ZsMonoLike = $ZsMonoLike> extends ZsMon
     output<ZIn>,
     ZsMappedKeyRefDef<ZIn>
 > {
-    protected readonly [__VALIDATES_LIKE__] = this.def.in
+    protected [__VALIDATES_LIKE__]() {
+        return this.def.in
+    }
     readonly name = this.def.name
     static create<In extends $ZsMonoLike>(name: string, in_: In) {
         return new ZsMappedKeyRef<In>({

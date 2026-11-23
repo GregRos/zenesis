@@ -1,4 +1,4 @@
-import type { output, ZodObject, ZodOptional } from "zod"
+import type { output } from "zod"
 import type { $ZodOfType, $ZsFunctionLike, $ZsMonoLike } from "../core/constraints.js"
 import type { OrderedIntersection } from "../utils/type-tools.js"
 
@@ -29,7 +29,16 @@ type PropertyOutput<
     Name extends string,
     Type extends $ZsMonoLike,
     Optional extends Optionality
-> = output<ZodObject<{ [K in Name]: Optional extends "optional" ? ZodOptional<Type> : Type }>>
+> = PropertyIsOptional<Type, Optional> extends true
+    ? { [K in Name]?: output<Type> }
+    : { [K in Name]: output<Type> }
+
+type PropertyIsOptional<Type extends $ZsMonoLike, Optional extends Optionality> =
+    Optional extends "optional"
+        ? true
+        : Type extends { _zod: { optout: "optional" } }
+          ? true
+          : false
 
 export function fromReadonlyBoolean<NewReadonly extends boolean>(
     readonly?: NewReadonly

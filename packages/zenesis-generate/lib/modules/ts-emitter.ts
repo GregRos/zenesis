@@ -1,4 +1,4 @@
-import type { ZsFile, ZsWorld } from "@zenesis/schema"
+import type { $DeclsShape, ZsFile, ZsWorld } from "@zenesis/schema"
 import {
     TsSourceBuilder,
     type TsSourceBuilderOptions
@@ -15,7 +15,7 @@ export class TsEmitter {
         this._builder = new TsSourceBuilder(options)
     }
 
-    _generateFile(file: ZsFile): void {
+    _generateFile(file: ZsFile | $DeclsShape<any>): void {
         this._printer._printFile(this._builder._buildSourceFile(file))
     }
 

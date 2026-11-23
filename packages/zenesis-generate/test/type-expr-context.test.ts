@@ -58,7 +58,7 @@ it.each([
     },
     {
         name: "external imports",
-        schema: testWorld().externalModule().Declare("library").import("Value")
+        schema: testWorld().external("library").import("Value")
     },
     {
         name: "type arguments",
@@ -140,7 +140,7 @@ it("resolves generic instantiations with scoped arguments without mutating the t
 })
 
 it("recursively resolves nested foreign instantiations and caches only their declarations", () => {
-    const imported = testWorld().externalModule().Declare("external").import("Container")
+    const imported = testWorld().external("external").import("Container")
     const value = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const importedReference = reference("ImportedContainer")
     const valueReference = reference("ResolvedValue")
@@ -175,7 +175,7 @@ it("recursively resolves nested foreign instantiations and caches only their dec
 })
 
 it("propagates failures while resolving instantiation arguments", () => {
-    const imported = testWorld().externalModule().Declare("external").import("Container")
+    const imported = testWorld().external("external").import("Container")
     const scoped = context.set(imported, reference("Container"))
 
     expect(() => scoped.recurse(imported.make(z.custom()))).toThrow(

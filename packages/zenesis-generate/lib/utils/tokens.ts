@@ -1,6 +1,6 @@
 import {
     Access,
-    ZsDeclProperty,
+    ZsProperty,
     type ZsModifierState,
     ZsTypeVar,
     ZsTypeVarVariance
@@ -29,7 +29,7 @@ export function getAccess(access: Access) {
 }
 
 export function getPropertyModifiers(
-    property: ZsDeclProperty,
+    property: ZsProperty,
     readonlyToken?: ReadonlyKeyword
 ): Modifier[] {
     const modifiers: Modifier[] = []

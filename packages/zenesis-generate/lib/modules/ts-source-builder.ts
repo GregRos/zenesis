@@ -11,8 +11,10 @@ import {
     toRootedFilePath
 } from "@typescript/native/path"
 import {
+    type $DeclsShape,
     ZsExternalModule,
     ZsFile,
+    symActual,
     zenesisError
 } from "@zenesis/schema"
 import { dirname, relative, resolve, sep } from "path"
@@ -54,7 +56,12 @@ function generateImportDeclarations(imports: Map<string, Set<string>>) {
 export class TsSourceBuilder {
     constructor(readonly options: TsSourceBuilderOptions) {}
 
-    _buildBlueprint(file: ZsFile): FileBlueprint {
+    private _unwrapFile(file: ZsFile | $DeclsShape<any>): ZsFile {
+        return file instanceof ZsFile ? file : (file as any)[symActual]
+    }
+
+    _buildBlueprint(fileInput: ZsFile | $DeclsShape<any>): FileBlueprint {
+        const file = this._unwrapFile(fileInput)
         const filePath = resolve(this.options.root, file.name)
         const context = new TsModuleContext(node => {
             const origin = node.origin
@@ -78,7 +85,8 @@ export class TsSourceBuilder {
         return context.generateModule(file.body)
     }
 
-    _buildSourceFile(file: ZsFile): SourceFile {
+    _buildSourceFile(fileInput: ZsFile | $DeclsShape<any>): SourceFile {
+        const file = this._unwrapFile(fileInput)
         const blueprint = this._buildBlueprint(file)
         const imports = generateImportDeclarations(blueprint.imports)
         const declarations = [...blueprint.declarations.values()]

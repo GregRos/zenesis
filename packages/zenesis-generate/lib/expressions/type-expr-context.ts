@@ -1,7 +1,4 @@
-import {
-    TypeReferenceNode,
-    type PropertySignatureDeclaration
-} from "@typescript/native/ast"
+import { TypeReferenceNode, type PropertySignatureDeclaration } from "@typescript/native/ast"
 
 import {
     getZsType,
@@ -42,14 +39,10 @@ export class TypeExprContext extends BaseContext {
         return this._refs.get(node)
     }
 
-    recurse<Node extends $ZsMonoLike>(
-        node: Node
-    ): TypeExprResult<$ZsTypeOf<Node>> {
+    recurse<Node extends $ZsMonoLike>(node: Node): TypeExprResult<$ZsTypeOf<Node>> {
         const kind = getZsType(node)
         const cases =
-            node.def.type === "custom" &&
-            "zsType" in node.def &&
-            node.def.zsType
+            node.def.type === "custom" && "zsType" in node.def && node.def.zsType
                 ? zsCases
                 : zodCases
         if (kind in cases) {
@@ -64,10 +57,17 @@ export class TypeExprContext extends BaseContext {
 
     convertZodShape(shape: Record<string, $ZsMonoLike>) {
         return Object.entries(shape).map(([name, schema]) => {
-            const { optional, readonly, innerType } = extractModifiers(schema, "optional", "readonly")
+            const { optional, readonly, innerType } = extractModifiers(
+                schema,
+                "optional",
+                "readonly"
+            )
             return tf.createPropertySignatureDeclaration(
-                readonly && [readonly], tf.createIdentifier(name), optional,
-                this.recurse(innerType), tf.createOmittedExpression()
+                readonly && [readonly],
+                tf.createIdentifier(name),
+                optional,
+                this.recurse(innerType),
+                tf.createOmittedExpression()
             )
         })
     }

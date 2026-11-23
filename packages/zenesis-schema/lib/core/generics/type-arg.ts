@@ -16,7 +16,7 @@ export class ZsTypeArg<
     Extends extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<output<Extends>, ZsTypeArgDef<Name, Extends>> {
     readonly declaration = this.def.var
-    protected get [__VALIDATES_LIKE__]() {
+    protected [__VALIDATES_LIKE__]() {
         return this.def.var.def.extends ?? z.any()
     }
     readonly name = this.def.var.name

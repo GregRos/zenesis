@@ -1,19 +1,13 @@
 import { ZsModuleKind } from "../kinds.js"
-import { zenesisError } from "../../core/errors/errors.js"
-import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
-import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
-import { REGISTER, type ZsOwner } from "../../core/owners/owner.js"
+import { ZsStruct, type ZsStructDef } from "../../core/bases/struct.js"
 import { ZsExternalImport } from "./external-import.js"
-import type { ZsWorld } from "../../world.js"
-import { ZsExternalModuleBuilder } from "./builder.js"
 
-export interface ZsExternalModuleDef<Name extends string = string> extends ZsOwnedStructDef {
+export interface ZsExternalModuleDef<Name extends string = string> extends ZsStructDef {
     zsType: ZsModuleKind.External
     name: Name
-    owner: ZsWorld
 }
 
-export class ZsExternalModule<Name extends string = string> extends ZsOwnedStruct<
+export class ZsExternalModule<Name extends string = string> extends ZsStruct<
     ZsExternalModuleDef<Name>
 > {
     get name() {
@@ -24,7 +18,10 @@ export class ZsExternalModule<Name extends string = string> extends ZsOwnedStruc
         return ZsExternalImport.create<Shape>(name, this)
     }
 
-    static create(owner?: ZsWorld) {
-        return new ZsExternalModuleBuilder({}, { owner })
+    static create<Name extends string>(name: Name) {
+        return new ZsExternalModule<Name>({
+            zsType: ZsModuleKind.External,
+            name
+        })
     }
 }

@@ -8,10 +8,8 @@ import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsDeclarationDef } from "../shared.js"
 import { ZsEnumBuilder, type ZsEnumAttrs } from "./builder.js"
 
-export interface ZsEnumDef<
-    Name extends string = string,
-    Enum extends EnumLike = EnumLike
-> extends ZsDeclarationDef,
+export interface ZsEnumDef<Name extends string = string, Enum extends EnumLike = EnumLike>
+    extends ZsDeclarationDef,
         ZsEnumAttrs<Enum> {
     name: Name
     zsType: ZsDeclKind.Enum
@@ -20,23 +18,17 @@ export interface ZsEnumDef<
 export class ZsEnum<
     Name extends string = string,
     Enum extends EnumLike = EnumLike
-> extends ZsOwnedMonoType<
-    Enum[keyof Enum],
-    ZsEnumDef<Name, Enum> & { type: "custom" }
-> {
+> extends ZsOwnedMonoType<Enum[keyof Enum], ZsEnumDef<Name, Enum> & { type: "custom" }> {
     get name() {
         return this.def.name
     }
 
     @doddlify
-    protected get [__VALIDATES_LIKE__]() {
+    protected [__VALIDATES_LIKE__]() {
         return z.enum(this.def.definition)
     }
 
-    static create<Enum extends EnumLike>(
-        definition: Enum,
-        owner?: ZsOwner
-    ): ZsEnumBuilder<Enum> {
+    static create<Enum extends EnumLike>(definition: Enum, owner?: ZsOwner): ZsEnumBuilder<Enum> {
         return new ZsEnumBuilder<Enum>({ definition }, { owner })
     }
 }

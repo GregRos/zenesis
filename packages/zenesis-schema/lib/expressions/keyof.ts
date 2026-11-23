@@ -16,7 +16,9 @@ export class ZsKeyof<ZOf extends $ZsMonoLike = $ZsMonoLike> extends ZsMonoType<
     keyof output<ZOf>,
     ZsKeyofDef<ZOf>
 > {
-    protected readonly [__VALIDATES_LIKE__] = PropertyKey
+    protected [__VALIDATES_LIKE__]() {
+        return PropertyKey
+    }
 
     get of() {
         return this.def.of

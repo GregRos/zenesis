@@ -142,18 +142,14 @@ declaration uses the ambient owner.
 
 Experimental modules are available from `_new_2/modules`. `ZsWorld.create(name)`
 creates an owner directly, without a builder or `Declare`. Use
-`world.file(producer).Declare(path)` and
-`world.externalModule().Declare(moduleName)` to register modules with that world.
-File producers run lazily with a `DeclarationFactory` as `this`; `.body` caches
-their declarations and `.proxy` exposes typed export references.
+`world.file(producer).Declare(path)` to register a file and return its typed export proxy.
+`world.external(moduleName)` creates an unowned external module.
+File producers run lazily with a `DeclarationFactory` as `this`.
 
-External modules own imports declared with
-`module.import<Type>().Declare(importName)` (or `.import().as<Type>()`).
-Files, external modules, and imports also have static `create` methods returning
-builders, support `.describe(...)`, and accept explicit owners in `Declare`.
-Without an explicit or factory owner they use the ambient owner.
-`_requireDefaultOwner` only resolves the owner; registration checks which node
-kinds that owner accepts. Names must be unique within an owner.
+External imports are created directly with `module.import<Type>(importName)`.
+They are not owned or registered by a world. Files can still be created through
+their low-level builder when an explicit or ambient file owner is needed.
+File names must be unique within their world.
 
 External imports retain legacy permissive runtime validation; their asserted
 TypeScript type does not validate values. `.make(...args)` requires at least one
@@ -252,10 +248,11 @@ Module declaration registries and import tracking use these shared collections.
 ## Worlds and imports
 
 `ZsWorld.create(name)` collects files created by `world.file(producer).Declare("models.ts")`
-and external modules created by `world.externalModule().Declare("package-name")`.
+and returns their typed export proxies directly. External modules created with
+`world.external("package-name")` are not owned or registered by the world.
 A file body tracks its local declarations and marks yielded declarations as exports.
-Use `file.proxy.Name` to reference an export from another file, or
-`externalModule.import("Name")` for a package import. The generator resolves
+Use `file.Name` to reference an export from another file, or
+`world.external("package-name").import("Name")` for a package import. The generator resolves
 these references relative to the file being emitted and groups imports by path.
 
 Worlds do not generate or write source. Use `TsEmitter` from `@zenesis/generate`

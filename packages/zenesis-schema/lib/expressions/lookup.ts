@@ -20,7 +20,9 @@ export class ZsLookup<TResult extends $ZsMonoLike = $ZsMonoLike> extends ZsMonoT
     TResult,
     ZsLookupDef<TResult>
 > {
-    protected readonly [__VALIDATES_LIKE__] = z.any()
+    protected [__VALIDATES_LIKE__]() {
+        return z.any()
+    }
     static create<ZTarget extends $ZsMonoLike, ZKey extends $ZsMonoLike<keyof output<ZTarget>>>(
         what: ZTarget,
         key: ZKey

@@ -13,7 +13,9 @@ export interface ZsAstExprDef<As> extends $ZsTypeDef {
 }
 
 export class ZsAstExpr<As = any> extends ZsMonoType<As, ZsAstExprDef<As>> {
-    protected readonly [__VALIDATES_LIKE__] = this.def.validatesLike
+    protected [__VALIDATES_LIKE__]() {
+        return this.def.validatesLike
+    }
     readonly ast = this.def.astNode
 
     static create<As = any>(typeNode: TypeNodeMock, validatesLike: z.ZodType<As, As> = z.any()) {

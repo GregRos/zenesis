@@ -6,12 +6,15 @@
         }
     ],
     "compilerOptions": {
-        "noEmit": true,
+        "outDir": "../dist/test",
+        "rootDir": ".",
+        "noEmit": false,
         "composite": true,
         "tsBuildInfoFile": "../dist/test.tsbuildinfo",
         "declarationMap": false,
         "module": "ESNext",
         "moduleResolution": "Bundler",
+        "isolatedModules": true,
         "types": ["jest", "node"],
         "paths": {
             "@lib": ["../lib"],

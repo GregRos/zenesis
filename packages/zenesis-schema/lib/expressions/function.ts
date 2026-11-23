@@ -25,10 +25,12 @@ export class ZsFunction<
     ZArgs extends ZodTuple<any, any> = ZodTuple<any, any>,
     ZReturns extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<$InferOuterFunctionType<ZArgs, ZReturns>, ZsFunctionDef<ZArgs, ZReturns>> {
-    protected readonly [__VALIDATES_LIKE__] = z.function({
-        input: this.def.args,
-        output: this.def.returns
-    })
+    protected [__VALIDATES_LIKE__]() {
+        return z.function({
+            input: this.def.args,
+            output: this.def.returns
+        })
+    }
 
     args<Args extends $ZsMonoLike[] = $ZsMonoLike[]>(
         ...args: Args

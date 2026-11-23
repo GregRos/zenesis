@@ -37,7 +37,7 @@ export class ZsInterface<
     get members() {
         return this.body.members
     }
-    protected get [__VALIDATES_LIKE__]() {
+    protected [__VALIDATES_LIKE__]() {
         return this.body.resolveValidator()
     }
 

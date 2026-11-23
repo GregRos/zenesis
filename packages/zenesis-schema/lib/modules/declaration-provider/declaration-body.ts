@@ -183,9 +183,12 @@ export class ZsDeclarationBody<
     /** Returns a proxy giving lazy access to this provider's exports, checked at compile time. */
     proxy<Module extends $ZsNodeWithKind<ZsModuleKind> & { name: string }>(
         actual: Module
-    ): $DeclsShape<Decls> {
+    ): Module & $DeclsShape<Decls> {
         return new Proxy(actual, {
             get: (target, prop) => {
+                if (prop in target) {
+                    return Reflect.get(target as any, prop)
+                }
                 if (typeof prop === "string") {
                     return this.ref(actual, prop as any)
                 }

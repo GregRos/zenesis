@@ -1,4 +1,4 @@
-import { TsEmitter } from "../lib/index.js"
+import { TsEmitter } from "@lib"
 import { ZsWorld } from "@zenesis/schema"
 import { z } from "zod"
 
@@ -18,7 +18,7 @@ world.file(function* () {
     }).Declare("Goodbye")
     yield this.interface(function* () {
         yield this.property(z.string()).Declare("value")
-        yield this.property(first.proxy.Hello).Declare("value2")
+        yield this.property(first.Hello).Declare("value2")
     }).Declare("Iface1")
 }).Declare("hello2.ts")
 

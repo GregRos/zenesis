@@ -43,11 +43,11 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
     get origin() {
         return this.def.origin
     }
-    protected get [__VALIDATES_LIKE__](): $ZsMonoLike<Attrs["instance"]> {
+    protected [__VALIDATES_LIKE__](): $ZsMonoLike<Attrs["instance"]> {
         return this.def.schema
     }
     resolveInstanceValidator() {
-        return this[__VALIDATES_LIKE__]
+        return this[__VALIDATES_LIKE__]()
     }
 
     make: $MakeFunction<this> = (...args: any) => {

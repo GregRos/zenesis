@@ -27,7 +27,7 @@ export class ZsTypeAlias<
     resolveDefinition() {
         return bindProducer(this.def.definition, this.def.owner).call(this.def, this)
     }
-    protected get [__VALIDATES_LIKE__]() {
+    protected [__VALIDATES_LIKE__]() {
         return this.resolveDefinition()
     }
 

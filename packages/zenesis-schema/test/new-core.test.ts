@@ -7,13 +7,13 @@ import {
     ZsTypeArg,
     getTypeArgObject,
     __ZENESIS_IMPORT__
-} from "../lib/core/index.js"
-import { ZsMonoType as BasesMonoType } from "../lib/core/bases/index.js"
-import { ZsTypeVar as GenericsTypeVar } from "../lib/core/generics/index.js"
-import { REGISTER as OwnersRegister } from "../lib/core/owners/index.js"
-import { createImportReference, DeclarationFactory, ZsModuleKind } from "../lib/modules/index.js"
-import { createImportReference as moduleCreateImportReference } from "../lib/modules/declaration-provider/create-import-reference.js"
-import { isZsWorldImport } from "../lib/utils/check/is-reference.js"
+} from "@lib/core/index"
+import { ZsMonoType as BasesMonoType } from "@lib/core/bases/index"
+import { ZsTypeVar as GenericsTypeVar } from "@lib/core/generics/index"
+import { REGISTER as OwnersRegister } from "@lib/core/owners/index"
+import { createImportReference, DeclarationFactory, ZsModuleKind } from "@lib/modules/index"
+import { createImportReference as moduleCreateImportReference } from "@lib/modules/declaration-provider/create-import-reference"
+import { isZsWorldImport } from "@lib/utils/check/is-reference"
 
 it("shares class and reference identities between barrel and module entry points", () => {
     expect(BasesMonoType).toBe(ZsMonoType)

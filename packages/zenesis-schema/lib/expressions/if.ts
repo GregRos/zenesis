@@ -10,7 +10,9 @@ export class ZsIf<
     Then extends $ZsMonoLike = $ZsMonoLike,
     Else extends $ZsMonoLike = $ZsMonoLike
 > extends ZsMonoType<output<Then> | output<Else>, ZsIfDef<ZSubject, ZExtends, Then, Else>> {
-    protected readonly [__VALIDATES_LIKE__] = this.def.true.or(this.def.false)
+    protected [__VALIDATES_LIKE__]() {
+        return this.def.true.or(this.def.false)
+    }
 
     extends<ZExtends extends $ZsMonoLike>(
         extends_: () => ZExtends

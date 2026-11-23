@@ -42,7 +42,7 @@ export class _ZsInstantiation<
     Generic[typeof __INTERNAL__]["instanceType"],
     ZsInstantiationDef<Generic, Args>
 > {
-    protected get [__VALIDATES_LIKE__]() {
+    protected [__VALIDATES_LIKE__]() {
         return (this.def.generic as any)[__VALIDATES_LIKE__]()
     }
 
@@ -61,7 +61,7 @@ export class _ZsInstantiation<
 
 export type ZsInstantiation<Generic extends $Has_GenericSignature = $Has_GenericSignature> =
     _ZsInstantiation<Generic> &
-        (ReturnType<Generic["resolveInstanceValidator"]> extends $Has_ClassShape<infer Shape>
+        (Generic[typeof __INTERNAL__]["instanceType"] extends $Has_ClassShape<infer Shape>
             ? $Has_ClassShape<Shape>
             : {})
 

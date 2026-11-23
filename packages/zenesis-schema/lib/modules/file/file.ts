@@ -35,7 +35,7 @@ export class ZsFile<
     get body() {
         return (this._body ??= this.def.declarations.provide(this))
     }
-    get proxy() {
+    get proxy(): this & import("../../core/constraints.js").$DeclsShape<Decls> {
         return this.body.proxy(this)
     }
 

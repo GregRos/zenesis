@@ -14,7 +14,6 @@ export interface ZsWorldDef {
 
 export class ZsWorld extends ZsStruct<ZsWorldDef> implements ZsOwner {
     private readonly _files: ZsFile[] = []
-    private readonly _imports: ZsExternalModule[] = []
     private readonly _names = new Set<string>()
 
     get name() {
@@ -23,11 +22,7 @@ export class ZsWorld extends ZsStruct<ZsWorldDef> implements ZsOwner {
     get files(): readonly ZsFile[] {
         return this._files
     }
-    get imports(): readonly ZsExternalModule[] {
-        return this._imports
-    }
-
-    [REGISTER](module: ZsFile | ZsExternalModule): string {
+    [REGISTER](module: ZsFile): string {
         if (module.def.owner !== this) {
             return zenesisError({
                 code: "world/foreign-module",
@@ -42,23 +37,23 @@ export class ZsWorld extends ZsStruct<ZsWorldDef> implements ZsOwner {
         }
         if (module.def.zsType === ZsModuleKind.File && module instanceof ZsFile) {
             this._files.push(module)
-        } else if (module instanceof ZsExternalModule) {
-            this._imports.push(module)
         } else {
             return zenesisError({
                 code: "world/invalid-module",
-                message: "Worlds can only own files and external modules"
+                message: "Worlds can only own files"
             })
         }
         this._names.add(module.name)
         return `${this.def.id}:${module.name}`
     }
 
-    file<Decls extends $Has_DeclarationShape>(producer: FileProducer<Decls>) {
+    file<Decls extends $Has_DeclarationShape>(
+        producer: FileProducer<Decls>
+    ) {
         return ZsFile.create(producer, this)
     }
-    externalModule() {
-        return ZsExternalModule.create(this)
+    external<Name extends string>(name: Name) {
+        return ZsExternalModule.create(name)
     }
 
     static create(name: string) {

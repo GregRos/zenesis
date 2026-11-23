@@ -75,7 +75,9 @@ export class ZsMapped<
         }
     }
 
-    protected readonly [__VALIDATES_LIKE__] = z.record(this.def.keyType, this.def.value)
+    protected [__VALIDATES_LIKE__]() {
+        return z.record(this.def.keyType, this.def.value)
+    }
 }
 
 export interface ZsMappedBuilderValue<

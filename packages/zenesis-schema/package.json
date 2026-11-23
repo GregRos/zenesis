@@ -18,7 +18,7 @@
     "author": "GregRos",
     "license": "MIT",
     "scripts": {
-        "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
+        "test": "tsc -b lib test && node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
         "test:types": "tsc --project test --noEmit",
         "test:watch": "yarn test --watch"
     },

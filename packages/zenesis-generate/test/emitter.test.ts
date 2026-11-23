@@ -11,10 +11,10 @@ it("combines building and printing for every file in a world", () => {
         const world = ZsWorld.create("models")
         world.file(function* () {
             yield this.typeAlias(() => z.string()).Declare("Name")
-        }).Declare("first.ts").proxy
+        }).Declare("first.ts")
         world.file(function* () {
             yield this.typeAlias(() => z.number()).Declare("Value")
-        }).Declare("nested/second.ts").proxy
+        }).Declare("nested/second.ts")
 
         new TsEmitter({ root: directory })._generateWorld(world)
 

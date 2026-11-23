@@ -9,7 +9,9 @@ export interface ZsThisDef extends $ZsTypeDef {
 }
 
 export class ZsThis extends ZsMonoType<any, ZsThisDef> {
-    protected readonly [__VALIDATES_LIKE__] = z.any()
+    protected [__VALIDATES_LIKE__]() {
+        return z.any()
+    }
     static create() {
         return new ZsThis({ zsType: ZsTypeKind.ZsThis })
     }

@@ -89,7 +89,7 @@ it("stores native custom types and Zenesis discriminators across definitions and
         ],
         [variable.arg, ZsDeclKind.TypeArg],
         [
-            ZsWorld.create("root").externalModule().Declare("external").import("Entity"),
+            ZsWorld.create("root").external("external").import("Entity"),
             ZsDeclKind.ExternalImport
         ],
         [ZsAstExpr.create({} as TypeNode, z.string()), ZsTypeKind.ZsAstExpr],

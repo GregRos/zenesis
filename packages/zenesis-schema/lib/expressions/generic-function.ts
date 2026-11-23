@@ -19,7 +19,9 @@ export class ZsGenericFunction<
     Vars extends ZsTypeVars = ZsTypeVars,
     Func extends ZsFunction = ZsFunction
 > extends ZsMonoType<output<Func>, ZsGenericFunctionDef<Vars, Func>> {
-    protected readonly [__VALIDATES_LIKE__] = this.def.innerType
+    protected [__VALIDATES_LIKE__]() {
+        return this.def.innerType
+    }
 
     static create<Vars extends ZsTypeVars, Func extends ZsFunction>(
         vars: Vars,
