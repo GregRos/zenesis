@@ -36,7 +36,7 @@ export const cases: {
     },
     [ZsMemberKind.Method](member) {
         const modifiers: Modifier[] = []
-        if (member.def.access !== "public") {
+        if (member.def.access !== "" && member.def.access !== "public") {
             modifiers.push(getAccess(member.def.access ?? "public"))
         }
         return this.convertCallSignaturesToSomethings(

@@ -33,7 +33,7 @@ export function getPropertyModifiers(
     readonlyToken?: ReadonlyKeyword
 ): Modifier[] {
     const modifiers: Modifier[] = []
-    if (property.def.access !== "public") {
+    if (property.def.access !== "" && property.def.access !== "public") {
         modifiers.push(getAccess(property.def.access ?? "public"))
     }
     if (readonlyToken) {
