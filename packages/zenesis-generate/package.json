@@ -19,7 +19,7 @@
     "license": "MIT",
     "keywords": [],
     "scripts": {
-        "test": "tsc -b ../zenesis-schema/lib lib test && node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
+        "test": "tsc -b ../zenesis-schema/lib lib && node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
         "test:types": "tsc --project test --noEmit",
         "test:watch": "yarn test --watch"
     },

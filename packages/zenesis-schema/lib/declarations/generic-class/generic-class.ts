@@ -44,7 +44,9 @@ export class ZsGenericClass<
         instanceType: $MembersShape<Members>
         classShape: true
     }
-    make: $MakeFunction<this> = (...args) => _ZsInstantiation.create(this, args)
+    make: $MakeFunction<this> = function (this: any, ...args) {
+        return _ZsInstantiation.create(this, args) as any
+    }
     protected [__VALIDATES_LIKE__]() {
         return this.body.resolveValidator()
     }

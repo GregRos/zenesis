@@ -13,7 +13,8 @@ import { ZsProperty, ZsTypeVar } from "@zenesis/schema"
 import { z } from "zod"
 
 it.each([
-    { access: "public", readonly: false, kinds: [] },
+    { access: "", readonly: false, kinds: [] },
+    { access: "public", readonly: false, kinds: [SyntaxKind.PublicKeyword] },
     {
         access: "private",
         readonly: false,
@@ -27,12 +28,12 @@ it.each([
     {
         access: "public",
         readonly: true,
-        kinds: [SyntaxKind.ReadonlyKeyword]
+        kinds: [SyntaxKind.PublicKeyword, SyntaxKind.ReadonlyKeyword]
     },
     {
         access: undefined,
         readonly: true,
-        kinds: [SyntaxKind.PublicKeyword, SyntaxKind.ReadonlyKeyword]
+        kinds: [SyntaxKind.ReadonlyKeyword]
     }
 ] as const)(
     "builds property modifiers for access=$access and readonly=$readonly",

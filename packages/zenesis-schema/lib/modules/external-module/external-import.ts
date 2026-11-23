@@ -1,6 +1,6 @@
 import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { z } from "zod"
-import type { $ZsMonoLike } from "../../core/constraints.js"
+import type { $Has_GenericSignature, $ZsMonoLike } from "../../core/constraints.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
@@ -50,14 +50,14 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
         return this[__VALIDATES_LIKE__]()
     }
 
-    make: $MakeFunction<this> = (...args: any) => {
+    make: $MakeFunction<this> = function (this: any, ...args) {
         if (args.length === 0) {
             return zenesisError({
                 code: "import/empty-type-args",
                 message: "External instantiations require at least one type argument."
             })
         }
-        return _ZsInstantiation.create(this, args)
+        return _ZsInstantiation.create(this, args) as any
     }
 
     static create<Shape = any>(

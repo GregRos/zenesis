@@ -53,14 +53,8 @@ export function createImportReference<ZType extends $Has_DeclarationShape>(
                 }
                 const result = (inner as any)[prop]
                 if (typeof result === "function") {
-                    if (prop === "make") {
-                        return (...args: unknown[]) => {
-                            const instance = result(...args)
-                            instance.def.generic = receiver
-                            return instance
-                        }
-                    }
-                    return result.bind(inner)
+                    // Instantiations must retain the import reference as their target.
+                    return result.bind(prop === "make" ? receiver : inner)
                 }
                 return result
             },

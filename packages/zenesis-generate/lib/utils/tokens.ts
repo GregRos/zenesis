@@ -33,8 +33,8 @@ export function getPropertyModifiers(
     readonlyToken?: ReadonlyKeyword
 ): Modifier[] {
     const modifiers: Modifier[] = []
-    if (property.def.access !== "" && property.def.access !== "public") {
-        modifiers.push(getAccess(property.def.access ?? "public"))
+    if (property.def.access) {
+        modifiers.push(getAccess(property.def.access))
     }
     if (readonlyToken) {
         modifiers.push(readonlyToken)
@@ -51,10 +51,7 @@ export function toVarianceToken(variance: ZsTypeVarVariance) {
         case "out":
             return [tf.createToken(SyntaxKind.OutKeyword)]
         case "inout":
-            return [
-                tf.createToken(SyntaxKind.InKeyword),
-                tf.createToken(SyntaxKind.OutKeyword)
-            ]
+            return [tf.createToken(SyntaxKind.InKeyword), tf.createToken(SyntaxKind.OutKeyword)]
         default:
             throw new Error(`Unknown variance ${variance}`)
     }
@@ -79,18 +76,14 @@ export type ReadonlyStates<S extends ZsModifierState> = S extends "-"
         ? ReadonlyKeyword
         : undefined
 
-export function getReadonly<S extends ZsModifierState>(
-    state: S
-): ReadonlyStates<S> {
+export function getReadonly<S extends ZsModifierState>(state: S): ReadonlyStates<S> {
     switch (state) {
         case "-":
             return tf.createToken(SyntaxKind.MinusToken) as ReadonlyStates<S>
         case "+":
             return tf.createToken(SyntaxKind.PlusToken) as ReadonlyStates<S>
         case "normal":
-            return tf.createToken(
-                SyntaxKind.ReadonlyKeyword
-            ) as ReadonlyStates<S>
+            return tf.createToken(SyntaxKind.ReadonlyKeyword) as ReadonlyStates<S>
         case undefined:
         case null:
             return undefined as ReadonlyStates<S>

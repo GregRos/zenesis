@@ -759,7 +759,7 @@ it.each([false, true])(
 )
 
 it.each([
-    { access: "public", accessKind: undefined },
+    { access: "public", accessKind: SyntaxKind.PublicKeyword },
     { access: "protected", accessKind: SyntaxKind.ProtectedKeyword },
     { access: "private", accessKind: SyntaxKind.PrivateKeyword }
 ] as const)(

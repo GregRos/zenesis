@@ -35,7 +35,9 @@ export class ZsGenericTypeAlias<
         vars: Vars
         instanceType: z.output<Type>
     }
-    make: $MakeFunction<this> = (...args) => _ZsInstantiation.create(this, args)
+    make: $MakeFunction<ZsGenericTypeAlias<Name, Type, Vars>> = function (...args) {
+        return _ZsInstantiation.create(this as ZsGenericTypeAlias<Name, Type, Vars>, args)
+    }
     resolveDefinition() {
         return bindProducer(this.def.definition, this.def.owner).call(
             this.def,

@@ -74,7 +74,7 @@ it("passes factory ownership to every member builder for declaration outside its
         for (const member of members) {
             expect(member.def.owner).toBe(scope)
         }
-        expect(members[0].def).toMatchObject({ access: "public" })
+        expect(members[0].def).toMatchObject({ access: "" })
     })
     expect(scope[REGISTER]).toHaveBeenCalledTimes(6)
     expect(other[REGISTER]).not.toHaveBeenCalled()

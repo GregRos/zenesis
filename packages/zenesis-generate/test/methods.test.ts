@@ -85,6 +85,15 @@ it("emits one method signature per overload with method modifiers", () => {
             SyntaxKind.ProtectedKeyword
         ])
     }
+
+    const publicSignatures = members.convert(
+        ZsMethod.create(overloads).access("public").Declare("publicRun", testOwner)
+    )
+    for (const signature of publicSignatures) {
+        expect(signature.modifiers?.map(modifier => modifier.kind)).toEqual([
+            SyntaxKind.PublicKeyword
+        ])
+    }
 })
 
 it("preserves generic method type parameters and rest parameters", () => {

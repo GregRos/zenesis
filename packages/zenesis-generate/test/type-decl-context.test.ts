@@ -40,10 +40,7 @@ function reference(name: string) {
     return tf.createTypeReferenceNode(tf.createIdentifier(name))
 }
 
-function createDeclaration(
-    kind: "alias" | "class" | "interface",
-    type: $ZsMonoLike
-) {
+function createDeclaration(kind: "alias" | "class" | "interface", type: $ZsMonoLike) {
     if (kind === "alias") {
         return ZsTypeAlias.create(() => type).Declare("Container", testOwner)
     }
@@ -87,12 +84,8 @@ it("shares replacement reference maps with declarations and child contexts", () 
     const alias = ZsTypeAlias.create(() => z.array(dependency)).Declare("Values", testOwner)
     const original = reference("Original")
     const replacement = reference("Replacement")
-    const bound = context.create(
-        NodeMap.create(missing).set(dependency, original)
-    )
-    const recreated = bound.create(
-        NodeMap.create(missing).set(dependency, replacement)
-    )
+    const bound = context.create(NodeMap.create(missing).set(dependency, original))
+    const recreated = bound.create(NodeMap.create(missing).set(dependency, replacement))
 
     const first: TypeAliasDeclaration = bound.convert([], alias)
     const second: TypeAliasDeclaration = recreated.convert([], alias)
@@ -105,9 +98,7 @@ it("shares replacement reference maps with declarations and child contexts", () 
         kind: SyntaxKind.ArrayType,
         elementType: replacement
     })
-    expect(recreated.createExpressionContext().recurse(dependency)).toBe(
-        replacement
-    )
+    expect(recreated.createExpressionContext().recurse(dependency)).toBe(replacement)
     expect(
         recreated
             .createMemberContext()
@@ -117,9 +108,12 @@ it("shares replacement reference maps with declarations and child contexts", () 
 })
 
 it("preserves export modifiers and marks abstract classes as ambient", () => {
-    const clss = new DeclarationFactory(testOwner).class(function* () {
+    const clss = new DeclarationFactory(testOwner)
+        .class(function* () {
             yield this.property(z.boolean()).Declare("enabled")
-        }).abstract(true).Declare("Worker")
+        })
+        .abstract(true)
+        .Declare("Worker")
     const exported = tf.createToken(SyntaxKind.ExportKeyword)
 
     const declaration: ClassDeclaration = context.convert([exported], clss)
@@ -140,29 +134,26 @@ it.each(["alias", "class", "interface"] as const)(
     kind => {
         const dependency = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
         const resolved = reference("ResolvedValue")
-        const scoped = context.create(
-            NodeMap.create(missing).set(dependency, resolved)
-        )
-        const first = ZsTypeVar.create("T")
-            .extends(dependency)
-            .default(dependency)
-        const second = ZsTypeVar.create("U")
-            .extends(first.arg)
-            .default(first.arg)
+        const scoped = context.create(NodeMap.create(missing).set(dependency, resolved))
+        const first = ZsTypeVar.create("T").extends(dependency).default(dependency)
+        const second = ZsTypeVar.create("U").extends(first.arg).default(first.arg)
         const vars: [typeof first, typeof second] = [first, second]
-        const generic = kind === "alias"
-            ? ZsGenericTypeAlias.create(vars, () => z.array(second.arg)).Declare("Container", testOwner)
-            : kind === "class"
-              ? ZsGenericClass.create(vars, function* () { yield this.property(z.array(second.arg)).Declare("value") }).Declare("Container", testOwner)
-              : ZsGenericInterface.create(vars, function* () { yield this.property(z.array(second.arg)).Declare("value") }).Declare("Container", testOwner)
+        const generic =
+            kind === "alias"
+                ? ZsGenericTypeAlias.create(vars, () => z.array(second.arg)).Declare(
+                      "Container",
+                      testOwner
+                  )
+                : kind === "class"
+                  ? ZsGenericClass.create(vars, function* () {
+                        yield this.property(z.array(second.arg)).Declare("value")
+                    }).Declare("Container", testOwner)
+                  : ZsGenericInterface.create(vars, function* () {
+                        yield this.property(z.array(second.arg)).Declare("value")
+                    }).Declare("Container", testOwner)
 
-        const declaration:
-            | TypeAliasDeclaration
-            | ClassDeclaration
-            | InterfaceDeclaration = scoped.convert(
-            [tf.createToken(SyntaxKind.ExportKeyword)],
-            generic
-        )
+        const declaration: TypeAliasDeclaration | ClassDeclaration | InterfaceDeclaration =
+            scoped.convert([tf.createToken(SyntaxKind.ExportKeyword)], generic)
 
         expect(declaration.kind).toBe(
             kind === "alias"
@@ -176,9 +167,10 @@ it.each(["alias", "class", "interface"] as const)(
             SyntaxKind.ExportKeyword,
             SyntaxKind.DeclareKeyword
         ])
-        expect(
-            declaration.typeParameters?.map(parameter => parameter.name)
-        ).toMatchObject([{ text: "T" }, { text: "U" }])
+        expect(declaration.typeParameters?.map(parameter => parameter.name)).toMatchObject([
+            { text: "T" },
+            { text: "U" }
+        ])
         expect(declaration.typeParameters?.[0].constraint).toBe(resolved)
         expect(declaration.typeParameters?.[0].defaultType).toBe(resolved)
         expect(declaration.typeParameters?.[1].constraint).toMatchObject({
@@ -210,15 +202,22 @@ it.each(["alias", "class", "interface"] as const)(
 
 it("separates ordered interface heritage from its own member signatures", () => {
     const factory = new DeclarationFactory(testOwner)
-    const first = factory.interface(function* () {
-        yield this.property(z.string()).Declare("inheritedFirst")
-    }).Declare("First")
-    const second = factory.interface(function* () {
-        yield this.property(z.number()).Declare("inheritedSecond")
-    }).Declare("Second")
-    const iface = factory.interface(function* () {
-        yield this.property(z.boolean()).Declare("own")
-    }).extends(second, first).Declare("Combined")
+    const first = factory
+        .interface(function* () {
+            yield this.property(z.string()).Declare("inheritedFirst")
+        })
+        .Declare("First")
+    const second = factory
+        .interface(function* () {
+            yield this.property(z.number()).Declare("inheritedSecond")
+        })
+        .Declare("Second")
+    const iface = factory
+        .interface(function* () {
+            yield this.property(z.boolean()).Declare("own")
+        })
+        .extends(second, first)
+        .Declare("Combined")
     const scoped = context.create(
         NodeMap.create(missing)
             .set(first, reference("ResolvedFirst"))
@@ -230,11 +229,10 @@ it("separates ordered interface heritage from its own member signatures", () => 
     expect(declaration.heritageClauses?.map(clause => clause.token)).toEqual([
         SyntaxKind.ExtendsKeyword
     ])
-    expect(
-        declaration.heritageClauses?.[0].types.map(
-            type => (type as any).expression ?? (type as any).typeName
-        )
-    ).toMatchObject([{ text: "ResolvedSecond" }, { text: "ResolvedFirst" }])
+    expect(declaration.heritageClauses?.[0].types).toMatchObject([
+        { expression: { text: "ResolvedSecond" } },
+        { expression: { text: "ResolvedFirst" } }
+    ])
     expect(declaration.members.map(member => member)).toMatchObject([
         {
             kind: SyntaxKind.PropertySignature,
@@ -282,17 +280,14 @@ it.each([
         declaration: new DeclarationFactory(testOwner).const(z.string()).Declare("value"),
         message: "Values not implemented"
     }
-])(
-    "rejects unimplemented $kind declarations explicitly",
-    ({ declaration, message }) => {
-        expect(() => context.convert([], declaration)).toThrow(
-            expect.objectContaining({
-                code: "zenesis/NotImplemented",
-                message
-            })
-        )
-    }
-)
+])("rejects unimplemented $kind declarations explicitly", ({ declaration, message }) => {
+    expect(() => context.convert([], declaration)).toThrow(
+        expect.objectContaining({
+            code: "zenesis/NotImplemented",
+            message
+        })
+    )
+})
 
 it.each(["alias", "class", "interface"] as const)(
     "propagates reference failures from %s declaration bodies",
@@ -317,7 +312,8 @@ it("stops before converting a generic body when its constraint cannot resolve", 
     })
     const definition = jest.fn(() => z.string())
     const generic = ZsGenericTypeAlias.create(
-        [ZsTypeVar.create("T").extends(dependency)], definition
+        [ZsTypeVar.create("T").extends(dependency)],
+        definition
     ).Declare("Generic", testOwner)
     definition.mockClear()
 

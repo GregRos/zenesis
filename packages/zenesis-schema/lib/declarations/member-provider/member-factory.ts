@@ -19,7 +19,7 @@ export class MemberFactory<Parent> {
         return ZsMethod.create(overloads, this._owner)
     }
     property<Type extends $ZsMonoLike>(type: Type) {
-        return ZsProperty.create(type, this._owner).access("public")
+        return ZsProperty.create(type, this._owner)
     }
     indexer<Key extends $PropertyKey, Value extends $ZsMonoLike>(key: Key, value: Value) {
         return ZsIndexer.create(key, value, this._owner)

@@ -22,6 +22,7 @@ type $MakeArgs<Vars extends ZsTypeVar[]> = [
 export type $MakeFunction<Generic extends $Has_GenericSignature> = <
     Args extends $MakeArgs<$Get_GenericSignature<Generic>["vars"]>
 >(
+    this: $Has_GenericSignature,
     ...args: Args
 ) => ZsInstantiation<Generic>
 

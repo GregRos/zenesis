@@ -41,6 +41,7 @@ it("provides a lazy cached file body with owned declarations and export referenc
             calls++
             this.typeAlias(() => z.number()).Declare("Local")
             yield this.typeAlias(() => z.string()).Declare("Text")
+            yield this.forall("T").typeAlias((_, { T }) => T).Declare("Identity")
         }).Declare("types.ts")
     expect(calls).toBe(0)
     const text = file.Text
@@ -48,10 +49,14 @@ it("provides a lazy cached file body with owned declarations and export referenc
     expect(text.def.owner).not.toBe(world)
     expect(text.def.exported).toBe(true)
     const declarations = [...world.files[0].body]
-    expect(declarations.map(node => node.def.name)).toEqual(["Text", "Local"])
-    expect(declarations[1].def.exported).not.toBe(true)
+    expect(declarations.map(node => node.def.name)).toEqual(["Text", "Identity", "Local"])
+    expect(declarations[2].def.exported).not.toBe(true)
     expect([...world.files[0].body]).toEqual(declarations)
     expect(file.Text.parse("hello")).toBe("hello")
+    const identity = file.Identity
+    const instance = identity.make(z.string())
+    expect(instance.def.generic).toBe(identity)
+    expect(instance.parse("hello")).toBe("hello")
     const actual = world.files[0].body.pull("Text") as typeof text
     const origin = { def: { zsType: ZsModuleKind.File } }
     const reference = createImportReference({
