@@ -153,20 +153,21 @@ declare.it("infers named modules, external types, and instantiation metadata", e
         origin: { def: { zsType: ZsModuleKind.External } },
         deref: () => declaration
     })
-    // @ts-expect-error Reference origins must have a module kind.
     createImportReference({
         name: "Text",
         text: "Text",
+        // @ts-expect-error Reference origins must have a module kind.
         origin: { def: { zsType: ZsDeclKind.Class } },
         deref: () => declaration
     })
     // @ts-expect-error A name alone does not identify a module.
     file.body.ref({ name: "types.ts" }, "Text")
-    // @ts-expect-error References must target declarations.
     createImportReference({
         name: "Text",
         text: "Text",
         origin: world.files[0],
+        // @ts-expect-error References must target declarations.
+
         deref: () => z.string()
     })
     // @ts-expect-error External instantiations require an argument.
