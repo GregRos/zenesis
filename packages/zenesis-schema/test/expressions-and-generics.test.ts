@@ -10,6 +10,7 @@ import { ZsLookup } from "@lib/expressions/lookup"
 import { ZsMappedKeyRef } from "@lib/expressions/map-arg"
 import { ZsMapped } from "@lib/expressions/mapped"
 import { ZsThis } from "@lib/expressions/this"
+import { declarationIds } from "@lib/core/id-provider"
 import { isZsCallSignatures } from "@lib/utils/check/is-member"
 import {
     DeclarationFactory,
@@ -171,21 +172,30 @@ it("wraps AST expressions and the this type", () => {
     expect(thisType.parse({})).toEqual({})
 })
 
-it("initializes argument names and declarations for every type variable variant", () => {
-    const original = ZsTypeVar.create("T")
-    const variants = [
-        original,
-        original.extends(z.string()),
-        original.default(z.literal("fallback")),
-        original.const(true),
-        original.variance("inout")
-    ]
+it("creates arguments lazily and memoizes them for every type variable variant", () => {
+    const nextId = jest.spyOn(declarationIds, "next")
+    try {
+        const original = ZsTypeVar.create("T")
+        const variants = [
+            original,
+            original.extends(z.string()),
+            original.default(z.literal("fallback")),
+            original.const(true),
+            original.variance("inout")
+        ]
 
-    for (const variable of variants) {
-        expect(variable.arg.name).toBe("T")
-        expect(variable.arg.declaration).toBe(variable)
-        expect(variable.arg).toBe(variable.arg)
+        expect(nextId).not.toHaveBeenCalled()
+        for (const variable of variants) {
+            const argument = variable.arg
+            expect(argument.name).toBe("T")
+            expect(argument.declaration).toBe(variable)
+            expect(variable.arg).toBe(argument)
+        }
+        expect(nextId).toHaveBeenCalledTimes(variants.length)
+        expect(new Set(variants.map(variable => variable.arg.def.id)).size).toBe(variants.length)
+        expect(original.def.const).toBe(false)
+        expect(original.def.variance).toBe("")
+    } finally {
+        nextId.mockRestore()
     }
-    expect(original.def.const).toBe(false)
-    expect(original.def.variance).toBe("")
 })

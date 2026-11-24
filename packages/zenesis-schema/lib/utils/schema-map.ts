@@ -60,10 +60,7 @@ export class SchemaMap<Schema extends { def: { id: string | number } }, Value>
         return this.entries()
     }
 
-    forEach(
-        callback: (value: Value, schema: Schema, map: this) => void,
-        thisArg?: unknown
-    ): void {
+    forEach(callback: (value: Value, schema: Schema, map: this) => void, thisArg?: unknown): void {
         for (const [schema, value] of this) {
             callback.call(thisArg, value, schema, this)
         }

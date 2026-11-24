@@ -6,7 +6,10 @@ import {
     SchemaSet,
     type ZsDeclarable,
     ZsExternalImport,
+    ZsExternalModule,
     ZsTypeAlias,
+    ZsTypeArg,
+    ZsTypeVar,
     ZsValue,
     isZsDeclarable
 } from "@lib"
@@ -17,12 +20,41 @@ function owner() {
     return { [REGISTER]: jest.fn(() => `${counter++}`) }
 }
 
+it("keys type arguments by their own IDs and preserves IDs through metadata clones", () => {
+    const variable = ZsTypeVar.create("T").extends(z.string())
+    const argument = variable.arg
+    const clone = argument.describe("T")
+    const separate = ZsTypeVar.create("T").arg
+    const created = ZsTypeArg.create(variable)
+    const map = new SchemaMap<ZsTypeArg, string>([
+        [argument, "original"],
+        [clone, "updated"],
+        [separate, "separate"],
+        [created, "created"]
+    ])
+    const set = new SchemaSet<ZsTypeArg>([argument, clone, separate, created])
+
+    expect(typeof argument.def.id).toBe("number")
+    expect(clone.def.id).toBe(argument.def.id)
+    expect(new Set([argument.def.id, separate.def.id, created.def.id]).size).toBe(3)
+    expect(map.size).toBe(3)
+    expect(map.get(argument)).toBe("updated")
+    expect(map.get(separate)).toBe("separate")
+    expect(map.get(created)).toBe("created")
+    expect([...map.keys()][0]).toBe(argument)
+    expect(set.size).toBe(3)
+    expect(set.has(clone)).toBe(true)
+    expect(set.get(clone.def.id)).toBe(argument)
+    expect(clone.parse("value")).toBe("value")
+    expect(clone.safeParse(42).success).toBe(false)
+})
+
 it("uses value declaration IDs while continuing to accept external imports", () => {
     const factory = new DeclarationFactory(owner())
     const value = factory.const(z.number()).Declare("count")
     const clone = new ZsValue({ ...value.def })
     const separate = factory.const(z.number()).Declare("count")
-    const imported = ZsExternalImport.create("Entity")
+    const imported = ZsExternalImport.create("Entity", ZsExternalModule.create("X"))
     const map = new SchemaMap<ZsDeclarable, string>([
         [value, "value"],
         [separate, "separate"],

@@ -11,7 +11,8 @@ import {
     ZsExternalImport,
     ZsMappedKeyRef,
     ZsTypeVar,
-    getZsType
+    getZsType,
+    ZsExternalModule
 } from "@lib"
 import { z } from "zod"
 
@@ -74,7 +75,7 @@ it("allocates distinct identities for new declarations across factories", () => 
             .forall("T")
             .typeAlias((_, { T }) => T)
             .Declare("Generic"),
-        ZsExternalImport.create("Entity"),
+        ZsExternalImport.create("Entity", ZsExternalModule.create("X")),
         ZsTypeVar.create("T").arg,
         ZsMappedKeyRef.create("K", z.literal("key"))
     ]

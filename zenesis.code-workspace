@@ -22,9 +22,9 @@
         }
     ],
     "settings": {
+        "jestrunner.enableTestExplorer": true,
         "python.analysis.ignore": ["**/node_modules/**", "**/.git/**"],
-        "jest.disabledWorkspaceFolders": ["root"],
-        "jest.runMode": "on-demand",
+        "jestrunner.enableESM": true,
         "js/ts.experimental.useTsgo": true,
         "js/ts.tsdk.path": "root\\node_modules\\typescript",
         "files.exclude": {

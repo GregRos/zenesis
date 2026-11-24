@@ -5,16 +5,16 @@ import { ZsDeclKind } from "../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import { ZsMonoType } from "../../core/bases/mono-type.js"
-import type { ZsStructDef } from "../../core/bases/struct.js"
+import type { ZsOwnedStructDef, ZsStructDef } from "../../core/bases/struct.js"
 import {
     _ZsInstantiation,
     type $MakeFunction,
     type ZsInstantiation
 } from "../../expressions/instantiation.js"
-import type { $TypesToVars } from "../../core/index.js"
+import { REGISTER, ZsOwnedMonoType, type $TypesToVars } from "../../core/index.js"
 import type { ZsExternalModule } from "./external-module.js"
 
-export interface ZsExternalImportDef<Shape = any> extends ZsStructDef {
+export interface ZsExternalImportDef<Shape = any> extends ZsOwnedStructDef {
     zsType: ZsDeclKind.ExternalImport
     id: string
     name: string
@@ -28,7 +28,7 @@ export interface ImportAttrs {
     classLike: boolean
 }
 
-export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends ZsMonoType<
+export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends ZsOwnedMonoType<
     Attrs["instance"],
     ZsExternalImportDef<Attrs["instance"]> & { type: "custom" }
 > {
@@ -62,12 +62,11 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
 
     static create<Shape = any>(
         name: string,
-        origin?: ZsExternalModule
+        owner: ZsExternalModule
     ): ZsExternalImport<Omit<ImportAttrs, "instance"> & { instance: Shape }> {
         return new ZsExternalImport<Omit<ImportAttrs, "instance"> & { instance: Shape }>({
-            id: name,
             name,
-            origin,
+            owner: owner,
             schema: z.custom<Shape>(),
             zsType: ZsDeclKind.ExternalImport
         })

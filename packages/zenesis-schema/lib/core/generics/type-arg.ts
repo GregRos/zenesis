@@ -4,6 +4,7 @@ import { ZsDeclKind } from "../../declarations/kinds.js"
 import { ZsMonoType } from "../bases/mono-type.js"
 import type { $ZsTypeDef } from "../bases/zod-type.js"
 import type { $ZsMonoLike } from "../constraints.js"
+import { declarationIds } from "../id-provider.js"
 import type { ZsTypeVar } from "./type-var.js"
 
 export interface ZsTypeArgDef<Name extends string, Extends extends $ZsMonoLike> extends $ZsTypeDef {
@@ -24,11 +25,9 @@ export class ZsTypeArg<
         typeVar: ZsTypeVar<Name, Extends>
     ) {
         return new ZsTypeArg({
+            id: declarationIds.next(),
             zsType: ZsDeclKind.TypeArg,
-            var: typeVar,
-            get id() {
-                return this.var.id
-            }
+            var: typeVar
         })
     }
 }

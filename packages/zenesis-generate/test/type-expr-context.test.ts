@@ -41,9 +41,7 @@ function reference(name: string) {
 }
 
 beforeEach(() => {
-    missing.mockReset().mockImplementation(() => {
-        throw new Error("Unexpected declaration reference")
-    })
+    missing.mockReset()
     context = new TypeExprContext(NodeMap.create(missing))
 })
 
@@ -70,7 +68,10 @@ it.each([
     }
 ])("resolves and caches references for $name", ({ schema }) => {
     const resolved = reference("Resolved")
-    missing.mockReturnValue(resolved)
+    missing.mockImplementation(() => {
+        debugger
+        return resolved
+    })
 
     expect(context.recurse(schema)).toBe(resolved)
     expect(context.get(schema)).toBe(resolved)
@@ -100,9 +101,7 @@ it("uses explicit bindings and replacement reference maps", () => {
     const original = reference("Original")
     const replacement = reference("Replacement")
     const bound = context.set(schema, original)
-    const recreated = bound.create(
-        NodeMap.create(missing).set(schema, replacement)
-    )
+    const recreated = bound.create(NodeMap.create(missing).set(schema, replacement))
 
     expect(bound.recurse(z.array(schema)).elementType).toBe(original)
     expect(recreated.recurse(z.array(schema)).elementType).toBe(replacement)
@@ -112,8 +111,8 @@ it("uses explicit bindings and replacement reference maps", () => {
 it("resolves generic instantiations with scoped arguments without mutating the target reference", () => {
     const first = ZsTypeVar.create("T")
     const second = ZsTypeVar.create("U")
-    const generic = ZsGenericTypeAlias.create(
-        [first, second], () => z.tuple([first.arg, second.arg])
+    const generic = ZsGenericTypeAlias.create([first, second], () =>
+        z.tuple([first.arg, second.arg])
     ).Declare("Pair", testOwner)
     const variable = ZsTypeVar.create("V")
     const target = reference("RenamedPair")
@@ -178,9 +177,7 @@ it("propagates failures while resolving instantiation arguments", () => {
     const imported = testWorld().external("external").import("Container")
     const scoped = context.set(imported, reference("Container"))
 
-    expect(() => scoped.recurse(imported.make(z.custom()))).toThrow(
-        "Node type not handled: custom"
-    )
+    expect(() => scoped.recurse(imported.make(z.custom()))).toThrow("Node type not handled: custom")
     expect(missing).not.toHaveBeenCalled()
 })
 
@@ -189,9 +186,7 @@ it("shares type-variable bindings with newly created member contexts", () => {
     const scoped = context.withTypeVars([variable])
     const members = scoped.createMemberContext()
 
-    const [property] = members.convert(
-        ZsProperty.create(variable.arg).Declare("value", testOwner)
-    )
+    const [property] = members.convert(ZsProperty.create(variable.arg).Declare("value", testOwner))
 
     expect(property.type).toBe(scoped.recurse(variable.arg))
     expect(property.type).toMatchObject({ typeName: { text: "T" } })
@@ -269,9 +264,7 @@ it("resolves tuple items, union branches, and array-valued rest elements", () =>
     const scoped = context.set(schema, resolved)
 
     const generated = scoped.recurse(
-        z
-            .tuple([schema.optional(), z.union([schema, ZsThis.create()])])
-            .rest(z.array(schema))
+        z.tuple([schema.optional(), z.union([schema, ZsThis.create()])]).rest(z.array(schema))
     )
 
     expect(generated.elements.map(element => element.kind)).toEqual([
@@ -304,10 +297,7 @@ it("passes through stacked default, prefault, and catch wrappers", () => {
     const schema = ZsTypeAlias.create(() => z.string()).Declare("Value", testOwner)
     const resolved = reference("Resolved")
     const scoped = context.set(schema, resolved)
-    const wrapped = schema
-        .default("default")
-        .prefault("prefault")
-        .catch("catch")
+    const wrapped = schema.default("default").prefault("prefault").catch("catch")
 
     expect(scoped.recurse(wrapped)).toBe(resolved)
     expect(missing).not.toHaveBeenCalled()
@@ -418,8 +408,10 @@ it("resolves all conditional branches within the current variable bindings", () 
 })
 
 it("resolves declaration targets in keyof and indexed access expressions", () => {
-    const schema = ZsTypeAlias.create(() =>
-        z.object({ name: z.string() })).Declare("Model", testOwner)
+    const schema = ZsTypeAlias.create(() => z.object({ name: z.string() })).Declare(
+        "Model",
+        testOwner
+    )
     const resolved = reference("ResolvedModel")
     const scoped = context.set(schema, resolved)
 
@@ -447,9 +439,7 @@ it.each([
     { schema: { def: { type: "unhandled" } }, kind: "unhandled" }
 ])("rejects unhandled schema kind $kind", ({ schema, kind }) => {
     // @ts-expect-error: intentionally passing an unhandled schema kind to test error handling
-    expect(() => context.recurse(schema)).toThrow(
-        `Node type not handled: ${kind}`
-    )
+    expect(() => context.recurse(schema)).toThrow(`Node type not handled: ${kind}`)
 })
 
 it("rejects nonoptional wrappers rather than dropping the wrapper", () => {

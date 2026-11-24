@@ -19,7 +19,8 @@ import {
     isZsDeclarable,
     isZsDeclarableTypeLike,
     isZsInterfaceExtensible,
-    isZsScopedTypeRef
+    isZsScopedTypeRef,
+    ZsExternalModule
 } from "@lib"
 import { z } from "zod"
 
@@ -48,7 +49,7 @@ it("recognizes scoped references without treating values or this as type referen
         .Declare("Box")
     const variable = ZsTypeVar.create("T").arg
     const key = ZsMappedKeyRef.create("K", z.enum(["name"]))
-    const external = ZsExternalImport.create("External")
+    const external = ZsExternalImport.create("External", ZsExternalModule.create("X"))
     const value = ZsValue.create(z.string(), owner).Declare("value")
 
     for (const reference of [declaration, variable, key, external]) {
@@ -89,7 +90,7 @@ it("checks the generic behind an instantiation when selecting heritage types", (
     const classInstance = genericClass.make(z.string())
     const interfaceInstance = genericInterface.make(z.string())
     const aliasInstance = genericAlias.make(z.string())
-    const external = ZsExternalImport.create("External")
+    const external = ZsExternalImport.create("External", ZsExternalModule.create("X"))
 
     for (const base of [classInstance, external]) {
         expect(isZsClassExtensible(base)).toBe(true)

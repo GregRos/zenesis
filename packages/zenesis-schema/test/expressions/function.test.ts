@@ -3,7 +3,6 @@ import { z } from "zod"
 
 it("creates a function schema with default arguments and return type", () => {
     const fn = ZsFunction.create().returns(z.unknown())
-
     expect(fn).toBeInstanceOf(ZsFunction)
     expect(fn.def.type).toBe("custom")
     expect(fn.def.zsType).toBe(ZsTypeKind.ZsFunction)
@@ -13,9 +12,7 @@ it("creates a function schema with default arguments and return type", () => {
 })
 
 it("sets argument, rest, and return schemas", () => {
-    const fn = ZsFunction.create(z.string())
-        .rest(z.number())
-        .returns(z.boolean())
+    const fn = ZsFunction.create(z.string()).rest(z.number()).returns(z.boolean())
 
     expect(fn.def.args.def.items).toHaveLength(1)
     expect(fn.def.args.def.items[0]).toBeInstanceOf(z.ZodString)

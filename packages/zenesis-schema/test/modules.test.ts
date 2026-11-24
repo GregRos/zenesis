@@ -28,7 +28,7 @@ it("registers files and returns their export proxy directly", () => {
     expect(external.def).not.toHaveProperty("id")
     expect(external.def).not.toHaveProperty("owner")
     expect(imported.def).toMatchObject({
-        id: "Imported",
+        id: `{ Imported } from "library"`,
         name: "Imported"
     })
     expect(producer).not.toHaveBeenCalled()
@@ -37,12 +37,16 @@ it("registers files and returns their export proxy directly", () => {
 it("provides a lazy cached file body with owned declarations and export references", () => {
     const world = ZsWorld.create("root")
     let calls = 0
-    const file = world.file(function* () {
+    const file = world
+        .file(function* () {
             calls++
             this.typeAlias(() => z.number()).Declare("Local")
             yield this.typeAlias(() => z.string()).Declare("Text")
-            yield this.forall("T").typeAlias((_, { T }) => T).Declare("Identity")
-        }).Declare("types.ts")
+            yield this.forall("T")
+                .typeAlias((_, { T }) => T)
+                .Declare("Identity")
+        })
+        .Declare("types.ts")
     expect(calls).toBe(0)
     const text = file.Text
     expect(text.def.id).toBe("root:types.ts:Text")
@@ -92,9 +96,7 @@ it("rejects duplicate file registrations without treating externals as owned", (
     const sameName = world.external("library")
     expect(sameName).not.toBe(external)
     world.file(() => []).Declare("library.ts")
-    expect(() => world.file(() => []).Declare("library.ts")).toThrow(
-        "already exists in this world"
-    )
+    expect(() => world.file(() => []).Declare("library.ts")).toThrow("already exists in this world")
     const other = ZsWorld.create("other")
     expect(() => other[REGISTER](world.files[0])).toThrow("different world")
     expect(world.files).toHaveLength(1)
@@ -131,9 +133,11 @@ declare.it("infers named modules, external types, and instantiation metadata", e
     expect(type_of(instance.def.args)).to_equal(type<z.ZodType[]>)
     expect(zs_type_of(imported)).to_equal(type<{ value: string }>)
     expect(zs_type_of(instance)).to_equal(type<{ value: string }>)
-    const file = world.file(function* () {
+    const file = world
+        .file(function* () {
             yield this.typeAlias(() => z.string()).Declare("Text")
-        }).Declare("types.ts")
+        })
+        .Declare("types.ts")
     expect(zs_type_of(file.Text)).to_equal(type<string>)
     const declaration = world.files[0].body.pull("Text") as typeof file.Text
     const reference = createImportReference({
@@ -150,11 +154,21 @@ declare.it("infers named modules, external types, and instantiation metadata", e
         deref: () => declaration
     })
     // @ts-expect-error Reference origins must have a module kind.
-    createImportReference({ name: "Text", text: "Text", origin: { def: { zsType: ZsDeclKind.Class } }, deref: () => declaration })
+    createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: { def: { zsType: ZsDeclKind.Class } },
+        deref: () => declaration
+    })
     // @ts-expect-error A name alone does not identify a module.
     file.body.ref({ name: "types.ts" }, "Text")
     // @ts-expect-error References must target declarations.
-    createImportReference({ name: "Text", text: "Text", origin: world.files[0], deref: () => z.string() })
+    createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: world.files[0],
+        deref: () => z.string()
+    })
     // @ts-expect-error External instantiations require an argument.
     imported.make()
     // @ts-expect-error File names must end in .ts.

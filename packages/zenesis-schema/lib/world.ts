@@ -22,6 +22,7 @@ export class ZsWorld extends ZsStruct<ZsWorldDef> implements ZsOwner {
     get files(): readonly ZsFile[] {
         return this._files
     }
+    /** @internal */
     [REGISTER](module: ZsFile): string {
         if (module.def.owner !== this) {
             return zenesisError({
@@ -47,9 +48,7 @@ export class ZsWorld extends ZsStruct<ZsWorldDef> implements ZsOwner {
         return `${this.def.id}:${module.name}`
     }
 
-    file<Decls extends $Has_DeclarationShape>(
-        producer: FileProducer<Decls>
-    ) {
+    file<Decls extends $Has_DeclarationShape>(producer: FileProducer<Decls>) {
         return ZsFile.create(producer, this)
     }
     external<Name extends string>(name: Name) {

@@ -98,6 +98,8 @@ non-yielded local declarations. Only declarations with `.def.exported === true`
 (those yielded by the module scope) receive an `export` modifier.
 Declaration references use schema's `SchemaMap`, keyed by `def.id`, not by
 schema object identity.
+Scoped type arguments use the same map via their own IDs, without a separate
+type-variable cache.
 Metadata, description, and refinement clones therefore reference the same
 declaration instead of introducing duplicate declarations or name collisions.
 `ZsInstantiation` is dispatched through the type-expression cases. Its generic

@@ -10,12 +10,10 @@ function existingId(def: object): string | undefined {
     return typeof id === "string" && id !== "" ? id : undefined
 }
 
-export class ZsOwnedStruct<
-    Def extends ZsOwnedStructDef = ZsOwnedStructDef
-> extends ZsStruct<Def> {
-    constructor(def: Omit<Def, "id">) {
+export class ZsOwnedStruct<Def extends ZsOwnedStructDef = ZsOwnedStructDef> extends ZsStruct<Def> {
+    constructor(def: Omit<Def, "id"> & { id?: string }) {
         super({ ...def, id: "" } as Def)
-        this.def.id = existingId(def) ?? def.owner[REGISTER](this)
+        this.def.id = def.id ?? def.owner[REGISTER](this)
     }
 }
 

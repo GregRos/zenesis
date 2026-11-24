@@ -30,6 +30,27 @@ it("reuses cached references for cloned declarations and scoped arguments", () =
     expect(missing).toHaveBeenCalledTimes(1)
 })
 
+it("keeps same-named type arguments distinct across cached and nested scopes", () => {
+    const first = ZsTypeVar.create("T").arg
+    const second = ZsTypeVar.create("T").arg
+    const firstReference = tf.createTypeReferenceNode(tf.createIdentifier("First"))
+    const secondReference = tf.createTypeReferenceNode(tf.createIdentifier("Second"))
+    const replacement = tf.createTypeReferenceNode(tf.createIdentifier("Replacement"))
+    const missing = jest.fn(() => secondReference)
+    const refs = new NodeMap([[first, firstReference]], missing)
+
+    expect(refs.get(first.describe("first"))).toBe(firstReference)
+    expect(refs.get(first)).toBe(firstReference)
+    expect(refs.get(second)).toBe(secondReference)
+    expect(refs.get(second.describe("second"))).toBe(secondReference)
+    expect(missing).toHaveBeenCalledTimes(1)
+
+    const scoped = refs.set(first.describe("override"), replacement)
+    expect(scoped.get(first)).toBe(replacement)
+    expect(scoped.get(second)).toBe(secondReference)
+    expect(refs.get(first)).toBe(firstReference)
+})
+
 it("emits scoped local declarations without exporting them", () => {
     const file = testWorld().file(function* () {
         const local = this.class(function* () {}).Declare("Local")

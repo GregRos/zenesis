@@ -1,3 +1,4 @@
+import { doddlify } from "doddle"
 import { z } from "zod"
 import { ZsMemberKind } from "../../members/kinds.js"
 import { ZsStruct, type ZsStructDef } from "../bases/struct.js"
@@ -26,7 +27,10 @@ export class ZsTypeVar<
     Default extends $SchemaSubtypeOf<Extends> | null = $SchemaSubtypeOf<Extends> | null
 > extends ZsStruct<ZsTypeVarDef<Name, Extends, Default>> {
     readonly name = this.def.name
-    readonly arg = ZsTypeArg.create(this)
+    @doddlify
+    get arg() {
+        return ZsTypeArg.create(this)
+    }
     default<NewDefault extends $SchemaSubtypeOf<Extends> | null>(newDefault: NewDefault) {
         return new ZsTypeVar({
             ...this.def,

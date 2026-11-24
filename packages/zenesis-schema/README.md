@@ -219,6 +219,11 @@ methods using a shared counter-based `IdProvider`. Declaration definitions exten
 type arguments and mapped keys also have IDs so cloned references resolve within
 their original scope.
 
+`ZsTypeVar.arg` lazily creates a `ZsTypeArg` on first access and memoizes it with
+`@doddlify`. Each `ZsTypeArg.create` call receives its own numeric ID from the
+shared `IdProvider`; metadata clones preserve that ID. Type variables themselves
+do not need IDs.
+
 Cloning a declaration or adding metadata, descriptions, or refinements preserves
 its ID. Module iteration and import tracking use that ID rather than object
 identity, so a yielded metadata clone exports the declaration once without
@@ -231,8 +236,8 @@ existing declaration's ID. Declare inheritance through an `"extends"`
 ### Schema collections
 
 `SchemaMap<Schema, Value>` and `SchemaSet<Schema>` provide mutable Map/Set-style
-collections whose keys extend `ZsDeclarable`: type declarations, external imports,
-scoped type arguments or mapped keys, and value declarations. All carry `def.id`;
+collections whose keys carry `def.id`: type declarations, external imports,
+scoped type arguments or mapped keys, and value declarations;
 ordinary Zod schemas are not accepted.
 Keys and membership compare declaration IDs, so clones address the same entry.
 Iteration returns schemas, never numeric IDs, in insertion order. The first
