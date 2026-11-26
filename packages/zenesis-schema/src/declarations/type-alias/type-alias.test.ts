@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals"
 import { ZsTypeAlias, ZsDeclKind, REGISTER } from "@lib"
+import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../../test/d-helpers.js"
@@ -53,9 +54,36 @@ it("validates the aliased object shape", () => {
     })
 })
 
+it("preserves recursive definitions", () => {
+    type Tree = { name: string; children: Tree[] }
+    const tree: ZsTypeAlias<"Tree", z.ZodType<Tree>> = ZsTypeAlias.create(() =>
+        z.object({ name: z.string(), children: z.array(tree) })
+    ).Declare("Tree", owner)
+    const value = { name: "root", children: [{ name: "leaf", children: [] }] }
+    expect(tree.parse(value)).toEqual(value)
+    expect(tree.safeParse({ name: "root", children: [1] })).toMatchObject({ success: false })
+})
+
+it("uses its explicit owner, else the ambient owner", () => {
+    const other = { [REGISTER]: () => "1" }
+    OriginContextTracker.run(other, () => {
+        expect(ZsTypeAlias.create(() => shape).Declare("Ambient").def.owner).toBe(other)
+        expect(
+            ZsTypeAlias.create(() => shape, owner)
+                .describe("explicit")
+                .Declare("Explicit").def.owner
+        ).toBe(owner)
+    })
+})
+
 declare.it("infers the alias output and native embedding", expect => {
     expect(zs_type_of(alias)).to_equal(type<{ name: string; age?: number; tags: string[] }>)
     expect(zs_type_of(z.array(alias))).to_equal(
         type<{ name: string; age?: number; tags: string[] }[]>
     )
+})
+
+declare.it("keeps literal definitions", expect => {
+    const literal = ZsTypeAlias.create(() => z.literal("ready"), owner).Declare("Status")
+    expect(zs_type_of(literal)).to_equal(type<"ready">)
 })

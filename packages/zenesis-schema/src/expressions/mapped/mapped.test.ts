@@ -42,6 +42,13 @@ it("replaces keys and values without changing the source", () => {
     })
 })
 
+it("evaluates key remapping once", () => {
+    const remap = jest.fn(() => z.literal("result"))
+    const changed = mapped.as(remap)
+    expect(remap).toHaveBeenCalledTimes(1)
+    expect(changed.parse({ result: 1 })).toEqual({ result: 1 })
+})
+
 it("modifies records immutably and retains modifiers when replacing keys and values", () => {
     const readonly = mapped.modify("readonly", "normal")
     const optional = readonly.modify("optional", "+")

@@ -1,5 +1,16 @@
-import { REGISTER, ZsFunction, ZsInterface, ZsMemberKind, ZsMethod } from "@lib"
-import { declare, type } from "declare-it"
+import { jest } from "@jest/globals"
+import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
+import {
+    REGISTER,
+    ZsFunction,
+    ZsGenericFunction,
+    ZsInterface,
+    ZsMemberKind,
+    ZsMethod,
+    ZsTypeVar
+} from "@lib"
+import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
+import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of, zs_type_of } from "../../../test/d-helpers.js"
 
@@ -7,6 +18,18 @@ const owner = { [REGISTER]: () => "0" }
 const text = ZsFunction.create(z.string()).returns(z.number())
 const number = ZsFunction.create(z.number()).returns(z.string())
 const method = ZsMethod.create([text]).Declare("run", owner)
+/** A real `ZsMethod` built straight from a def, so tests can use defs the builder rejects (e.g. no overloads). */
+function fakeMethod(name: string, optional: "optional" | "required", overloads: ZsFunction[]) {
+    return new ZsMethod({
+        zsType: ZsMemberKind.Method,
+        name,
+        optional,
+        access: "",
+        overloads: overloads as [ZsFunction, ...ZsFunction[]],
+        owner: OriginContextTracker.current!
+    })
+}
+
 const contract = ZsInterface.create(function* () {
     yield this.method([text]).Declare("run")
 }).Declare("Runnable", owner)
@@ -18,6 +41,7 @@ it.each([
     const signatures = [...overloads]
     const member = ZsMethod.create(signatures).Declare("run", owner)
     expect(member).toBeInstanceOf(ZsMethod)
+    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member).toMatchObject({
         def: {
             zsType: ZsMemberKind.Method,
@@ -50,6 +74,41 @@ it("validates a single method and its invocation as the only interface member", 
     expect(contract.safeParse({ run: 1 })).toMatchObject({ success: false })
 })
 
+it("retains its explicit owner through modifiers when declared in another context", () => {
+    const scope = { [REGISTER]: jest.fn(() => "0") }
+    const other = { [REGISTER]: jest.fn(() => "1") }
+    const builder = ZsMethod.create([text], scope).optional()
+    expect(scope[REGISTER]).not.toHaveBeenCalled()
+    OriginContextTracker.run(other, () => {
+        expect(builder.Declare("run").def.owner).toBe(scope)
+    })
+    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
+    expect(other[REGISTER]).not.toHaveBeenCalled()
+})
+
+it("validates optional methods and reports methods without overloads", () => {
+    const provider = ZsMemberProvider.create(() => [
+        fakeMethod("run", "optional", [ZsFunction.create().returns(z.string())])
+    ])
+    const schema = provider.provide({ id: "parent" }).resolveValidator()
+    expect(schema.safeParse({})).toMatchObject({ success: true })
+    expect(schema.safeParse({ run: () => "ok" })).toMatchObject({ success: true })
+    expect(schema.safeParse({ run: "not callable" })).toMatchObject({ success: false })
+    const invalid = ZsMemberProvider.create(() => [fakeMethod("empty", "required", [])])
+    expect(() => invalid.provide({ id: "parent" }).resolveValidator()).toThrow(
+        'Method "empty" requires at least one overload'
+    )
+})
+
+it("accepts native Zod functions as overloads", () => {
+    const fn = z.function({ input: z.tuple([z.string()]), output: z.number() })
+    const native = ZsInterface.create(function* () {
+        yield this.method([fn]).Declare("run")
+    }).Declare("Native", owner)
+    expect(native.parse({ run: (value: string) => value.length }).run("hello")).toBe(5)
+    expect(native.safeParse({ run: "not callable" })).toMatchObject({ success: false })
+})
+
 declare.it("infers single and overloaded method contributions", expect => {
     expect(zs_member_shape_of(method)).to_equal(
         type<{ run: (value: string) => number }>
@@ -79,4 +138,16 @@ declare.it("infers single and overloaded method contributions", expect => {
             run: ((value: string) => number) & ((value: number) => string)
         }>
     )
+})
+
+declare.it("keeps access out of the declared type and accepts native and Zenesis overloads", expect => {
+    const privateMethod = ZsMethod.create([text]).access("private").Declare("run", owner)
+    expect(type_of(privateMethod)).to_equal(type<typeof method>)
+    const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
+    const member = ZsMethod.create([native]).Declare("run", owner)
+    expect(zs_member_shape_of(member)).to_equal(type<{ run: (value: string) => number }>)
+    const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], text)
+    ZsMethod.create([text, generic])
+    // @ts-expect-error Method overloads must be function schemas.
+    ZsMethod.create([z.string()])
 })

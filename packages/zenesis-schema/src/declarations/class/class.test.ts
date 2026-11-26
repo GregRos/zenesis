@@ -1,6 +1,8 @@
 import { jest } from "@jest/globals"
 import { ZsClass, ZsMethod, ZsProperty, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
+import type { $Get_ClassShape } from "@lib/core/bases/constraints.js"
 import { declare, type } from "declare-it"
+import { zs_type_of } from "../../../test/d-helpers.js"
 import { z } from "zod"
 
 type Flat<T> = { [K in keyof T]: T[K] }
@@ -63,6 +65,45 @@ it("validates combined property, method, and callable property members", () => {
     ).toMatchObject({ success: false })
 })
 
+describe("mixin", () => {
+    const base = ZsClass.create(function* () {
+        yield ZsProperty.create(z.string()).Declare("name")
+    }, owner)
+    const active = function* () {
+        yield ZsProperty.create(z.boolean()).Declare("active")
+    }
+
+    it("appends mixed-in members without changing the original class", () => {
+        const original = base.Declare("Original")
+        const extended = base.mixin(active).Declare("Extended")
+        expect([...extended.members].map(member => member.name)).toEqual(["name", "active"])
+        expect([...original.members].map(member => member.name)).toEqual(["name"])
+    })
+
+    it("recomputes the body schema after the original class has been evaluated", () => {
+        const original = base.Declare("Original")
+        const originalSchema = original.body.resolveValidator()
+        const extended = base.mixin(active).Declare("Extended")
+        const extendedSchema = extended.body.resolveValidator()
+        expect(extendedSchema.parse({ name: "Ada", active: true })).toEqual({
+            name: "Ada",
+            active: true
+        })
+        expect(extendedSchema.safeParse({ name: "Ada" })).toMatchObject({ success: false })
+        expect(original.body.resolveValidator()).toBe(originalSchema)
+        expect(originalSchema.safeParse({ name: "Ada" })).toMatchObject({ success: true })
+    })
+
+    it("rejects duplicate mixed-in members", () => {
+        const duplicate = base
+            .mixin(function* () {
+                yield ZsProperty.create(z.number()).Declare("name")
+            })
+            .Declare("Duplicate")
+        expect(() => duplicate.body.resolveValidator()).toThrow('A member named "name" already exists')
+    })
+})
+
 declare.it("infers the full class output before and after abstract", expect => {
     type Worker = {
         name: string
@@ -74,4 +115,19 @@ declare.it("infers the full class output before and after abstract", expect => {
     expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Worker>)
     expect(type<Flat<z.output<typeof abstract>>>).to_equal(type<Worker>)
     expect(type<Flat<z.output<ReturnType<typeof declaration.body.resolveValidator>>>>).to_equal(type<Worker>)
+})
+
+declare.it("exposes the class shape and embeds in native Zod objects", expect => {
+    type Worker = {
+        name: string
+        enabled?: boolean
+        callback: (value: string) => number
+        run: (value: string) => number
+    }
+    expect(type<Flat<$Get_ClassShape<typeof declaration>>>).to_equal(type<Worker>)
+    expect(type<Flat<$Get_ClassShape<typeof declaration.def.members>>>).to_equal(type<Worker>)
+    const named = ZsClass.create(function* () {
+        yield ZsProperty.create(z.string()).Declare("xyz")
+    }, owner).Declare("Named")
+    expect(zs_type_of(z.object({ a: named }))).to_equal(type<{ a: { xyz: string } }>)
 })

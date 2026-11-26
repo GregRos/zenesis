@@ -2,7 +2,6 @@ import type { $Get_MemberShape, $Has_MemberShape } from "../../core/bases/constr
 import { doddle, seq } from "doddle"
 import { z } from "zod"
 
-import { ZsMemberKind } from "../../members/kinds.js"
 import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { ZsStruct } from "../../core/bases/struct/struct.js"
@@ -10,7 +9,7 @@ import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
 import { SchemaSet } from "../../utils/schema-set.js"
-import { isMemberKind } from "../../utils/check/is-member.js"
+import { isZsIndexer, isZsMethod, isZsProperty } from "../../utils/check/is-member.js"
 import type { UnionToIntersection } from "../../utils/type-tools.js"
 import type { MemberProducer } from "./member-provider.js"
 
@@ -127,19 +126,16 @@ export class ZsMemberBody<
         const shape: Record<string, $ZsMonoLike> = Object.create(null)
         const indexers: $ZsMonoLike[] = []
         for (const member of members) {
-            if (isMemberKind(member, ZsMemberKind.Indexer)) {
+            if (isZsIndexer(member)) {
                 indexers.push(z.record(member.def.key, member.def.value))
                 continue
             }
-            if (
-                !isMemberKind(member, ZsMemberKind.Property) &&
-                !isMemberKind(member, ZsMemberKind.Method)
-            ) {
+            if (!isZsProperty(member) && !isZsMethod(member)) {
                 continue
             }
             const { name, optional } = member.def
             let type: $ZsMonoLike
-            if (isMemberKind(member, ZsMemberKind.Property)) {
+            if (isZsProperty(member)) {
                 type = member.def.type
             } else {
                 const overload = member.def.overloads[0]

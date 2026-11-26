@@ -22,6 +22,10 @@ it("creates an AST expression with an explicit validator", () => {
     })
 })
 
+it("has no static type of its own", () => {
+    expect(() => expression.def.staticType()).toThrow("Should not be called.")
+})
+
 it("delegates validation to the supplied schema", () => {
     expect(expression.parse("hello")).toBe("hello")
     expect(expression.safeParse("x")).toMatchObject({ success: false })

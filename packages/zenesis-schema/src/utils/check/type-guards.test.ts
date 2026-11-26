@@ -23,6 +23,10 @@ import {
     ZsExternalModule
 } from "@lib"
 import { z } from "zod"
+import { __ZENESIS_IMPORT__ } from "@lib/symbols"
+import { createImportReference, ZsModuleKind } from "@lib/modules/index"
+import { isZsWorldImport } from "@lib/utils/check/is-reference"
+import { isZsCallSignatures } from "@lib/utils/check/is-member"
 
 const owner = { [REGISTER]: () => "0" }
 const factory = new DeclarationFactory(owner)
@@ -105,4 +109,27 @@ it("checks the generic behind an instantiation when selecting heritage types", (
         expect(isZsInterfaceExtensible(other)).toBe(false)
         expect(isZsClassImplementable(other)).toBe(false)
     }
+})
+
+it("recognizes world imports only by a true import marker", () => {
+    const reference = createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: { def: { zsType: ZsModuleKind.File } },
+        deref: () => factory.typeAlias(() => z.string()).Declare("Text")
+    })
+    expect(isZsWorldImport(reference)).toBe(true)
+    for (const other of [
+        { [__ZENESIS_IMPORT__]: false },
+        { [__ZENESIS_IMPORT__]: "zs_import" },
+        null
+    ]) {
+        expect(isZsWorldImport(other)).toBe(false)
+    }
+})
+
+it("recognizes call signatures but not function schemas", () => {
+    const fn = ZsFunction.create(z.string()).returns(z.number())
+    expect(isZsCallSignatures(ZsCall.create([fn], owner).Declare())).toBe(true)
+    expect(isZsCallSignatures(fn)).toBe(false)
 })

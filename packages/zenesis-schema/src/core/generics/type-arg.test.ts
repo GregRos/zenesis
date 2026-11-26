@@ -1,4 +1,4 @@
-import { ZsTypeArg, ZsDeclKind, ZsTypeVar } from "@lib"
+import { ZsTypeArg, ZsDeclKind, ZsTypeVar, getTypeArgObject } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../../test/d-helpers.js"
@@ -18,6 +18,11 @@ it("creates an argument linked to a type variable", () => {
             var: variable
         }
     })
+})
+
+it("indexes the arguments of type variables by name", () => {
+    const other = ZsTypeVar.create("U")
+    expect(getTypeArgObject([variable, other])).toEqual({ T: variable.arg, U: other.arg })
 })
 
 it("validates using the linked constraint rather than the default", () => {

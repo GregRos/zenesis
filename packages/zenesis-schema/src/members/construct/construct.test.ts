@@ -1,3 +1,5 @@
+import { jest } from "@jest/globals"
+import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { REGISTER, ZsConstruct, ZsFunction, ZsGenericFunction, ZsMemberKind, ZsTypeVar } from "@lib"
 import type { $Get_MemberShape } from "@lib/core/bases/constraints.js"
 import { declare, type } from "declare-it"
@@ -15,10 +17,23 @@ it.each([
     const signatures = [...overloads]
     const member = ZsConstruct.create(signatures).Declare(owner)
     expect(member).toBeInstanceOf(ZsConstruct)
+    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member.def).toMatchObject({
         zsType: ZsMemberKind.ConstructSignature,
         overloads: signatures
     })
+})
+
+it("retains its explicit owner through modifiers when declared in another context", () => {
+    const scope = { [REGISTER]: jest.fn(() => "0") }
+    const other = { [REGISTER]: jest.fn(() => "1") }
+    const builder = ZsConstruct.create([text], scope).describe("construct")
+    expect(scope[REGISTER]).not.toHaveBeenCalled()
+    OriginContextTracker.run(other, () => {
+        expect(builder.Declare().def.owner).toBe(scope)
+    })
+    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
+    expect(other[REGISTER]).not.toHaveBeenCalled()
 })
 
 declare.it("infers a construct signature from a function schema", expect => {

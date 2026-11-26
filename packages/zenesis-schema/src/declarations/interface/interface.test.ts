@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals"
-import { ZsInterface, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
+import { DeclarationFactory, ZsInterface, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
+import type { $Get_ClassShape } from "@lib/core/bases/constraints.js"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 
@@ -61,4 +62,21 @@ declare.it("infers the full interface output and body schema", expect => {
     }
     expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Contract>)
     expect(type<Flat<z.output<ReturnType<typeof declaration.body.resolveValidator>>>>).to_equal(type<Contract>)
+})
+
+declare.it("exposes the interface shape and rejects type-alias instantiations as heritage", expect => {
+    type Contract = {
+        name: string
+        enabled?: boolean
+        callback: (value: string) => number
+        run: (value: string) => number
+    }
+    expect(type<Flat<$Get_ClassShape<typeof declaration>>>).to_equal(type<Contract>)
+    const alias = new DeclarationFactory(owner)
+        .forall("T")
+        .typeAlias((_, { T }) => T)
+        .Declare("Value")
+    ZsInterface.create(function* () {}, owner)
+        // @ts-expect-error Type-alias instantiations are not shaped heritage types.
+        .extends(alias.make(z.string()))
 })

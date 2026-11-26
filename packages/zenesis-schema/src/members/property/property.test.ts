@@ -1,5 +1,7 @@
-import { REGISTER, ZsInterface, ZsMemberKind, ZsProperty } from "@lib"
-import { declare, type } from "declare-it"
+import { jest } from "@jest/globals"
+import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
+import { REGISTER, ZsClass, ZsInterface, ZsMemberKind, ZsProperty } from "@lib"
+import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of, zs_type_of } from "../../../test/d-helpers.js"
 
@@ -12,6 +14,7 @@ const contract = ZsInterface.create(function* () {
 
 it("creates a named property with its schema", () => {
     expect(property).toBeInstanceOf(ZsProperty)
+    expect(property).not.toBeInstanceOf(z.ZodType)
     expect(property).toMatchObject({
         def: {
             zsType: ZsMemberKind.Property,
@@ -54,6 +57,40 @@ it("preserves optional property validation", () => {
     expect(optional.safeParse({ optional: 1 })).toMatchObject({ success: false })
     expect(optional.safeParse({ optional: undefined })).toMatchObject({ success: true })
     expect(optional.safeParse({ exact: undefined })).toMatchObject({ success: false })
+})
+
+it("retains its explicit owner through modifiers when declared in another context", () => {
+    const scope = { [REGISTER]: jest.fn(() => "0") }
+    const other = { [REGISTER]: jest.fn(() => "1") }
+    const builder = ZsProperty.create(value, scope).readonly().optional()
+    expect(scope[REGISTER]).not.toHaveBeenCalled()
+    OriginContextTracker.run(other, () => {
+        expect(builder.Declare("value").def.owner).toBe(scope)
+    })
+    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
+    expect(other[REGISTER]).not.toHaveBeenCalled()
+})
+
+it("uses the ambient owner when none is given and an explicit Declare owner over the builder's", () => {
+    const scope = { [REGISTER]: () => "0" }
+    const other = { [REGISTER]: () => "1" }
+    OriginContextTracker.run(other, () => {
+        expect(ZsProperty.create(value).Declare("ambient").def.owner).toBe(other)
+        expect(ZsProperty.create(value, scope).Declare("override", other).def.owner).toBe(other)
+    })
+})
+
+it("returns a new builder from access and keeps optional readonly schemas optional in a class body", () => {
+    const schema = z.number().optional().readonly()
+    const builder = ZsProperty.create(schema)
+    const changed = builder.access("protected")
+    const declaration = ZsClass.create(function* () {
+        yield changed.Declare("age")
+    }, owner).Declare("Person")
+    const [member] = declaration.members
+    expect(changed).not.toBe(builder)
+    expect(member.def).toMatchObject({ access: "protected", type: schema })
+    expect(declaration.body.resolveValidator().safeParse({})).toMatchObject({ success: true })
 })
 
 declare.it(
@@ -100,3 +137,12 @@ declare.it(
         ).to_equal(type<{ name?: string }>)
     }
 )
+
+declare.it("preserves readonly object types through optional and private modifiers", expect => {
+    const member = ZsProperty.create(z.object({ id: z.number() }).readonly())
+        .optional()
+        .access("private")
+        .Declare("value", owner)
+    expect(type_of(member.def.zsType)).to_equal(type<ZsMemberKind.Property>)
+    expect(zs_member_shape_of(member)).to_equal(type<{ value?: { readonly id: number } }>)
+})

@@ -1,7 +1,7 @@
 # General
 1. Prefer  `toMatchObject` instead of individual property checks
 # Expressions
-Write a test file for each zs type expression. Place in `test/schemas/expressions/EXPR.test.ts`.
+Write a test file for each zs type expression. Place next to the source as `src/expressions/<area>/EXPR.test.ts`.
 
 ```
 if.test.ts
@@ -24,7 +24,7 @@ Embed inside vanilla zod expressions:
 2. Parses correctly (1-3 simple cases)
 
 # Members
-Place in `test/schemas/members/MEMBER.test.ts`
+Place next to the source as `src/members/<member>/MEMBER.test.ts`
 
 ```
 method.test.ts
@@ -58,7 +58,7 @@ Make sure to run the test with both overloaded members and not where applicable.
 Schemas with readonly and optional should translate to optional/readonly properties.
 
 # Declarations
-Place in `test/schemas/declarations/DECLARATION.test.ts`
+Place next to the source as `src/declarations/<declaration>/DECLARATION.test.ts`
 
 Examples:
 ```

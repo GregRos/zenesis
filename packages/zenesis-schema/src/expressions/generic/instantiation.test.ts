@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals"
 import { DeclarationFactory, REGISTER, ZsTypeKind, _ZsInstantiation } from "@lib"
-import { declare, type } from "declare-it"
+import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../../test/d-helpers.js"
 
@@ -36,6 +36,7 @@ it("preserves instantiation metadata and parsing in native Zod expressions", () 
     const schema = z.array(refined)
     expect(refined).toBeInstanceOf(_ZsInstantiation)
     expect(refined.def).toMatchObject({ generic, args: [argument] })
+    expect(refined.def).not.toHaveProperty("id")
     expect(schema.parse(["hello"])).toEqual(["hello"])
     expect(schema.safeParse(["x"])).toMatchObject({ success: false })
     expect(instance.parse("x")).toBe("x")
@@ -61,6 +62,7 @@ it.each(["class", "interface"] as const)("exposes the instantiated %s instance s
 
 declare.it("infers instantiated constraints and native embedding", expect => {
     expect(zs_type_of(instance)).to_equal(type<string>)
+    expect(type_of(instance.def.zsType)).to_equal(type<ZsTypeKind.ZsInstantiation>)
     expect(zs_type_of(z.array(instance))).to_equal(type<string[]>)
     const shapedGeneric = factory
         .interface(function* ({ T }) {

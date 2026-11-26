@@ -1,0 +1,88 @@
+import { jest } from "@jest/globals"
+import { z } from "zod"
+import { REGISTER, type ZsOwner } from "@lib/core/owners/owner"
+import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
+import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
+import { ZsConstructor } from "@lib/members/constructor/constructor"
+import { ZsIndexer } from "@lib/members/indexer/indexer"
+import { ZsProperty } from "@lib/members/property/property"
+import { DeclarationFactory } from "@lib/modules/body/factory/declaration-factory"
+import { ZsDeclarationProvider } from "@lib/modules/body/provider/declaration-provider"
+
+function outerOwner(): ZsOwner {
+    return { [REGISTER]: () => "outer" }
+}
+
+it("builds and caches a strict schema with optional properties and safe field names", () => {
+    const produce = jest.fn(function* () {
+        yield ZsProperty.create(z.string()).Declare("name")
+        yield ZsProperty.create(z.number()).optional().Declare("count")
+        yield ZsProperty.create(z.string()).optional().Declare("constructor")
+        yield ZsProperty.create(z.string()).optional().Declare("__proto__")
+        yield ZsConstructor.create(z.tuple([])).Declare()
+    })
+    const body = ZsMemberProvider.create(produce).provide({ id: "parent" })
+    expect(produce).not.toHaveBeenCalled()
+    const schema = body.resolveValidator()
+    expect(body.resolveValidator()).toBe(schema)
+    expect(produce).toHaveBeenCalledTimes(1)
+    expect(schema.parse({ name: "test", constructor: "valid" })).toEqual({
+        name: "test",
+        constructor: "valid"
+    })
+    expect(schema.safeParse({ name: "test", count: "bad" })).toMatchObject({ success: false })
+    expect(schema.safeParse({})).toMatchObject({ success: false })
+    expect(schema.safeParse({ name: "test", extra: true })).toMatchObject({ success: false })
+    const input = JSON.parse('{"name":"test","__proto__":"valid","constructor":"valid"}')
+    expect(schema.safeParse(input)).toMatchObject({ success: true })
+})
+
+it("allows several unnamed members but rejects double yields and foreign members", () => {
+    const unnamed = ZsMemberProvider.create(function* () {
+        yield ZsIndexer.create(z.string(), z.number()).Declare()
+        yield ZsIndexer.create(z.string(), z.string()).Declare()
+    })
+    expect([...unnamed.provide({ id: "parent" })]).toHaveLength(2)
+    const repeated = ZsMemberProvider.create(function* () {
+        const member = ZsProperty.create(z.string()).Declare("same")
+        yield member
+        yield new ZsProperty({ ...member.def })
+    })
+    expect(() => [...repeated.provide({ id: "parent" })]).toThrow(
+        'Member "parent.same" was yielded more than once'
+    )
+    const foreignMember = ZsProperty.create(z.string()).Declare("foreign", outerOwner())
+    const foreign = ZsMemberProvider.create(() => [foreignMember])
+    expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
+})
+
+it("derives member IDs from the declaration that owns the body", () => {
+    const provider = ZsDeclarationProvider.create(({ owner }) => {
+        const factory = new DeclarationFactory(owner)
+        return [
+            factory
+                .interface(function* () {
+                    expect(this.self.id).toBe("root:Contract")
+                    yield this.property(z.string()).Declare("name")
+                })
+                .Declare("Contract"),
+            factory
+                .forall("T")
+                .interface(function* ({ T }) {
+                    expect(this.self.id).toBe("root:Container")
+                    yield this.property(T).Declare("value")
+                })
+                .Declare("Container")
+        ]
+    })
+    const result = provider.provide({ id: "root" })
+    const contract = result.pull("Contract")
+    const container = result.pull("Container")
+    const [property] = contract.members
+    const [genericProperty] = container.members
+    expect(property.id).toBe("root:Contract.name")
+    expect(genericProperty.id).toBe("root:Container.value")
+    expect(property.def.owner).not.toBe(contract.def.owner)
+    expect(genericProperty.def.owner).not.toBe(property.def.owner)
+    expect(OriginContextTracker.current).toBeUndefined()
+})
