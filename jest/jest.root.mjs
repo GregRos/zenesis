@@ -6,7 +6,7 @@ const compilerTransform = fileURLToPath(new URL("./jest.compiler-transform.cjs",
 /** @type {import("jest").Config} */
 export default {
     testEnvironment: "node",
-    testMatch: ["<rootDir>/test/**/*.test.ts"],
+    testMatch: ["<rootDir>/test/**/*.test.ts", "<rootDir>/src/**/*.test.ts"],
     extensionsToTreatAsEsm: [".ts"],
     moduleNameMapper: {
         "^@lib$": "<rootDir>/dist/index.js",

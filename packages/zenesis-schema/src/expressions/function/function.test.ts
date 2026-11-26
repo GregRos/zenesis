@@ -1,7 +1,7 @@
 import { ZsFunction, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const text = z.string()
 const count = z.number()
@@ -35,6 +35,16 @@ it("replaces arguments, rest, and returns without changing the source", () => {
         args: { def: { items: [text], rest: null } },
         returns: count
     })
+})
+
+it("preserves the argument schema when replacing the return schema", () => {
+    const original = ZsFunction.create(z.string()).returns(z.unknown())
+    const changed = original.returns(z.number())
+
+    expect(changed).toBeInstanceOf(ZsFunction)
+    expect(changed.def.args).toBe(original.def.args)
+    expect(changed.def.returns).toBeInstanceOf(z.ZodNumber)
+    expect(original.def.returns).toBeInstanceOf(z.ZodUnknown)
 })
 
 it("validates the function, its arguments, and its result", () => {

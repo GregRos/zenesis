@@ -1,7 +1,7 @@
 import { ZsTypeArg, ZsDeclKind, ZsTypeVar } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const constraint = z.string().min(2)
 const variable = ZsTypeVar.create("T").extends(constraint)

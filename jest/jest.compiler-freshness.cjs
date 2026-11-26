@@ -2,7 +2,7 @@ const fs = require("node:fs")
 const path = require("node:path")
 
 /**
- * Jest runs the compiled output in `dist-test`, not the `.ts` sources in `test`. If the
+ * Jest runs the compiled output in `dist-test`, not the `.ts` test sources. If the
  * test build hasn't run (or crashed) since a `.ts` file changed, that output is stale and
  * Jest would silently run old code. Throw instead.
  *

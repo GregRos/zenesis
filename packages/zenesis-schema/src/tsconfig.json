@@ -8,5 +8,5 @@
         "experimentalDecorators": true
     },
     "include": ["**/*.ts"],
-    "exclude": ["**/dist/*/*.ts", "**/node_modules"]
+    "exclude": ["**/dist/*/*.ts", "**/node_modules", "**/*.test.ts", "**/*.types.ts"]
 }

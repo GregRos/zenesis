@@ -1,7 +1,7 @@
 import { ZsIf, ZsTypeKind } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const subject = z.string()
 const constraint = z.string()

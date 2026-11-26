@@ -7,7 +7,7 @@
     ],
     "compilerOptions": {
         "outDir": "../dist-test",
-        "rootDir": ".",
+        "rootDir": "..",
         "noEmit": false,
         "composite": true,
         "declarationMap": false,
@@ -24,5 +24,5 @@
             "@lib": ["../src"]
         }
     },
-    "include": ["**/*.ts"]
+    "include": ["./**/*.ts", "../src/**/*.test.ts", "../src/**/*.types.ts"]
 }

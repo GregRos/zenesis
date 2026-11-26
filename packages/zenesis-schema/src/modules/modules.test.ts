@@ -8,7 +8,7 @@ import { ZsFile, ZsModuleKind } from "@lib/modules/index"
 import { createImportReference } from "@lib/modules/body/create-import-reference"
 import { ZsWorld } from "@lib/world"
 import type { $FileName } from "@lib/modules/file/builder"
-import { zs_type_of } from "./d-helpers.js"
+import { zs_type_of } from "../../test/d-helpers.js"
 
 it("registers files and returns their export proxy directly", () => {
     const world = ZsWorld.create("root")

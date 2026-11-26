@@ -2,7 +2,7 @@ import { jest } from "@jest/globals"
 import { ZsDeclKind, ZsValue, REGISTER, type ZsValueKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const owner = { [REGISTER]: jest.fn(() => "0") }
 const annotation = z.object({

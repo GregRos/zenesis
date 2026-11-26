@@ -1,7 +1,7 @@
 import { REGISTER, ZsFunction, ZsGenericFunction, ZsMethod, ZsTypeVar } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of, zs_type_of } from "../d-helpers.js"
+import { zs_member_shape_of, zs_type_of } from "../../../test/d-helpers.js"
 
 declare.it(
     "infers completed schemas after every function builder step",

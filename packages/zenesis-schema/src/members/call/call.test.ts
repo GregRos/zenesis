@@ -1,7 +1,7 @@
 import { REGISTER, ZsCall, ZsFunction, ZsMemberKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of } from "../../d-helpers.js"
+import { zs_member_shape_of } from "../../../test/d-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const text = ZsFunction.create(z.string()).returns(z.number())

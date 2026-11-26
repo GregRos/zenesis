@@ -2,8 +2,10 @@ const fs = require("node:fs")
 const path = require("node:path")
 const { assertCompiledIsFresh } = require("./jest.compiler-freshness.cjs")
 
+// The test project's rootDir is the package root, so `<pkg>/a/b.ts` compiles to
+// `<pkg>/dist-test/a/b.js` (tests may live in `test/` or next to their sources in `src/`).
 function compiledPath(sourcePath, rootDir) {
-    const relative = path.relative(path.join(rootDir, "test"), sourcePath)
+    const relative = path.relative(rootDir, sourcePath)
     return path.join(rootDir, "dist-test", relative.replace(/\.ts$/, ".js"))
 }
 

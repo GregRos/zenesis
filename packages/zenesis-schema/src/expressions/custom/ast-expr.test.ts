@@ -3,7 +3,7 @@ import { SyntaxKind } from "@typescript/native/ast"
 import { createKeywordTypeNode } from "@typescript/native/ast/factory"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const node = createKeywordTypeNode(SyntaxKind.StringKeyword)
 const validator = z.string().min(2)

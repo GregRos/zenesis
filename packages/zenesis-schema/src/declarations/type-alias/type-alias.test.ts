@@ -2,7 +2,7 @@ import { jest } from "@jest/globals"
 import { ZsTypeAlias, ZsDeclKind, REGISTER } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const owner = { [REGISTER]: jest.fn(() => "0") }
 const shape = z.object({

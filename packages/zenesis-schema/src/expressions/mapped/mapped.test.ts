@@ -2,7 +2,7 @@ import { jest } from "@jest/globals"
 import { ZsMapped, ZsMappedKeyRef, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../d-helpers.js"
+import { zs_type_of } from "../../../test/d-helpers.js"
 
 const keys = z.enum(["a", "b"])
 const value = z.number()
