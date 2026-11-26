@@ -15,6 +15,10 @@ export class ZsOwnedStruct<Def extends ZsOwnedStructDef = ZsOwnedStructDef> exte
         super({ ...def, id: "" } as Def)
         this.def.id = def.id ?? def.owner[REGISTER](this)
     }
+
+    get id(): string {
+        return this.def.id
+    }
 }
 
 export abstract class ZsOwnedMonoType<
@@ -24,5 +28,9 @@ export abstract class ZsOwnedMonoType<
     constructor(def: Omit<Def, "id" | "type"> & { type?: "custom" }) {
         super({ ...def, id: "" } as Omit<Def, "type"> & { type?: "custom" })
         this.def.id = existingId(def) ?? def.owner[REGISTER](this)
+    }
+
+    get id(): string {
+        return this.def.id
     }
 }

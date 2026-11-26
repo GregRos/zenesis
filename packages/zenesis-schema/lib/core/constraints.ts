@@ -19,7 +19,10 @@ export type $ZsNodeWithKind<T extends ZsDeclKind | ZsModuleKind | ZsTypeKind> = 
         zsType: T
     }
 }
-export type $Has_DeclarationShape = {
+export type $Has_Id = {
+    readonly id: string
+}
+export type $Has_DeclarationShape = $Has_Id & {
     readonly def: {
         readonly zsType: ZsDeclKind
         readonly name: string

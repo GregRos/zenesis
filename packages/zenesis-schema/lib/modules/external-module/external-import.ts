@@ -18,7 +18,7 @@ export interface ZsExternalImportDef<Shape = any> extends ZsOwnedStructDef {
     zsType: ZsDeclKind.ExternalImport
     id: string
     name: string
-    origin?: ZsExternalModule
+    owner: ZsExternalModule
     schema: $ZsMonoLike<Shape>
 }
 
@@ -41,7 +41,7 @@ export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends Z
         return this.def.name
     }
     get origin() {
-        return this.def.origin
+        return this.def.owner
     }
     protected [__VALIDATES_LIKE__](): $ZsMonoLike<Attrs["instance"]> {
         return this.def.schema

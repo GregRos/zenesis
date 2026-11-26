@@ -107,7 +107,7 @@ export class ZsDeclarationBody<
         if (this._all.has(node)) {
             throw zenesisError({
                 code: "module/id-collision",
-                message: `A declaration with id "${node.def.id}" already exists in this module`
+                message: `A declaration with id "${node.id}" already exists in this module`
             })
         }
     }
@@ -124,7 +124,7 @@ export class ZsDeclarationBody<
     private _register(node: $Has_DeclarationShape, parent: ZsOwned): string {
         this._assertOwned(node, "registered")
         this._assertNameAvailable(node.def.name)
-        const id = `${parent.def.id}:${node.def.name}`
+        const id = `${parent.id}:${node.def.name}`
         // SchemaSet needs the final ID before the constructor receives the registration result.
         Object.assign(node.def, { id })
         this._assertIdAvailable(node)

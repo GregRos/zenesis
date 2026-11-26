@@ -53,7 +53,7 @@ it("creates member builders on the member classes and retains optional owners th
 it("passes factory ownership to every member builder for declaration outside its context", () => {
     const scope = owner()
     const other = owner()
-    const factory = new MemberFactory({ def: { id: "parent" } }, scope)
+    const factory = new MemberFactory({ id: "parent", def: { id: "parent" } }, scope)
     const fn = ZsFunction.create().returns(z.number())
     const property = factory.property(z.string()).optional()
     const method = factory.method([fn]).access("private")
@@ -167,7 +167,7 @@ it("returns owned generic builders with the refined variables and lazy producers
     for (const [index, builder] of builders.entries()) {
         const declaration = builder.Declare(`Generic${index}`)
         expect(declaration.def.owner).toBe(scope)
-        expect(declaration.def.id).toBe("0")
+        expect(declaration.id).toBe("0")
     }
     expect(scope[REGISTER]).toHaveBeenCalledTimes(3)
 })
@@ -259,26 +259,26 @@ it("adapts factory callbacks in create and derives member IDs from their declara
         return [
             factory
                 .interface(function* () {
-                    expect(this.self.def.id).toBe("root:Contract")
+                    expect(this.self.id).toBe("root:Contract")
                     yield this.property(z.string()).Declare("name")
                 })
                 .Declare("Contract"),
             factory
                 .forall("T")
                 .interface(function* ({ T }) {
-                    expect(this.self.def.id).toBe("root:Container")
+                    expect(this.self.id).toBe("root:Container")
                     yield this.property(T).Declare("value")
                 })
                 .Declare("Container")
         ]
     })
-    const result = provider.provide({ def: { id: "root" } })
+    const result = provider.provide({ id: "root", def: { id: "root" } })
     const contract = result.pull("Contract")
     const container = result.pull("Container")
     const [property] = contract.members
     const [genericProperty] = container.members
-    expect(property.def.id).toBe("root:Contract.name")
-    expect(genericProperty.def.id).toBe("root:Container.value")
+    expect(property.id).toBe("root:Contract.name")
+    expect(genericProperty.id).toBe("root:Container.value")
     expect(property.def.owner).not.toBe(contract.def.owner)
     expect(genericProperty.def.owner).not.toBe(property.def.owner)
     expect(OriginContextTracker.current).toBeUndefined()

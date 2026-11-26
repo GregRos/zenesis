@@ -95,7 +95,7 @@ export class ZsMemberBody<
             this._assertNameAvailable(name)
         }
         const id =
-            name !== undefined ? `${this.def.parent.def.id}.${name}` : `${zsType}_${this._all.size}`
+            name !== undefined ? `${this.def.parent.id}.${name}` : `${zsType}_${this._all.size}`
         this._assertIdAvailable(id)
         if (name !== undefined) {
             this._names.add(name)

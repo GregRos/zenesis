@@ -1,9 +1,11 @@
+import type { $Has_Id } from "../constraints.js"
+
 export const REGISTER = Symbol("register")
 export interface ZsOwner {
     [REGISTER](thing: any): string
 }
 
-export interface ZsOwned {
+export interface ZsOwned extends $Has_Id {
     readonly def: {
         readonly id: string
     }

@@ -25,7 +25,7 @@ it("imports top-level barrels and composes declarations, members, and providers"
                 .Declare("Contract")
         ]
     })
-    const contract = provider.provide({ def: { id: "root" } }).pull("Contract")
+    const contract = provider.provide({ id: "root", def: { id: "root" } }).pull("Contract")
     expect(contract).toBeInstanceOf(ZsInterface)
     expect([...contract.members][0]).toBeInstanceOf(ZsProperty)
     expect(contract.parse({ value: "hello" })).toEqual({ value: "hello" })

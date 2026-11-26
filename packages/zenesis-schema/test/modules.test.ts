@@ -49,7 +49,7 @@ it("provides a lazy cached file body with owned declarations and export referenc
         .Declare("types.ts")
     expect(calls).toBe(0)
     const text = file.Text
-    expect(text.def.id).toBe("root:types.ts:Text")
+    expect(text.id).toBe("root:types.ts:Text")
     expect(text.def.owner).not.toBe(world)
     expect(text.def.exported).toBe(true)
     const declarations = [...world.files[0].body]

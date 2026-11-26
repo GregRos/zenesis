@@ -229,7 +229,7 @@ it("separates ordered interface heritage from its own member signatures", () => 
     expect(declaration.heritageClauses?.map(clause => clause.token)).toEqual([
         SyntaxKind.ExtendsKeyword
     ])
-    expect(declaration.heritageClauses?.[0].types).toMatchObject([
+    expect([...(declaration.heritageClauses?.[0].types ?? [])]).toMatchObject([
         { expression: { text: "ResolvedSecond" } },
         { expression: { text: "ResolvedFirst" } }
     ])
