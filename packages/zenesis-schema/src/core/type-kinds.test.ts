@@ -34,9 +34,7 @@ it("uses zs-prefixed snake_case values for every custom type kind", () => {
         ZsThis: "zs_this",
         ZsInferredTypeRef: "zs_inferred_type_ref"
     })
-    expect(new Set(Object.values(ZsTypeKind)).size).toBe(
-        Object.values(ZsTypeKind).length
-    )
+    expect(new Set(Object.values(ZsTypeKind)).size).toBe(Object.values(ZsTypeKind).length)
 })
 
 it("stores native custom types and Zenesis discriminators across definitions and clones", () => {
@@ -64,10 +62,7 @@ it("stores native custom types and Zenesis discriminators across definitions and
         ],
         [factory.enum({ Red: "red" }).Declare("Color"), ZsDeclKind.Enum],
         [fn, ZsTypeKind.ZsFunction],
-        [
-            ZsGenericFunction.create([variable], fn),
-            ZsTypeKind.ZsGenericFunction
-        ],
+        [ZsGenericFunction.create([variable], fn), ZsTypeKind.ZsGenericFunction],
         [
             ZsIf.create(z.string())
                 .extends(() => z.string())
@@ -83,15 +78,9 @@ it("stores native custom types and Zenesis discriminators across definitions and
                 .to(() => z.number()),
             ZsTypeKind.ZsMapped
         ],
-        [
-            ZsMappedKeyRef.create("K", z.enum(["a", "b"])),
-            ZsTypeKind.ZsMappingKeyRef
-        ],
+        [ZsMappedKeyRef.create("K", z.enum(["a", "b"])), ZsTypeKind.ZsMappingKeyRef],
         [variable.arg, ZsDeclKind.TypeArg],
-        [
-            ZsWorld.create("root").external("external").import("Entity"),
-            ZsDeclKind.ExternalImport
-        ],
+        [ZsWorld.create("root").external("external").import("Entity"), ZsDeclKind.ExternalImport],
         [ZsAstExpr.create({} as TypeNode, z.string()), ZsTypeKind.ZsAstExpr],
         [ZsThis.create(), ZsTypeKind.ZsThis]
     ] as const

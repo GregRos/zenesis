@@ -20,10 +20,7 @@ it("supports ambient names with omitted or readonly type arguments", () => {
     expect(date.typeName).toMatchObject({ text: "Date" })
     expect(date.typeArguments).toBeUndefined()
     expect(generic.typeName).toMatchObject({ text: "Collection" })
-    expect(generic.typeArguments?.map(argument => argument)).toEqual([
-        key,
-        value
-    ])
+    expect(generic.typeArguments?.map(argument => argument)).toEqual([key, value])
 })
 
 it("preserves the key/value argument order in Map nodes", () => {
@@ -60,10 +57,7 @@ it.each([undefined, false, true])(
             typeName: { text: "Record" }
         })
         if (record && isTypeReferenceNode(record)) {
-            expect(record.typeArguments?.map(argument => argument)).toEqual([
-                key,
-                value
-            ])
+            expect(record.typeArguments?.map(argument => argument)).toEqual([key, value])
         }
     }
 )

@@ -40,13 +40,9 @@ it.each([
     ({ access, readonly, kinds }) => {
         const property = ZsProperty.create(z.string()).Declare("value", testOwner)
         property.def.access = access as typeof property.def.access
-        const token = readonly
-            ? tf.createToken(SyntaxKind.ReadonlyKeyword)
-            : undefined
+        const token = readonly ? tf.createToken(SyntaxKind.ReadonlyKeyword) : undefined
 
-        expect(
-            getPropertyModifiers(property, token).map(modifier => modifier.kind)
-        ).toEqual(kinds)
+        expect(getPropertyModifiers(property, token).map(modifier => modifier.kind)).toEqual(kinds)
     }
 )
 
@@ -58,22 +54,14 @@ it.each([
     {
         constant: true,
         variance: "inout",
-        kinds: [
-            SyntaxKind.ConstKeyword,
-            SyntaxKind.InKeyword,
-            SyntaxKind.OutKeyword
-        ]
+        kinds: [SyntaxKind.ConstKeyword, SyntaxKind.InKeyword, SyntaxKind.OutKeyword]
     }
 ] as const)(
     "preserves const=$constant and variance=$variance modifier order",
     ({ constant, variance, kinds }) => {
-        const variable = ZsTypeVar.create("T")
-            .const(constant)
-            .variance(variance)
+        const variable = ZsTypeVar.create("T").const(constant).variance(variance)
 
-        expect(
-            getTypeVarModifiers(variable).map(modifier => modifier.kind)
-        ).toEqual(kinds)
+        expect(getTypeVarModifiers(variable).map(modifier => modifier.kind)).toEqual(kinds)
     }
 )
 

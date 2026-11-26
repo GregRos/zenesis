@@ -2,11 +2,7 @@ import { testOwner } from "./test-owner.js"
 import { TypeExprContext } from "@lib/expressions/type-expr-context"
 import { MemberContext } from "@lib/members/member-context"
 import { NodeMap } from "@lib/utils/node-map"
-import {
-    SyntaxKind,
-    isRestTypeNode,
-    isPropertySignatureDeclaration
-} from "@typescript/native/ast"
+import { SyntaxKind, isRestTypeNode, isPropertySignatureDeclaration } from "@typescript/native/ast"
 import { z } from "zod"
 import {
     ZsConstructor,
@@ -27,13 +23,9 @@ const context = new TypeExprContext(
 it("dispatches native Zod 4 primitives and containers", () => {
     expect(context.recurse(z.string()).kind).toBe(SyntaxKind.StringKeyword)
     expect(context.recurse(z.array(z.number())).kind).toBe(SyntaxKind.ArrayType)
-    expect(context.recurse(z.object({ name: z.string() })).kind).toBe(
-        SyntaxKind.TypeLiteral
-    )
+    expect(context.recurse(z.object({ name: z.string() })).kind).toBe(SyntaxKind.TypeLiteral)
     expect(context.recurse(z.enum(["a", "b"])).kind).toBe(SyntaxKind.UnionType)
-    expect(context.recurse(z.literal(["a", "b"])).kind).toBe(
-        SyntaxKind.UnionType
-    )
+    expect(context.recurse(z.literal(["a", "b"])).kind).toBe(SyntaxKind.UnionType)
     expect(
         context.recurse(
             z.discriminatedUnion("kind", [
@@ -55,9 +47,7 @@ it("converts both native and Zenesis functions", () => {
         const generated = context.recurse(schema)
         expect(generated.kind).toBe(SyntaxKind.FunctionType)
         expect(generated.parameters).toHaveLength(1)
-        expect(generated.parameters[0].type?.kind).toBe(
-            SyntaxKind.StringKeyword
-        )
+        expect(generated.parameters[0].type?.kind).toBe(SyntaxKind.StringKeyword)
         expect(generated.type?.kind).toBe(SyntaxKind.NumberKeyword)
     }
 })
@@ -143,20 +133,14 @@ it("preserves optional and readonly object property modifiers", () => {
 })
 
 it("emits generic function constraints and defaults", () => {
-    const variable = ZsTypeVar.create("T")
-        .extends(z.string())
-        .default(z.literal("text"))
+    const variable = ZsTypeVar.create("T").extends(z.string()).default(z.literal("text"))
     const fn = ZsFunction.create(variable.arg).returns(variable.arg)
     const generic = ZsGenericFunction.create([variable], fn)
     const generated = context.recurse(generic)
 
     expect(generated.typeParameters).toHaveLength(1)
-    expect(generated.typeParameters?.[0].constraint?.kind).toBe(
-        SyntaxKind.StringKeyword
-    )
-    expect(generated.typeParameters?.[0].defaultType?.kind).toBe(
-        SyntaxKind.LiteralType
-    )
+    expect(generated.typeParameters?.[0].constraint?.kind).toBe(SyntaxKind.StringKeyword)
+    expect(generated.typeParameters?.[0].defaultType?.kind).toBe(SyntaxKind.LiteralType)
     expect(generated.parameters[0].type?.kind).toBe(SyntaxKind.TypeReference)
     expect(generated.type?.kind).toBe(SyntaxKind.TypeReference)
 })
@@ -170,9 +154,7 @@ it("dispatches structural members through their public definitions", () => {
     const constructor = ZsConstructor.create(z.tuple([z.string()])).Declare(testOwner)
     const generatedConstructor = members.convert(constructor)
     expect(generatedConstructor.kind).toBe(SyntaxKind.Constructor)
-    expect(generatedConstructor.parameters[0].type?.kind).toBe(
-        SyntaxKind.StringKeyword
-    )
+    expect(generatedConstructor.parameters[0].type?.kind).toBe(SyntaxKind.StringKeyword)
 
     const indexer = ZsIndexer.create(z.string(), z.number()).Declare(testOwner)
     const generatedIndexer = members.convert(indexer)
@@ -195,7 +177,7 @@ it("rejects transforms and pipelines explicitly", () => {
     expect(() => context.recurse(z.transform(value => value))).toThrow(
         "Transforms are not supported"
     )
-    expect(() =>
-        context.recurse(z.string().transform(value => value.length))
-    ).toThrow("Pipelines are not supported")
+    expect(() => context.recurse(z.string().transform(value => value.length))).toThrow(
+        "Pipelines are not supported"
+    )
 })

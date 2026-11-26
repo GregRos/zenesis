@@ -1,6 +1,4 @@
-export class SchemaSet<Schema extends { id: string | number }>
-    implements Iterable<Schema>
-{
+export class SchemaSet<Schema extends { id: string | number }> implements Iterable<Schema> {
     private readonly _map = new Map<Schema["id"], Schema>()
 
     constructor(schemas?: Iterable<Schema>) {
@@ -56,10 +54,7 @@ export class SchemaSet<Schema extends { id: string | number }>
         return this.values()
     }
 
-    forEach(
-        callback: (value: Schema, key: Schema, set: this) => void,
-        thisArg?: unknown
-    ): void {
+    forEach(callback: (value: Schema, key: Schema, set: this) => void, thisArg?: unknown): void {
         for (const schema of this) {
             callback.call(thisArg, schema, schema, this)
         }

@@ -16,18 +16,14 @@ export abstract class ZsBuilder<Attrs, Extras = ZsBaseExtras> {
         this._extras = _extras ?? {}
     }
 
-    protected _requireDefaultOwner<Owner extends ZsOwner = ZsOwner>(
-        explicitOwner?: Owner
-    ): Owner {
-        return (
-            explicitOwner ??
+    protected _requireDefaultOwner<Owner extends ZsOwner = ZsOwner>(explicitOwner?: Owner): Owner {
+        return (explicitOwner ??
             this._extras.owner ??
             OriginContextTracker.current ??
             zenesisError({
                 code: "declaration/missing-owner",
                 message: "No owner context available."
-            })
-        ) as Owner
+            })) as Owner
     }
 
     protected _withExtras(extras: { description?: string }): this {

@@ -11,10 +11,7 @@ function genParamName(index: number) {
     return `arg${index}`
 }
 
-export function getParamInfo(
-    index: number,
-    metadata: GlobalMeta | undefined
-): FunParamInfo {
+export function getParamInfo(index: number, metadata: GlobalMeta | undefined): FunParamInfo {
     const { name, description } = metadata ?? {}
     if (name !== undefined) {
         if (typeof name !== "string") {

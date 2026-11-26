@@ -1,6 +1,13 @@
 import { jest } from "@jest/globals"
-import { REGISTER, ZsMemberKind, ZsStruct, ZsTypeAlias, ZsTypeArg, ZsTypeVar } from "@lib"
-import { declarationIds } from "@lib/core/id-provider"
+import {
+    REGISTER,
+    ZsMemberKind,
+    ZsStruct,
+    ZsTypeAlias,
+    ZsTypeArg,
+    ZsTypeVar,
+    declarationIds
+} from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"

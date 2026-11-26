@@ -55,10 +55,7 @@ export class TsModuleContext {
         const { name } = node
         const path = this._importResolver(node)
         const previous = importedFrom.get(name)
-        if (
-            !body.isNameCurrentlyAvailable(name) ||
-            (previous !== undefined && previous !== path)
-        ) {
+        if (!body.isNameCurrentlyAvailable(name) || (previous !== undefined && previous !== path)) {
             return zenesisError({
                 code: "module/name-collision",
                 message: `Import "${name}" from "${path}" conflicts with another name in this file`

@@ -12,15 +12,12 @@ export interface ZsCallDef<Overloads extends ZsOverloads = ZsOverloads>
     zsType: ZsMemberKind.CallSignature
 }
 
-export class ZsCall<
-    Overloads extends ZsOverloads = ZsOverloads
-> extends ZsOwnedStruct<ZsCallDef<Overloads>> {
+export class ZsCall<Overloads extends ZsOverloads = ZsOverloads> extends ZsOwnedStruct<
+    ZsCallDef<Overloads>
+> {
     declare [__INTERNAL__]: { memberShape: $OverloadSignature<Overloads> }
 
-    static create<const Overloads extends ZsOverloads>(
-        overloads: Overloads,
-        owner?: ZsOwner
-    ) {
+    static create<const Overloads extends ZsOverloads>(overloads: Overloads, owner?: ZsOwner) {
         return new ZsCallBuilder<Overloads>({ overloads }, { owner })
     }
 }

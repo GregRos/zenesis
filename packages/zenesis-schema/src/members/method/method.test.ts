@@ -1,15 +1,15 @@
 import { jest } from "@jest/globals"
-import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import {
+    OriginContextTracker,
     REGISTER,
     ZsFunction,
     ZsGenericFunction,
     ZsInterface,
     ZsMemberKind,
     ZsMethod,
-    ZsTypeVar
+    ZsTypeVar,
+    ZsMemberProvider
 } from "@lib"
-import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of, zs_type_of } from "../../_testing/dit-helpers.js"

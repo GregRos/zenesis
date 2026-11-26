@@ -20,14 +20,14 @@ import {
     isZsDeclarableTypeLike,
     isZsInterfaceExtensible,
     isZsScopedTypeRef,
-    ZsExternalModule
+    ZsExternalModule,
+    __ZENESIS_IMPORT__,
+    createImportReference,
+    ZsModuleKind,
+    isZsWorldImport,
+    isZsCallSignatures
 } from "@lib"
 import { z } from "zod"
-import { __ZENESIS_IMPORT__ } from "@lib/symbols"
-import { createImportReference, ZsModuleKind } from "@lib/modules/index"
-import { isZsWorldImport } from "@lib/utils/check/is-reference"
-import { isZsCallSignatures } from "@lib/utils/check/is-member"
-
 const owner = { [REGISTER]: () => "0" }
 const factory = new DeclarationFactory(owner)
 

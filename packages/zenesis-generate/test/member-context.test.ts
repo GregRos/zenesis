@@ -49,16 +49,12 @@ it("shares supplied references with expression contexts and member conversion", 
     const original = reference("Original")
     const replacement = reference("Replacement")
     const bound = context.create(NodeMap.create(missing).set(schema, original))
-    const recreated = bound.create(
-        NodeMap.create(missing).set(schema, replacement)
-    )
+    const recreated = bound.create(NodeMap.create(missing).set(schema, replacement))
     const property = ZsProperty.create(schema).Declare("value", testOwner)
 
     expect(bound.convert(property)[0].type).toBe(original)
     expect(recreated.convert(property)[0].type).toBe(replacement)
-    expect(recreated.createExpressionContext().recurse(schema)).toBe(
-        replacement
-    )
+    expect(recreated.createExpressionContext().recurse(schema)).toBe(replacement)
     expect(missing).not.toHaveBeenCalled()
 })
 
@@ -75,8 +71,7 @@ it("preserves metadata names, optionality, and array-valued rest types", () => {
         ])
         .rest(z.array(schema).meta({ name: "restItems" }))
 
-    const parameters: ParameterDeclaration[] =
-        context.convertParamsToDeclarations(tuple)
+    const parameters: ParameterDeclaration[] = context.convertParamsToDeclarations(tuple)
 
     expect(parameters.map(parameter => parameter.name)).toMatchObject([
         { text: "value" },
@@ -212,12 +207,8 @@ it.each(["call", "construct"] as const)(
         const signatures = context.convert(member)
 
         expect(signatures.map(signature => signature.kind)).toEqual([
-            kind === "call"
-                ? SyntaxKind.CallSignature
-                : SyntaxKind.ConstructSignature,
-            kind === "call"
-                ? SyntaxKind.CallSignature
-                : SyntaxKind.ConstructSignature
+            kind === "call" ? SyntaxKind.CallSignature : SyntaxKind.ConstructSignature,
+            kind === "call" ? SyntaxKind.CallSignature : SyntaxKind.ConstructSignature
         ])
         expect(signatures[0].parameters[0].type).toBe(resolved)
         expect(signatures[0].type).toBe(resolved)
@@ -236,9 +227,7 @@ it("resolves indexer keys and values while retaining key metadata", () => {
     const keyReference = reference("ResolvedKey")
     const valueReference = reference("ResolvedValue")
     const scoped = context.create(
-        NodeMap.create(missing)
-            .set(key, keyReference)
-            .set(value, valueReference)
+        NodeMap.create(missing).set(key, keyReference).set(value, valueReference)
     )
 
     const signature = scoped.convert(
@@ -275,7 +264,9 @@ it("converts property signatures to empty declarations without losing flags", ()
     const resolved = reference("Resolved")
     missing.mockReturnValue(resolved)
     const [signature] = context.convert(
-        ZsProperty.create(schema.optional().readonly()).access("private").Declare("value", testOwner)
+        ZsProperty.create(schema.optional().readonly())
+            .access("private")
+            .Declare("value", testOwner)
     )
 
     const declaration = context.convertSignatureToEmptyDeclaration(signature)
@@ -318,9 +309,7 @@ it("converts generic method signatures to declarations without a body", () => {
         SyntaxKind.ProtectedKeyword
     ])
     if (isMethodDeclaration(declaration)) {
-        expect(declaration.typeParameters?.[0]).toBe(
-            signature.typeParameters?.[0]
-        )
+        expect(declaration.typeParameters?.[0]).toBe(signature.typeParameters?.[0])
         expect(declaration.parameters).toHaveLength(2)
         expect(declaration.parameters[0]).toBe(signature.parameters[0])
         expect(declaration.parameters[1]).toBe(signature.parameters[1])
@@ -328,19 +317,15 @@ it("converts generic method signatures to declarations without a body", () => {
     }
 })
 
-it.each(["regular", "rest"])(
-    "rejects invalid name metadata on %s parameters",
-    kind => {
-        const schema = z.string().meta({ name: 42 })
-        const tuple =
-            kind === "regular" ? z.tuple([schema]) : z.tuple([]).rest(schema)
+it.each(["regular", "rest"])("rejects invalid name metadata on %s parameters", kind => {
+    const schema = z.string().meta({ name: 42 })
+    const tuple = kind === "regular" ? z.tuple([schema]) : z.tuple([]).rest(schema)
 
-        expect(() => context.convertParamsToDeclarations(tuple)).toThrow(
-            new TypeError("Parameter metadata name must be a string")
-        )
-        expect(missing).not.toHaveBeenCalled()
-    }
-)
+    expect(() => context.convertParamsToDeclarations(tuple)).toThrow(
+        new TypeError("Parameter metadata name must be a string")
+    )
+    expect(missing).not.toHaveBeenCalled()
+})
 
 it.each(["parameter", "return"])(
     "propagates %s resolution failures before invoking the signature mapper",
@@ -350,14 +335,12 @@ it.each(["parameter", "return"])(
         missing.mockImplementation(() => {
             throw error
         })
-        const signature = ZsFunction.create(
-            kind === "parameter" ? schema : z.string()
-        ).returns(kind === "return" ? schema : z.string())
+        const signature = ZsFunction.create(kind === "parameter" ? schema : z.string()).returns(
+            kind === "return" ? schema : z.string()
+        )
         const mapper = jest.fn()
 
-        expect(() =>
-            context.convertZsFunctionToSomething(signature, mapper)
-        ).toThrow(error)
+        expect(() => context.convertZsFunctionToSomething(signature, mapper)).toThrow(error)
         expect(mapper).not.toHaveBeenCalled()
         expect(missing).toHaveBeenCalledWith(schema)
     }

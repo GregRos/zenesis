@@ -1,22 +1,11 @@
-import {
-    KeywordTypeNode,
-    LiteralTypeNode,
-    SyntaxKind,
-    TokenFlags
-} from "@typescript/native/ast"
+import { KeywordTypeNode, LiteralTypeNode, SyntaxKind, TokenFlags } from "@typescript/native/ast"
 import { z } from "zod"
 import { tf } from "./tf.js"
 
 export function _createLiteralNode(value: undefined): KeywordTypeNode
-export function _createLiteralNode(
-    value: Exclude<z.core.util.Literal, undefined>
-): LiteralTypeNode
-export function _createLiteralNode(
-    value: z.core.util.Literal
-): KeywordTypeNode | LiteralTypeNode
-export function _createLiteralNode(
-    value: unknown
-): KeywordTypeNode | LiteralTypeNode {
+export function _createLiteralNode(value: Exclude<z.core.util.Literal, undefined>): LiteralTypeNode
+export function _createLiteralNode(value: z.core.util.Literal): KeywordTypeNode | LiteralTypeNode
+export function _createLiteralNode(value: unknown): KeywordTypeNode | LiteralTypeNode {
     switch (typeof value) {
         case "string":
             return _createStringLiteralNode(value)
@@ -39,9 +28,7 @@ export function _createLiteralNode(
 }
 
 export function _createStringLiteralNode(value: string): LiteralTypeNode {
-    return tf.createLiteralTypeNode(
-        tf.createStringLiteral(value, TokenFlags.None)
-    )
+    return tf.createLiteralTypeNode(tf.createStringLiteral(value, TokenFlags.None))
 }
 
 export function _createNumberLiteralNode(value: number): LiteralTypeNode {
@@ -68,16 +55,12 @@ export function _createBigIntLiteralNode(value: bigint): LiteralTypeNode {
 
 export function _createBooleanLiteralNode(value: boolean): LiteralTypeNode {
     return tf.createLiteralTypeNode(
-        tf.createKeywordExpression(
-            value ? SyntaxKind.TrueKeyword : SyntaxKind.FalseKeyword
-        )
+        tf.createKeywordExpression(value ? SyntaxKind.TrueKeyword : SyntaxKind.FalseKeyword)
     )
 }
 
 export function _createNullLiteralNode(): LiteralTypeNode {
-    return tf.createLiteralTypeNode(
-        tf.createKeywordExpression(SyntaxKind.NullKeyword)
-    )
+    return tf.createLiteralTypeNode(tf.createKeywordExpression(SyntaxKind.NullKeyword))
 }
 
 export function _createUndefinedLiteralNode(): KeywordTypeNode {

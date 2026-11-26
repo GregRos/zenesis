@@ -1,10 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, type ZsOwner } from "@lib/core/owners/owner"
-import { ZsTypeAlias } from "@lib/declarations/type-alias/type-alias"
-import { ZsValue } from "@lib/declarations/value/value"
-import { ZsDeclarationProvider } from "@lib/modules/body/provider/declaration-provider"
-
+import { REGISTER, type ZsOwner, ZsTypeAlias, ZsValue, ZsDeclarationProvider } from "@lib"
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
 }

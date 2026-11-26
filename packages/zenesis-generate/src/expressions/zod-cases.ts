@@ -1,11 +1,6 @@
 import { SyntaxKind, TypeNode } from "@typescript/native/ast"
 
-import {
-    ZodTypeKind,
-    ZsTypeKind,
-    ZodTypeNodeTable,
-    ZsTypeNodeTable
-} from "@zenesis/schema"
+import { ZodTypeKind, ZsTypeKind, ZodTypeNodeTable, ZsTypeNodeTable } from "@zenesis/schema"
 import {
     _createAmbientTypeNode,
     _createMapNode,
@@ -36,9 +31,7 @@ export const zodCases: {
     ) => ZodTsTable[Kind]
 } = {
     [ZodTypeKind.ZodEnum](node) {
-        return tf.createUnionTypeNode(
-            node.options.map(value => _createLiteralNode(value))
-        )
+        return tf.createUnionTypeNode(node.options.map(value => _createLiteralNode(value)))
     },
     [ZodTypeKind.ZodPipeline](node) {
         throw new Error("Pipelines are not supported")
@@ -48,9 +41,7 @@ export const zodCases: {
     },
     [ZodTypeKind.ZodLiteral](node) {
         const members = node.def.values.map(value => _createLiteralNode(value))
-        return members.length === 1
-            ? members[0]
-            : tf.createUnionTypeNode(members)
+        return members.length === 1 ? members[0] : tf.createUnionTypeNode(members)
     },
     [ZodTypeKind.ZodNull](node) {
         return _createLiteralNode(null)
@@ -95,10 +86,7 @@ export const zodCases: {
         return tf.createArrayTypeNode(this.recurse(node.element))
     },
     [ZodTypeKind.ZodMap](node) {
-        return _createMapNode(
-            this.recurse(node.def.keyType),
-            this.recurse(node.def.valueType)
-        )
+        return _createMapNode(this.recurse(node.def.keyType), this.recurse(node.def.valueType))
     },
     [ZodTypeKind.ZodSet](node) {
         return _createSetNode(this.recurse(node.def.valueType))
@@ -122,9 +110,7 @@ export const zodCases: {
         return tf.createTupleTypeNode(members)
     },
     [ZodTypeKind.ZodUnion](node) {
-        return tf.createUnionTypeNode(
-            node.def.options.map(option => this.recurse(option))
-        )
+        return tf.createUnionTypeNode(node.def.options.map(option => this.recurse(option)))
     },
     [ZodTypeKind.ZodIntersection](node) {
         return tf.createIntersectionTypeNode([
@@ -142,9 +128,7 @@ export const zodCases: {
         return this.recurse(node.def.innerType)
     },
     [ZodTypeKind.ZodNonOptional](node) {
-        throw new Error(
-            "Nonoptional wrappers are not supported in type generation"
-        )
+        throw new Error("Nonoptional wrappers are not supported in type generation")
     },
     [ZodTypeKind.ZodExactOptional](node) {
         return _createExactOptional(this.recurse(node.def.innerType))
@@ -171,10 +155,7 @@ export const zodCases: {
     [ZodTypeKind.ZodOptional](node) {
         // convert to T | undefined
         const innerType = this.recurse(node.def.innerType)
-        return tf.createUnionTypeNode([
-            innerType,
-            _createLiteralNode(undefined)
-        ])
+        return tf.createUnionTypeNode([innerType, _createLiteralNode(undefined)])
     },
     [ZodTypeKind.ZodReadonly](node) {
         // TODO: take care of nested readonlies

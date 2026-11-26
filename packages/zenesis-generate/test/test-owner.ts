@@ -8,4 +8,3 @@ export const testOwner: ZsOwner = {
 export function testWorld() {
     return ZsWorld.create("test")
 }
-

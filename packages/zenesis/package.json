@@ -1,32 +1,32 @@
 {
-    "name": "zenesis",
-    "type": "module",
-    "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "import": "./dist/index.js",
-            "default": "./dist/index.js"
-        }
-    },
-    "types": "./dist/index.d.ts",
-    "version": "0.1.0",
-    "description": "The best type generation library in the world.",
-    "repository": {
-        "type": "git",
-        "url": "https://www.github.com/GregRos/zenesis"
-    },
-    "author": "GregRos",
-    "license": "MIT",
-    "keywords": [],
-    "scripts": {
-        "build": "tsc -b .",
-        "clean": "yarn run -T shx rm -rf dist dist-test"
-    },
-    "dependencies": {
-        "@zenesis/generate": "^0.1.0",
-        "@zenesis/schema": "^0.1.0",
-        "doddle": "^7.3.1",
-        "typescript": "7.1.0-beta",
-        "what-are-you": "^0.3.0"
+  "name": "zenesis",
+  "version": "0.1.0",
+  "description": "The best type generation library in the world.",
+  "keywords": [],
+  "repository": {
+    "type": "git",
+    "url": "https://www.github.com/GregRos/zenesis"
+  },
+  "license": "MIT",
+  "author": "GregRos",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b .",
+    "clean": "yarn run -T shx rm -rf dist dist-test"
+  },
+  "dependencies": {
+    "@zenesis/generate": "^0.1.0",
+    "@zenesis/schema": "^0.1.0",
+    "doddle": "^7.3.1",
+    "typescript": "7.1.0-beta",
+    "what-are-you": "^0.3.0"
+  }
 }

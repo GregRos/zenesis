@@ -46,7 +46,5 @@ it.each([
 })
 
 it("rejects non-string parameter names in metadata", () => {
-    expect(() => getParamInfo(0, { name: 42 })).toThrow(
-        "Parameter metadata name must be a string"
-    )
+    expect(() => getParamInfo(0, { name: 42 })).toThrow("Parameter metadata name must be a string")
 })

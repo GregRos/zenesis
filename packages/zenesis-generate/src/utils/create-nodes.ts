@@ -69,10 +69,7 @@ export function _createParameter(
     )
 }
 
-export function _createRestParameter(
-    name: string,
-    type: TypeNode
-): ParameterDeclaration {
+export function _createRestParameter(name: string, type: TypeNode): ParameterDeclaration {
     return tf.createParameterDeclaration(
         undefined,
         tf.createToken(SyntaxKind.DotDotDotToken),
@@ -96,10 +93,7 @@ export function _createTypeParameter(
     )
 }
 
-export function _createTupleItem(
-    type: TypeNode,
-    optional?: QuestionToken
-): TypeNode {
+export function _createTupleItem(type: TypeNode, optional?: QuestionToken): TypeNode {
     return optional ? tf.createOptionalTypeNode(type) : type
 }
 

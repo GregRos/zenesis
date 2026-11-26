@@ -32,15 +32,11 @@ it("always emits callable properties as properties", () => {
         z.function({ input: z.tuple([z.string()]), output: z.number() }),
         callable
     ]) {
-        const generated = members.convert(
-            ZsProperty.create(type).Declare("callback", testOwner)
-        )
+        const generated = members.convert(ZsProperty.create(type).Declare("callback", testOwner))
         expect(generated).toHaveLength(1)
         expect(generated[0].kind).toBe(SyntaxKind.PropertySignature)
         expect(generated[0].type?.kind).toBe(
-            type === callable
-                ? SyntaxKind.IntersectionType
-                : SyntaxKind.FunctionType
+            type === callable ? SyntaxKind.IntersectionType : SyntaxKind.FunctionType
         )
     }
     const generated = members.convert(
@@ -78,7 +74,9 @@ it("emits one method signature per overload with method modifiers", () => {
     expect(generated[0].postfixToken).toBeUndefined()
     expect(generated[0].modifiers).toHaveLength(0)
 
-    const protectedSignatures = members.convert(ZsMethod.create(overloads).access("protected").Declare("protectedRun", testOwner))
+    const protectedSignatures = members.convert(
+        ZsMethod.create(overloads).access("protected").Declare("protectedRun", testOwner)
+    )
     for (const signature of protectedSignatures) {
         expect(signature.postfixToken).toBeUndefined()
         expect(signature.modifiers?.map(modifier => modifier.kind)).toEqual([
@@ -102,35 +100,33 @@ it("preserves generic method type parameters and rest parameters", () => {
         [variable],
         ZsFunction.create(variable.arg).rest(variable.arg).returns(variable.arg)
     )
-    const generated = members.convert(
-        ZsMethod.create([generic]).Declare("identity", testOwner)
-    )
+    const generated = members.convert(ZsMethod.create([generic]).Declare("identity", testOwner))
     const signature = generated[0]
     expect(signature.kind).toBe(SyntaxKind.MethodSignature)
     expect(signature.typeParameters).toHaveLength(1)
     expect(signature.typeParameters?.[0].name.text).toBe("T")
-    expect(signature.typeParameters?.[0].constraint?.kind).toBe(
-        SyntaxKind.StringKeyword
-    )
+    expect(signature.typeParameters?.[0].constraint?.kind).toBe(SyntaxKind.StringKeyword)
     expect(signature.parameters).toHaveLength(2)
     expect(signature.parameters[0].type?.kind).toBe(SyntaxKind.TypeReference)
-    expect(signature.parameters[1].dotDotDotToken?.kind).toBe(
-        SyntaxKind.DotDotDotToken
-    )
+    expect(signature.parameters[1].dotDotDotToken?.kind).toBe(SyntaxKind.DotDotDotToken)
     expect(signature.parameters[1].type?.kind).toBe(SyntaxKind.ArrayType)
     expect(signature.type?.kind).toBe(SyntaxKind.TypeReference)
 })
 
 it("preserves the distinction in class and interface declarations", () => {
     const factory = new DeclarationFactory(testOwner)
-    const clss = factory.class(function* () {
-        yield this.method([fn, second]).Declare("run")
-        yield this.property(callable).Declare("callback")
-    }).Declare("Worker")
-    const iface = factory.interface(function* () {
-        yield this.method([fn, second]).Declare("run")
-        yield this.property(callable).Declare("callback")
-    }).Declare("Contract")
+    const clss = factory
+        .class(function* () {
+            yield this.method([fn, second]).Declare("run")
+            yield this.property(callable).Declare("callback")
+        })
+        .Declare("Worker")
+    const iface = factory
+        .interface(function* () {
+            yield this.method([fn, second]).Declare("run")
+            yield this.property(callable).Declare("callback")
+        })
+        .Declare("Contract")
     for (const [node, methodKind, propertyKind] of [
         [clss, SyntaxKind.MethodDeclaration, SyntaxKind.PropertyDeclaration],
         [iface, SyntaxKind.MethodSignature, SyntaxKind.PropertySignature]

@@ -1,6 +1,5 @@
 import { jest } from "@jest/globals"
-import { ZsTypeAlias, ZsDeclKind, REGISTER } from "@lib"
-import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
+import { ZsTypeAlias, ZsDeclKind, REGISTER, OriginContextTracker } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"

@@ -1,7 +1,11 @@
 import { z } from "zod"
-import { REGISTER, __ZENESIS_IMPORT__ } from "@lib/core/index"
-import { createImportReference, DeclarationFactory, ZsModuleKind } from "@lib/modules/index"
-
+import {
+    REGISTER,
+    __ZENESIS_IMPORT__,
+    createImportReference,
+    DeclarationFactory,
+    ZsModuleKind
+} from "@lib"
 it("keeps import references lazy, cached, and marked as imports", () => {
     let calls = 0
     const origin = { def: { zsType: ZsModuleKind.File } }

@@ -1,8 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, type ZsOwner } from "@lib/core/owners/owner"
-import { bindProducer, OriginContextTracker } from "@lib/core/owners/owner-tracker"
-
+import { REGISTER, type ZsOwner, bindProducer, OriginContextTracker } from "@lib"
 function makeOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
 }

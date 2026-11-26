@@ -18,10 +18,9 @@ export class ZsMethodBuilder<
     Overloads extends ZsOverloads,
     Optional extends Optionality
 > extends ZsBuilder<ZsMethodAttrs<Overloads, Optional>> {
-    private _withAttrs<
-        Overloads extends ZsOverloads,
-        Optional extends Optionality
-    >(attrs: ZsMethodAttrs<Overloads, Optional>) {
+    private _withAttrs<Overloads extends ZsOverloads, Optional extends Optionality>(
+        attrs: ZsMethodAttrs<Overloads, Optional>
+    ) {
         return new ZsMethodBuilder<Overloads, Optional>(attrs, this._extras)
     }
     optional<NewOptional extends boolean = true>(optional?: NewOptional) {
@@ -39,18 +38,13 @@ export class ZsMethodBuilder<
             access: access
         })
     }
-    overloads<const MoreOverloads extends ZsOverloads>(
-        moreOverloads: MoreOverloads
-    ) {
+    overloads<const MoreOverloads extends ZsOverloads>(moreOverloads: MoreOverloads) {
         return this._withAttrs({
             ...this._attrs,
             overloads: [...this._attrs.overloads, ...moreOverloads] as const
         })
     }
-    Declare<Name extends string>(
-        name: Name,
-        owner?: ZsOwner
-    ): ZsMethod<Name, Overloads, Optional> {
+    Declare<Name extends string>(name: Name, owner?: ZsOwner): ZsMethod<Name, Overloads, Optional> {
         return new ZsMethod<Name, Overloads, Optional>({
             zsType: ZsMemberKind.Method,
             ...this._attrs,

@@ -23,9 +23,7 @@ export class OwnerTracker<Origin extends object> {
         // unctx rejects different instances nested in the same context.
         const depth = (this._active()?.depth ?? -1) + 1
         const context = (this._contexts[depth] ??= createContext<Origin>({
-            asyncContext:
-                !!globalThis.process?.versions?.node ||
-                "AsyncLocalStorage" in globalThis
+            asyncContext: !!globalThis.process?.versions?.node || "AsyncLocalStorage" in globalThis
         }))
         return context.call(origin, callback)
     }
@@ -41,9 +39,7 @@ export class OwnerTracker<Origin extends object> {
             },
             return(value?: unknown) {
                 return tracker.run(origin, () =>
-                    iterator.return
-                        ? iterator.return(value)
-                        : { done: true, value }
+                    iterator.return ? iterator.return(value) : { done: true, value }
                 )
             },
             throw(error?: unknown) {
@@ -60,41 +56,27 @@ export class OwnerTracker<Origin extends object> {
         }
     }
 
-    bindIterable<Value>(
-        origin: Origin,
-        iterable: Iterable<Value>
-    ): Iterable<Value> {
+    bindIterable<Value>(origin: Origin, iterable: Iterable<Value>): Iterable<Value> {
         return {
             [Symbol.iterator]: () =>
-                this.run(origin, () =>
-                    this.bindIterator(origin, iterable[Symbol.iterator]())
-                )
+                this.run(origin, () => this.bindIterator(origin, iterable[Symbol.iterator]()))
         }
     }
 }
 
 export const OriginContextTracker = new OwnerTracker<ZsOwner>()
 
-/**
- * Binds producer calls and any returned iterable to an ambient owner, preserving `this`.
- */
+/** Binds producer calls and any returned iterable to an ambient owner, preserving `this`. */
 export function bindProducer<This, Args extends unknown[], Result>(
     f: (this: This, ...args: Args) => Result,
     owner: ZsOwner
-): (
-    this: This,
-    ...args: Args
-) => Result extends Iterable<infer Value> ? Iterable<Value> : Result
+): (this: This, ...args: Args) => Result extends Iterable<infer Value> ? Iterable<Value> : Result
 export function bindProducer<This, Args extends unknown[], Result>(
     f: (this: This, ...args: Args) => Result,
     owner: ZsOwner
 ) {
     return function (this: This, ...args: Args) {
-        const result = OriginContextTracker.run(owner, () =>
-            f.apply(this, args)
-        )
-        return isIterable(result)
-            ? OriginContextTracker.bindIterable(owner, result)
-            : result
+        const result = OriginContextTracker.run(owner, () => f.apply(this, args))
+        return isIterable(result) ? OriginContextTracker.bindIterable(owner, result) : result
     }
 }

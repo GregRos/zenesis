@@ -1,9 +1,13 @@
 import { z } from "zod"
-import { REGISTER, type ZsOwned, type ZsOwner, type ZsProducerContext } from "@lib/core/owners/owner"
-import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
-import { ZsValue } from "@lib/declarations/value/value"
-import { ZsDeclarationProvider } from "@lib/modules/body/provider/declaration-provider"
-
+import {
+    REGISTER,
+    type ZsOwned,
+    type ZsOwner,
+    type ZsProducerContext,
+    OriginContextTracker,
+    ZsValue,
+    ZsDeclarationProvider
+} from "@lib"
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
 }

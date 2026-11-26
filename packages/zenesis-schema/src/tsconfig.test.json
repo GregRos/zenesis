@@ -1,29 +1,29 @@
 {
-    "extends": "../../tsconfig.base.json",
-    "references": [
-        {
-            "path": "./tsconfig.json"
-        }
-    ],
-    "compilerOptions": {
-        "outDir": "../dist-test",
-        "rootDir": "..",
-        "noEmit": false,
-        "composite": true,
-        "declarationMap": false,
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
-        "isolatedModules": true,
-        "skipLibCheck": true,
-        "experimentalDecorators": true,
-        "tsBuildInfoFile": "../dist-test/test.tsbuildinfo",
+  "extends": "../../tsconfig.base.json",
+  "references": [
+    {
+      "path": "./tsconfig.json"
+    }
+  ],
+  "compilerOptions": {
+    "outDir": "../dist-test",
+    "rootDir": "..",
+    "noEmit": false,
+    "composite": true,
+    "declarationMap": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "tsBuildInfoFile": "../dist-test/test.tsbuildinfo",
 
-        "types": ["jest", "node"],
-        "paths": {
-            "@lib/*": ["./*"],
-            "@lib": ["."]
-        }
-    },
-    "include": ["**/*.test.ts", "**/*.types.ts", "_testing/**/*.ts"],
-    "exclude": ["**/node_modules"]
+    "types": ["jest", "node"],
+    "paths": {
+      "@lib/*": ["./*"],
+      "@lib": ["."]
+    }
+  },
+  "include": ["**/*.test.ts", "**/*.types.ts", "_testing/**/*.ts"],
+  "exclude": ["**/node_modules"]
 }

@@ -10,11 +10,7 @@ import {
     _createTypeParameter
 } from "@lib/utils/create-nodes"
 import { tf } from "@lib/utils/tf"
-import {
-    SyntaxKind,
-    isArrayTypeNode,
-    isOptionalTypeNode
-} from "@typescript/native/ast"
+import { SyntaxKind, isArrayTypeNode, isOptionalTypeNode } from "@typescript/native/ast"
 import { ZsMappedKeyRef, ZsTypeVar } from "@zenesis/schema"
 import { z } from "zod"
 
@@ -34,20 +30,17 @@ it.each([
             literal: { kind: SyntaxKind.NullKeyword }
         }
     }
-])(
-    "adds the $name member without flattening the input union",
-    ({ create, member }) => {
-        const input = tf.createUnionTypeNode([
-            tf.createKeywordTypeNode(SyntaxKind.StringKeyword),
-            tf.createKeywordTypeNode(SyntaxKind.NumberKeyword)
-        ])
-        const union = create(input)
+])("adds the $name member without flattening the input union", ({ create, member }) => {
+    const input = tf.createUnionTypeNode([
+        tf.createKeywordTypeNode(SyntaxKind.StringKeyword),
+        tf.createKeywordTypeNode(SyntaxKind.NumberKeyword)
+    ])
+    const union = create(input)
 
-        expect(union.types).toHaveLength(2)
-        expect(union.types[0]).toBe(input)
-        expect(union.types[1]).toMatchObject(member)
-    }
-)
+    expect(union.types).toHaveLength(2)
+    expect(union.types[0]).toBe(input)
+    expect(union.types[1]).toMatchObject(member)
+})
 
 it("applies keyof to the resolved input type", () => {
     const node = _createKeyOfNode(source)
@@ -80,9 +73,7 @@ it.each([
 ] as const)(
     "preserves resolved mapping types and independent modifiers: $modifiers",
     ({ modifiers, readonlyKind, optionalKind }) => {
-        const constraintType = tf.createKeywordTypeNode(
-            SyntaxKind.StringKeyword
-        )
+        const constraintType = tf.createKeywordTypeNode(SyntaxKind.StringKeyword)
         const nameType = tf.createTypeReferenceNode(tf.createIdentifier("Name"))
         const valueType = tf.createArrayTypeNode(source)
         const node = _createMappedTypeNode({
@@ -105,9 +96,7 @@ it.each([
 it.each([false, true])(
     "creates a named parameter with its resolved type (optional: %s)",
     optional => {
-        const token = optional
-            ? tf.createToken(SyntaxKind.QuestionToken)
-            : undefined
+        const token = optional ? tf.createToken(SyntaxKind.QuestionToken) : undefined
         const node = _createParameter("value", source, token)
 
         expect(node.name).toMatchObject({ text: "value" })
@@ -152,24 +141,21 @@ it("uses resolved constraints/defaults and preserves type-variable modifiers", (
     expect(plain.defaultType).toBeUndefined()
 })
 
-it.each([false, true])(
-    "preserves resolved tuple items (optional: %s)",
-    optional => {
-        const node = _createTupleItem(
-            source,
-            optional ? tf.createToken(SyntaxKind.QuestionToken) : undefined
-        )
+it.each([false, true])("preserves resolved tuple items (optional: %s)", optional => {
+    const node = _createTupleItem(
+        source,
+        optional ? tf.createToken(SyntaxKind.QuestionToken) : undefined
+    )
 
-        if (optional) {
-            expect(node.kind).toBe(SyntaxKind.OptionalType)
-            if (isOptionalTypeNode(node)) {
-                expect(node.type).toBe(source)
-            }
-        } else {
-            expect(node).toBe(source)
+    if (optional) {
+        expect(node.kind).toBe(SyntaxKind.OptionalType)
+        if (isOptionalTypeNode(node)) {
+            expect(node.type).toBe(source)
         }
+    } else {
+        expect(node).toBe(source)
     }
-)
+})
 
 it("wraps array-valued tuple rest elements in one additional array", () => {
     const element = tf.createArrayTypeNode(source)

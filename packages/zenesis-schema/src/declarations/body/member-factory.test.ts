@@ -1,10 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER } from "@lib/core/owners/owner"
-import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
-import { MemberFactory } from "@lib/declarations/body/member-factory"
-import { ZsFunction } from "@lib/expressions/function/function"
-
+import { REGISTER, OriginContextTracker, MemberFactory, ZsFunction } from "@lib"
 function owner() {
     return { [REGISTER]: jest.fn(() => "0") }
 }

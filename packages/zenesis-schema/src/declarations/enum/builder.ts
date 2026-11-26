@@ -8,9 +8,7 @@ export interface ZsEnumAttrs<Enum extends EnumLike = EnumLike> {
     definition: Enum
 }
 
-export class ZsEnumBuilder<Enum extends EnumLike> extends ZsBuilder<
-    ZsEnumAttrs<Enum>
-> {
+export class ZsEnumBuilder<Enum extends EnumLike> extends ZsBuilder<ZsEnumAttrs<Enum>> {
     describe(description: string) {
         return this._withExtras({ description })
     }

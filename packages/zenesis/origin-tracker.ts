@@ -52,9 +52,7 @@ export class OriginTracker {
         const runner = this
         return {
             next() {
-                const origin = doddle.is(boundOrigin)
-                    ? boundOrigin.pull()
-                    : boundOrigin
+                const origin = doddle.is(boundOrigin) ? boundOrigin.pull() : boundOrigin
                 return runner._run(origin, () => iterator.next())
             },
             return(value?: any) {
@@ -89,10 +87,7 @@ export class OriginTracker {
         return boundIterator
     }
 
-    private _bind<F extends (...args: any[]) => any>(
-        origin: Doddle<OriginEntity>,
-        fn: F
-    ): F {
+    private _bind<F extends (...args: any[]) => any>(origin: Doddle<OriginEntity>, fn: F): F {
         const self = this
         return function boundRunFunction(this: any, ...args: any[]) {
             const result = self._run(pull(origin), () => fn.apply(this, args))

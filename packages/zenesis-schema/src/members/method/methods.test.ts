@@ -131,6 +131,10 @@ it("rejects duplicate names across methods and properties", () => {
         })
         .Declare("Other")
 
-    expect(() => propertyAfterMethod.body.resolveValidator()).toThrow('A member named "run" already exists')
-    expect(() => methodAfterMethod.body.resolveValidator()).toThrow('A member named "run" already exists')
+    expect(() => propertyAfterMethod.body.resolveValidator()).toThrow(
+        'A member named "run" already exists'
+    )
+    expect(() => methodAfterMethod.body.resolveValidator()).toThrow(
+        'A member named "run" already exists'
+    )
 })

@@ -1,8 +1,5 @@
 import type { $DeclsShape, ZsFile, ZsWorld } from "@zenesis/schema"
-import {
-    TsSourceBuilder,
-    type TsSourceBuilderOptions
-} from "./ts-source-builder.js"
+import { TsSourceBuilder, type TsSourceBuilderOptions } from "./ts-source-builder.js"
 import { TsSourcePrinter } from "./ts-source-printer.js"
 
 export type TsEmitterOptions = TsSourceBuilderOptions

@@ -1,12 +1,12 @@
 {
-    "extends": "../../tsconfig.base.json",
-    "compilerOptions": {
-        "outDir": "../dist",
-        "tsBuildInfoFile": "../dist/src.tsbuildinfo",
-        "rootDir": ".",
-        "noEmit": false,
-        "experimentalDecorators": true
-    },
-    "include": ["**/*.ts"],
-    "exclude": ["**/dist/*/*.ts", "**/node_modules", "**/*.test.ts", "**/*.types.ts", "_testing/**"]
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist",
+    "tsBuildInfoFile": "../dist/src.tsbuildinfo",
+    "rootDir": ".",
+    "noEmit": false,
+    "experimentalDecorators": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["**/dist/*/*.ts", "**/node_modules", "**/*.test.ts", "**/*.types.ts", "_testing/**"]
 }

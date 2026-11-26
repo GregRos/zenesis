@@ -1,15 +1,18 @@
 {
-    "extends": "../../tsconfig.base.json",
-    "references": [{
-        "path": "../../zenesis-schema/src/tsconfig.json"
-    }, {
-        "path": "../../zenesis-generate/src/tsconfig.json"
-    }],
-    "compilerOptions": {
-        "outDir": "../dist",
-        "tsBuildInfoFile": "../dist/src.tsbuildinfo",
-        "rootDir": ".",
-        "noEmit": false
+  "extends": "../../tsconfig.base.json",
+  "references": [
+    {
+      "path": "../../zenesis-schema/src/tsconfig.json"
     },
-    "include": ["**/*.ts"]
+    {
+      "path": "../../zenesis-generate/src/tsconfig.json"
+    }
+  ],
+  "compilerOptions": {
+    "outDir": "../dist",
+    "tsBuildInfoFile": "../dist/src.tsbuildinfo",
+    "rootDir": ".",
+    "noEmit": false
+  },
+  "include": ["**/*.ts"]
 }

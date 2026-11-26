@@ -31,10 +31,7 @@ it.each([
         literal: { kind: SyntaxKind.NumericLiteral, text: "NaN" }
     }
 ])("creates number literal types for $value", ({ value, literal }) => {
-    for (const node of [
-        _createNumberLiteralNode(value),
-        _createLiteralNode(value)
-    ]) {
+    for (const node of [_createNumberLiteralNode(value), _createLiteralNode(value)]) {
         expect(node).toMatchObject({ kind: SyntaxKind.LiteralType, literal })
     }
 })
@@ -63,37 +60,25 @@ it.each([
         }
     }
 ])("preserves bigint literal precision for $value", ({ value, literal }) => {
-    for (const node of [
-        _createBigIntLiteralNode(value),
-        _createLiteralNode(value)
-    ]) {
+    for (const node of [_createBigIntLiteralNode(value), _createLiteralNode(value)]) {
         expect(node).toMatchObject({ kind: SyntaxKind.LiteralType, literal })
     }
 })
 
-it.each(["", 'line\n"quoted"\\text'])(
-    "preserves string literal contents for %p",
-    value => {
-        for (const node of [
-            _createStringLiteralNode(value),
-            _createLiteralNode(value)
-        ]) {
-            expect(node).toMatchObject({
-                kind: SyntaxKind.LiteralType,
-                literal: { kind: SyntaxKind.StringLiteral, text: value }
-            })
-        }
+it.each(["", 'line\n"quoted"\\text'])("preserves string literal contents for %p", value => {
+    for (const node of [_createStringLiteralNode(value), _createLiteralNode(value)]) {
+        expect(node).toMatchObject({
+            kind: SyntaxKind.LiteralType,
+            literal: { kind: SyntaxKind.StringLiteral, text: value }
+        })
     }
-)
+})
 
 it.each([
     { value: true, kind: SyntaxKind.TrueKeyword },
     { value: false, kind: SyntaxKind.FalseKeyword }
 ])("creates the correct boolean literal for $value", ({ value, kind }) => {
-    for (const node of [
-        _createBooleanLiteralNode(value),
-        _createLiteralNode(value)
-    ]) {
+    for (const node of [_createBooleanLiteralNode(value), _createLiteralNode(value)]) {
         expect(node).toMatchObject({
             kind: SyntaxKind.LiteralType,
             literal: { kind }
@@ -108,10 +93,7 @@ it("distinguishes null literal types from undefined keyword types", () => {
             literal: { kind: SyntaxKind.NullKeyword }
         })
     }
-    for (const node of [
-        _createUndefinedLiteralNode(),
-        _createLiteralNode(undefined)
-    ]) {
+    for (const node of [_createUndefinedLiteralNode(), _createLiteralNode(undefined)]) {
         expect(node.kind).toBe(SyntaxKind.UndefinedKeyword)
     }
 })

@@ -14,8 +14,9 @@ type getConstructSignatureType<F> = F extends (...args: infer Args) => infer R
 type mapConstructSignatures<Overloads extends ZsOverloads> = {
     [K in keyof Overloads]: getConstructSignatureType<output<Overloads[K]>>
 }
-export type $ConstructSignature<Overloads extends ZsOverloads> =
-    OrderedIntersection<mapConstructSignatures<Overloads>>
+export type $ConstructSignature<Overloads extends ZsOverloads> = OrderedIntersection<
+    mapConstructSignatures<Overloads>
+>
 
 export interface ZsConstructDef<Overloads extends ZsOverloads = ZsOverloads>
     extends ZsOwnedStructDef,
@@ -23,15 +24,12 @@ export interface ZsConstructDef<Overloads extends ZsOverloads = ZsOverloads>
     zsType: ZsMemberKind.ConstructSignature
 }
 
-export class ZsConstruct<
-    Overloads extends ZsOverloads = ZsOverloads
-> extends ZsOwnedStruct<ZsConstructDef<Overloads>> {
+export class ZsConstruct<Overloads extends ZsOverloads = ZsOverloads> extends ZsOwnedStruct<
+    ZsConstructDef<Overloads>
+> {
     declare [__INTERNAL__]: { memberShape: $ConstructSignature<Overloads> }
 
-    static create<const Overloads extends ZsOverloads>(
-        overloads: Overloads,
-        owner?: ZsOwner
-    ) {
+    static create<const Overloads extends ZsOverloads>(overloads: Overloads, owner?: ZsOwner) {
         return new ZsConstructBuilder<Overloads>({ overloads }, { owner })
     }
 }

@@ -1,12 +1,12 @@
 {
-    "references": [
-        {
-            "path": "./src/tsconfig.json"
-        },
-        {
-            "path": "./test/tsconfig.json"
-        }
-    ],
-    "extends": "../tsconfig.base.json",
-    "files": []
+  "references": [
+    {
+      "path": "./src/tsconfig.json"
+    },
+    {
+      "path": "./test/tsconfig.json"
+    }
+  ],
+  "extends": "../tsconfig.base.json",
+  "files": []
 }

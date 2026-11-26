@@ -1,6 +1,13 @@
 import { jest } from "@jest/globals"
-import { ZsClass, ZsMethod, ZsProperty, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
-import type { $Get_ClassShape } from "@lib/core/bases/constraints.js"
+import {
+    ZsClass,
+    ZsMethod,
+    ZsProperty,
+    ZsFunction,
+    ZsDeclKind,
+    REGISTER,
+    type $Get_ClassShape
+} from "@lib"
 import { declare, type } from "declare-it"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
 import { z } from "zod"

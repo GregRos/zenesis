@@ -35,9 +35,7 @@ function sourceFile(fileName: string, type: KeywordTypeSyntaxKind) {
         filePath,
         pathKey(
             filePath,
-            process.platform === "win32"
-                ? CaseSensitivity.Insensitive
-                : CaseSensitivity.Sensitive
+            process.platform === "win32" ? CaseSensitivity.Insensitive : CaseSensitivity.Sensitive
         )
     )
 }
@@ -49,9 +47,7 @@ it("prints an independent source AST to its embedded path and creates directorie
     new TsSourcePrinter()._printFile(source)
 
     expect(readdirSync(dirname(filePath))).toEqual(["models.ts"])
-    expect(readFileSync(filePath, "utf8").trim()).toBe(
-        "export declare type Name = string;"
-    )
+    expect(readFileSync(filePath, "utf8").trim()).toBe("export declare type Name = string;")
 })
 
 it("replaces existing output when printing an updated source file", () => {
@@ -61,18 +57,13 @@ it("replaces existing output when printing an updated source file", () => {
     printer._printFile(sourceFile(filePath, SyntaxKind.StringKeyword))
     printer._printFile(sourceFile(filePath, SyntaxKind.NumberKeyword))
 
-    expect(readFileSync(filePath, "utf8").trim()).toBe(
-        "export declare type Name = number;"
-    )
+    expect(readFileSync(filePath, "utf8").trim()).toBe("export declare type Name = number;")
 })
 
 it("propagates filesystem errors without overwriting the blocking file", () => {
     const blockingPath = join(directory, "blocked")
     writeFileSync(blockingPath, "not a directory")
-    const source = sourceFile(
-        join(blockingPath, "models.ts"),
-        SyntaxKind.StringKeyword
-    )
+    const source = sourceFile(join(blockingPath, "models.ts"), SyntaxKind.StringKeyword)
 
     expect(() => new TsSourcePrinter()._printFile(source)).toThrow()
     expect(readFileSync(blockingPath, "utf8")).toBe("not a directory")

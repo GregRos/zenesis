@@ -5,11 +5,7 @@ import {
     SyntaxKind,
     TokenFlags
 } from "@typescript/native/ast"
-import {
-    CaseSensitivity,
-    pathKey,
-    toRootedFilePath
-} from "@typescript/native/path"
+import { CaseSensitivity, pathKey, toRootedFilePath } from "@typescript/native/path"
 import {
     type $DeclsShape,
     ZsExternalModule,
@@ -28,13 +24,7 @@ export interface TsSourceBuilderOptions {
 function generateImportDeclaration(from: string, names: Set<string>) {
     let specifiers: ImportSpecifier[] = []
     for (const name of names) {
-        specifiers.push(
-            tf.createImportSpecifier(
-                false,
-                undefined,
-                tf.createIdentifier(name)
-            )
-        )
+        specifiers.push(tf.createImportSpecifier(false, undefined, tf.createIdentifier(name)))
     }
     const named = tf.createNamedImports(specifiers)
     const clause = tf.createImportClause(undefined, undefined, named)
@@ -92,10 +82,7 @@ export class TsSourceBuilder {
         const declarations = [...blueprint.declarations.values()]
         const declStatements = [...imports, ...declarations]
         const eof = tf.createToken(SyntaxKind.EndOfFile)
-        const filePath = toRootedFilePath(
-            resolve(this.options.root, file.name),
-            undefined
-        )
+        const filePath = toRootedFilePath(resolve(this.options.root, file.name), undefined)
         return tf.createSourceFile(
             declStatements,
             eof,

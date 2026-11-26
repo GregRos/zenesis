@@ -1,21 +1,21 @@
 {
-    "name": "@zenesis/demo",
-    "type": "module",
-    "private": true,
-    "version": "0.1.0",
-    "description": "The best type generation library in the world.",
-    "author": "GregRos",
-    "license": "MIT",
-    "keywords": [],
-    "dependencies": {
-        "@zenesis/generate": "^0.1.0",
-        "@zenesis/schema": "^0.1.0",
-        "doddle": "^7.3.1",
-        "typescript": "7.1.0-beta",
-        "what-are-you": "^0.3.0",
-        "zod": "4.6.7"
-    },
-    "scripts": {
-        "clean": "yarn run -T shx rm -rf dist dist-test"
-    }
+  "name": "@zenesis/demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The best type generation library in the world.",
+  "keywords": [],
+  "license": "MIT",
+  "author": "GregRos",
+  "type": "module",
+  "scripts": {
+    "clean": "yarn run -T shx rm -rf dist dist-test"
+  },
+  "dependencies": {
+    "@zenesis/generate": "^0.1.0",
+    "@zenesis/schema": "^0.1.0",
+    "doddle": "^7.3.1",
+    "typescript": "7.1.0-beta",
+    "what-are-you": "^0.3.0",
+    "zod": "4.6.7"
+  }
 }

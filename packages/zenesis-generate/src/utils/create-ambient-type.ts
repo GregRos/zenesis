@@ -8,10 +8,7 @@ export function _createAmbientTypeNode(
     return tf.createTypeReferenceNode(tf.createIdentifier(name), typeArgExprs)
 }
 
-export function _createMapNode(
-    keyType: TypeNode,
-    valueType: TypeNode
-): TypeReferenceNode {
+export function _createMapNode(keyType: TypeNode, valueType: TypeNode): TypeReferenceNode {
     return _createAmbientTypeNode("Map", [keyType, valueType])
 }
 

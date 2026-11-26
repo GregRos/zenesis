@@ -1,14 +1,18 @@
 import { jest } from "@jest/globals"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { OriginContextTracker, REGISTER } from "@lib/core/index"
-import { ZsDeclKind } from "@lib/declarations/index"
-import { _ZsInstantiation } from "@lib/expressions/index"
-import { ZsMemberKind } from "@lib/members/index"
-import { ZsFile, ZsModuleKind } from "@lib/modules/index"
-import { createImportReference } from "@lib/modules/body/create-import-reference"
-import { ZsWorld } from "@lib/world"
-import type { $FileName } from "@lib/modules/file/builder"
+import {
+    OriginContextTracker,
+    REGISTER,
+    ZsDeclKind,
+    _ZsInstantiation,
+    ZsMemberKind,
+    ZsFile,
+    ZsModuleKind,
+    createImportReference,
+    ZsWorld,
+    type $FileName
+} from "@lib"
 import { zs_type_of } from "../_testing/dit-helpers.js"
 
 it("registers files and returns their export proxy directly", () => {

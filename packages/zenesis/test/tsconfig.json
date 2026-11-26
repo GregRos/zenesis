@@ -1,18 +1,18 @@
 {
-    "extends": "../../tsconfig.base.json",
-    "references": [
-        {
-            "path": "../src/tsconfig.json"
-        }
-    ],
-    "compilerOptions": {
-        "noEmit": true,
-        "tsBuildInfoFile": "../dist-test/test.tsbuildinfo",
-        "baseUrl": ".",
-        "paths": {
-            "@lib": ["../src"],
-            "@lib/*": ["../src/*"]
-        }
-    },
-    "include": ["**/*.ts", "**/*.js"]
+  "extends": "../../tsconfig.base.json",
+  "references": [
+    {
+      "path": "../src/tsconfig.json"
+    }
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": "../dist-test/test.tsbuildinfo",
+    "baseUrl": ".",
+    "paths": {
+      "@lib": ["../src"],
+      "@lib/*": ["../src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.js"]
 }

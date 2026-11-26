@@ -1,13 +1,16 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, type ZsOwner, type ZsProducerContext } from "@lib/core/owners/owner"
-import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
-import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
-import { ZsMemberBody } from "@lib/declarations/body/membered-body"
-import { ZsMemberKind } from "@lib/members/kinds"
-import { ZsConstructor } from "@lib/members/constructor/constructor"
-import { ZsProperty } from "@lib/members/property/property"
-
+import {
+    REGISTER,
+    type ZsOwner,
+    type ZsProducerContext,
+    OriginContextTracker,
+    ZsMemberProvider,
+    ZsMemberBody,
+    ZsMemberKind,
+    ZsConstructor,
+    ZsProperty
+} from "@lib"
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
 }

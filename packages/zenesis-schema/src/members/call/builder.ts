@@ -8,12 +8,10 @@ export interface ZsCallAttrs<Overloads extends ZsOverloads = ZsOverloads> {
     overloads: Overloads
 }
 
-export class ZsCallBuilder<
-    Overloads extends ZsOverloads
-> extends ZsBuilder<ZsCallAttrs<Overloads>> {
-    private _withAttrs<Overloads extends ZsOverloads>(
-        attrs: ZsCallAttrs<Overloads>
-    ) {
+export class ZsCallBuilder<Overloads extends ZsOverloads> extends ZsBuilder<
+    ZsCallAttrs<Overloads>
+> {
+    private _withAttrs<Overloads extends ZsOverloads>(attrs: ZsCallAttrs<Overloads>) {
         return new ZsCallBuilder<Overloads>(attrs, this._extras)
     }
     add<const MoreOverloads extends ZsOverloads>(moreOverloads: MoreOverloads) {

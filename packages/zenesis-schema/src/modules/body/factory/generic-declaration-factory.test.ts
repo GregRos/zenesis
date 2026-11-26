@@ -1,9 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER } from "@lib/core/owners/owner"
-import { ZsTypeVar } from "@lib/core/generics/type-var"
-import { DeclarationFactory } from "@lib/modules/body/factory/declaration-factory"
-
+import { REGISTER, ZsTypeVar, DeclarationFactory } from "@lib"
 function owner() {
     return { [REGISTER]: jest.fn(() => "0") }
 }

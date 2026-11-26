@@ -1,9 +1,4 @@
-export type ZsMemberKind_Class =
-    | "method"
-    | "property"
-    | "implements"
-    | "constructor"
-    | "indexer"
+export type ZsMemberKind_Class = "method" | "property" | "implements" | "constructor" | "indexer"
 
 export type ZsMemberKind = ZsMemberKind_Class | "call" | "construct"
 
@@ -27,18 +22,12 @@ export type $ZsNodeOf<T extends string = string> = $NodeDefOf<{
     zsType: T
 }>
 
-export type $ZsMemberNodeOf<
-    T extends ZsMemberKind = ZsMemberKind,
-    Shape = any
-> = $NodeDefOf<{
+export type $ZsMemberNodeOf<T extends ZsMemberKind = ZsMemberKind, Shape = any> = $NodeDefOf<{
     zsType: T
     __MEMBER_SHAPE__: Shape
 }>
 
-export type $ZsDeclaredMemberOf<
-    T extends ZsMemberKind = ZsMemberKind,
-    Shape = any
-> = $NodeDefOf<{
+export type $ZsDeclaredMemberOf<T extends ZsMemberKind = ZsMemberKind, Shape = any> = $NodeDefOf<{
     zsType: ZsDeclarationKind
     inner: $NodeDefOf<{
         zsType: T
