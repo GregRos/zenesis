@@ -1,5 +1,5 @@
-import type { $Has_MemberShape } from "../../../core/constraints.js"
-import type { $ZsMonoLike } from "../../../core/constraints.js"
+import type { $Has_MemberShape } from "../../../core/bases/constraints.js"
+import type { $ZsMonoLike } from "../../../core/bases/constraints.js"
 import { ZsTypeVar } from "../../../core/generics/type-var.js"
 import { MemberFactory } from "../../../declarations/body/member-factory.js"
 import { ZsClass } from "../../../declarations/class/class.js"

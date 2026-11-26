@@ -1,5 +1,5 @@
 import type { UnionToIntersection } from "../utils/type-tools.js"
-import type { $Get_MemberShape, $Has_MemberShape } from "../core/constraints.js"
+import type { $Get_MemberShape, $Has_MemberShape } from "../core/bases/constraints.js"
 import type { ZsOwnedStructDef } from "../core/bases/struct/struct.js"
 import type { ZsTypeVar } from "../core/generics/type-var.js"
 

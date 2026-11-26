@@ -49,7 +49,7 @@ export class TsModuleContext {
         if (!isAnyImport(node)) {
             return zenesisError({
                 code: "scope/out-of-scope",
-                message: `Reference "${node.def.id}" is outside this file's scope`
+                message: `Reference "${node.id}" is outside this file's scope`
             })
         }
         const { name } = node

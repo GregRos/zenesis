@@ -3,7 +3,7 @@ import { output } from "zod"
 import { declarationIds } from "../../core/id-provider.js"
 import type { $ZsTypeDef } from "../../core/bases/schema/zod-type.js"
 import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
-import type { $ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 
 export interface ZsMappedKeyRefDef<In extends $ZsMonoLike<any>> extends $ZsTypeDef {
@@ -23,6 +23,10 @@ export class ZsMappedKeyRef<ZIn extends $ZsMonoLike = $ZsMonoLike> extends ZsMon
 
     get name() {
         return this.def.name
+    }
+
+    get id() {
+        return this.def.id
     }
 
     static create<In extends $ZsMonoLike>(name: string, in_: In) {

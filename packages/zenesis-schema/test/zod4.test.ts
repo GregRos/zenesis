@@ -56,7 +56,7 @@ it("preserves custom schema cloning, metadata, and refinements", () => {
     expect(getZsType(refined)).toBe("zs_type_alias")
     for (const schema of [described, refined, annotated, cloned]) {
         expect(schema).not.toBe(alias)
-        expect(schema.def.id).toBe(alias.def.id)
+        expect(schema.id).toBe(alias.id)
     }
 })
 
@@ -80,7 +80,7 @@ it("allocates distinct identities for new declarations across factories", () => 
         ZsMappedKeyRef.create("K", z.literal("key"))
     ]
 
-    expect(new Set(declarations.map(node => node.def.id)).size).toBe(declarations.length)
+    expect(new Set(declarations.map(node => node.id)).size).toBe(declarations.length)
 })
 
 it("supports asynchronous delegate validation", async () => {

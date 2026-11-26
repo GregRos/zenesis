@@ -4,7 +4,7 @@ import type { ZsOwnedStructDef } from "../../core/bases/struct/struct.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
 import { DeclarationFactory } from "../body/factory/declaration-factory.js"
 import type { ZsDeclarationBody } from "../body/provider/module-body.js"
-import type { $Has_DeclarationShape } from "../../core/constraints.js"
+import type { $Has_DeclarationShape } from "../../core/bases/constraints.js"
 import { ZsDeclarationProvider } from "../body/provider/declaration-provider.js"
 import type { ZsWorld } from "../../world.js"
 import { ZsFileBuilder, type $FileName, type ZsFileAttrs } from "./builder.js"
@@ -35,7 +35,7 @@ export class ZsFile<
     get body() {
         return (this._body ??= this.def.declarations.provide(this))
     }
-    get proxy(): this & import("../../core/constraints.js").$DeclsShape<Decls> {
+    get proxy(): this & import("../../core/bases/constraints.js").$DeclsShape<Decls> {
         return this.body.proxy(this)
     }
 

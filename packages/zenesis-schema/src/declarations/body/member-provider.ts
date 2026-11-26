@@ -1,4 +1,4 @@
-import type { $Has_MemberShape, $Get_MemberShape } from "../../core/constraints.js"
+import type { $Has_MemberShape, $Get_MemberShape } from "../../core/bases/constraints.js"
 import type { __INTERNAL__ } from "../../symbols.js"
 import { seq } from "doddle"
 import { isFunction } from "what-are-you"

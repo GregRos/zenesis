@@ -1,17 +1,22 @@
-import type { $Has_MemberShape } from "../../core/constraints.js"
+import type { $Get_MemberShape, $Has_MemberShape } from "../../core/bases/constraints.js"
 import { doddle, seq } from "doddle"
 import { z } from "zod"
 
 import { ZsMemberKind } from "../../members/kinds.js"
-import type { $ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import { ZsStruct } from "../../core/bases/struct/struct.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
 import { SchemaSet } from "../../utils/schema-set.js"
+import { isMemberKind } from "../../utils/check/is-member.js"
+import type { UnionToIntersection } from "../../utils/type-tools.js"
 import type { MemberProducer } from "./member-provider.js"
-import { isMemberKind, type $BodyShape } from "./member-shared.js"
+
+export type $BodyShape<Members extends $Has_MemberShape> = UnionToIntersection<
+    $Get_MemberShape<Members>
+>
 
 /** The object's `name`, or `undefined` if it doesn't have one. */
 function getName(thing: object): string | undefined {

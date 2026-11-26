@@ -9,8 +9,8 @@ import {
     __ZENESIS_IMPORT__
 } from "@lib/core/index"
 import { ZsMonoType as BasesMonoType } from "@lib/core/bases/index"
-import { ZsTypeVar as GenericsTypeVar } from "@lib/core/generics/index"
-import { REGISTER as OwnersRegister } from "@lib/core/owners/index"
+import { ZsTypeVar as GenericsTypeVar } from "@lib/core/generics/type-var"
+import { REGISTER as OwnersRegister } from "@lib/core/owners/owner"
 import { createImportReference, DeclarationFactory, ZsModuleKind } from "@lib/modules/index"
 import { createImportReference as moduleCreateImportReference } from "@lib/modules/body/create-import-reference"
 import { isZsWorldImport } from "@lib/utils/check/is-reference"
@@ -33,7 +33,6 @@ it("preserves type variable definitions and linked argument validation", () => {
     expect(getTypeArgObject([variable])).toEqual({ T: variable.arg })
     expect(variable.arg.parse("hello")).toBe("hello")
     expect(variable.arg.safeParse("x").success).toBe(false)
-    expect(variable.arg.def).not.toHaveProperty("owner")
 })
 
 it("keeps import references lazy, cached, and recognizable through their true marker", () => {

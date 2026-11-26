@@ -192,7 +192,7 @@ it("creates arguments lazily and memoizes them for every type variable variant",
             expect(variable.arg).toBe(argument)
         }
         expect(nextId).toHaveBeenCalledTimes(variants.length)
-        expect(new Set(variants.map(variable => variable.arg.def.id)).size).toBe(variants.length)
+        expect(new Set(variants.map(variable => variable.arg.id)).size).toBe(variants.length)
         expect(original.def.const).toBe(false)
         expect(original.def.variance).toBe("")
     } finally {

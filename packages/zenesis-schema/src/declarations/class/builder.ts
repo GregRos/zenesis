@@ -1,4 +1,4 @@
-import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/bases/constraints.js"
 import { ZsDeclKind } from "../kinds.js"
 import { ZsBuilder } from "../../core/bases/struct/builder.js"
 import {
@@ -38,9 +38,7 @@ export class ZsClassBuilder<
         return this._withAttrs({ ...this._attrs, parent: value })
     }
     mixin<NewMembers extends $Has_MemberShape>(
-        moreMembers:
-            | MemberProducer<ZsClass, NewMembers>
-            | MemberProvider<ZsClass, NewMembers>
+        moreMembers: MemberProducer<ZsClass, NewMembers> | MemberProvider<ZsClass, NewMembers>
     ) {
         return this._withAttrs({
             ...this._attrs,

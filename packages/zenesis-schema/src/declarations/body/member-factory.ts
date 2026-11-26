@@ -1,5 +1,5 @@
-import type { $ZsMonoLike } from "../../core/constraints.js"
-import type { $ZodTuple } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/bases/constraints.js"
+import type { $ZodTuple } from "../../core/bases/constraints.js"
 import type { ZsOverloads } from "../../members/shared.js"
 import { ZsMethod } from "../../members/method/method.js"
 import { ZsProperty } from "../../members/property/property.js"

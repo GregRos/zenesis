@@ -27,10 +27,7 @@ export function extractModifiers(
     for (const node of nodes) {
         if (getZsType(node) === "optional" && onlyTypes.has("optional")) {
             extracted.optional = getOptional("normal")
-        } else if (
-            getZsType(node) === "readonly" &&
-            onlyTypes.has("readonly")
-        ) {
+        } else if (getZsType(node) === "readonly" && onlyTypes.has("readonly")) {
             extracted.readonly = getReadonly("normal")
         } else {
             extracted.innerType = node

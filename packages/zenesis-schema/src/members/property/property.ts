@@ -1,6 +1,6 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { ZsMemberKind } from "../kinds.js"
-import type { $ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct/struct.js"
 import { type _PropertyShape, type Mutability, type Optionality } from "../shared.js"

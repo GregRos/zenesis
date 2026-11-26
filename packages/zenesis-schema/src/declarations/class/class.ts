@@ -1,4 +1,4 @@
-import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/bases/constraints.js"
 import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
@@ -6,10 +6,7 @@ import { ZsOwnedMonoType } from "../../core/bases/schema/mono-type.js"
 import { MemberFactory } from "../body/member-factory.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
-import {
-    ZsMemberProvider,
-    type MemberProducer
-} from "../body/member-provider.js"
+import { ZsMemberProvider, type MemberProducer } from "../body/member-provider.js"
 import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsClassAttrs } from "./builder.js"
 import { ZsClassBuilder } from "./builder.js"

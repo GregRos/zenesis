@@ -1,5 +1,5 @@
 import { ZodFunction } from "zod"
-import type { $Has_GenericSignature } from "../../core/constraints.js"
+import type { $Has_GenericSignature } from "../../core/bases/constraints.js"
 import { ZsFunction } from "../../expressions/function/function.js"
 import { ZsGenericFunction } from "../../expressions/function/generic-function.js"
 import { isInstantiation, type ZsInstantiation } from "../../expressions/generic/instantiation.js"

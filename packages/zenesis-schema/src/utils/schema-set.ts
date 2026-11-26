@@ -1,7 +1,7 @@
-export class SchemaSet<Schema extends { def: { id: string | number } }>
+export class SchemaSet<Schema extends { id: string | number }>
     implements Iterable<Schema>
 {
-    private readonly _map = new Map<Schema["def"]["id"], Schema>()
+    private readonly _map = new Map<Schema["id"], Schema>()
 
     constructor(schemas?: Iterable<Schema>) {
         if (schemas) {
@@ -15,23 +15,23 @@ export class SchemaSet<Schema extends { def: { id: string | number } }>
         return this._map.size
     }
 
-    get(id: Schema["def"]["id"]): Schema | undefined {
+    get(id: Schema["id"]): Schema | undefined {
         return this._map.get(id)
     }
 
     has(schema: Schema): boolean {
-        return this._map.has(schema.def.id)
+        return this._map.has(schema.id)
     }
 
     add(schema: Schema): this {
         if (!this.has(schema)) {
-            this._map.set(schema.def.id, schema)
+            this._map.set(schema.id, schema)
         }
         return this
     }
 
     delete(schema: Schema): boolean {
-        return this._map.delete(schema.def.id)
+        return this._map.delete(schema.id)
     }
 
     clear(): void {

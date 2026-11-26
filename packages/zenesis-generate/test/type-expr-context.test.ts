@@ -144,10 +144,10 @@ it("recursively resolves nested foreign instantiations and caches only their dec
     const importedReference = reference("ImportedContainer")
     const valueReference = reference("ResolvedValue")
     missing.mockImplementation(node => {
-        if (node.def.id === imported.def.id) {
+        if (node.id === imported.id) {
             return importedReference
         }
-        if (node.def.id === value.def.id) {
+        if (node.id === value.id) {
             return valueReference
         }
         throw new Error("Unexpected declaration reference")

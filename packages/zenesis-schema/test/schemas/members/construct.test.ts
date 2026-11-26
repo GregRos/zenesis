@@ -1,23 +1,12 @@
-import {
-    REGISTER,
-    ZsConstruct,
-    ZsFunction,
-    ZsGenericFunction,
-    ZsMemberKind,
-    ZsTypeVar
-} from "@lib"
-import type { $Get_MemberShape } from "@lib/core/constraints"
+import { REGISTER, ZsConstruct, ZsFunction, ZsGenericFunction, ZsMemberKind, ZsTypeVar } from "@lib"
+import type { $Get_MemberShape } from "@lib/core/bases/constraints.js"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of } from "../../d-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
-const text = ZsFunction.create(z.string()).returns(
-    z.object({ name: z.string() })
-)
-const number = ZsFunction.create(z.number()).returns(
-    z.object({ id: z.number() })
-)
+const text = ZsFunction.create(z.string()).returns(z.object({ name: z.string() }))
+const number = ZsFunction.create(z.number()).returns(z.object({ id: z.number() }))
 
 it.each([
     ["single", [text]],
@@ -34,63 +23,40 @@ it.each([
 
 declare.it("infers a construct signature from a function schema", expect => {
     const member = ZsConstruct.create([text]).Declare(owner)
-    expect(zs_member_shape_of(member)).to_equal(
-        type<new (value: string) => { name: string }>
-    )
+    expect(zs_member_shape_of(member)).to_equal(type<new (value: string) => { name: string }>)
 })
 
 declare.it("preserves construct overloads and their declared order", expect => {
     type TextConstructor = new (value: string) => { name: string }
     type NumberConstructor = new (value: number) => { id: number }
     const member = ZsConstruct.create([text, number]).Declare(owner)
-    expect(zs_member_shape_of(member)).to_equal(
-        type<TextConstructor & NumberConstructor>
-    )
+    expect(zs_member_shape_of(member)).to_equal(type<TextConstructor & NumberConstructor>)
     type Shape = $Get_MemberShape<typeof member>
     expect(type<ConstructorParameters<Shape>>).to_equal(type<[number]>)
     expect(type<InstanceType<Shape>>).to_equal(type<{ id: number }>)
 
     const reversed = ZsConstruct.create([number, text]).Declare(owner)
-    expect(zs_member_shape_of(reversed)).to_equal(
-        type<NumberConstructor & TextConstructor>
-    )
+    expect(zs_member_shape_of(reversed)).to_equal(type<NumberConstructor & TextConstructor>)
     type ReversedShape = $Get_MemberShape<typeof reversed>
     expect(type<ConstructorParameters<ReversedShape>>).to_equal(type<[string]>)
     expect(type<InstanceType<ReversedShape>>).to_equal(type<{ name: string }>)
 })
 
-declare.it(
-    "infers construct overloads supplied as a non-tuple array",
-    expect => {
-        const overloads = [text, number]
-        const member = ZsConstruct.create(overloads).Declare(owner)
-        expect(zs_member_shape_of(member)).to_equal(
-            type<
-                (new (value: string) => { name: string }) &
-                    (new (value: number) => { id: number })
-            >
-        )
-    }
-)
+declare.it("infers construct overloads supplied as a non-tuple array", expect => {
+    const overloads = [text, number]
+    const member = ZsConstruct.create(overloads).Declare(owner)
+    expect(zs_member_shape_of(member)).to_equal(
+        type<(new (value: string) => { name: string }) & (new (value: number) => { id: number })>
+    )
+})
 
-declare.it(
-    "preserves generic constraints and optional/rest parameters",
-    expect => {
-        const variable = ZsTypeVar.create("T").extends(z.string())
-        const fn = ZsFunction.create(variable.arg, z.number().optional())
-            .rest(z.boolean())
-            .returns(z.object({ value: variable.arg }))
-        const generic = ZsGenericFunction.create([variable], fn)
-        expect(
-            zs_member_shape_of(ZsConstruct.create([generic]).Declare(owner))
-        ).to_equal(
-            type<
-                new (
-                    value: string,
-                    count?: number,
-                    ...flags: boolean[]
-                ) => { value: string }
-            >
-        )
-    }
-)
+declare.it("preserves generic constraints and optional/rest parameters", expect => {
+    const variable = ZsTypeVar.create("T").extends(z.string())
+    const fn = ZsFunction.create(variable.arg, z.number().optional())
+        .rest(z.boolean())
+        .returns(z.object({ value: variable.arg }))
+    const generic = ZsGenericFunction.create([variable], fn)
+    expect(zs_member_shape_of(ZsConstruct.create([generic]).Declare(owner))).to_equal(
+        type<new (value: string, count?: number, ...flags: boolean[]) => { value: string }>
+    )
+})

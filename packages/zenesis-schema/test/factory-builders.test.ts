@@ -1,4 +1,4 @@
-import type { $Get_MemberShape, $Get_ClassShape } from "@lib/core/constraints"
+import type { $Get_MemberShape, $Get_ClassShape } from "@lib/core/bases/constraints.js"
 import { jest } from "@jest/globals"
 import { z } from "zod"
 import { REGISTER } from "@lib/core/owners/owner"
@@ -53,7 +53,7 @@ it("creates member builders on the member classes and retains optional owners th
 it("passes factory ownership to every member builder for declaration outside its context", () => {
     const scope = owner()
     const other = owner()
-    const factory = new MemberFactory({ id: "parent", def: { id: "parent" } }, scope)
+    const factory = new MemberFactory({ id: "parent" }, scope)
     const fn = ZsFunction.create().returns(z.number())
     const property = factory.property(z.string()).optional()
     const method = factory.method([fn]).access("private")
@@ -272,7 +272,7 @@ it("adapts factory callbacks in create and derives member IDs from their declara
                 .Declare("Container")
         ]
     })
-    const result = provider.provide({ id: "root", def: { id: "root" } })
+    const result = provider.provide({ id: "root" })
     const contract = result.pull("Contract")
     const container = result.pull("Container")
     const [property] = contract.members

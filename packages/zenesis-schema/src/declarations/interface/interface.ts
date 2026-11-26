@@ -1,4 +1,4 @@
-import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/bases/constraints.js"
 import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"

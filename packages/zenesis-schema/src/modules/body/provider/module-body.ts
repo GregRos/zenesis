@@ -7,7 +7,7 @@ import type {
     $DeclsShape,
     $Has_DeclarationShape,
     $ZsNodeWithKind
-} from "../../../core/constraints.js"
+} from "../../../core/bases/constraints.js"
 import type { ZsModuleKind } from "../../kinds.js"
 import { zenesisError } from "../../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../../core/owners/owner.js"

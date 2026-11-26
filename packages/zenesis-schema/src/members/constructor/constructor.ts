@@ -1,6 +1,6 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { ZsMemberKind } from "../kinds.js"
-import type { $ZodTuple } from "../../core/constraints.js"
+import type { $ZodTuple } from "../../core/bases/constraints.js"
 import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
 import type { ZsOwnedStructDef } from "../../core/bases/struct/struct.js"
 import { ZsConstructorBuilder, type ZsConstructorAttrs } from "./builder.js"

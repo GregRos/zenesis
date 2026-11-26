@@ -1,5 +1,5 @@
 import type { output } from "zod"
-import type { $ZodOfType, $ZsFunctionLike, $ZsMonoLike } from "../core/constraints.js"
+import type { $ZodOfType, $ZsFunctionLike, $ZsMonoLike } from "../core/bases/constraints.js"
 import type { OrderedIntersection } from "../utils/type-tools.js"
 
 export type Access = "public" | "protected" | "private" | ""
@@ -21,24 +21,29 @@ export type _PropertyShape<
     Readonly extends Mutability,
     Optional extends Optionality
 > = Readonly extends "readonly"
-    ? { readonly [K in keyof PropertyOutput<Name, Type, Optional>]: PropertyOutput<Name, Type, Optional>[K] }
+    ? {
+          readonly [K in keyof PropertyOutput<Name, Type, Optional>]: PropertyOutput<
+              Name,
+              Type,
+              Optional
+          >[K]
+      }
     : PropertyOutput<Name, Type, Optional>
 
 // Mirror the field schema constructed by ZsMemberBody, including Zod's output optionality.
-type PropertyOutput<
-    Name extends string,
+type PropertyOutput<Name extends string, Type extends $ZsMonoLike, Optional extends Optionality> =
+    PropertyIsOptional<Type, Optional> extends true
+        ? { [K in Name]?: output<Type> }
+        : { [K in Name]: output<Type> }
+
+type PropertyIsOptional<
     Type extends $ZsMonoLike,
     Optional extends Optionality
-> = PropertyIsOptional<Type, Optional> extends true
-    ? { [K in Name]?: output<Type> }
-    : { [K in Name]: output<Type> }
-
-type PropertyIsOptional<Type extends $ZsMonoLike, Optional extends Optionality> =
-    Optional extends "optional"
-        ? true
-        : Type extends { _zod: { optout: "optional" } }
-          ? true
-          : false
+> = Optional extends "optional"
+    ? true
+    : Type extends { _zod: { optout: "optional" } }
+      ? true
+      : false
 
 export function fromReadonlyBoolean<NewReadonly extends boolean>(
     readonly?: NewReadonly

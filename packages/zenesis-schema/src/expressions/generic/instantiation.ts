@@ -1,7 +1,7 @@
 import { __INTERNAL__, __VALIDATES_LIKE__ } from "../../symbols.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
-import { type $ZsMonoLike } from "../../core/constraints.js"
+import { type $ZsMonoLike } from "../../core/bases/constraints.js"
 import type { ZsDef } from "../../core/bases/struct/struct.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 import type {
@@ -9,7 +9,7 @@ import type {
     $Has_ClassShape,
     $Has_GenericSignature,
     $SchemaSubtypeOf
-} from "../../core/constraints.js"
+} from "../../core/bases/constraints.js"
 import type { output, z } from "zod"
 import { isZsGeneric, type ZsGenericType } from "../../utils/check/is-type.js"
 

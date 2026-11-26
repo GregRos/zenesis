@@ -1,6 +1,6 @@
 import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { z } from "zod"
-import type { $Has_GenericSignature, $ZsMonoLike } from "../../core/constraints.js"
+import type { $Has_GenericSignature, $ZsMonoLike } from "../../core/bases/constraints.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
@@ -11,7 +11,7 @@ import {
     type $MakeFunction,
     type ZsInstantiation
 } from "../../expressions/generic/instantiation.js"
-import { REGISTER, ZsOwnedMonoType, type $TypesToVars } from "../../core/index.js"
+import { REGISTER, ZsOwnedMonoType } from "../../core/index.js"
 import type { ZsExternalModule } from "./external-module.js"
 
 export interface ZsExternalImportDef<Shape = any> extends ZsOwnedStructDef {
@@ -27,7 +27,9 @@ export interface ImportAttrs {
     vars: [$ZsMonoLike, ...$ZsMonoLike[]]
     classLike: boolean
 }
-
+export type $TypesToVars<Types extends any[]> = {
+    [K in keyof Types]: ZsTypeVar<string, Types[K]>
+}
 export class ZsExternalImport<Attrs extends ImportAttrs = ImportAttrs> extends ZsOwnedMonoType<
     Attrs["instance"],
     ZsExternalImportDef<Attrs["instance"]> & { type: "custom" }

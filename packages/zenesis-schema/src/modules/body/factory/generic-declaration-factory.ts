@@ -1,7 +1,7 @@
-import type { $Has_MemberShape } from "../../../core/constraints.js"
-import type { $ZsMonoLike } from "../../../core/constraints.js"
+import type { $Has_MemberShape } from "../../../core/bases/constraints.js"
+import type { $ZsMonoLike } from "../../../core/bases/constraints.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../../core/generics/type-var.js"
-import { getTypeArgObject, type $TypeVarRefsByName } from "../../../core/generics/type-var-utils.js"
+import { getTypeArgObject, type $TypeVarRefsByName } from "../../../core/generics/type-arg.js"
 import {
     ZsGenericClass,
     type GenericMemberProducer

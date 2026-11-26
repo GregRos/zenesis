@@ -1,4 +1,4 @@
-import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
+import type { $Has_MemberShape, $Has_ClassShape } from "../../core/bases/constraints.js"
 import { ZsDeclKind } from "../kinds.js"
 import { ZsBuilder } from "../../core/bases/struct/builder.js"
 import {
@@ -40,10 +40,7 @@ export class ZsInterfaceBuilder<
         })
     }
 
-    Declare<Name extends string>(
-        name: Name,
-        owner?: ZsOwner
-    ): ZsInterface<Name, Members, Extends> {
+    Declare<Name extends string>(name: Name, owner?: ZsOwner): ZsInterface<Name, Members, Extends> {
         return new ZsInterface<Name, Members, Extends>({
             name,
             ...this._attrs,

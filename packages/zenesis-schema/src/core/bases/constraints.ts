@@ -1,11 +1,11 @@
 import type { ZodType, z } from "zod"
-import type { __INTERNAL__ } from "../symbols.js"
-import type { ZsTypeVars } from "./generics/type-var.js"
-import type { ZsDeclKind } from "../declarations/kinds.js"
-import type { $MakeFunction } from "../expressions/generic/instantiation.js"
-import type { ZsModuleKind } from "../modules/kinds.js"
-import type { ZsTypeKind } from "./type-kind.js"
-import type { ZsOwner } from "./owners/owner.js"
+import type { __INTERNAL__ } from "../../symbols.js"
+import type { ZsTypeVars } from "../generics/type-var.js"
+import type { ZsDeclKind } from "../../declarations/kinds.js"
+import type { $MakeFunction } from "../../expressions/generic/instantiation.js"
+import type { ZsModuleKind } from "../../modules/kinds.js"
+import type { ZsTypeKind } from "../type-kind.js"
+import type { ZsOwner } from "../owners/owner.js"
 
 export type $ZsMonoLike<Type = any> = ZodType<Type, Type>
 

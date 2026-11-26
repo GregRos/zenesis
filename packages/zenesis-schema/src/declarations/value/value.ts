@@ -1,5 +1,5 @@
 import { ZsDeclKind } from "../kinds.js"
-import type { $ZsMonoLike } from "../../core/constraints.js"
+import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsDeclarationDef } from "../shared.js"

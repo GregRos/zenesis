@@ -1,4 +1,4 @@
-export class SchemaMap<Schema extends { def: { id: string | number } }, Value>
+export class SchemaMap<Schema extends { id: string | number }, Value>
     implements Iterable<[Schema, Value]>
 {
     private readonly _entries = new Map<string | number, [Schema, Value]>()
@@ -16,22 +16,22 @@ export class SchemaMap<Schema extends { def: { id: string | number } }, Value>
     }
 
     get(schema: Schema): Value | undefined {
-        return this._entries.get(schema.def.id)?.[1]
+        return this._entries.get(schema.id)?.[1]
     }
 
     has(schema: Schema): boolean {
-        return this._entries.has(schema.def.id)
+        return this._entries.has(schema.id)
     }
 
     set(schema: Schema, value: Value): this {
-        const id = schema.def.id
+        const id = schema.id
         const key = this._entries.get(id)?.[0] ?? schema
         this._entries.set(id, [key, value])
         return this
     }
 
     delete(schema: Schema): boolean {
-        return this._entries.delete(schema.def.id)
+        return this._entries.delete(schema.id)
     }
 
     clear(): void {
