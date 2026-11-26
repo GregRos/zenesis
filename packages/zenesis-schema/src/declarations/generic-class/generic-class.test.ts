@@ -1,7 +1,7 @@
 import { DeclarationFactory, REGISTER, ZsDeclKind, ZsGenericClass, ZsProperty } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const factory = new DeclarationFactory(owner)

@@ -391,7 +391,7 @@ runtime validation is also deferred: its current validator is `z.any()`.
 From the repository root, run `yarn build:schema` before
 `yarn workspace @zenesis/schema test:types` to compile the library and its tests,
 including the `declare.it` declaration tests. These are not executed by Jest.
-Import the test helpers from `test/d-helpers`:
+Import the test helpers from `src/_testing/dit-helpers`:
 
 -   `expect(zs_type_of(schema)).to_equal(type<ExpectedType>)` checks a schema's
     decoded output.

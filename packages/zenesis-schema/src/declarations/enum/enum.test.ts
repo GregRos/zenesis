@@ -2,7 +2,7 @@ import { jest } from "@jest/globals"
 import { ZsEnum, ZsDeclKind, REGISTER } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: jest.fn(() => "0") }
 const definition = { Red: "red", Blue: "blue" } as const

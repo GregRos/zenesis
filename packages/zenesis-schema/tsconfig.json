@@ -4,7 +4,7 @@
             "path": "./src/tsconfig.json"
         },
         {
-            "path": "./test/tsconfig.json"
+            "path": "./src/tsconfig.test.json"
         }
     ],
     "extends": "../tsconfig.base.json",

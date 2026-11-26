@@ -3,7 +3,7 @@ import { SyntaxKind } from "@typescript/native/ast"
 import { createKeywordTypeNode } from "@typescript/native/ast/factory"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const node = createKeywordTypeNode(SyntaxKind.StringKeyword)
 const validator = z.string().min(2)
@@ -44,7 +44,5 @@ declare.it("infers explicit validation and native wrappers", expect => {
     expect(zs_type_of(expression)).to_equal(type<string>)
     expect(zs_type_of(expression.nullable())).to_equal(type<string | null>)
     expect(zs_type_of(expression.optional())).to_equal(type<string | undefined>)
-    expect(zs_type_of(z.object({ value: expression }))).to_equal(
-        type<{ value: string }>
-    )
+    expect(zs_type_of(z.object({ value: expression }))).to_equal(type<{ value: string }>)
 })

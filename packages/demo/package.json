@@ -14,5 +14,8 @@
         "typescript": "7.1.0-beta",
         "what-are-you": "^0.3.0",
         "zod": "4.6.7"
+    },
+    "scripts": {
+        "clean": "yarn run -T shx rm -rf dist dist-test"
     }
 }

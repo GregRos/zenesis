@@ -3,7 +3,7 @@ import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { REGISTER, ZsIndexer, ZsInterface, ZsMemberKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of } from "../../../test/d-helpers.js"
+import { zs_member_shape_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 
@@ -44,13 +44,22 @@ it("allows indexed keys while validating declared properties against every index
     expect(counts.safeParse({ extra: 2 })).toMatchObject({ success: false })
 })
 
+it("gets an ID from its kind and its position in the body", () => {
+    const contract = ZsInterface.create(function* () {
+        yield this.property(z.string()).Declare("name")
+        yield this.indexer(z.string(), z.string()).Declare()
+    }).Declare("Contract", owner)
+    expect([...contract.members].map(member => member.id)).toEqual([
+        "0.name",
+        `${ZsMemberKind.Indexer}_1`
+    ])
+})
+
 declare.it("infers string and literal indexer contributions", expect => {
+    expect(zs_member_shape_of(ZsIndexer.create(z.string(), z.number()).Declare(owner))).to_equal(
+        type<Record<string, number>>
+    )
     expect(
-        zs_member_shape_of(ZsIndexer.create(z.string(), z.number()).Declare(owner))
-    ).to_equal(type<Record<string, number>>)
-    expect(
-        zs_member_shape_of(
-            ZsIndexer.create(z.enum(["a", "b"]), z.boolean()).Declare(owner)
-        )
+        zs_member_shape_of(ZsIndexer.create(z.enum(["a", "b"]), z.boolean()).Declare(owner))
     ).to_equal(type<Record<"a" | "b", boolean>>)
 })

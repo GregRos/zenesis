@@ -3,7 +3,7 @@ import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { REGISTER, ZsConstructor, ZsMemberKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of } from "../../../test/d-helpers.js"
+import { zs_member_shape_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const args = z.tuple([z.string(), z.number().optional()])
@@ -43,13 +43,8 @@ it("retains its explicit owner through modifiers when declared in another contex
     expect(other[REGISTER]).not.toHaveBeenCalled()
 })
 
-declare.it(
-    "does not add constructor arguments to the instance shape",
-    expect => {
-        const builder = ZsConstructor.create(args)
-        expect(zs_member_shape_of(builder.Declare(owner))).to_equal(type<{}>)
-        expect(
-            zs_member_shape_of(builder.access("private").Declare(owner))
-        ).to_equal(type<{}>)
-    }
-)
+declare.it("does not add constructor arguments to the instance shape", expect => {
+    const builder = ZsConstructor.create(args)
+    expect(zs_member_shape_of(builder.Declare(owner))).to_equal(type<{}>)
+    expect(zs_member_shape_of(builder.access("private").Declare(owner))).to_equal(type<{}>)
+})

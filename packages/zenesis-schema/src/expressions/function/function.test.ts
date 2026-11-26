@@ -1,7 +1,7 @@
 import { ZsFunction, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const text = z.string()
 const count = z.number()
@@ -60,8 +60,7 @@ it("parses rest parameters and functions inside native Zod objects", () => {
         run: ZsFunction.create(text).rest(count).returns(z.boolean())
     })
     const parsed = schema.parse({
-        run: (label: string, ...values: number[]) =>
-            label.length + values.length > 0
+        run: (label: string, ...values: number[]) => label.length + values.length > 0
     })
     expect(parsed.run("", 1)).toBe(true)
     expect(parsed.run("")).toBe(false)
@@ -72,9 +71,7 @@ it("parses rest parameters and functions inside native Zod objects", () => {
 declare.it("infers creation, transformations, and native embedding", expect => {
     expect(zs_type_of(fn)).to_equal(type<(value: string) => number>)
     const changedArgs = fn.args(count, text.optional())
-    expect(zs_type_of(changedArgs)).to_equal(
-        type<(value: number, label?: string) => number>
-    )
+    expect(zs_type_of(changedArgs)).to_equal(type<(value: number, label?: string) => number>)
     const changedRest = changedArgs.rest(z.boolean())
     expect(zs_type_of(changedRest)).to_equal(
         type<(value: number, label?: string, ...flags: boolean[]) => number>
@@ -83,10 +80,6 @@ declare.it("infers creation, transformations, and native embedding", expect => {
     expect(zs_type_of(changedReturn)).to_equal(
         type<(value: number, label?: string, ...flags: boolean[]) => "done">
     )
-    expect(zs_type_of(changedReturn.rest(null).args())).to_equal(
-        type<() => "done">
-    )
-    expect(zs_type_of(z.object({ run: fn }))).to_equal(
-        type<{ run: (value: string) => number }>
-    )
+    expect(zs_type_of(changedReturn.rest(null).args())).to_equal(type<() => "done">)
+    expect(zs_type_of(z.object({ run: fn }))).to_equal(type<{ run: (value: string) => number }>)
 })

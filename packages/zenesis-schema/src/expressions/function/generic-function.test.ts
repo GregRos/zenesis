@@ -1,7 +1,7 @@
 import { ZsFunction, ZsGenericFunction, ZsTypeKind, ZsTypeVar } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const variable = ZsTypeVar.create("T").extends(z.string())
 const inner = ZsFunction.create(variable.arg).returns(variable.arg)

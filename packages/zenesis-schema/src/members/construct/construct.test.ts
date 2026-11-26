@@ -1,10 +1,18 @@
 import { jest } from "@jest/globals"
 import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
-import { REGISTER, ZsConstruct, ZsFunction, ZsGenericFunction, ZsMemberKind, ZsTypeVar } from "@lib"
+import {
+    REGISTER,
+    ZsConstruct,
+    ZsFunction,
+    ZsGenericFunction,
+    ZsInterface,
+    ZsMemberKind,
+    ZsTypeVar
+} from "@lib"
 import type { $Get_MemberShape } from "@lib/core/bases/constraints.js"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of } from "../../../test/d-helpers.js"
+import { zs_member_shape_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const text = ZsFunction.create(z.string()).returns(z.object({ name: z.string() }))
@@ -34,6 +42,17 @@ it("retains its explicit owner through modifiers when declared in another contex
     })
     expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
     expect(other[REGISTER]).not.toHaveBeenCalled()
+})
+
+it("gets an ID from its kind and its position in the body", () => {
+    const contract = ZsInterface.create(function* () {
+        yield this.property(z.string()).Declare("name")
+        yield this.construct([text]).Declare()
+    }).Declare("Contract", owner)
+    expect([...contract.members].map(member => member.id)).toEqual([
+        "0.name",
+        `${ZsMemberKind.ConstructSignature}_1`
+    ])
 })
 
 declare.it("infers a construct signature from a function schema", expect => {

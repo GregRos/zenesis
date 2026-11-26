@@ -3,7 +3,7 @@ import { REGISTER, ZsMemberKind, ZsStruct, ZsTypeAlias, ZsTypeArg, ZsTypeVar } f
 import { declarationIds } from "@lib/core/id-provider"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 it("creates an unconstrained type variable and its linked argument", () => {
     const variable = ZsTypeVar.create("T")
@@ -59,13 +59,7 @@ it("builds constraints and defaults without mutating earlier variants", () => {
         const: false,
         variance: "out"
     })
-    for (const variant of [
-        original,
-        constrained,
-        defaulted,
-        constant,
-        covariant
-    ]) {
+    for (const variant of [original, constrained, defaulted, constant, covariant]) {
         expect(variant.arg.declaration).toBe(variant)
         expect(variant.arg).toBe(variant.arg)
     }
@@ -93,40 +87,30 @@ it("creates arguments lazily with a distinct ID for every variant", () => {
     }
 })
 
-it.each(["", "in", "out", "inout"] as const)(
-    "replaces variance with %p",
-    variance => {
-        const original = ZsTypeVar.create("T")
-        const changed = original.variance(variance)
-        expect(changed).not.toBe(original)
-        expect(changed.def).toMatchObject({ name: "T", variance })
-        expect(original.def.variance).toBe("")
-    }
-)
+it.each(["", "in", "out", "inout"] as const)("replaces variance with %p", variance => {
+    const original = ZsTypeVar.create("T")
+    const changed = original.variance(variance)
+    expect(changed).not.toBe(original)
+    expect(changed.def).toMatchObject({ name: "T", variance })
+    expect(original.def.variance).toBe("")
+})
 
-declare.it(
-    "infers constraints and preserves them through every modifier",
-    expect => {
-        const original = ZsTypeVar.create("T")
-        expect(zs_type_of(original.arg)).to_equal(type<unknown>)
-        const constrained = original.extends(z.string())
-        expect(zs_type_of(constrained.arg)).to_equal(type<string>)
-        const defaulted = constrained.default(z.literal("fallback"))
-        expect(type_of(defaulted.def.default)).to_equal(
-            type<z.ZodLiteral<"fallback">>
-        )
-        expect(zs_type_of(defaulted.arg)).to_equal(type<string>)
-        const constant = defaulted.const(true)
-        expect(zs_type_of(constant.arg)).to_equal(type<string>)
-        const covariant = constant.variance("out")
-        expect(zs_type_of(covariant.arg)).to_equal(type<string>)
-        expect(type_of(covariant.default(null).def.default)).to_equal(
-            type<null>
-        )
-        // @ts-expect-error Defaults must satisfy the variable constraint.
-        constrained.default(z.number())
-    }
-)
+declare.it("infers constraints and preserves them through every modifier", expect => {
+    const original = ZsTypeVar.create("T")
+    expect(zs_type_of(original.arg)).to_equal(type<unknown>)
+    const constrained = original.extends(z.string())
+    expect(zs_type_of(constrained.arg)).to_equal(type<string>)
+    const defaulted = constrained.default(z.literal("fallback"))
+    expect(type_of(defaulted.def.default)).to_equal(type<z.ZodLiteral<"fallback">>)
+    expect(zs_type_of(defaulted.arg)).to_equal(type<string>)
+    const constant = defaulted.const(true)
+    expect(zs_type_of(constant.arg)).to_equal(type<string>)
+    const covariant = constant.variance("out")
+    expect(zs_type_of(covariant.arg)).to_equal(type<string>)
+    expect(type_of(covariant.default(null).def.default)).to_equal(type<null>)
+    // @ts-expect-error Defaults must satisfy the variable constraint.
+    constrained.default(z.number())
+})
 
 declare.it("retains the type variable member discriminator", expect => {
     expect(type_of(ZsTypeVar.create("T").def.zsType)).to_equal(type<ZsMemberKind.TypeVar>)
@@ -135,7 +119,8 @@ declare.it("retains the type variable member discriminator", expect => {
 declare.it("constrains defaults using schema input rather than output", expect => {
     const constrained = ZsTypeVar.create("T").extends(z.string())
     expect(type_of(constrained.def.default)).to_equal(type<null>)
-    const defaultSchema = constrained.default(z.string().transform(value => value.length)).def.default
+    const defaultSchema = constrained.default(z.string().transform(value => value.length)).def
+        .default
     expect(type<z.input<typeof defaultSchema>>).to_equal(type<string>)
     expect(zs_type_of(defaultSchema)).to_equal(type<number>)
     const alias = ZsTypeAlias.create(() => z.literal("text"), { [REGISTER]: () => "0" }).Declare(

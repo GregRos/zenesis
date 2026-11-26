@@ -1,7 +1,7 @@
 import { ZsTypeArg, ZsDeclKind, ZsTypeVar, getTypeArgObject } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const constraint = z.string().min(2)
 const variable = ZsTypeVar.create("T").extends(constraint)
@@ -38,19 +38,15 @@ it("validates constrained arguments inside native Zod objects", () => {
     expect(schema.safeParse({ value: 1 })).toMatchObject({ success: false })
 })
 
-declare.it(
-    "reflects unconstrained, constrained, and literal variables",
-    expect => {
-        expect(zs_type_of(ZsTypeArg.create(ZsTypeVar.create("U")))).to_equal(
-            type<unknown>
-        )
-        expect(zs_type_of(arg)).to_equal(type<string>)
-        const literal = ZsTypeArg.create(
-            ZsTypeVar.create("L").extends(z.literal("ready"))
-        )
-        expect(zs_type_of(literal)).to_equal(type<"ready">)
-        expect(zs_type_of(z.object({ value: arg }))).to_equal(
-            type<{ value: string }>
-        )
-    }
-)
+it("gets a global ID prefixed with its kind", () => {
+    expect(arg.id).toMatch(new RegExp(`^${ZsDeclKind.TypeArg}_\\d+$`))
+    expect(ZsTypeArg.create(variable).id).not.toBe(arg.id)
+})
+
+declare.it("reflects unconstrained, constrained, and literal variables", expect => {
+    expect(zs_type_of(ZsTypeArg.create(ZsTypeVar.create("U")))).to_equal(type<unknown>)
+    expect(zs_type_of(arg)).to_equal(type<string>)
+    const literal = ZsTypeArg.create(ZsTypeVar.create("L").extends(z.literal("ready")))
+    expect(zs_type_of(literal)).to_equal(type<"ready">)
+    expect(zs_type_of(z.object({ value: arg }))).to_equal(type<{ value: string }>)
+})

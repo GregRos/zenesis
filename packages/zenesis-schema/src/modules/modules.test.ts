@@ -4,11 +4,12 @@ import { z } from "zod"
 import { OriginContextTracker, REGISTER } from "@lib/core/index"
 import { ZsDeclKind } from "@lib/declarations/index"
 import { _ZsInstantiation } from "@lib/expressions/index"
+import { ZsMemberKind } from "@lib/members/index"
 import { ZsFile, ZsModuleKind } from "@lib/modules/index"
 import { createImportReference } from "@lib/modules/body/create-import-reference"
 import { ZsWorld } from "@lib/world"
 import type { $FileName } from "@lib/modules/file/builder"
-import { zs_type_of } from "../../test/d-helpers.js"
+import { zs_type_of } from "../_testing/dit-helpers.js"
 
 it("registers files and returns their export proxy directly", () => {
     const world = ZsWorld.create("root")
@@ -73,6 +74,35 @@ it("provides a lazy cached file body with owned declarations and export referenc
     expect(reference.parse("hello")).toBe("hello")
     expect(calls).toBe(1)
     expect(OriginContextTracker.current).toBeUndefined()
+})
+
+it("nests world, file, declaration, and member IDs", () => {
+    const world = ZsWorld.create("root")
+    const file = world
+        .file(function* () {
+            yield this.interface(function* () {
+                yield this.property(z.string()).Declare("name")
+                yield this.indexer(z.string(), z.string()).Declare()
+            }).Declare("Contract")
+        })
+        .Declare("types.ts")
+    expect(world.id).toBe("root")
+    expect(world.files[0].id).toBe("root:types.ts")
+    expect(file.Contract.id).toBe("root:types.ts:Contract")
+    expect([...file.Contract.members].map(member => member.id)).toEqual([
+        "root:types.ts:Contract.name",
+        `${ZsMemberKind.Indexer}_1`
+    ])
+})
+
+it("gives same-named imports from same-named external modules the same ID", () => {
+    const world = ZsWorld.create("root")
+    const first = world.external("library").import("Entity")
+    const second = world.external("library").import("Entity")
+    expect(first.id).toBe(`{ Entity } from "library"`)
+    expect(second).not.toBe(first)
+    expect(second.id).toBe(first.id)
+    expect(world.external("other").import("Entity").id).not.toBe(first.id)
 })
 
 it("uses explicit, factory, and ambient owners for files", () => {

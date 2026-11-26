@@ -19,8 +19,9 @@
     "license": "MIT",
     "scripts": {
         "build": "tsc -b .",
+        "clean": "yarn run -T shx rm -rf dist dist-test",
         "test": "yarn build && node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
-        "test:types": "tsc --project test --noEmit",
+        "test:types": "tsc --project src/tsconfig.test.json --noEmit",
         "test:watch": "yarn test --watch"
     },
     "dependencies": {

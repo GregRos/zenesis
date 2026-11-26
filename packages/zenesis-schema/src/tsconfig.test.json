@@ -2,7 +2,7 @@
     "extends": "../../tsconfig.base.json",
     "references": [
         {
-            "path": "../src/tsconfig.json"
+            "path": "./tsconfig.json"
         }
     ],
     "compilerOptions": {
@@ -20,9 +20,10 @@
 
         "types": ["jest", "node"],
         "paths": {
-            "@lib/*": ["../src/*"],
-            "@lib": ["../src"]
+            "@lib/*": ["./*"],
+            "@lib": ["."]
         }
     },
-    "include": ["./**/*.ts", "../src/**/*.test.ts", "../src/**/*.types.ts"]
+    "include": ["**/*.test.ts", "**/*.types.ts", "_testing/**/*.ts"],
+    "exclude": ["**/node_modules"]
 }

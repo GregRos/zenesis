@@ -3,7 +3,7 @@ import { ZsTypeAlias, ZsDeclKind, REGISTER } from "@lib"
 import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: jest.fn(() => "0") }
 const shape = z.object({

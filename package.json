@@ -18,8 +18,8 @@
         "watch:all": "tsc -b . --watch",
         "watch": "run-s watch:all",
         "build": "tsc -b .",
-        "clean": "shx rm -rf packages/*/dist packages/*/dist-test",
-        "rebuild": "run-s clean build",
+        "clean": "yarn workspaces foreach -Ap run clean",
+        "build:clean": "run-s clean build",
         "lint": "eslint --ext .ts packages && prettier --write packages",
         "test": "yarn workspaces foreach -Ap --topological-dev run test"
     },

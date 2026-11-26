@@ -3,6 +3,7 @@ import { z } from "zod"
 import { REGISTER, type ZsOwner } from "@lib/core/owners/owner"
 import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
+import { ZsMemberKind } from "@lib/members/kinds"
 import { ZsConstructor } from "@lib/members/constructor/constructor"
 import { ZsIndexer } from "@lib/members/indexer/indexer"
 import { ZsProperty } from "@lib/members/property/property"
@@ -54,6 +55,23 @@ it("allows several unnamed members but rejects double yields and foreign members
     const foreignMember = ZsProperty.create(z.string()).Declare("foreign", outerOwner())
     const foreign = ZsMemberProvider.create(() => [foreignMember])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
+})
+
+// Unnamed member IDs aren't prefixed with the parent, so they repeat across bodies.
+it("numbers unnamed members within their body, so their IDs repeat across bodies", () => {
+    const factory = new DeclarationFactory({ [REGISTER]: () => "0" })
+    const [first, second] = ["First", "Second"].map(name =>
+        factory
+            .class(function* () {
+                yield this.classConstructor(z.tuple([])).Declare()
+            })
+            .Declare(name)
+    )
+    const [firstConstructor] = first.members
+    const [secondConstructor] = second.members
+    expect(firstConstructor.id).toBe(`${ZsMemberKind.Constructor}_0`)
+    expect(secondConstructor.id).toBe(firstConstructor.id)
+    expect(secondConstructor).not.toBe(firstConstructor)
 })
 
 it("derives member IDs from the declaration that owns the body", () => {

@@ -2,7 +2,7 @@ import { jest } from "@jest/globals"
 import { ZsClass, ZsMethod, ZsProperty, ZsFunction, ZsDeclKind, REGISTER } from "@lib"
 import type { $Get_ClassShape } from "@lib/core/bases/constraints.js"
 import { declare, type } from "declare-it"
-import { zs_type_of } from "../../../test/d-helpers.js"
+import { zs_type_of } from "../../_testing/dit-helpers.js"
 import { z } from "zod"
 
 type Flat<T> = { [K in keyof T]: T[K] }
@@ -100,7 +100,9 @@ describe("mixin", () => {
                 yield ZsProperty.create(z.number()).Declare("name")
             })
             .Declare("Duplicate")
-        expect(() => duplicate.body.resolveValidator()).toThrow('A member named "name" already exists')
+        expect(() => duplicate.body.resolveValidator()).toThrow(
+            'A member named "name" already exists'
+        )
     })
 })
 
@@ -114,7 +116,9 @@ declare.it("infers the full class output before and after abstract", expect => {
     const abstract = builder.abstract(true).Declare("AbstractWorker")
     expect(type<Flat<z.output<typeof declaration>>>).to_equal(type<Worker>)
     expect(type<Flat<z.output<typeof abstract>>>).to_equal(type<Worker>)
-    expect(type<Flat<z.output<ReturnType<typeof declaration.body.resolveValidator>>>>).to_equal(type<Worker>)
+    expect(type<Flat<z.output<ReturnType<typeof declaration.body.resolveValidator>>>>).to_equal(
+        type<Worker>
+    )
 })
 
 declare.it("exposes the class shape and embeds in native Zod objects", expect => {

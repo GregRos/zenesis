@@ -12,13 +12,16 @@ import {
 import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of, zs_type_of } from "../../../test/d-helpers.js"
+import { zs_member_shape_of, zs_type_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const text = ZsFunction.create(z.string()).returns(z.number())
 const number = ZsFunction.create(z.number()).returns(z.string())
 const method = ZsMethod.create([text]).Declare("run", owner)
-/** A real `ZsMethod` built straight from a def, so tests can use defs the builder rejects (e.g. no overloads). */
+/**
+ * A real `ZsMethod` built straight from a def, so tests can use defs the builder rejects (e.g. no
+ * overloads).
+ */
 function fakeMethod(name: string, optional: "optional" | "required", overloads: ZsFunction[]) {
     return new ZsMethod({
         zsType: ZsMemberKind.Method,
@@ -110,17 +113,11 @@ it("accepts native Zod functions as overloads", () => {
 })
 
 declare.it("infers single and overloaded method contributions", expect => {
-    expect(zs_member_shape_of(method)).to_equal(
-        type<{ run: (value: string) => number }>
-    )
+    expect(zs_member_shape_of(method)).to_equal(type<{ run: (value: string) => number }>)
     expect(
-        zs_member_shape_of(
-            ZsMethod.create([text]).access("private").Declare("run", owner)
-        )
+        zs_member_shape_of(ZsMethod.create([text]).access("private").Declare("run", owner))
     ).to_equal(type<{ run: (value: string) => number }>)
-    expect(zs_type_of(contract)).to_equal(
-        type<{ run: (value: string) => number }>
-    )
+    expect(zs_type_of(contract)).to_equal(type<{ run: (value: string) => number }>)
     const overloaded = ZsMethod.create([text, number]).Declare("run", owner)
     expect(zs_member_shape_of(overloaded)).to_equal(
         type<{
@@ -140,14 +137,17 @@ declare.it("infers single and overloaded method contributions", expect => {
     )
 })
 
-declare.it("keeps access out of the declared type and accepts native and Zenesis overloads", expect => {
-    const privateMethod = ZsMethod.create([text]).access("private").Declare("run", owner)
-    expect(type_of(privateMethod)).to_equal(type<typeof method>)
-    const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
-    const member = ZsMethod.create([native]).Declare("run", owner)
-    expect(zs_member_shape_of(member)).to_equal(type<{ run: (value: string) => number }>)
-    const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], text)
-    ZsMethod.create([text, generic])
-    // @ts-expect-error Method overloads must be function schemas.
-    ZsMethod.create([z.string()])
-})
+declare.it(
+    "keeps access out of the declared type and accepts native and Zenesis overloads",
+    expect => {
+        const privateMethod = ZsMethod.create([text]).access("private").Declare("run", owner)
+        expect(type_of(privateMethod)).to_equal(type<typeof method>)
+        const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
+        const member = ZsMethod.create([native]).Declare("run", owner)
+        expect(zs_member_shape_of(member)).to_equal(type<{ run: (value: string) => number }>)
+        const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], text)
+        ZsMethod.create([text, generic])
+        // @ts-expect-error Method overloads must be function schemas.
+        ZsMethod.create([z.string()])
+    }
+)

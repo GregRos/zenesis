@@ -3,7 +3,7 @@ import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
 import { REGISTER, ZsClass, ZsInterface, ZsMemberKind, ZsProperty } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of, zs_type_of } from "../../../test/d-helpers.js"
+import { zs_member_shape_of, zs_type_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const value = z.string()
@@ -30,9 +30,10 @@ it("applies access to the declared property and the member stored in a body", ()
         type: value,
         access: "protected"
     })
-    const named = ZsInterface.create(() => [
-        builder.access("private").Declare("name")
-    ]).Declare("Named", owner)
+    const named = ZsInterface.create(() => [builder.access("private").Declare("name")]).Declare(
+        "Named",
+        owner
+    )
     expect([...named.members][0]).toMatchObject({
         def: { access: "private" }
     })
@@ -93,50 +94,45 @@ it("returns a new builder from access and keeps optional readonly schemas option
     expect(declaration.body.resolveValidator().safeParse({})).toMatchObject({ success: true })
 })
 
-declare.it(
-    "infers property contributions and lone-member interfaces",
-    expect => {
-        expect(zs_member_shape_of(property)).to_equal(type<{ name: string }>)
-        expect(
-            zs_member_shape_of(
-                ZsProperty.create(value).access("private").Declare("name", owner)
-            )
-        ).to_equal(type<{ name: string }>)
-        expect(zs_type_of(contract)).to_equal(type<{ name: string }>)
-        const optional = ZsProperty.create(value).optional().Declare("name", owner)
-        expect(zs_member_shape_of(optional)).to_equal(type<{ name?: string }>)
-        expect(
-            zs_member_shape_of(ZsProperty.create(value.optional()).Declare("name", owner))
-        ).to_equal(type<{ name?: string | undefined }>)
-        expect(
-            zs_member_shape_of(ZsProperty.create(value.exactOptional()).Declare("name", owner))
-        ).to_equal(type<{ name?: string }>)
-        expect(
-            zs_member_shape_of(ZsProperty.create(value.default("Ada")).Declare("name", owner))
-        ).to_equal(type<{ name: string }>)
-        expect(
-            zs_type_of(
-                ZsInterface.create(function* () {
-                    yield this.property(value).optional().Declare("name")
-                }).Declare("MaybeNamed", owner)
-            )
-        ).to_equal(type<{ name?: string }>)
-        expect(
-            zs_type_of(
-                ZsInterface.create(function* () {
-                    yield this.property(value.optional()).Declare("name")
-                }).Declare("SchemaOptional", owner)
-            )
-        ).to_equal(type<{ name?: string | undefined }>)
-        expect(
-            zs_type_of(
-                ZsInterface.create(function* () {
-                    yield this.property(value.exactOptional()).Declare("name")
-                }).Declare("ExactOptional", owner)
-            )
-        ).to_equal(type<{ name?: string }>)
-    }
-)
+declare.it("infers property contributions and lone-member interfaces", expect => {
+    expect(zs_member_shape_of(property)).to_equal(type<{ name: string }>)
+    expect(
+        zs_member_shape_of(ZsProperty.create(value).access("private").Declare("name", owner))
+    ).to_equal(type<{ name: string }>)
+    expect(zs_type_of(contract)).to_equal(type<{ name: string }>)
+    const optional = ZsProperty.create(value).optional().Declare("name", owner)
+    expect(zs_member_shape_of(optional)).to_equal(type<{ name?: string }>)
+    expect(zs_member_shape_of(ZsProperty.create(value.optional()).Declare("name", owner))).to_equal(
+        type<{ name?: string | undefined }>
+    )
+    expect(
+        zs_member_shape_of(ZsProperty.create(value.exactOptional()).Declare("name", owner))
+    ).to_equal(type<{ name?: string }>)
+    expect(
+        zs_member_shape_of(ZsProperty.create(value.default("Ada")).Declare("name", owner))
+    ).to_equal(type<{ name: string }>)
+    expect(
+        zs_type_of(
+            ZsInterface.create(function* () {
+                yield this.property(value).optional().Declare("name")
+            }).Declare("MaybeNamed", owner)
+        )
+    ).to_equal(type<{ name?: string }>)
+    expect(
+        zs_type_of(
+            ZsInterface.create(function* () {
+                yield this.property(value.optional()).Declare("name")
+            }).Declare("SchemaOptional", owner)
+        )
+    ).to_equal(type<{ name?: string | undefined }>)
+    expect(
+        zs_type_of(
+            ZsInterface.create(function* () {
+                yield this.property(value.exactOptional()).Declare("name")
+            }).Declare("ExactOptional", owner)
+        )
+    ).to_equal(type<{ name?: string }>)
+})
 
 declare.it("preserves readonly object types through optional and private modifiers", expect => {
     const member = ZsProperty.create(z.object({ id: z.number() }).readonly())

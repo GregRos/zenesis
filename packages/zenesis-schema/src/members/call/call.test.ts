@@ -1,9 +1,9 @@
 import { jest } from "@jest/globals"
 import { OriginContextTracker } from "@lib/core/owners/owner-tracker"
-import { REGISTER, ZsCall, ZsFunction, ZsMemberKind } from "@lib"
+import { REGISTER, ZsCall, ZsFunction, ZsInterface, ZsMemberKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of } from "../../../test/d-helpers.js"
+import { zs_member_shape_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: () => "0" }
 const text = ZsFunction.create(z.string()).returns(z.number())
@@ -40,6 +40,17 @@ it("appends overloads with add and stays a structural member rather than a schem
     expect(member.def.overloads).toEqual([text, number])
     expect(member).not.toHaveProperty("parse")
     expect(member.def).not.toHaveProperty("member")
+})
+
+it("gets an ID from its kind and its position in the body", () => {
+    const contract = ZsInterface.create(function* () {
+        yield this.property(z.string()).Declare("name")
+        yield this.call([text]).Declare()
+    }).Declare("Contract", owner)
+    expect([...contract.members].map(member => member.id)).toEqual([
+        "0.name",
+        `${ZsMemberKind.CallSignature}_1`
+    ])
 })
 
 declare.it("infers single and overloaded callable contributions", expect => {
