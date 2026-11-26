@@ -28,9 +28,10 @@
         "js/ts.experimental.useTsgo": true,
         "js/ts.tsdk.path": "root\\node_modules\\typescript",
         "files.exclude": {
-            "packages/k8ts": true,
-            "packages/instruments": true,
-            "packages/metadata": true,
+            "packages/demo": true,
+            "packages/zenesis": true,
+            "packages/zenesis-generate": true,
+            "packages/zenesis-schema": true,
             "**/imports-dist": true,
             "**/dist-imports": true,
             "**/.git": true,
