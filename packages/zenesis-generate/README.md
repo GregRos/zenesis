@@ -72,12 +72,12 @@ nullable/optional unions, `keyof` operators, records, tuples, and mapped types u
 recursion-independent helpers; contexts resolve their type expressions before
 constructing the AST nodes.
 General AST creation helpers are exported with an `_create` prefix from
-[create-nodes.ts](lib/utils/create-nodes.ts). Ambient references and utility
-wrappers live in [create-ambient-type.ts](lib/utils/create-ambient-type.ts);
+[create-nodes.ts](src/utils/create-nodes.ts). Ambient references and utility
+wrappers live in [create-ambient-type.ts](src/utils/create-ambient-type.ts);
 `_createAmbientTypeNode(name, typeArgs?)` takes already resolved type arguments.
 Map and Set construction use `_createMapNode` and `_createSetNode` wrappers.
 Property access/readonly modifiers use `getPropertyModifiers` from
-[tokens.ts](lib/utils/tokens.ts). Member contexts resolve parameter schemas
+[tokens.ts](src/utils/tokens.ts). Member contexts resolve parameter schemas
 before calling `_createParameter` or `_createRestParameter`; rest parameters
 wrap their resolved element type in an array.
 Type-variable declarations use `_createTypeParameter` after their constraints
@@ -87,7 +87,7 @@ precedence and preserves `description` unchanged, even if it is absent.
 Description-only metadata uses the existing name/description splitting syntax;
 missing names fall back to `argN` when the description cannot supply one.
 Literal construction lives in
-[create-literal-node.ts](lib/utils/create-literal-node.ts), which exports
+[create-literal-node.ts](src/utils/create-literal-node.ts), which exports
 `createLiteralNode` and its `_create...LiteralNode` builders.
 Native Zod functions use a shared `zodToZsFunction` conversion before their
 parameter and return schemas are resolved.

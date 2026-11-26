@@ -3,12 +3,12 @@
     "type": "module",
     "exports": {
         ".": {
-            "types": "./dist/lib/index.d.ts",
-            "import": "./dist/lib/index.js",
-            "default": "./dist/lib/index.js"
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js",
+            "default": "./dist/index.js"
         }
     },
-    "types": "./dist/lib/index.d.ts",
+    "types": "./dist/index.d.ts",
     "description": "zenesis",
     "version": "0.1.0",
     "repository": "github:gregros/zenesis-schema",
@@ -18,7 +18,8 @@
     "author": "GregRos",
     "license": "MIT",
     "scripts": {
-        "test": "tsc -b lib && node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
+        "build": "tsc -b .",
+        "test": "yarn build && node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
         "test:types": "tsc --project test --noEmit",
         "test:watch": "yarn test --watch"
     },

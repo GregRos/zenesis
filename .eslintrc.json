@@ -4,7 +4,7 @@
     "parserOptions": {
         "sourceType": "module",
         "project": [
-            "packages/*/lib/tsconfig.json",
+            "packages/*/src/tsconfig.json",
             "packages/*/test/tsconfig.json",
             "packages/demo/tsconfig.json"
         ]

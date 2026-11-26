@@ -2,16 +2,16 @@
     "extends": "../../tsconfig.base.json",
     "references": [
         {
-            "path": "../lib/tsconfig.json"
+            "path": "../src/tsconfig.json"
         }
     ],
     "compilerOptions": {
         "noEmit": true,
-        "tsBuildInfoFile": "../dist/test.tsbuildinfo",
+        "tsBuildInfoFile": "../dist-test/test.tsbuildinfo",
         "baseUrl": ".",
         "paths": {
-            "@lib": ["../lib"],
-            "@lib/*": ["../lib/*"]
+            "@lib": ["../src"],
+            "@lib/*": ["../src/*"]
         }
     },
     "include": ["**/*.ts", "**/*.js"]

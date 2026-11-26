@@ -13,8 +13,7 @@ module.exports = (request, options) => {
     ) {
         const compiledBasedir = path.join(
             options.rootDir,
-            "dist",
-            "test",
+            "dist-test",
             path.relative(path.join(options.rootDir, "test"), options.basedir)
         )
         return options.defaultResolver(request, {

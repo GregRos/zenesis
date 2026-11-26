@@ -272,7 +272,7 @@ JavaScript and declarations resolve directly in Node.js with `NodeNext`.
 
 ## Experimental structure/declaration model
 
-The newer internal [builder model](./lib/_new_2/) uses declaration factories
+The newer internal [builder model](./src/_new_2/) uses declaration factories
 whose methods accept only a producer (or a value annotation) and return a builder;
 call `Declare(name)` separately. Declaration `.create` methods accept an optional
 owner as their last argument, which factories pass through to the builder.
@@ -297,7 +297,7 @@ registered in that invocation, including named members. Static declaration
 `.create` methods adapt factory-bound callbacks; providers do not bind factories
 to `this`.
 
-The internal [lib/_new_/index.ts](./lib/_new_/index.ts) entry point contains a
+The internal [src/_new_/index.ts](./src/_new_/index.ts) entry point contains a
 parallel model. It is not exposed through package exports and does not replace
 the public API described above.
 

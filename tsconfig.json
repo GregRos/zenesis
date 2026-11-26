@@ -7,6 +7,9 @@
             "path": "./packages/zenesis-generate/tsconfig.json"
         },
         {
+            "path": "./packages/zenesis/tsconfig.json"
+        },
+        {
             "path": "./packages/demo/tsconfig.json"
         }
     ],

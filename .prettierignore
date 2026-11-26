@@ -1,6 +1,7 @@
 package-lock.json
 **/node_modules/
 **/dist/
+**/dist-test/
 **/dist-spec/
 yarn.lock
 .obsidian/

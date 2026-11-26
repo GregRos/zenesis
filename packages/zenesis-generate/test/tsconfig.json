@@ -2,23 +2,23 @@
     "extends": "../../tsconfig.base.json",
     "references": [
         {
-            "path": "../lib/tsconfig.json"
+            "path": "../src/tsconfig.json"
         }
     ],
     "compilerOptions": {
-        "outDir": "../dist/test",
+        "outDir": "../dist-test",
         "rootDir": ".",
         "noEmit": false,
         "composite": true,
-        "tsBuildInfoFile": "../dist/test.tsbuildinfo",
+        "tsBuildInfoFile": "../dist-test/test.tsbuildinfo",
         "declarationMap": false,
         "module": "ESNext",
         "moduleResolution": "Bundler",
         "isolatedModules": true,
         "types": ["jest", "node"],
         "paths": {
-            "@lib": ["../lib"],
-            "@lib/*": ["../lib/*"]
+            "@lib": ["../src"],
+            "@lib/*": ["../src/*"]
         }
     },
     "include": ["**/*.ts"]

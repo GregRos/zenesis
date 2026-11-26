@@ -3,7 +3,7 @@ const path = require("node:path")
 
 function compiledPath(sourcePath, rootDir) {
     const relative = path.relative(path.join(rootDir, "test"), sourcePath)
-    return path.join(rootDir, "dist", "test", relative.replace(/\.ts$/, ".js"))
+    return path.join(rootDir, "dist-test", relative.replace(/\.ts$/, ".js"))
 }
 
 module.exports = {

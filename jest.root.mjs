@@ -9,8 +9,8 @@ export default {
     testMatch: ["<rootDir>/test/**/*.test.ts"],
     extensionsToTreatAsEsm: [".ts"],
     moduleNameMapper: {
-        "^@lib$": "<rootDir>/dist/lib/index.js",
-        "^@lib/(.*)$": "<rootDir>/dist/lib/$1"
+        "^@lib$": "<rootDir>/dist/index.js",
+        "^@lib/(.*)$": "<rootDir>/dist/$1"
     },
     resolver: compilerResolver,
     transform: {

@@ -1,8 +1,8 @@
 {
     "references": [{
-        "path": "../zenesis-schema/lib/tsconfig.json"
+        "path": "../zenesis-schema/src/tsconfig.json"
     }, {
-        "path": "../zenesis-generate/lib/tsconfig.json"
+        "path": "../zenesis-generate/src/tsconfig.json"
     }],
     "extends": "../tsconfig.base.json",
     "compilerOptions": {

@@ -1,7 +1,7 @@
 {
     "references": [
         {
-            "path": "./lib/tsconfig.json"
+            "path": "./src/tsconfig.json"
         },
         {
             "path": "./test/tsconfig.json"
