@@ -3,7 +3,8 @@ import { ZsFunction, ZsThis, ZsWorld } from "@zenesis/schema"
 import { z } from "zod"
 
 const world = ZsWorld.create("hello-world")
-const hello = world.file(function* () {
+const hello = world
+    .file(function* () {
         // Declarations stay local to the file unless they are yielded.
         this.interface(function* () {
             yield this.property(z.string()).Declare("value")
@@ -26,12 +27,14 @@ const hello = world.file(function* () {
                 yield this.property(A).Declare("a")
             })
             .Declare("Hello2")
-    }).Declare("hello.ts")
+    })
+    .Declare("hello.ts")
 
 const made = hello.Hello2.make(z.literal("a").or(z.literal("b")), z.literal("a"))
 export type Hello2Instance = z.infer<typeof made>
 
-world.file(function* () {
+world
+    .file(function* () {
         this.class(function* () {
             yield this.classConstructor(z.tuple([z.string(), z.number()])).Declare()
             yield this.method([ZsFunction.create(z.string()).returns(z.string())]).Declare("hello")
@@ -42,6 +45,7 @@ world.file(function* () {
             yield this.property(z.string()).Declare("value")
             yield this.property(hello.Hello).Declare("value2")
         }).Declare("Iface1")
-    }).Declare("hello2.ts")
+    })
+    .Declare("hello2.ts")
 
 new TsEmitter({ root: "out" })._generateWorld(world)

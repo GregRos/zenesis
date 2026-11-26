@@ -14,7 +14,7 @@ import {
     type ZsGenericTypeAliasAttrs
 } from "./builder.js"
 import type { z } from "zod"
-import { _ZsInstantiation, type $MakeFunction } from "../../expressions/instantiation.js"
+import { _ZsInstantiation, type $MakeFunction } from "../../expressions/generic/instantiation.js"
 
 export interface ZsGenericTypeAliasDef<
     Name extends string = string,

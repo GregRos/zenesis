@@ -5,15 +5,15 @@ import { ZsDeclKind } from "../kinds.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
 import { getTypeArgObject } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
-import { MemberFactory } from "../member-provider/member-factory.js"
-import { ZsMemberProvider } from "../member-provider/member-provider.js"
+import { MemberFactory } from "../body/member-factory.js"
+import { ZsMemberProvider } from "../body/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
 import type { GenericMemberProducer } from "../generic-class/generic-class.js"
 import type { $MembersShape, ZsDeclarationDef } from "../shared.js"
 import type { ZsGenericInterfaceAttrs } from "./builder.js"
 import { ZsGenericInterfaceBuilder } from "./builder.js"
-import { _ZsInstantiation, type $MakeFunction } from "../../expressions/instantiation.js"
+import { _ZsInstantiation, type $MakeFunction } from "../../expressions/generic/instantiation.js"
 
 export interface ZsGenericInterfaceDef<
     Name extends string = string,

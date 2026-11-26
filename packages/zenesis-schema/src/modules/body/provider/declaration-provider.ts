@@ -1,14 +1,17 @@
-import type { $Has_DeclarationShape } from "../../core/constraints.js"
-import type { ZsOwned, ZsProducerContext } from "../../core/owners/owner.js"
-import { ZsStruct } from "../../core/bases/struct.js"
-import { ZsDeclarationBody } from "./declaration-body.js"
+import type { $Has_DeclarationShape } from "../../../core/constraints.js"
+import type { ZsOwned, ZsProducerContext } from "../../../core/owners/owner.js"
+import { ZsStruct } from "../../../core/bases/struct.js"
+import { ZsDeclarationBody } from "./module-body.js"
 
 export type DeclarationProducer<
     Parent extends ZsOwned,
     Decls extends $Has_DeclarationShape = $Has_DeclarationShape
 > = (context: ZsProducerContext<Parent>) => Iterable<Decls>
 
-export interface ZsDeclarationProviderDef<Parent extends ZsOwned, Decls extends $Has_DeclarationShape> {
+export interface ZsDeclarationProviderDef<
+    Parent extends ZsOwned,
+    Decls extends $Has_DeclarationShape
+> {
     produce: DeclarationProducer<Parent, Decls>
 }
 

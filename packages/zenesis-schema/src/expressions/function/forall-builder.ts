@@ -1,9 +1,9 @@
 import { ZodAny } from "zod"
-import { ZsStruct } from "../core/bases/struct.js"
-import { ZsFunction } from "../expressions/function.js"
-import { ZsGenericFunction } from "../expressions/generic-function.js"
-import { type $TypeVarRefsByName, getTypeArgObject } from "../core/generics/type-var-utils.js"
-import { ZsTypeVar, type ZsTypeVars } from "../core/generics/type-var.js"
+import { ZsStruct } from "../../core/bases/struct.js"
+import { ZsFunction } from "./function.js"
+import { ZsGenericFunction } from "./generic-function.js"
+import { type $TypeVarRefsByName, getTypeArgObject } from "../../core/generics/type-var-utils.js"
+import { ZsTypeVar, type ZsTypeVars } from "../../core/generics/type-var.js"
 
 export interface ZsForallDef<Vars extends ZsTypeVars> {
     vars: Vars

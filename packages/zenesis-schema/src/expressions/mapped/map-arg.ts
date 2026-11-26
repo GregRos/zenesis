@@ -1,10 +1,10 @@
-import { __VALIDATES_LIKE__ } from "../symbols.js"
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import { output } from "zod"
-import { declarationIds } from "../core/id-provider.js"
-import type { $ZsTypeDef } from "../core/bases/zod-type.js"
-import { ZsMonoType } from "../core/bases/mono-type.js"
-import type { $ZsMonoLike } from "../core/constraints.js"
-import { ZsTypeKind } from "../core/type-kind.js"
+import { declarationIds } from "../../core/id-provider.js"
+import type { $ZsTypeDef } from "../../core/bases/zod-type.js"
+import { ZsMonoType } from "../../core/bases/mono-type.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
+import { ZsTypeKind } from "../../core/type-kind.js"
 
 export interface ZsMappedKeyRefDef<In extends $ZsMonoLike<any>> extends $ZsTypeDef {
     id: number

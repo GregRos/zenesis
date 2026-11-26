@@ -6,7 +6,7 @@ import {
     type MemberProducer,
     type MemberProvider,
     type ZsMemberProvider
-} from "../member-provider/member-provider.js"
+} from "../body/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsGenericInterface } from "./generic-interface.js"
 

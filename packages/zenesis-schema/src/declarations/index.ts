@@ -1,6 +1,6 @@
 export * from "./shared.js"
 export * from "./kinds.js"
-export * from "./member-provider/index.js"
+export * from "./body/index.js"
 export * from "./class/builder.js"
 export * from "./class/class.js"
 export * from "./enum/builder.js"

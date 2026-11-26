@@ -1,15 +1,15 @@
-import type { $Has_MemberShape } from "../../core/constraints.js"
-import type { $ZsMonoLike } from "../../core/constraints.js"
-import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
-import { getTypeArgObject, type $TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
+import type { $Has_MemberShape } from "../../../core/constraints.js"
+import type { $ZsMonoLike } from "../../../core/constraints.js"
+import type { ZsTypeVar, ZsTypeVars } from "../../../core/generics/type-var.js"
+import { getTypeArgObject, type $TypeVarRefsByName } from "../../../core/generics/type-var-utils.js"
 import {
     ZsGenericClass,
     type GenericMemberProducer
-} from "../../declarations/generic-class/generic-class.js"
-import { ZsGenericInterface } from "../../declarations/generic-interface/generic-interface.js"
-import { ZsGenericTypeAlias } from "../../declarations/generic-type-alias/generic-type-alias.js"
-import type { ZsOwner } from "../../core/owners/owner.js"
-import type { GenericTypeProducer } from "../../declarations/generic-type-alias/builder.js"
+} from "../../../declarations/generic-class/generic-class.js"
+import { ZsGenericInterface } from "../../../declarations/generic-interface/generic-interface.js"
+import { ZsGenericTypeAlias } from "../../../declarations/generic-type-alias/generic-type-alias.js"
+import type { ZsOwner } from "../../../core/owners/owner.js"
+import type { GenericTypeProducer } from "../../../declarations/generic-type-alias/builder.js"
 
 export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
     constructor(

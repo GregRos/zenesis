@@ -6,7 +6,7 @@ import { isFunction } from "what-are-you"
 import type { UnionToIntersection } from "../../utils/type-tools.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import type { ZsOwned, ZsProducerContext } from "../../core/owners/owner.js"
-import { ZsMemberBody } from "./member-body.js"
+import { ZsMemberBody } from "./membered-body.js"
 
 export type MemberProducer<
     Decl extends ZsOwned,

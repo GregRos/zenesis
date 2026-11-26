@@ -10,7 +10,7 @@ import {
     _ZsInstantiation,
     type $MakeFunction,
     type ZsInstantiation
-} from "../../expressions/instantiation.js"
+} from "../../expressions/generic/instantiation.js"
 import { REGISTER, ZsOwnedMonoType, type $TypesToVars } from "../../core/index.js"
 import type { ZsExternalModule } from "./external-module.js"
 

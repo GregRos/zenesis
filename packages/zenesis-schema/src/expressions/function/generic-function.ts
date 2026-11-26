@@ -1,15 +1,13 @@
-import { __VALIDATES_LIKE__ } from "../symbols.js"
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import { output, z } from "zod"
-import type { $ZsTypeDef } from "../core/bases/zod-type.js"
-import { ZsMonoType } from "../core/bases/mono-type.js"
-import { ZsTypeKind } from "../core/type-kind.js"
-import type { ZsTypeVars } from "../core/generics/type-var.js"
+import type { $ZsTypeDef } from "../../core/bases/zod-type.js"
+import { ZsMonoType } from "../../core/bases/mono-type.js"
+import { ZsTypeKind } from "../../core/type-kind.js"
+import type { ZsTypeVars } from "../../core/generics/type-var.js"
 import { ZsFunction } from "./function.js"
 
-export interface ZsGenericFunctionDef<
-    Vars extends ZsTypeVars,
-    Func extends ZsFunction
-> extends $ZsTypeDef {
+export interface ZsGenericFunctionDef<Vars extends ZsTypeVars, Func extends ZsFunction>
+    extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsGenericFunction
     vars: Vars
     innerType: Func

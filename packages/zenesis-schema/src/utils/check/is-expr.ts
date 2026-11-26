@@ -1,9 +1,9 @@
 import { ZodFunction } from "zod"
 import type { $Has_GenericSignature } from "../../core/constraints.js"
-import { ZsFunction } from "../../expressions/function.js"
-import { ZsGenericFunction } from "../../expressions/generic-function.js"
-import { isInstantiation, type ZsInstantiation } from "../../expressions/instantiation.js"
-import { ZsThis } from "../../expressions/this.js"
+import { ZsFunction } from "../../expressions/function/function.js"
+import { ZsGenericFunction } from "../../expressions/function/generic-function.js"
+import { isInstantiation, type ZsInstantiation } from "../../expressions/generic/instantiation.js"
+import { ZsThis } from "../../expressions/scoped/this.js"
 import { isAny, isInstanceOf } from "./helpers.js"
 
 export const isZodFunction = isInstanceOf(ZodFunction)

@@ -1,0 +1,5 @@
+export * from "./factory/declaration-factory.js"
+export * from "./factory/generic-declaration-factory.js"
+export * from "./provider/declaration-provider.js"
+export * from "./provider/module-body.js"
+export * from "./create-import-reference.js"

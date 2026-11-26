@@ -1,9 +1,9 @@
-import { __VALIDATES_LIKE__ } from "../symbols.js"
-import type { $ZsTypeDef } from "../core/bases/zod-type.js"
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
+import type { $ZsTypeDef } from "../../core/bases/zod-type.js"
 import { output, z } from "zod"
-import { ZsMonoType } from "../core/bases/mono-type.js"
-import type { $ZsMonoLike } from "../core/constraints.js"
-import { ZsTypeKind } from "../core/type-kind.js"
+import { ZsMonoType } from "../../core/bases/mono-type.js"
+import type { $ZsMonoLike } from "../../core/constraints.js"
+import { ZsTypeKind } from "../../core/type-kind.js"
 
 export interface ZsKeyofDef<Of extends $ZsMonoLike> extends $ZsTypeDef {
     zsType: ZsTypeKind.ZsKeyof

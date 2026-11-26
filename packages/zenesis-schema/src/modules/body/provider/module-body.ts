@@ -1,19 +1,19 @@
 import { seq } from "doddle"
-import { createImportReference } from "./create-import-reference.js"
-import { __ZENESIS_IMPORT__ } from "../../symbols.js"
-import { ZsDeclKind } from "../../declarations/kinds.js"
+import { createImportReference } from "../create-import-reference.js"
+import { __ZENESIS_IMPORT__ } from "../../../symbols.js"
+import { ZsDeclKind } from "../../../declarations/kinds.js"
 import type {
     $DeclName,
     $DeclsShape,
     $Has_DeclarationShape,
     $ZsNodeWithKind
-} from "../../core/constraints.js"
-import type { ZsModuleKind } from "../kinds.js"
-import { zenesisError } from "../../core/errors/errors.js"
-import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
-import { bindProducer } from "../../core/owners/owner-tracker.js"
-import { ZsStruct } from "../../core/bases/struct.js"
-import { SchemaSet } from "../../utils/schema-set.js"
+} from "../../../core/constraints.js"
+import type { ZsModuleKind } from "../../kinds.js"
+import { zenesisError } from "../../../core/errors/errors.js"
+import { REGISTER, type ZsOwner, type ZsOwned } from "../../../core/owners/owner.js"
+import { bindProducer } from "../../../core/owners/owner-tracker.js"
+import { ZsStruct } from "../../../core/bases/struct.js"
+import { SchemaSet } from "../../../utils/schema-set.js"
 import type { DeclarationProducer } from "./declaration-provider.js"
 
 export const symActual = Symbol("actual")

@@ -3,18 +3,18 @@ import { z } from "zod"
 import { jest } from "@jest/globals"
 import { declare, type } from "declare-it"
 import { ZsMemberKind } from "@lib/members/kinds"
-import { ZsDeclarationProvider } from "@lib/modules/declaration-provider/declaration-provider"
+import { ZsDeclarationProvider } from "@lib/modules/body/provider/declaration-provider"
 import { ZsTypeAlias } from "@lib/declarations/type-alias/type-alias"
 import { ZsValue } from "@lib/declarations/value/value"
 import { ZsConstructor } from "@lib/members/constructor/constructor"
 import { ZsProperty } from "@lib/members/property/property"
 import { ZsIndexer } from "@lib/members/indexer/indexer"
 import { ZsMethod } from "@lib/members/method/method"
-import { ZsFunction } from "@lib/expressions/function"
-import { ZsGenericFunction } from "@lib/expressions/generic-function"
+import { ZsFunction } from "@lib/expressions/function/function"
+import { ZsGenericFunction } from "@lib/expressions/function/generic-function"
 import { ZsTypeVar } from "@lib/core/generics/type-var"
 import type { $Get_MemberShape } from "@lib/core/constraints"
-import { ZsMemberProvider } from "@lib/declarations/member-provider/member-provider"
+import { ZsMemberProvider } from "@lib/declarations/body/member-provider"
 import {
     type ZsOwner,
     type ZsOwned,
@@ -22,7 +22,7 @@ import {
     REGISTER
 } from "@lib/core/owners/owner"
 import { bindProducer, OriginContextTracker } from "@lib/core/owners/owner-tracker"
-import { ZsMemberBody } from "@lib/declarations/member-provider/member-body"
+import { ZsMemberBody } from "@lib/declarations/body/membered-body"
 
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
@@ -84,11 +84,7 @@ it("executes declaration producers independently with parent-based IDs", () => {
     expect(parents[1]).toBe(secondParent)
     const firstNodes = [...first]
     const secondNodes = [...second]
-    expect(firstNodes.map(node => node.id)).toEqual([
-        "first:first",
-        "first:second",
-        "first:local"
-    ])
+    expect(firstNodes.map(node => node.id)).toEqual(["first:first", "first:second", "first:local"])
     expect(firstNodes.every(node => node.def.owner === firstNodes[0].def.owner)).toBe(true)
     expect(secondNodes[0].def.owner).not.toBe(firstNodes[0].def.owner)
     expect(firstNodes[2].def.exported).toBeUndefined()
@@ -231,9 +227,9 @@ it("validates optional method fields and reports missing overloads", () => {
     expect(schema.safeParse({ run: () => "ok" }).success).toBe(true)
     expect(schema.safeParse({ run: "not callable" }).success).toBe(false)
     const invalid = ZsMemberProvider.create(() => [fakeMethod("empty", "required", [])])
-    expect(() => invalid.provide({ id: "parent", def: { id: "parent" } }).resolveValidator()).toThrow(
-        'Method "empty" requires at least one overload'
-    )
+    expect(() =>
+        invalid.provide({ id: "parent", def: { id: "parent" } }).resolveValidator()
+    ).toThrow('Method "empty" requires at least one overload')
 })
 
 it("accepts native Zod functions as method overloads", () => {
@@ -316,11 +312,7 @@ it("checks name availability against accrued declarations without advancing the 
     expect(body.isNameCurrentlyAvailable("later")).toBe(false)
     expect(iterator.next().value!.def.name).toBe("local")
     expect(iterator.next().done).toBe(true)
-    expect([...body].map(node => node.id)).toEqual([
-        "parent:first",
-        "parent:later",
-        "parent:local"
-    ])
+    expect([...body].map(node => node.id)).toEqual(["parent:first", "parent:later", "parent:local"])
     expect(body.isNameCurrentlyAvailable("unused")).toBe(true)
     expect(produce).toHaveBeenCalledTimes(1)
 })
@@ -377,7 +369,9 @@ it("restores the ambient owner when a lazy producer throws", () => {
         throw failure
     })
     OriginContextTracker.run(outer, () => {
-        const iterator = provider.provide({ id: "parent", def: { id: "parent" } })[Symbol.iterator]()
+        const iterator = provider
+            .provide({ id: "parent", def: { id: "parent" } })
+            [Symbol.iterator]()
         iterator.next()
         expect(() => iterator.next()).toThrow(failure)
         expect(OriginContextTracker.current).toBe(outer)
