@@ -1,5 +1,7 @@
-import { __VALIDATES_LIKE__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__ } from "../../../symbols.js"
 import type { ZodType as BaseZodType } from "zod"
+import { REGISTER } from "../../owners/owner.js"
+import type { ZsOwnedStructDef } from "../struct/struct.js"
 import { ZodType, type $ZsTypeDef } from "./zod-type.js"
 
 export abstract class ZsMonoType<
@@ -28,4 +30,24 @@ export abstract class ZsMonoType<
     }
 
     protected abstract [__VALIDATES_LIKE__](): BaseZodType
+}
+
+// Zod clones (describe, meta, refine, ...) re-run constructors with the original def; keep its ID.
+function existingId(def: object): string | undefined {
+    const id = (def as { id?: unknown }).id
+    return typeof id === "string" && id !== "" ? id : undefined
+}
+
+export abstract class ZsOwnedMonoType<
+    Monotype,
+    Def extends ZsOwnedStructDef & $ZsTypeDef
+> extends ZsMonoType<Monotype, Def> {
+    constructor(def: Omit<Def, "id" | "type"> & { type?: "custom" }) {
+        super({ ...def, id: "" } as Omit<Def, "type"> & { type?: "custom" })
+        this.def.id = existingId(def) ?? def.owner[REGISTER](this)
+    }
+
+    get id(): string {
+        return this.def.id
+    }
 }

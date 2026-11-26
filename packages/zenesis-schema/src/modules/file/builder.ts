@@ -1,5 +1,5 @@
 import { ZsModuleKind } from "../kinds.js"
-import { ZsBuilder } from "../../core/bases/builder.js"
+import { ZsBuilder } from "../../core/bases/struct/builder.js"
 import type { ZsOwned } from "../../core/owners/owner.js"
 import type { $Has_DeclarationShape } from "../../core/constraints.js"
 import type { ZsDeclarationProvider } from "../body/provider/declaration-provider.js"

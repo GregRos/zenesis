@@ -2,7 +2,7 @@ import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.j
 import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
-import { ZsOwnedMonoType } from "../../core/owners/owned-nodes.js"
+import { ZsOwnedMonoType } from "../../core/bases/schema/mono-type.js"
 import { MemberFactory } from "../body/member-factory.js"
 import { ZsMemberProvider } from "../body/member-provider.js"
 import type { ZsOwner } from "../../core/owners/owner.js"

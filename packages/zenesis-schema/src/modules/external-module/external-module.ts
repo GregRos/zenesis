@@ -1,5 +1,5 @@
 import { ZsModuleKind } from "../kinds.js"
-import { ZsStruct, type ZsStructDef } from "../../core/bases/struct.js"
+import { ZsStruct, type ZsStructDef } from "../../core/bases/struct/struct.js"
 import { ZsExternalImport } from "./external-import.js"
 import { REGISTER, type ZsOwnedStruct } from "../../core/index.js"
 

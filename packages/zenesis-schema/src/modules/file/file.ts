@@ -1,6 +1,6 @@
 import { ZsModuleKind } from "../kinds.js"
-import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
-import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
+import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
+import type { ZsOwnedStructDef } from "../../core/bases/struct/struct.js"
 import type { ZsProducerContext } from "../../core/owners/owner.js"
 import { DeclarationFactory } from "../body/factory/declaration-factory.js"
 import type { ZsDeclarationBody } from "../body/provider/module-body.js"

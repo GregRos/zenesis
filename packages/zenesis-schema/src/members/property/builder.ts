@@ -1,7 +1,7 @@
 import { ZsMemberKind } from "../kinds.js"
 import type { Access } from "../shared.js"
 import type { $ZsMonoLike } from "../../core/constraints.js"
-import { ZsBuilder } from "../../core/bases/builder.js"
+import { ZsBuilder } from "../../core/bases/struct/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import {
     fromOptionalBoolean,

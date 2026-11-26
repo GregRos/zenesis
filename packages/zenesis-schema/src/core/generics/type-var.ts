@@ -1,7 +1,7 @@
 import { doddlify } from "doddle"
 import { z } from "zod"
 import { ZsMemberKind } from "../../members/kinds.js"
-import { ZsStruct, type ZsStructDef } from "../bases/struct.js"
+import { ZsStruct, type ZsStructDef } from "../bases/struct/struct.js"
 import type { $SchemaSubtypeOf, $ZsMonoLike } from "../constraints.js"
 import { ZsTypeArg } from "./type-arg.js"
 

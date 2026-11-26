@@ -1,5 +1,5 @@
 import { ZodType as BaseZodType, type core } from "zod"
-import type { ZsDef } from "./struct.js"
+import type { ZsDef } from "../struct/struct.js"
 
 export type $ZsTypeDef<Def extends ZsDef = ZsDef> = Def &
     core.$ZodTypeDef & {

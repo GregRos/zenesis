@@ -1,8 +1,8 @@
 import { __INTERNAL__, __VALIDATES_LIKE__ } from "../../symbols.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
-import { ZsMonoType } from "../../core/bases/mono-type.js"
+import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
 import { type $ZsMonoLike } from "../../core/constraints.js"
-import type { ZsDef } from "../../core/bases/struct.js"
+import type { ZsDef } from "../../core/bases/struct/struct.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 import type {
     $Get_GenericSignature,

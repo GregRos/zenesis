@@ -1,9 +1,9 @@
 import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import type { $ZodTuple, $ZodTupleItems } from "../../core/constraints.js"
-import type { $ZsTypeDef } from "../../core/bases/zod-type.js"
+import type { $ZsTypeDef } from "../../core/bases/schema/zod-type.js"
 import { z, ZodTuple, type ZodType } from "zod"
 import type { $ZsMonoLike } from "../../core/constraints.js"
-import { ZsMonoType } from "../../core/bases/mono-type.js"
+import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 import type { $InferOuterFunctionType, $ZodFunctionArgs } from "zod/v4/core"
 

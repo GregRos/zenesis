@@ -12,7 +12,7 @@ import type { ZsModuleKind } from "../../kinds.js"
 import { zenesisError } from "../../../core/errors/errors.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../../core/owners/owner.js"
 import { bindProducer } from "../../../core/owners/owner-tracker.js"
-import { ZsStruct } from "../../../core/bases/struct.js"
+import { ZsStruct } from "../../../core/bases/struct/struct.js"
 import { SchemaSet } from "../../../utils/schema-set.js"
 import type { DeclarationProducer } from "./declaration-provider.js"
 

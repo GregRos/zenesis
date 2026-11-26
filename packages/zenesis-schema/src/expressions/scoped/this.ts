@@ -1,7 +1,7 @@
 import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import { z } from "zod"
-import type { $ZsTypeDef } from "../../core/bases/zod-type.js"
-import { ZsMonoType } from "../../core/bases/mono-type.js"
+import type { $ZsTypeDef } from "../../core/bases/schema/zod-type.js"
+import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
 import { ZsTypeKind } from "../../core/type-kind.js"
 
 export interface ZsThisDef extends $ZsTypeDef {

@@ -1,6 +1,6 @@
-import { zenesisError } from "../errors/errors.js"
-import type { ZsOwner } from "../owners/owner.js"
-import { OriginContextTracker } from "../owners/owner-tracker.js"
+import { zenesisError } from "../../errors/errors.js"
+import type { ZsOwner } from "../../owners/owner.js"
+import { OriginContextTracker } from "../../owners/owner-tracker.js"
 
 export interface ZsBaseExtras {
     description?: string

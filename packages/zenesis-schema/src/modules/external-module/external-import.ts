@@ -4,8 +4,8 @@ import type { $Has_GenericSignature, $ZsMonoLike } from "../../core/constraints.
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { zenesisError } from "../../core/errors/errors.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
-import { ZsMonoType } from "../../core/bases/mono-type.js"
-import type { ZsOwnedStructDef, ZsStructDef } from "../../core/bases/struct.js"
+import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
+import type { ZsOwnedStructDef, ZsStructDef } from "../../core/bases/struct/struct.js"
 import {
     _ZsInstantiation,
     type $MakeFunction,

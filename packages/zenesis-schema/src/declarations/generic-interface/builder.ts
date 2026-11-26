@@ -1,7 +1,7 @@
 import type { $Has_MemberShape, $Has_ClassShape } from "../../core/constraints.js"
 import { ZsDeclKind } from "../kinds.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
-import { ZsBuilder } from "../../core/bases/builder.js"
+import { ZsBuilder } from "../../core/bases/struct/builder.js"
 import {
     type MemberProducer,
     type MemberProvider,

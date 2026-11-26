@@ -1,5 +1,5 @@
 import { ZodAny } from "zod"
-import { ZsStruct } from "../../core/bases/struct.js"
+import { ZsStruct } from "../../core/bases/struct/struct.js"
 import { ZsFunction } from "./function.js"
 import { ZsGenericFunction } from "./generic-function.js"
 import { type $TypeVarRefsByName, getTypeArgObject } from "../../core/generics/type-var-utils.js"

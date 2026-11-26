@@ -1,6 +1,6 @@
 import { ZsModuleKind } from "./modules/kinds.js"
 import { zenesisError } from "./core/errors/errors.js"
-import { ZsStruct } from "./core/bases/struct.js"
+import { ZsStruct } from "./core/bases/struct/struct.js"
 import { REGISTER, type ZsOwner } from "./core/owners/owner.js"
 import { ZsFile, type FileProducer } from "./modules/file/file.js"
 import { ZsExternalModule } from "./modules/external-module/external-module.js"

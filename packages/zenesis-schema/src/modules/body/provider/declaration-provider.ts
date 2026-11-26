@@ -1,6 +1,6 @@
 import type { $Has_DeclarationShape } from "../../../core/constraints.js"
 import type { ZsOwned, ZsProducerContext } from "../../../core/owners/owner.js"
-import { ZsStruct } from "../../../core/bases/struct.js"
+import { ZsStruct } from "../../../core/bases/struct/struct.js"
 import { ZsDeclarationBody } from "./module-body.js"
 
 export type DeclarationProducer<

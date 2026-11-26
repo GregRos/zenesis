@@ -1,8 +1,8 @@
 import type { __INTERNAL__ } from "../../symbols.js"
 import { ZsMemberKind } from "../kinds.js"
 import type { $OverloadSignature, ZsOverloads } from "../shared.js"
-import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
-import type { ZsOwnedStructDef } from "../../core/bases/struct.js"
+import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
+import type { ZsOwnedStructDef } from "../../core/bases/struct/struct.js"
 import { ZsCallBuilder, type ZsCallAttrs } from "./builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 
