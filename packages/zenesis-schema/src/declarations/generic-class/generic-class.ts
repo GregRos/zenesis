@@ -3,7 +3,7 @@ import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
-import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
+import { getTypeArgObject, type $TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import { MemberFactory } from "../member-provider/member-factory.js"
 import { ZsMemberProvider } from "../member-provider/member-provider.js"
@@ -30,7 +30,7 @@ export type GenericMemberProducer<
     Self,
     Members extends $Has_MemberShape,
     Vars extends ZsTypeVars
-> = (this: MemberFactory<Self>, vars: TypeVarRefsByName<Vars>) => Iterable<Members>
+> = (this: MemberFactory<Self>, vars: $TypeVarRefsByName<Vars>) => Iterable<Members>
 
 export class ZsGenericClass<
     Name extends string = string,

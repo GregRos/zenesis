@@ -1,7 +1,7 @@
 import type { $Has_MemberShape } from "../../core/constraints.js"
 import type { $ZsMonoLike } from "../../core/constraints.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"
-import { getTypeArgObject, type TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
+import { getTypeArgObject, type $TypeVarRefsByName } from "../../core/generics/type-var-utils.js"
 import {
     ZsGenericClass,
     type GenericMemberProducer
@@ -21,7 +21,7 @@ export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
         name: Name,
         declarator: (
             cur: Extract<Vars[number], { name: Name }>,
-            others: TypeVarRefsByName<Vars>
+            others: $TypeVarRefsByName<Vars>
         ) => NewVar
     ): GenericDeclarationFactory<{
         [I in keyof Vars]: Vars[I]["name"] extends Name ? NewVar : Vars[I]

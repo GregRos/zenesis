@@ -2,7 +2,7 @@ import { ZodAny } from "zod"
 import { ZsStruct } from "../core/bases/struct.js"
 import { ZsFunction } from "../expressions/function.js"
 import { ZsGenericFunction } from "../expressions/generic-function.js"
-import { type TypeVarRefsByName, getTypeArgObject } from "../core/generics/type-var-utils.js"
+import { type $TypeVarRefsByName, getTypeArgObject } from "../core/generics/type-var-utils.js"
 import { ZsTypeVar, type ZsTypeVars } from "../core/generics/type-var.js"
 
 export interface ZsForallDef<Vars extends ZsTypeVars> {
@@ -10,12 +10,12 @@ export interface ZsForallDef<Vars extends ZsTypeVars> {
 }
 
 /**
- * Builds a set of type variables. The number and names of the type vars is predetermined,
- * but this object lets you place constraints on them by name,
+ * Builds a set of type variables. The number and names of the type vars is predetermined, but this
+ * object lets you place constraints on them by name,
  */
-export class ForallFunctionBuilder<
-    Vars extends ZsTypeVars = ZsTypeVars
-> extends ZsStruct<ZsForallDef<Vars>> {
+export class ForallFunctionBuilder<Vars extends ZsTypeVars = ZsTypeVars> extends ZsStruct<
+    ZsForallDef<Vars>
+> {
     static create<Names extends [string, ...string[]]>(
         ...names: Names
     ): ForallFunctionBuilder<{
@@ -29,16 +29,14 @@ export class ForallFunctionBuilder<
         name: Name,
         declarator: (
             cur: Extract<Vars[number], { name: Name }>,
-            others: TypeVarRefsByName<Vars>
+            others: $TypeVarRefsByName<Vars>
         ) => NewVar
     ): ForallFunctionBuilder<{
         [I in keyof Vars]: Vars[I]["name"] extends Name ? NewVar : Vars[I]
     }> {
         const refs = getTypeArgObject(this.def.vars)
         return new ForallFunctionBuilder({
-            vars: this.def.vars.map(v =>
-                v.name === name ? declarator(v as any, refs) : v
-            ) as any
+            vars: this.def.vars.map(v => (v.name === name ? declarator(v as any, refs) : v)) as any
         })
     }
 
@@ -51,7 +49,7 @@ export class ForallFunctionBuilder<
     }
 
     define<Result extends ZsFunction>(
-        builder: (args: TypeVarRefsByName<Vars>) => Result
+        builder: (args: $TypeVarRefsByName<Vars>) => Result
     ): ZsGenericFunction<Vars, Result>
     define(builder: Function): any {
         const refs = getTypeArgObject(this.def.vars)
