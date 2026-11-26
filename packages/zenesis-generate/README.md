@@ -137,7 +137,7 @@ From this package directory, run `yarn test` for regression tests or
 `yarn test:watch` for watch mode. From the repository root, use
 `yarn workspace @zenesis/generate test`; `yarn test` runs tests across workspaces.
 These commands build the schema dependency first. The package Jest config
-imports shared defaults from `../../jest.root.mjs`, including the `ts-jest`
+imports shared defaults from `../../jest/jest.root.mjs`, including the `ts-jest`
 ESM transform. The runner uses Node's experimental VM modules to load
 TypeScript's ESM AST API.
 The runners suppress `ExperimentalWarning` while leaving other Node warnings visible.

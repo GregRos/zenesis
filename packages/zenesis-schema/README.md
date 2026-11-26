@@ -366,7 +366,7 @@ are deferred. The existing public implementation remains unchanged.
 From this package directory, run `yarn test` to execute the runtime tests,
 or `yarn test:watch` for watch mode. From the repository root, use
 `yarn workspace @zenesis/schema test`; `yarn test` runs tests across workspaces.
-The package Jest config imports shared defaults from `../../jest.root.mjs`.
+The package Jest config imports shared defaults from `../../jest/jest.root.mjs`.
 Jest discovers `test/**/*.test.ts` and transforms TypeScript to ESM with
 `ts-jest`. The test scripts enable Node's experimental VM modules; tests using
 the `jest` object import it from `@jest/globals`.

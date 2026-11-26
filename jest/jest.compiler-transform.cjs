@@ -1,5 +1,6 @@
 const fs = require("node:fs")
 const path = require("node:path")
+const { assertCompiledIsFresh } = require("./jest.compiler-freshness.cjs")
 
 function compiledPath(sourcePath, rootDir) {
     const relative = path.relative(path.join(rootDir, "test"), sourcePath)
@@ -9,6 +10,7 @@ function compiledPath(sourcePath, rootDir) {
 module.exports = {
     process(_source, sourcePath, options) {
         const output = compiledPath(sourcePath, options.config.rootDir)
+        assertCompiledIsFresh(sourcePath, output, options.config.rootDir)
         const code = fs.readFileSync(output, "utf8")
         const mapPath = `${output}.map`
         const map = fs.existsSync(mapPath)
