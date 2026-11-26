@@ -40,7 +40,10 @@ function fakeMethod(name: string, optional: "optional" | "required", overloads: 
     }
     const member = {
         [__INTERNAL__]: { memberShape: { [name]: () => "" } },
-        def
+        def,
+        get name() {
+            return def.name
+        }
     }
     def.id = owner[REGISTER](member)
     return member
@@ -209,7 +212,7 @@ it("rejects duplicate member names, foreign members and double yields", () => {
         yield new ZsProperty({ ...member.def })
     })
     expect(() => [...repeated.provide({ id: "parent", def: { id: "parent" } })]).toThrow(
-        'Member "same" was yielded more than once'
+        'Member "parent.same" was yielded more than once'
     )
     const foreignMember = ZsProperty.create(z.string()).Declare("foreign", outerOwner())
     const foreign = ZsMemberProvider.create(() => [foreignMember])

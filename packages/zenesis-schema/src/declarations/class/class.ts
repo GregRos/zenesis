@@ -35,6 +35,10 @@ export class ZsClass<
     ZsClassDef<Name, Members, Abstract, Parent> & { type: "custom" }
 > {
     declare [__INTERNAL__]: { classShape: $MembersShape<Members> }
+    get name() {
+        return this.def.name
+    }
+
     @doddlify
     get body() {
         return this.def.members.provide(this)

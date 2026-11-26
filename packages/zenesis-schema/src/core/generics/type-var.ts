@@ -26,7 +26,10 @@ export class ZsTypeVar<
     Extends extends $ZsMonoLike = $ZsMonoLike,
     Default extends $SchemaSubtypeOf<Extends> | null = $SchemaSubtypeOf<Extends> | null
 > extends ZsStruct<ZsTypeVarDef<Name, Extends, Default>> {
-    readonly name = this.def.name
+    get name() {
+        return this.def.name
+    }
+
     @doddlify
     get arg() {
         return ZsTypeArg.create(this)

@@ -8,9 +8,15 @@ import { zenesisError } from "../../core/errors/errors.js"
 import { ZsStruct } from "../../core/bases/struct.js"
 import { REGISTER, type ZsOwner, type ZsOwned } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
+import type { ZsOwnedStruct } from "../../core/owners/owned-nodes.js"
 import { SchemaSet } from "../../utils/schema-set.js"
 import type { MemberProducer } from "./member-provider.js"
-import { isMemberKind, type $BodyShape, type RegisteredMember } from "./member-shared.js"
+import { isMemberKind, type $BodyShape } from "./member-shared.js"
+
+/** The object's `name`, or `undefined` if it doesn't have one. */
+function getName(thing: object): string | undefined {
+    return "name" in thing && typeof thing.name === "string" ? thing.name : undefined
+}
 
 export interface ZsMemberBodyDef<
     Members extends $Has_MemberShape,
@@ -28,10 +34,10 @@ export class ZsMemberBody<
     extends ZsStruct<ZsMemberBodyDef<Members, Parent>>
     implements Iterable<Members>
 {
-    private readonly _all = new SchemaSet<RegisteredMember>()
+    private readonly _all = new SchemaSet<ZsOwnedStruct>()
     private readonly _names = new Set<string>()
     private readonly _owner: ZsOwner = {
-        [REGISTER]: (member: RegisteredMember) => this._register(member)
+        [REGISTER]: (member: ZsOwnedStruct) => this._register(member)
     }
     private readonly _members = seq(() => {
         const self: ZsMemberBody<Members, Parent> = this
@@ -40,13 +46,13 @@ export class ZsMemberBody<
                 self.def.producer,
                 self._owner
             )({ owner: self._owner, parent: self.def.parent })
-            const yielded = new SchemaSet<RegisteredMember>()
+            const yielded = new SchemaSet<ZsOwnedStruct>()
             for (const member of members) {
                 self._assertOwned(member, "yielded")
                 if (yielded.has(member)) {
                     throw zenesisError({
                         code: "member/double-yield",
-                        message: `Member "${member.def.name ?? member.def.zsType}" was yielded more than once`
+                        message: `Member "${member.id}" was yielded more than once`
                     })
                 }
                 yielded.add(member)
@@ -56,16 +62,21 @@ export class ZsMemberBody<
     }).cache()
     private readonly _validator = doddle(() => this._toSchema(this._members))
 
-    /** Validates that `member` was registered with this body's owner rather than a foreign one. */
+    /**
+     * Validates that `member` was registered with this body's owner rather than a foreign one.
+     * `label` identifies the member in errors; defaults to its ID, which it won't have yet while
+     * it's being registered.
+     */
     private _assertOwned(
-        member: $Has_MemberShape,
-        verb: string
-    ): asserts member is $Has_MemberShape & RegisteredMember {
-        const def = (member as Partial<RegisteredMember>).def
+        member: $Has_MemberShape | ZsOwnedStruct,
+        verb: string,
+        label?: string
+    ): asserts member is $Has_MemberShape & ZsOwnedStruct {
+        const def = (member as Partial<ZsOwnedStruct>).def
         if (def?.owner !== this._owner) {
             throw zenesisError({
                 code: "member/foreign-node",
-                message: `Member "${def?.name ?? def?.zsType}" belongs to a different owner and cannot be ${verb} here`
+                message: `Member "${label ?? def?.id}" belongs to a different owner and cannot be ${verb} here`
             })
         }
     }
@@ -88,9 +99,11 @@ export class ZsMemberBody<
         }
     }
 
-    private _register(member: RegisteredMember): string {
-        this._assertOwned(member as RegisteredMember & $Has_MemberShape, "registered")
-        const { name, zsType } = member.def
+    private _register(member: ZsOwnedStruct): string {
+        // The member has no ID yet (this assigns it), so go by its name if it has one.
+        const name = getName(member)
+        const { zsType } = member.def
+        this._assertOwned(member, "registered", name ?? zsType)
         if (name !== undefined) {
             this._assertNameAvailable(name)
         }

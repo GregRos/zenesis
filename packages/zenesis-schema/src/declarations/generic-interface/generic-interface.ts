@@ -44,6 +44,10 @@ export class ZsGenericInterface<
     protected [__VALIDATES_LIKE__]() {
         return this.body.resolveValidator()
     }
+    get name() {
+        return this.def.name
+    }
+
     @doddlify
     get body() {
         return this.def.members.provide(this)

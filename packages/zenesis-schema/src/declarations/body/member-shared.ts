@@ -3,16 +3,6 @@ import type { UnionToIntersection } from "../../utils/type-tools.js"
 import type { ZsIndexer } from "../../members/indexer/indexer.js"
 import type { ZsMethod } from "../../members/method/method.js"
 import type { ZsProperty } from "../../members/property/property.js"
-import type { ZsOwner } from "../../core/owners/owner.js"
-
-export interface RegisteredMember {
-    readonly def: {
-        id: string
-        readonly zsType: string
-        readonly name?: string
-        readonly owner: ZsOwner
-    }
-}
 
 type SchemaMember = ZsProperty | ZsMethod<string> | ZsIndexer
 

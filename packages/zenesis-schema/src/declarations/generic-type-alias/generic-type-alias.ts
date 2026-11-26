@@ -48,6 +48,10 @@ export class ZsGenericTypeAlias<
     protected [__VALIDATES_LIKE__]() {
         return this.resolveDefinition()
     }
+    get name() {
+        return this.def.name
+    }
+
     get vars() {
         return this.def.vars
     }

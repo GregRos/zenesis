@@ -31,6 +31,10 @@ export class ZsTypeAlias<
         return this.resolveDefinition()
     }
 
+    get name() {
+        return this.def.name
+    }
+
     static create<Type extends $ZsMonoLike>(definition: TypeAliasProducer<Type>, owner?: ZsOwner) {
         return new ZsTypeAliasBuilder<Type>({ definition }, { owner })
     }

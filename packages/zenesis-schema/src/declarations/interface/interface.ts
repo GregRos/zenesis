@@ -30,6 +30,10 @@ export class ZsInterface<
     ZsInterfaceDef<Name, Members, Extends> & { type: "custom" }
 > {
     declare [__INTERNAL__]: { classShape: $MembersShape<Members> }
+    get name() {
+        return this.def.name
+    }
+
     @doddlify
     get body() {
         return this.def.members.provide(this)

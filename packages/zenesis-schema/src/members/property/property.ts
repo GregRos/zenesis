@@ -23,6 +23,10 @@ export class ZsProperty<
         memberShape: _PropertyShape<Name, Type, Readonly, Optional>
     }
 
+    get name() {
+        return this.def.name
+    }
+
     static create<ZType extends $ZsMonoLike>(schema: ZType, owner?: ZsOwner) {
         return new ZsPropertyBuilder<ZType, "mutable", "required">(
             {
