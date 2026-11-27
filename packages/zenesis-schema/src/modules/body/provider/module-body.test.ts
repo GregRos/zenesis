@@ -25,36 +25,58 @@ it("keeps declaration lookups separate even when invoked again for the same pare
     expect(definition).toHaveBeenCalledTimes(1)
 })
 
-it("checks name availability against accrued declarations without advancing the producer", () => {
-    const produce = jest.fn(function* () {
-        ZsValue.create(z.string()).Declare("local")
-        yield ZsValue.create(z.string()).Declare("first")
-        yield ZsValue.create(z.string()).Declare("later")
+describe("name availability", () => {
+    function setup() {
+        const produce = jest.fn(function* () {
+            ZsValue.create(z.string()).Declare("local")
+            yield ZsValue.create(z.string()).Declare("first")
+            yield ZsValue.create(z.string()).Declare("later")
+        })
+        const provider = ZsDeclarationProvider.create(produce)
+        const parent = { id: "parent" }
+        return { produce, body: provider.provide(parent), other: provider.provide(parent) }
+    }
+
+    it("reports every name as available without running the producer", () => {
+        const { produce, body } = setup()
+        expect(body.isNameCurrentlyAvailable("local")).toBe(true)
+        expect(body.isNameCurrentlyAvailable("first")).toBe(true)
+        expect(produce).not.toHaveBeenCalled()
     })
-    const provider = ZsDeclarationProvider.create(produce)
-    const parent = { id: "parent" }
-    const body = provider.provide(parent)
-    const other = provider.provide(parent)
 
-    expect(body.isNameCurrentlyAvailable("local")).toBe(true)
-    expect(body.isNameCurrentlyAvailable("first")).toBe(true)
-    expect(produce).not.toHaveBeenCalled()
+    it("takes names of declarations created so far, including local ones", () => {
+        const { body } = setup()
+        const iterator = body[Symbol.iterator]()
+        expect(iterator.next().value!.def.name).toBe("first")
+        expect(body.isNameCurrentlyAvailable("local")).toBe(false)
+        expect(body.isNameCurrentlyAvailable("first")).toBe(false)
+        expect(body.isNameCurrentlyAvailable("later")).toBe(true)
+        expect(iterator.next().value!.def.name).toBe("later")
+        expect(body.isNameCurrentlyAvailable("later")).toBe(false)
+        expect(body.isNameCurrentlyAvailable("unused")).toBe(true)
+    })
 
-    const iterator = body[Symbol.iterator]()
-    expect(iterator.next().value!.def.name).toBe("first")
-    expect(body.isNameCurrentlyAvailable("local")).toBe(false)
-    expect(body.isNameCurrentlyAvailable("first")).toBe(false)
-    expect(body.isNameCurrentlyAvailable("later")).toBe(true)
-    expect(other.isNameCurrentlyAvailable("first")).toBe(true)
-    expect(produce).toHaveBeenCalledTimes(1)
+    it("does not share taken names with another body for the same parent", () => {
+        const { body, other } = setup()
+        body[Symbol.iterator]().next()
+        expect(other.isNameCurrentlyAvailable("first")).toBe(true)
+    })
 
-    expect(iterator.next().value!.def.name).toBe("later")
-    expect(body.isNameCurrentlyAvailable("later")).toBe(false)
-    expect(iterator.next().value!.def.name).toBe("local")
-    expect(iterator.next().done).toBe(true)
-    expect([...body].map(node => node.id)).toEqual(["parent:first", "parent:later", "parent:local"])
-    expect(body.isNameCurrentlyAvailable("unused")).toBe(true)
-    expect(produce).toHaveBeenCalledTimes(1)
+    it("does not advance or rerun the producer when checking names", () => {
+        const { produce, body } = setup()
+        const iterator = body[Symbol.iterator]()
+        iterator.next()
+        body.isNameCurrentlyAvailable("later")
+        expect(iterator.next().value!.def.name).toBe("later")
+        expect(iterator.next().value!.def.name).toBe("local")
+        expect(iterator.next().done).toBe(true)
+        expect([...body].map(node => node.id)).toEqual([
+            "parent:first",
+            "parent:later",
+            "parent:local"
+        ])
+        expect(produce).toHaveBeenCalledTimes(1)
+    })
 })
 
 it("tracks yielded declaration clones by ID", () => {

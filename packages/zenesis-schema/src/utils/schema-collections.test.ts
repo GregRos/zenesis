@@ -20,33 +20,51 @@ function owner() {
     return { [REGISTER]: jest.fn(() => `${counter++}`) }
 }
 
-it("keys type arguments by their own IDs and preserves IDs through metadata clones", () => {
-    const variable = ZsTypeVar.create("T").extends(z.string())
-    const argument = variable.arg
-    const clone = argument.describe("T")
-    const separate = ZsTypeVar.create("T").arg
-    const created = ZsTypeArg.create(variable)
-    const map = new SchemaMap<ZsTypeArg, string>([
-        [argument, "original"],
-        [clone, "updated"],
-        [separate, "separate"],
-        [created, "created"]
-    ])
-    const set = new SchemaSet<ZsTypeArg>([argument, clone, separate, created])
+describe("type argument keys", () => {
+    function setup() {
+        const variable = ZsTypeVar.create("T").extends(z.string())
+        const argument = variable.arg
+        const clone = argument.describe("T")
+        const separate = ZsTypeVar.create("T").arg
+        const created = ZsTypeArg.create(variable)
+        return { argument, clone, separate, created }
+    }
 
-    expect(typeof argument.id).toBe("string")
-    expect(clone.id).toBe(argument.id)
-    expect(new Set([argument.id, separate.id, created.id]).size).toBe(3)
-    expect(map.size).toBe(3)
-    expect(map.get(argument)).toBe("updated")
-    expect(map.get(separate)).toBe("separate")
-    expect(map.get(created)).toBe("created")
-    expect([...map.keys()][0]).toBe(argument)
-    expect(set.size).toBe(3)
-    expect(set.has(clone)).toBe(true)
-    expect(set.get(clone.id)).toBe(argument)
-    expect(clone.parse("value")).toBe("value")
-    expect(clone.safeParse(42).success).toBe(false)
+    it("gives each type argument its own ID and keeps it through metadata clones", () => {
+        const { argument, clone, separate, created } = setup()
+        expect(typeof argument.id).toBe("string")
+        expect(clone.id).toBe(argument.id)
+        expect(new Set([argument.id, separate.id, created.id]).size).toBe(3)
+    })
+
+    it("keys maps by type argument ID", () => {
+        const { argument, clone, separate, created } = setup()
+        const map = new SchemaMap<ZsTypeArg, string>([
+            [argument, "original"],
+            [clone, "updated"],
+            [separate, "separate"],
+            [created, "created"]
+        ])
+        expect(map.size).toBe(3)
+        expect(map.get(argument)).toBe("updated")
+        expect(map.get(separate)).toBe("separate")
+        expect(map.get(created)).toBe("created")
+        expect([...map.keys()][0]).toBe(argument)
+    })
+
+    it("keys sets by type argument ID", () => {
+        const { argument, clone, separate, created } = setup()
+        const set = new SchemaSet<ZsTypeArg>([argument, clone, separate, created])
+        expect(set.size).toBe(3)
+        expect(set.has(clone)).toBe(true)
+        expect(set.get(clone.id)).toBe(argument)
+    })
+
+    it("keeps the constraint when cloned with metadata", () => {
+        const { clone } = setup()
+        expect(clone.parse("value")).toBe("value")
+        expect(clone.safeParse(42).success).toBe(false)
+    })
 })
 
 it("uses value declaration IDs while continuing to accept external imports", () => {
@@ -73,33 +91,46 @@ it("uses value declaration IDs while continuing to accept external imports", () 
     expect(isZsDeclarable(imported)).toBe(true)
 })
 
-it("maps metadata clones to one key while keeping distinct declaration IDs separate", () => {
-    const scope = owner()
-    const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
-    const clone = schema.meta({ title: "Name" })
-    const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
-    const map = new SchemaMap([
-        [schema, "original"],
-        [clone, "updated"],
-        [separate, "separate"]
-    ])
+describe("SchemaMap", () => {
+    function setup() {
+        const scope = owner()
+        const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
+        const clone = schema.meta({ title: "Name" })
+        const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
+        const map = new SchemaMap([
+            [schema, "original"],
+            [clone, "updated"],
+            [separate, "separate"]
+        ])
+        return { schema, clone, separate, map }
+    }
 
-    expect(map.size).toBe(2)
-    expect(map.get(schema)).toBe("updated")
-    expect(map.get(schema.describe("Name"))).toBe("updated")
-    expect(map.get(separate)).toBe("separate")
-    expect([...map.keys()][0]).toBe(schema)
-    expect([...map.keys()][1]).toBe(separate)
-    expect([...map.values()]).toEqual(["updated", "separate"])
-    expect([...map][0][0]).toBe(schema)
-    expect([...map.entries()][0][1]).toBe("updated")
+    it("maps metadata clones to one key while keeping distinct declaration IDs separate", () => {
+        const { schema, separate, map } = setup()
+        expect(map.size).toBe(2)
+        expect(map.get(schema)).toBe("updated")
+        expect(map.get(schema.describe("Name"))).toBe("updated")
+        expect(map.get(separate)).toBe("separate")
+    })
 
-    expect(map.delete(clone)).toBe(true)
-    expect(map.has(schema)).toBe(false)
-    expect(map.has(separate)).toBe(true)
-    expect(map.delete(schema)).toBe(false)
-    map.clear()
-    expect(map.size).toBe(0)
+    it("iterates keys, values and entries in first-insertion order", () => {
+        const { schema, separate, map } = setup()
+        expect([...map.keys()][0]).toBe(schema)
+        expect([...map.keys()][1]).toBe(separate)
+        expect([...map.values()]).toEqual(["updated", "separate"])
+        expect([...map][0][0]).toBe(schema)
+        expect([...map.entries()][0][1]).toBe("updated")
+    })
+
+    it("deletes by ID and clears", () => {
+        const { schema, clone, separate, map } = setup()
+        expect(map.delete(clone)).toBe(true)
+        expect(map.has(schema)).toBe(false)
+        expect(map.has(separate)).toBe(true)
+        expect(map.delete(schema)).toBe(false)
+        map.clear()
+        expect(map.size).toBe(0)
+    })
 })
 
 it("copies schema maps without sharing or exposing mutable entry storage", () => {
@@ -125,38 +156,55 @@ it("copies schema maps without sharing or exposing mutable entry storage", () =>
     expect(visited[0]).toBe(schema)
 })
 
-it("sets deduplicate clones and preserve the first declaration instance and order", () => {
-    const scope = owner()
-    const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
-    const clone = schema.describe("Name")
-    const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
-    const set = new SchemaSet([schema, clone, separate])
+describe("SchemaSet", () => {
+    function setup() {
+        const scope = owner()
+        const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
+        const clone = schema.describe("Name")
+        const separate = ZsTypeAlias.create(() => z.string()).Declare("Name", scope)
+        const set = new SchemaSet([schema, clone, separate])
+        return { schema, clone, separate, set }
+    }
 
-    expect(set.get(clone.id)).toBe(schema)
-    expect(set.get("missing")).toBeUndefined()
-    expect(set.size).toBe(2)
-    expect(set.has(clone)).toBe(true)
-    expect(set.add(schema.meta({ title: "Name" }))).toBe(set)
-    expect([...set][0]).toBe(schema)
-    expect([...set][1]).toBe(separate)
-    expect([...set.keys()]).toEqual([...set.values()])
-    expect([...set.entries()][0][0]).toBe(schema)
-    expect([...set.entries()][0][1]).toBe(schema)
-    const visited: ZsTypeAlias[] = []
-    set.forEach((value, key, collection) => {
-        visited.push(value)
-        expect(key).toBe(value)
-        expect(collection).toBe(set)
+    it("deduplicates clones and keeps the first declaration instance", () => {
+        const { schema, clone, set } = setup()
+        expect(set.get(clone.id)).toBe(schema)
+        expect(set.get("missing")).toBeUndefined()
+        expect(set.size).toBe(2)
+        expect(set.has(clone)).toBe(true)
+        expect(set.add(schema.meta({ title: "Name" }))).toBe(set)
+        expect([...set][0]).toBe(schema)
     })
-    expect(visited[0]).toBe(schema)
-    expect(visited[1]).toBe(separate)
 
-    const copy = new SchemaSet(set)
-    expect(copy.delete(clone)).toBe(true)
-    expect(copy.has(schema)).toBe(false)
-    expect(set.has(schema)).toBe(true)
-    expect(copy.has(separate)).toBe(true)
-    expect(copy.delete(schema)).toBe(false)
-    copy.clear()
-    expect(copy.size).toBe(0)
+    it("iterates keys, values and entries in first-insertion order", () => {
+        const { schema, separate, set } = setup()
+        expect([...set][0]).toBe(schema)
+        expect([...set][1]).toBe(separate)
+        expect([...set.keys()]).toEqual([...set.values()])
+        expect([...set.entries()][0][0]).toBe(schema)
+        expect([...set.entries()][0][1]).toBe(schema)
+    })
+
+    it("passes value, value and the set to forEach in order", () => {
+        const { schema, separate, set } = setup()
+        const visited: ZsTypeAlias[] = []
+        set.forEach((value, key, collection) => {
+            visited.push(value)
+            expect(key).toBe(value)
+            expect(collection).toBe(set)
+        })
+        expect(visited).toEqual([schema, separate])
+    })
+
+    it("copies without sharing storage, then deletes by ID and clears", () => {
+        const { schema, clone, separate, set } = setup()
+        const copy = new SchemaSet(set)
+        expect(copy.delete(clone)).toBe(true)
+        expect(copy.has(schema)).toBe(false)
+        expect(set.has(schema)).toBe(true)
+        expect(copy.has(separate)).toBe(true)
+        expect(copy.delete(schema)).toBe(false)
+        copy.clear()
+        expect(copy.size).toBe(0)
+    })
 })
