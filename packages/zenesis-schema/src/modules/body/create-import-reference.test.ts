@@ -5,9 +5,11 @@ import {
     createImportReference,
     DeclarationFactory,
     ZsDeclKind,
-    ZsModuleKind
+    ZsModuleKind,
+    ZsTypeAlias
 } from "@lib"
 import { owner } from "@testing"
+
 it("keeps import references lazy, cached, and marked as imports", () => {
     let calls = 0
     const origin = { def: { zsType: ZsModuleKind.File } }
@@ -34,6 +36,71 @@ it("keeps import references lazy, cached, and marked as imports", () => {
 function textDeclaration() {
     return new DeclarationFactory(owner()).typeAlias(() => z.string()).Declare("Text")
 }
+
+function referenceTo(declaration: ReturnType<typeof textDeclaration>) {
+    return createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: { def: { zsType: ZsModuleKind.File } },
+        deref: () => declaration
+    })
+}
+
+it("reports isResolved once dereferenced", () => {
+    const reference = referenceTo(textDeclaration())
+    reference.deref()
+    expect(reference.isResolved).toBe(true)
+})
+
+it("returns undefined for properties the declaration lacks", () => {
+    expect((referenceTo(textDeclaration()) as any).missing).toBeUndefined()
+})
+
+it("has the declaration's prototype", () => {
+    expect(referenceTo(textDeclaration())).toBeInstanceOf(ZsTypeAlias)
+})
+
+it("has the properties of the reference and the declaration", () => {
+    const reference = referenceTo(textDeclaration())
+    expect("deref" in reference).toBe(true)
+    expect("def" in reference).toBe(true)
+    expect("missing" in reference).toBe(false)
+})
+
+it("lists the own keys of the reference and the declaration once each", () => {
+    const declaration = textDeclaration()
+    const keys = Reflect.ownKeys(referenceTo(declaration))
+    expect(keys).toEqual(expect.arrayContaining(["name", "deref", __ZENESIS_IMPORT__, "def"]))
+    expect(new Set(keys).size).toBe(keys.length)
+})
+
+it("describes own properties of the reference and the declaration", () => {
+    const declaration = textDeclaration()
+    const reference = referenceTo(declaration)
+    expect(Object.getOwnPropertyDescriptor(reference, "text")).toMatchObject({ value: "Text" })
+    expect(Object.getOwnPropertyDescriptor(reference, "def")).toMatchObject({
+        value: declaration.def
+    })
+    expect(Object.keys(reference)).toEqual(expect.arrayContaining(["name", "def"]))
+})
+
+it("cannot have properties set", () => {
+    expect(() => Object.assign(referenceTo(textDeclaration()), { name: "Other" })).toThrow(
+        'Cannot set on import "Text"'
+    )
+})
+
+it("cannot have properties deleted", () => {
+    expect(() => delete (referenceTo(textDeclaration()) as any).name).toThrow(
+        'Cannot delete on import "Text"'
+    )
+})
+
+it("cannot have properties defined", () => {
+    expect(() => Object.defineProperty(referenceTo(textDeclaration()), "x", { value: 1 })).toThrow(
+        'Cannot define on import "Text"'
+    )
+})
 
 declare.it("infers the dereferenced type of import references", expect => {
     const declaration = textDeclaration()

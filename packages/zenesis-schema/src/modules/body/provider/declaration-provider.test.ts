@@ -96,3 +96,19 @@ it("restores the ambient owner when a lazy producer throws", () => {
         expect(OriginContextTracker.current).toBe(outer)
     })
 })
+
+describe("add", () => {
+    const produce = () => []
+
+    it("returns a new provider with the given producer", () => {
+        const provider = ZsDeclarationProvider.create(() => [])
+        const added = provider.add(produce)
+        expect(added).not.toBe(provider)
+        expect(added.def.produce).toBe(produce)
+    })
+
+    it("takes the producer of a given provider", () => {
+        const given = ZsDeclarationProvider.create(produce)
+        expect(ZsDeclarationProvider.create(() => []).add(given).def.produce).toBe(produce)
+    })
+})

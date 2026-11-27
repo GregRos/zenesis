@@ -1,5 +1,13 @@
 import { jest } from "@jest/globals"
-import { ZsClass, ZsMethod, ZsProperty, ZsFunction, type $Get_ClassShape, ZsDeclKind } from "@lib"
+import {
+    ZsClass,
+    ZsMethod,
+    ZsProperty,
+    ZsFunction,
+    type $Get_ClassShape,
+    ZsDeclKind,
+    ZsClassBuilder
+} from "@lib"
 import { declare, type } from "declare-it"
 import { zs_type_of, owner } from "@testing"
 import { z } from "zod"
@@ -90,4 +98,10 @@ declare.it("infers the class instance shape from the declaration and its members
     }
     expect(type<Flat<$Get_ClassShape<typeof declaration>>>).to_equal(type<Worker>)
     expect(type<Flat<$Get_ClassShape<typeof declaration.def.members>>>).to_equal(type<Worker>)
+})
+
+it("child returns a concrete class builder extending the class", () => {
+    const child = declaration.child(() => [])
+    expect(child).toBeInstanceOf(ZsClassBuilder)
+    expect(child).toMatchObject({ _attrs: { parent: declaration, abstract: false } })
 })

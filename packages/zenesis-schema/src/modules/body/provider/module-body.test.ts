@@ -1,7 +1,16 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
 import { declare } from "declare-it"
-import { type ZsOwner, ZsTypeAlias, ZsValue, ZsDeclarationProvider, ZsWorld } from "@lib"
+import {
+    type ZsOwner,
+    ZsTypeAlias,
+    ZsValue,
+    ZsDeclarationProvider,
+    ZsWorld,
+    symActual,
+    createImportReference,
+    ZsModuleKind
+} from "@lib"
 import { owner } from "@testing"
 it("provides separate declaration lookups for each body of the same parent", () => {
     const definition = jest.fn(() => z.string())
@@ -122,4 +131,69 @@ declare.it("rejects a name alone as a module reference", () => {
         .Declare("types.ts")
     // @ts-expect-error A name alone does not identify a module.
     file.body.ref({ name: "types.ts" }, "Text")
+})
+
+describe("pull", () => {
+    function setup() {
+        const provider = ZsDeclarationProvider.create(function* () {
+            ZsTypeAlias.create(() => z.string()).Declare("Local")
+            yield ZsTypeAlias.create(() => z.string()).Declare("Text")
+            yield ZsValue.create(z.string()).Declare("value")
+        })
+        return provider.provide({ id: "parent" })
+    }
+
+    it("returns the exported declaration with the given name", () => {
+        expect(setup().pull("Text").name).toBe("Text")
+    })
+
+    it("rejects names with no declaration", () => {
+        expect(() => setup().pull("Missing" as any)).toThrow("No export named Missing")
+    })
+
+    it("rejects declarations that are not exported", () => {
+        expect(() => setup().pull("Local" as any)).toThrow('Declaration "Local" is not exported')
+    })
+
+    it("does not export values", () => {
+        expect(() => setup().pull("value" as any)).toThrow("No export named value")
+    })
+})
+
+it("resolve runs the producer to completion", () => {
+    const produced = jest.fn()
+    const body = ZsDeclarationProvider.create(function* () {
+        yield ZsValue.create(z.string()).Declare("first")
+        produced()
+    }).provide({ id: "parent" })
+    body.resolve()
+    expect(produced).toHaveBeenCalledTimes(1)
+})
+
+it("rejects import references yielded as declarations", () => {
+    const reference = createImportReference({
+        name: "Text",
+        text: "Text",
+        origin: { def: { zsType: ZsModuleKind.File } },
+        deref: () => ZsTypeAlias.create(() => z.string(), owner()).Declare("Text")
+    })
+    const body = ZsDeclarationProvider.create(() => [reference]).provide({ id: "parent" })
+    expect(() => [...body]).toThrow("A reference cannot be yielded as a declaration: Text")
+})
+
+describe("proxy", () => {
+    const file = ZsWorld.create("root")
+        .file(function* () {
+            yield this.typeAlias(() => z.string()).Declare("Text")
+        })
+        .Declare("types.ts")
+    const proxy = file.body.proxy(file)
+
+    it("returns the module itself for symActual", () => {
+        expect((proxy as any)[symActual]).toBe(file)
+    })
+
+    it("returns undefined for other symbols the module lacks", () => {
+        expect((proxy as any)[Symbol("other")]).toBeUndefined()
+    })
 })

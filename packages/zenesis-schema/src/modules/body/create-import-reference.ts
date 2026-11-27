@@ -43,8 +43,9 @@ export function createImportReference<ZType extends $Has_DeclarationShape>(
         },
         {
             get(target, prop, receiver) {
-                if (prop in target) {
-                    return (target as any)[prop]
+                // Read the reference itself: the target is a snapshot, so its getters are stale.
+                if (prop in reference) {
+                    return (reference as any)[prop]
                 }
                 const inner = reference.deref()
 
@@ -64,8 +65,9 @@ export function createImportReference<ZType extends $Has_DeclarationShape>(
             set: raiseIllegal("set"),
             deleteProperty: raiseIllegal("delete"),
             defineProperty: raiseIllegal("define"),
-            ownKeys: () =>
-                Reflect.ownKeys([...Object.keys(reference), ...Object.keys(reference.deref())]),
+            ownKeys: () => [
+                ...new Set([...Reflect.ownKeys(reference), ...Reflect.ownKeys(reference.deref())])
+            ],
             has(target, prop) {
                 return prop in reference || prop in reference.deref()
             },
@@ -73,10 +75,8 @@ export function createImportReference<ZType extends $Has_DeclarationShape>(
                 const desc =
                     Object.getOwnPropertyDescriptor(reference, prop) ||
                     Object.getOwnPropertyDescriptor(reference.deref(), prop)
-                if (desc) {
-                    desc.configurable = false
-                }
-                return desc
+                // Proxies may only report properties the target lacks as configurable.
+                return desc && { ...desc, configurable: true }
             }
         }
     ) as any

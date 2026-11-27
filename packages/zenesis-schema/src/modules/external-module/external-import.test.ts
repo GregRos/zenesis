@@ -78,3 +78,14 @@ declare.it("requires an argument for external instantiations", () => {
     // @ts-expect-error External instantiations require an argument.
     imported.make()
 })
+
+it("exposes its module as origin", () => {
+    const module = ZsWorld.create("root").external("library")
+    expect(module.import("Imported").origin).toBe(module)
+})
+
+it("accepts any value, since its shape is unknown at runtime", () => {
+    const imported = ZsWorld.create("root").external("library").import("Anything")
+    expect(imported.parse(1)).toBe(1)
+    expect(imported.parse("one")).toBe("one")
+})

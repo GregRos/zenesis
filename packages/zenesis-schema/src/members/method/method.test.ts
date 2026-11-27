@@ -225,3 +225,10 @@ declare.it("accepts native and Zenesis function schemas as overloads", expect =>
     // @ts-expect-error Method overloads must be function schemas.
     ZsMethod.create([z.string()])
 })
+
+it("isOverloaded is true only for methods with several overloads", () => {
+    const text = ZsFunction.create(z.string()).returns(z.number())
+    const number = ZsFunction.create(z.number()).returns(z.string())
+    expect(ZsMethod.create([text], owner()).Declare("run").isOverloaded).toBe(false)
+    expect(ZsMethod.create([text, number], owner()).Declare("run").isOverloaded).toBe(true)
+})

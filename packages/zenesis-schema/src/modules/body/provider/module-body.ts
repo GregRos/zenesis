@@ -150,16 +150,11 @@ export class ZsDeclarationBody<
             return this._last[name]
         }
         for (const item of this._declarations) {
-            if (item.def.zsType === ZsDeclKind.Value) {
+            if (item.def.zsType === ZsDeclKind.Value || item.def.name !== name) {
                 continue
             }
-            if (!item.def.exported) {
-                this._assertExported(item)
-            }
-
-            if (item.def.name === name) {
-                return (this._last[name] = item as $DeclsShape<Decls>[Name])
-            }
+            this._assertExported(item)
+            return (this._last[name] = item as $DeclsShape<Decls>[Name])
         }
         throw new Error(`No export named ${name}`)
     }

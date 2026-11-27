@@ -53,7 +53,6 @@ export class ForallFunctionBuilder<Vars extends ZsTypeVars = ZsTypeVars> extends
     ): ZsGenericFunction<Vars, Result>
     define(builder: Function): any {
         const refs = getTypeArgObject(this.def.vars)
-        let result = builder(refs)
-        return [...result].map(x => this._wrapOne(x))
+        return this._wrapOne(builder(refs))
     }
 }

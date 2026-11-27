@@ -48,3 +48,20 @@ it("binds iterator cleanup and restores the owner after return and throw", () =>
     })
     expect(cleanup).toHaveBeenCalledTimes(2)
 })
+
+describe("bound plain iterators", () => {
+    const plain = () =>
+        OriginContextTracker.bindIterator(owner(), {
+            next: () => ({ done: true, value: undefined })
+        })
+
+    it("rethrow errors when they have no throw method", () => {
+        const error = new Error("stop")
+        expect(() => plain().throw!(error)).toThrow(error)
+    })
+
+    it("are iterable", () => {
+        const iterator = plain()
+        expect(iterator[Symbol.iterator]()).toBe(iterator)
+    })
+})

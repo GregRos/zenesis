@@ -28,3 +28,7 @@ declare.it("$ZsTypeOf prefers zsType over type", expect => {
 declare.it("$ZsTypeOf is never for definitions without a discriminator", expect => {
     expect(type<$ZsTypeOf<{ def: {} }>>).to_equal(type<never>)
 })
+
+it("getZsType rejects definitions without a discriminator", () => {
+    expect(() => getZsType({ def: {} } as any)).toThrow("Definition has no type discriminator")
+})

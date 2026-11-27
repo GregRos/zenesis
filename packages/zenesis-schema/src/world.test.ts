@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, ZsWorld } from "@lib"
+import { REGISTER, ZsWorld, ZsModuleKind } from "@lib"
 
 describe("file registration", () => {
     it("registers files with world-based IDs and the world as owner", () => {
@@ -44,4 +44,14 @@ it("nests world, file, declaration, and member IDs", () => {
     expect([...file.Contract.members].map(member => member.id)).toEqual([
         "root:types.ts:Contract.name"
     ])
+})
+
+it("exposes its name", () => {
+    expect(ZsWorld.create("root").name).toBe("root")
+})
+
+it("rejects modules that are not files", () => {
+    const world = ZsWorld.create("root")
+    const module = { name: "other", def: { owner: world, zsType: ZsModuleKind.External } }
+    expect(() => world[REGISTER](module as any)).toThrow("Worlds can only own files")
 })

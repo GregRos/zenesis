@@ -5,7 +5,8 @@ import {
     ZsTypeAlias,
     __ZENESIS_IMPORT__,
     createImportReference,
-    isZsWorldImport
+    isZsWorldImport,
+    isAnyImport
 } from "@lib"
 import { z } from "zod"
 import { owner } from "@testing"
@@ -33,5 +34,28 @@ describe("isZsWorldImport", () => {
         ["null", null]
     ])("rejects %s", (_label, input) => {
         expect(isZsWorldImport(input)).toBe(false)
+    })
+})
+
+describe("isAnyImport", () => {
+    it("accepts world imports", () => {
+        const reference = createImportReference({
+            name: "Text",
+            text: "Text",
+            origin: { def: { zsType: ZsModuleKind.File } },
+            deref: () => alias
+        })
+        expect(isAnyImport(reference)).toBe(true)
+    })
+
+    it("accepts external imports", () => {
+        expect(isAnyImport(external)).toBe(true)
+    })
+
+    it.each<Case>([
+        ["declarations", alias],
+        ["null", null]
+    ])("rejects %s", (_label, input) => {
+        expect(isAnyImport(input)).toBe(false)
     })
 })
