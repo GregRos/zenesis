@@ -1,7 +1,7 @@
 import { doddle } from "doddle"
 import type { $Has_DeclarationShape, $ZsNodeWithKind } from "../../core/bases/constraints.js"
 import { zenesisError } from "../../core/errors/errors.js"
-import { __ZENESIS_IMPORT__ } from "../../symbols.js"
+import { __ZENESIS_IMPORT__ } from "../../core/symbols.js"
 import type { ZsModuleKind } from "../kinds.js"
 
 export interface ZsImportRefDef<ZType extends $Has_DeclarationShape> {

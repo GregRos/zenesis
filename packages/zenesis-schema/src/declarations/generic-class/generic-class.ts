@@ -1,5 +1,5 @@
 import type { $Has_MemberShape, $Has_ClassShape } from "../../core/bases/constraints.js"
-import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../core/symbols.js"
 import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { ZsTypeVar, ZsTypeVars } from "../../core/generics/type-var.js"

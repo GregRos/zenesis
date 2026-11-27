@@ -1,4 +1,4 @@
-import type { __INTERNAL__ } from "../../symbols.js"
+import type { __INTERNAL__ } from "../../core/symbols.js"
 import { ZsMemberKind } from "../kinds.js"
 import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"

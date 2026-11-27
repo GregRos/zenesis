@@ -1,4 +1,4 @@
-import type { __INTERNAL__ } from "../../symbols.js"
+import type { __INTERNAL__ } from "../../core/symbols.js"
 import type { output } from "zod"
 import { ZsMemberKind } from "../kinds.js"
 import type { ZsOverloads } from "../shared.js"

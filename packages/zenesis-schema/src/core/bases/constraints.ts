@@ -1,5 +1,5 @@
 import type { ZodType, z } from "zod"
-import type { __INTERNAL__ } from "../../symbols.js"
+import type { __INTERNAL__ } from "../symbols.js"
 import type { ZsTypeVars } from "../generics/type-var.js"
 import type { ZsDeclKind } from "../../declarations/kinds.js"
 import type { $MakeFunction } from "../../expressions/generic/instantiation.js"

@@ -1,4 +1,4 @@
-import { __VALIDATES_LIKE__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__ } from "../../core/symbols.js"
 import { doddlify } from "doddle"
 import { z } from "zod"
 import { ZsDeclKind } from "../kinds.js"

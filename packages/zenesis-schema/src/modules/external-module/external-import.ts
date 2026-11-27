@@ -1,4 +1,4 @@
-import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__, type __INTERNAL__ } from "../../core/symbols.js"
 import { z } from "zod"
 import type { $Has_GenericSignature, $ZsMonoLike } from "../../core/bases/constraints.js"
 import { ZsDeclKind } from "../../declarations/kinds.js"

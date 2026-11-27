@@ -1,6 +1,6 @@
 import { seq } from "doddle"
 import { createImportReference } from "../create-import-reference.js"
-import { __ZENESIS_IMPORT__ } from "../../../symbols.js"
+import { __ZENESIS_IMPORT__ } from "../../../core/symbols.js"
 import { ZsDeclKind } from "../../../declarations/kinds.js"
 import type {
     $DeclName,

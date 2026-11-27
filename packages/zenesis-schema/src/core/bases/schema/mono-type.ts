@@ -1,4 +1,4 @@
-import { __VALIDATES_LIKE__ } from "../../../symbols.js"
+import { __VALIDATES_LIKE__ } from "../../symbols.js"
 import type { ZodType as BaseZodType } from "zod"
 import { REGISTER } from "../../owners/owner.js"
 import type { ZsOwnedStructDef } from "../struct/struct.js"

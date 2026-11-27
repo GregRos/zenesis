@@ -1,4 +1,4 @@
-import { __ZENESIS_IMPORT__ } from "../../symbols.js"
+import { __ZENESIS_IMPORT__ } from "../../core/symbols.js"
 import type { $ZsImportRef } from "../../modules/body/create-import-reference.js"
 import { ZsExternalImport } from "../../modules/external-module/external-import.js"
 import { isInstanceOf } from "./helpers.js"

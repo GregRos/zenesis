@@ -1,4 +1,4 @@
-import { __INTERNAL__, __VALIDATES_LIKE__ } from "../../symbols.js"
+import { __INTERNAL__, __VALIDATES_LIKE__ } from "../../core/symbols.js"
 import type { ZsTypeVar } from "../../core/generics/type-var.js"
 import { ZsMonoType } from "../../core/bases/schema/mono-type.js"
 import { type $ZsMonoLike } from "../../core/bases/constraints.js"

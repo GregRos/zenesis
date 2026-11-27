@@ -1,4 +1,4 @@
-import { __VALIDATES_LIKE__ } from "../../symbols.js"
+import { __VALIDATES_LIKE__ } from "../symbols.js"
 import { z, type output } from "zod"
 import { ZsDeclKind } from "../../declarations/kinds.js"
 import { ZsOwnedMonoType } from "../bases/schema/mono-type.js"
