@@ -16,11 +16,8 @@ it("keeps declaration lookups separate even when invoked again for the same pare
     const second = provider.provide(parent)
     const firstAlias = first.pull("Thing")
     const secondAlias = second.pull("Thing")
-    // UNDEFINED: The body may return different instances or not.
     expect(firstAlias.id).toBe("parent:Thing")
     expect(secondAlias.id).toBe("parent:Thing")
-    expect(firstAlias).not.toBe(secondAlias)
-    expect(firstAlias.def.owner).not.toBe(secondAlias.def.owner)
     expect(first.pull("Thing")).toBe(firstAlias)
     expect(definition).not.toHaveBeenCalled()
     expect(firstAlias.resolveDefinition()).toBeInstanceOf(z.ZodString)

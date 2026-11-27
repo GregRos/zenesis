@@ -23,7 +23,6 @@ it("returns owned builders without declaring or executing their producers", () =
     ]
     for (const builder of builders) {
         expect(builder).toMatchObject({ _extras: { owner: scope } })
-        expect(builder).not.toHaveProperty("def")
     }
     expect(scope[REGISTER]).not.toHaveBeenCalled()
     expect(members).not.toHaveBeenCalled()

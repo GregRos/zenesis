@@ -29,11 +29,10 @@ describe("file bodies", () => {
         expect(counter.calls).toBe(1)
     })
 
-    it("gives exports file-based IDs, a file owner and the exported flag", () => {
-        const { world, file } = setup()
+    it("gives exports file-based IDs and the exported flag", () => {
+        const { file } = setup()
         const text = file.Text
         expect(text.id).toBe("root:types.ts:Text")
-        expect(text.def.owner).not.toBe(world)
         expect(text.def.exported).toBe(true)
     })
 

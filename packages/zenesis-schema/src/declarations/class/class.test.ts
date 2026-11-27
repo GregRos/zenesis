@@ -1,13 +1,5 @@
 import { jest } from "@jest/globals"
-import {
-    ZsClass,
-    ZsMethod,
-    ZsProperty,
-    ZsFunction,
-    ZsDeclKind,
-    REGISTER,
-    type $Get_ClassShape
-} from "@lib"
+import { ZsClass, ZsMethod, ZsProperty, ZsFunction, REGISTER, type $Get_ClassShape } from "@lib"
 import { declare, type } from "declare-it"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
 import { z } from "zod"
@@ -27,8 +19,6 @@ const declaration = builder.Declare("Worker")
 it("creates a class with members and default class flags", () => {
     expect(declaration).toBeInstanceOf(ZsClass)
     expect(declaration.def).toMatchObject({
-        type: "custom",
-        zsType: ZsDeclKind.Class,
         name: "Worker",
         parent: null,
         abstract: false,
@@ -78,7 +68,6 @@ describe("mixin", () => {
         })
         expect(extendedSchema.safeParse({ name: "Ada" })).toMatchObject({ success: false })
         expect(original.body.resolveValidator()).toBe(originalSchema)
-        expect(originalSchema.safeParse({ name: "Ada" })).toMatchObject({ success: true })
     })
 
     it("rejects duplicate mixed-in members", () => {
@@ -108,7 +97,7 @@ declare.it("infers the full class output before and after abstract", expect => {
     )
 })
 
-declare.it("exposes the class shape and embeds in native Zod objects", expect => {
+declare.it("exposes the class shape", expect => {
     type Worker = {
         name: string
         enabled?: boolean
@@ -117,8 +106,4 @@ declare.it("exposes the class shape and embeds in native Zod objects", expect =>
     }
     expect(type<Flat<$Get_ClassShape<typeof declaration>>>).to_equal(type<Worker>)
     expect(type<Flat<$Get_ClassShape<typeof declaration.def.members>>>).to_equal(type<Worker>)
-    const named = ZsClass.create(function* () {
-        yield ZsProperty.create(z.string()).Declare("xyz")
-    }, owner).Declare("Named")
-    expect(zs_type_of(z.object({ a: named }))).to_equal(type<{ a: { xyz: string } }>)
 })

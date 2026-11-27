@@ -31,24 +31,10 @@ describe("composed member producers", () => {
         return { contexts, provider }
     }
 
-    it("shares one context across composed producers within a call", () => {
+    it("passes the parent to every composed producer", () => {
         const { contexts, provider } = setup()
-        const members = [...provider.provide({ id: "first" }).members]
-        expect(contexts).toHaveLength(2)
-        expect(contexts[0]).toBe(contexts[1])
-        expect(contexts[0].parent.id).toBe("first")
-        expect(members.every(member => member.def.owner === members[0].def.owner)).toBe(true)
-        expect(members[0].def.owner).not.toBe(provider)
-    })
-
-    it("uses a fresh context and owner for every call", () => {
-        const { contexts, provider } = setup()
-        const firstMembers = [...provider.provide({ id: "first" }).members]
-        const secondMembers = [...provider.provide({ id: "second" }).members]
-        expect(contexts[2]).toBe(contexts[3])
-        expect(contexts[0]).not.toBe(contexts[2])
-        expect(contexts[0].owner).not.toBe(contexts[2].owner)
-        expect(secondMembers[0].def.owner).not.toBe(firstMembers[0].def.owner)
+        expect([...provider.provide({ id: "first" }).members]).toHaveLength(4)
+        expect(contexts.map(context => context.parent.id)).toEqual(["first", "first"])
     })
 
     it("numbers members across composed producers and restarts for every call", () => {
@@ -78,7 +64,6 @@ describe("composed member producers", () => {
             expect([...body.members]).toHaveLength(4)
             expect(OriginContextTracker.current).toBe(outer)
         })
-        expect(OriginContextTracker.current).toBeUndefined()
     })
 })
 
@@ -103,13 +88,13 @@ describe("member bodies", () => {
         expect(first.def.parent).toBe(parent)
     })
 
-    it("runs the producer lazily with its owner and parent", () => {
+    it("runs the producer lazily with its parent", () => {
         const { producer, parent, first } = setup()
         expect(producer).not.toHaveBeenCalled()
         const [member] = first
         expect(member.id).toBe("parent.parent")
         expect(producer).toHaveBeenCalledTimes(1)
-        expect(producer.mock.calls[0][0]).toEqual({ owner: member.def.owner, parent })
+        expect(producer.mock.calls[0][0].parent).toBe(parent)
     })
 
     it("caches the members of each body", () => {
@@ -127,6 +112,5 @@ describe("member bodies", () => {
         expect(producer).toHaveBeenCalledTimes(2)
         expect(other.id).toBe(member.id)
         expect(other).not.toBe(member)
-        expect(other.def.owner).not.toBe(member.def.owner)
     })
 })

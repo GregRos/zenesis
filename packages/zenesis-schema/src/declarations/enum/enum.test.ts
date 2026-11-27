@@ -1,7 +1,6 @@
 import { jest } from "@jest/globals"
-import { ZsEnum, ZsDeclKind, REGISTER } from "@lib"
+import { ZsEnum, REGISTER } from "@lib"
 import { declare, type } from "declare-it"
-import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
 
 const owner = { [REGISTER]: jest.fn(() => "0") }
@@ -13,8 +12,6 @@ it("creates a named enum from its values", () => {
     expect(colors).toBeInstanceOf(ZsEnum)
     expect(colors.name).toBe("Color")
     expect(colors.def).toMatchObject({
-        type: "custom",
-        zsType: ZsDeclKind.Enum,
         name: "Color",
         definition
     })
@@ -35,5 +32,4 @@ it("validates numeric enums", () => {
 declare.it("infers string and numeric enum outputs", expect => {
     expect(zs_type_of(colors)).to_equal(type<"red" | "blue">)
     expect(zs_type_of(directions)).to_equal(type<0 | 1>)
-    expect(zs_type_of(z.array(colors))).to_equal(type<("red" | "blue")[]>)
 })

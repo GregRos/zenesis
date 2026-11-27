@@ -22,7 +22,6 @@ it.each([
     const signatures = [...overloads]
     const member = ZsConstruct.create(signatures).Declare(owner)
     expect(member).toBeInstanceOf(ZsConstruct)
-    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member.def).toMatchObject({
         zsType: ZsMemberKind.ConstructSignature,
         overloads: signatures

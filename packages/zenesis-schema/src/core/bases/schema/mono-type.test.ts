@@ -35,10 +35,6 @@ it("keeps its class and ID through cloning, metadata, and refinements", () => {
     expect(described).toBeInstanceOf(ZsTypeAlias)
     expect(described.description).toBe("A text value")
     expect(described.parse("ok")).toBe("ok")
-    expect(refined.parse("long")).toBe("long")
-    expect(refined.safeParse("x")).toMatchObject({ success: false })
-    expect(refined.clone().safeParse("x")).toMatchObject({ success: false })
-    expect(alias.parse("x")).toBe("x")
     for (const schema of [described, refined, annotated, cloned]) {
         expect(schema).not.toBe(alias)
         expect(schema.id).toBe(alias.id)

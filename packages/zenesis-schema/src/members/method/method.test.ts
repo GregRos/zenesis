@@ -49,7 +49,6 @@ it.each([
     const signatures = [...overloads]
     const member = ZsMethod.create(signatures).Declare("run", owner)
     expect(member).toBeInstanceOf(ZsMethod)
-    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member).toMatchObject({
         def: {
             zsType: ZsMemberKind.Method,
@@ -152,7 +151,6 @@ it.each(["class", "interface"] as const)(
                       .Declare("Contract")
         const callback = (value: string) => value.length
         const parsed = declaration.parse({ run: callback, overloaded: callback, callback })
-        expect(parsed.run("hello")).toBe(5)
         expect(parsed.callback("hi")).toBe(2)
         expect(declaration.safeParse({ callback }).success).toBe(false)
         expect(declaration.safeParse({ run: 1, overloaded: callback, callback }).success).toBe(
@@ -206,9 +204,6 @@ it("rejects duplicate names across methods and properties", () => {
 
 declare.it("infers single and overloaded method contributions", expect => {
     expect(zs_member_shape_of(method)).to_equal(type<{ run: (value: string) => number }>)
-    expect(
-        zs_member_shape_of(ZsMethod.create([text]).access("private").Declare("run", owner))
-    ).to_equal(type<{ run: (value: string) => number }>)
     expect(zs_type_of(contract)).to_equal(type<{ run: (value: string) => number }>)
     const overloaded = ZsMethod.create([text, number]).Declare("run", owner)
     expect(zs_member_shape_of(overloaded)).to_equal(

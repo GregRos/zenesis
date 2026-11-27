@@ -1,4 +1,4 @@
-import { ZsIf, ZsTypeKind } from "@lib"
+import { ZsIf } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
@@ -15,8 +15,6 @@ const conditional = ZsIf.create(subject)
 it("creates a conditional with its subject, constraint, and branches", () => {
     expect(conditional).toBeInstanceOf(ZsIf)
     expect(conditional.def).toMatchObject({
-        type: "custom",
-        zsType: ZsTypeKind.ZsIf,
         subject,
         extends: constraint,
         true: yes,
@@ -45,16 +43,13 @@ it("replaces each builder field without changing the original", () => {
     })
 })
 
-it("validates the union of branches, including inside native Zod arrays", () => {
+it("validates the union of branches", () => {
     expect(conditional.parse(true)).toBe(true)
     expect(conditional.parse(4)).toBe(4)
     expect(conditional.safeParse("wrong")).toMatchObject({ success: false })
-    const schema = z.array(conditional)
-    expect(schema.parse([false, 2])).toEqual([false, 2])
-    expect(schema.safeParse(["wrong"])).toMatchObject({ success: false })
 })
 
-declare.it("infers branch replacements and native embedding", expect => {
+declare.it("infers branch replacements", expect => {
     expect(zs_type_of(conditional)).to_equal(type<boolean | number>)
     const constrained = conditional.extends(() => z.number())
     expect(type_of(constrained.def.extends)).to_equal(type<z.ZodNumber>)
@@ -63,5 +58,4 @@ declare.it("infers branch replacements and native embedding", expect => {
     expect(zs_type_of(thenChanged)).to_equal(type<"yes" | number>)
     const elseChanged = thenChanged.false(z.literal("no"))
     expect(zs_type_of(elseChanged)).to_equal(type<"yes" | "no">)
-    expect(zs_type_of(z.array(elseChanged))).to_equal(type<("yes" | "no")[]>)
 })

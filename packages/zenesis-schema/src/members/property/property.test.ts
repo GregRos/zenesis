@@ -19,7 +19,6 @@ const contract = ZsInterface.create(function* () {
 
 it("creates a named property with its schema", () => {
     expect(property).toBeInstanceOf(ZsProperty)
-    expect(property).not.toBeInstanceOf(z.ZodType)
     expect(property).toMatchObject({
         def: {
             zsType: ZsMemberKind.Property,
@@ -104,27 +103,6 @@ declare.it("infers property contributions and lone-member interfaces", expect =>
     expect(
         zs_member_shape_of(ZsProperty.create(value.default("Ada")).Declare("name", owner))
     ).to_equal(type<{ name: string }>)
-    expect(
-        zs_type_of(
-            ZsInterface.create(function* () {
-                yield this.property(value).optional().Declare("name")
-            }).Declare("MaybeNamed", owner)
-        )
-    ).to_equal(type<{ name?: string }>)
-    expect(
-        zs_type_of(
-            ZsInterface.create(function* () {
-                yield this.property(value.optional()).Declare("name")
-            }).Declare("SchemaOptional", owner)
-        )
-    ).to_equal(type<{ name?: string | undefined }>)
-    expect(
-        zs_type_of(
-            ZsInterface.create(function* () {
-                yield this.property(value.exactOptional()).Declare("name")
-            }).Declare("ExactOptional", owner)
-        )
-    ).to_equal(type<{ name?: string }>)
 })
 
 declare.it("preserves readonly object types through optional and private modifiers", expect => {

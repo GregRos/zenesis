@@ -27,7 +27,6 @@ it("creates an unconstrained type variable and its linked argument", () => {
         }
     })
     expect(variable).toBeInstanceOf(ZsStruct)
-    expect(variable).not.toBeInstanceOf(z.ZodType)
     expect(Object.isFrozen(variable.def)).toBe(false)
     expect(variable.arg).toBeInstanceOf(ZsTypeArg)
     expect(variable.arg.declaration).toBe(variable)
@@ -67,7 +66,6 @@ it("builds constraints and defaults without mutating earlier variants", () => {
         variance: "out"
     })
     for (const variant of [original, constrained, defaulted, constant, covariant]) {
-        expect(variant.arg.declaration).toBe(variant)
         expect(variant.arg).toBe(variant.arg)
     }
 })

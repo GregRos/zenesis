@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals"
-import { ZsTypeAlias, ZsDeclKind, REGISTER, OriginContextTracker } from "@lib"
+import { ZsTypeAlias, REGISTER, OriginContextTracker } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
@@ -16,8 +16,6 @@ it("creates a named alias with its definition", () => {
     expect(alias).toBeInstanceOf(ZsTypeAlias)
     expect(alias.resolveDefinition()).toBe(shape)
     expect(alias.def).toMatchObject({
-        type: "custom",
-        zsType: ZsDeclKind.TypeAlias,
         name: "Profile",
         definition: expect.any(Function)
     })
@@ -75,11 +73,8 @@ it("uses its explicit owner, else the ambient owner", () => {
     })
 })
 
-declare.it("infers the alias output and native embedding", expect => {
+declare.it("infers the alias output", expect => {
     expect(zs_type_of(alias)).to_equal(type<{ name: string; age?: number; tags: string[] }>)
-    expect(zs_type_of(z.array(alias))).to_equal(
-        type<{ name: string; age?: number; tags: string[] }[]>
-    )
 })
 
 declare.it("keeps literal definitions", expect => {

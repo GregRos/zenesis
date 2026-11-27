@@ -1,12 +1,5 @@
 import { jest } from "@jest/globals"
-import {
-    DeclarationFactory,
-    ZsInterface,
-    ZsFunction,
-    ZsDeclKind,
-    REGISTER,
-    type $Get_ClassShape
-} from "@lib"
+import { DeclarationFactory, ZsInterface, ZsFunction, REGISTER, type $Get_ClassShape } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 
@@ -24,8 +17,6 @@ const declaration = ZsInterface.create(function* () {
 it("creates an interface with its members", () => {
     expect(declaration).toBeInstanceOf(ZsInterface)
     expect(declaration.def).toMatchObject({
-        type: "custom",
-        zsType: ZsDeclKind.Interface,
         name: "Contract",
         extends: [],
         owner

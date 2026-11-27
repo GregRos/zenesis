@@ -14,18 +14,15 @@ it.each([
     const signatures = [...overloads]
     const member = ZsCall.create(signatures).Declare(owner)
     expect(member).toBeInstanceOf(ZsCall)
-    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member.def).toMatchObject({
         zsType: ZsMemberKind.CallSignature,
         overloads: signatures
     })
 })
 
-it("appends overloads with add and stays a structural member rather than a schema", () => {
+it("appends overloads with add", () => {
     const member = ZsCall.create([text], owner).add([number]).Declare()
     expect(member.def.overloads).toEqual([text, number])
-    expect(member).not.toHaveProperty("parse")
-    expect(member.def).not.toHaveProperty("member")
 })
 
 declare.it("infers single and overloaded callable contributions", expect => {

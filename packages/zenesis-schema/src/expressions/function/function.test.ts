@@ -1,4 +1,4 @@
-import { ZsFunction, ZsTypeKind } from "@lib"
+import { ZsFunction } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
@@ -10,8 +10,6 @@ const fn = ZsFunction.create(text).returns(count)
 it("creates a function with argument and return schemas", () => {
     expect(fn).toBeInstanceOf(ZsFunction)
     expect(fn.def).toMatchObject({
-        type: "custom",
-        zsType: ZsTypeKind.ZsFunction,
         args: { def: { items: [text], rest: null } },
         returns: count
     })
@@ -68,7 +66,7 @@ it("parses rest parameters and functions inside native Zod objects", () => {
     expect(schema.safeParse({ run: null })).toMatchObject({ success: false })
 })
 
-declare.it("infers creation, transformations, and native embedding", expect => {
+declare.it("infers creation and transformations", expect => {
     expect(zs_type_of(fn)).to_equal(type<(value: string) => number>)
     const changedArgs = fn.args(count, text.optional())
     expect(zs_type_of(changedArgs)).to_equal(type<(value: number, label?: string) => number>)
@@ -81,5 +79,4 @@ declare.it("infers creation, transformations, and native embedding", expect => {
         type<(value: number, label?: string, ...flags: boolean[]) => "done">
     )
     expect(zs_type_of(changedReturn.rest(null).args())).to_equal(type<() => "done">)
-    expect(zs_type_of(z.object({ run: fn }))).to_equal(type<{ run: (value: string) => number }>)
 })

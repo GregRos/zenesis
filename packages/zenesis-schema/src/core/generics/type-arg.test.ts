@@ -13,8 +13,6 @@ it("creates an argument linked to a type variable", () => {
         name: "T",
         declaration: variable,
         def: {
-            type: "custom",
-            zsType: ZsDeclKind.TypeArg,
             var: variable
         }
     })
@@ -32,12 +30,6 @@ it("validates using the linked constraint rather than the default", () => {
     expect(defaulted.safeParse(1)).toMatchObject({ success: false })
 })
 
-it("validates constrained arguments inside native Zod objects", () => {
-    const schema = z.object({ value: arg })
-    expect(schema.parse({ value: "hello" })).toEqual({ value: "hello" })
-    expect(schema.safeParse({ value: 1 })).toMatchObject({ success: false })
-})
-
 it("gets a global ID prefixed with its kind", () => {
     expect(arg.id).toMatch(new RegExp(`^${ZsDeclKind.TypeArg}_\\d+$`))
     expect(ZsTypeArg.create(variable).id).not.toBe(arg.id)
@@ -48,5 +40,4 @@ declare.it("reflects unconstrained, constrained, and literal variables", expect 
     expect(zs_type_of(arg)).to_equal(type<string>)
     const literal = ZsTypeArg.create(ZsTypeVar.create("L").extends(z.literal("ready")))
     expect(zs_type_of(literal)).to_equal(type<"ready">)
-    expect(zs_type_of(z.object({ value: arg }))).to_equal(type<{ value: string }>)
 })

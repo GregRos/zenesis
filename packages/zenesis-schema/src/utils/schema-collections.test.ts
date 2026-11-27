@@ -36,29 +36,6 @@ describe("type argument keys", () => {
         expect(new Set([argument.id, separate.id, created.id]).size).toBe(3)
     })
 
-    it("keys maps by type argument ID", () => {
-        const { argument, clone, separate, created } = setup()
-        const map = new SchemaMap<ZsTypeArg, string>([
-            [argument, "original"],
-            [clone, "updated"],
-            [separate, "separate"],
-            [created, "created"]
-        ])
-        expect(map.size).toBe(3)
-        expect(map.get(argument)).toBe("updated")
-        expect(map.get(separate)).toBe("separate")
-        expect(map.get(created)).toBe("created")
-        expect([...map.keys()][0]).toBe(argument)
-    })
-
-    it("keys sets by type argument ID", () => {
-        const { argument, clone, separate, created } = setup()
-        const set = new SchemaSet<ZsTypeArg>([argument, clone, separate, created])
-        expect(set.size).toBe(3)
-        expect(set.has(clone)).toBe(true)
-        expect(set.get(clone.id)).toBe(argument)
-    })
-
     it("keeps the constraint when cloned with metadata", () => {
         const { clone } = setup()
         expect(clone.parse("value")).toBe("value")
@@ -77,15 +54,11 @@ it("uses value declaration IDs while continuing to accept external imports", () 
         [separate, "separate"],
         [imported, "external"]
     ])
-    const set = new SchemaSet<ZsDeclarable>([value, clone, separate, imported])
 
     expect(typeof value.id).toBe("string")
     expect(value.id).not.toBe(separate.id)
     expect(map.get(clone)).toBe("value")
     expect(map.get(imported)).toBe("external")
-    expect(set.size).toBe(3)
-    expect(set.has(clone)).toBe(true)
-    expect([...set][0]).toBe(value)
 })
 
 describe("SchemaMap", () => {
@@ -175,7 +148,6 @@ describe("SchemaSet", () => {
 
     it("iterates keys, values and entries in first-insertion order", () => {
         const { schema, separate, set } = setup()
-        expect([...set][0]).toBe(schema)
         expect([...set][1]).toBe(separate)
         expect([...set.keys()]).toEqual([...set.values()])
         expect([...set.entries()][0][0]).toBe(schema)

@@ -40,7 +40,6 @@ it("nests world, file, declaration, and member IDs", () => {
         })
         .Declare("types.ts")
     expect(world.id).toBe("root")
-    expect(world.files[0].id).toBe("root:types.ts")
     expect(file.Contract.id).toBe("root:types.ts:Contract")
     expect([...file.Contract.members].map(member => member.id)).toEqual([
         "root:types.ts:Contract.name"

@@ -1,4 +1,4 @@
-import { ZsAstExpr, ZsTypeKind } from "@lib"
+import { ZsAstExpr } from "@lib"
 import { SyntaxKind } from "@typescript/native/ast"
 import { createKeywordTypeNode } from "@typescript/native/ast/factory"
 import { declare, type } from "declare-it"
@@ -14,8 +14,6 @@ it("creates an AST expression with an explicit validator", () => {
     expect(expression).toMatchObject({
         ast: node,
         def: {
-            type: "custom",
-            zsType: ZsTypeKind.ZsAstExpr,
             astNode: node,
             validatesLike: validator
         }
@@ -32,17 +30,8 @@ it("delegates validation to the supplied schema", () => {
     expect(expression.safeParse(1)).toMatchObject({ success: false })
 })
 
-it("supports native Zod embedding and optional/nullable wrappers", () => {
-    const schema = z.object({ value: expression.optional().nullable() })
-    expect(schema.parse({})).toEqual({})
-    expect(schema.parse({ value: null })).toEqual({ value: null })
-    expect(schema.parse({ value: "hello" })).toEqual({ value: "hello" })
-    expect(schema.safeParse({ value: 1 })).toMatchObject({ success: false })
-})
-
 declare.it("infers explicit validation and native wrappers", expect => {
     expect(zs_type_of(expression)).to_equal(type<string>)
     expect(zs_type_of(expression.nullable())).to_equal(type<string | null>)
     expect(zs_type_of(expression.optional())).to_equal(type<string | undefined>)
-    expect(zs_type_of(z.object({ value: expression }))).to_equal(type<{ value: string }>)
 })

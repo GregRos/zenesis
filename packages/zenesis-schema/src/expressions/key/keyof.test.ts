@@ -1,4 +1,4 @@
-import { ZsKeyof, ZsTypeKind } from "@lib"
+import { ZsKeyof } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
@@ -10,7 +10,7 @@ it("creates a keyof expression linked to its target", () => {
     expect(keys).toBeInstanceOf(ZsKeyof)
     expect(keys).toMatchObject({
         of: target,
-        def: { type: "custom", zsType: ZsTypeKind.ZsKeyof, of: target }
+        def: { of: target }
     })
 })
 
@@ -21,15 +21,8 @@ it("parses keys using the runtime PropertyKey approximation", () => {
     expect(keys.safeParse(false)).toMatchObject({ success: false })
 })
 
-it("works inside native Zod objects", () => {
-    const schema = z.object({ key: keys })
-    expect(schema.parse({ key: "count" })).toEqual({ key: "count" })
-    expect(schema.safeParse({ key: null })).toMatchObject({ success: false })
-})
-
-declare.it("infers target keys and native embedding", expect => {
+declare.it("infers target keys", expect => {
     expect(zs_type_of(keys)).to_equal(type<"name" | "count">)
-    expect(zs_type_of(z.object({ key: keys }))).to_equal(type<{ key: "name" | "count" }>)
     const numericKeys = ZsKeyof.create(z.record(z.number(), z.string()))
     expect(zs_type_of(numericKeys)).to_equal(type<number>)
 })

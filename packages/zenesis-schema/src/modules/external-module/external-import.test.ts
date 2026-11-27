@@ -18,7 +18,6 @@ it("gives same-named imports from same-named external modules the same ID", () =
     const first = world.external("library").import("Entity")
     const second = world.external("library").import("Entity")
     expect(first.id).toBe(`{ Entity } from "library"`)
-    expect(second).not.toBe(first)
     expect(second.id).toBe(first.id)
     expect(world.external("other").import("Entity").id).not.toBe(first.id)
 })

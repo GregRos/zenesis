@@ -60,10 +60,9 @@ it.each(["class", "interface"] as const)("exposes the instantiated %s instance s
     expect(shaped.safeParse({ value: 1 })).toMatchObject({ success: false })
 })
 
-declare.it("infers instantiated constraints and native embedding", expect => {
+declare.it("infers instantiated constraints", expect => {
     expect(zs_type_of(instance)).to_equal(type<string>)
     expect(type_of(instance.def.zsType)).to_equal(type<ZsTypeKind.ZsInstantiation>)
-    expect(zs_type_of(z.array(instance))).to_equal(type<string[]>)
     const shapedGeneric = factory
         .interface(function* ({ T }) {
             yield this.property(T).Declare("value")

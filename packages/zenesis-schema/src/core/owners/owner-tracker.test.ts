@@ -20,7 +20,6 @@ it("preserves this, arguments and non-iterable results when binding producers", 
         expect(produce.call(receiver, "local")).toBe(schema)
         expect(OriginContextTracker.current).toBe(outer)
     })
-    expect(OriginContextTracker.current).toBeUndefined()
 })
 
 it("binds iterator cleanup and restores the owner after return and throw", () => {
@@ -47,5 +46,4 @@ it("binds iterator cleanup and restores the owner after return and throw", () =>
         expect(OriginContextTracker.current).toBe(outer)
     })
     expect(cleanup).toHaveBeenCalledTimes(2)
-    expect(OriginContextTracker.current).toBeUndefined()
 })

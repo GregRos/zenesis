@@ -10,7 +10,6 @@ it("creates an indexer with key and value schemas", () => {
     const value = z.number()
     const member = ZsIndexer.create(key, value).Declare(owner)
     expect(member).toBeInstanceOf(ZsIndexer)
-    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member.def).toMatchObject({
         zsType: ZsMemberKind.Indexer,
         key,

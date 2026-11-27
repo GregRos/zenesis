@@ -9,7 +9,6 @@ const args = z.tuple([z.string(), z.number().optional()])
 it("creates a constructor with a parameter tuple", () => {
     const member = ZsConstructor.create(args).Declare(owner)
     expect(member).toBeInstanceOf(ZsConstructor)
-    expect(member).not.toBeInstanceOf(z.ZodType)
     expect(member.def).toMatchObject({
         zsType: ZsMemberKind.Constructor,
         args

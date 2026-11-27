@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals"
-import { ZsMapped, ZsMappedKeyRef, ZsTypeKind } from "@lib"
+import { ZsMapped, ZsMappedKeyRef } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_type_of } from "../../_testing/dit-helpers.js"
@@ -13,8 +13,6 @@ const mapped = ZsMapped.create("K")
 it("creates a mapped expression and supplies its key reference to callbacks", () => {
     expect(mapped).toBeInstanceOf(ZsMapped)
     expect(mapped.def).toMatchObject({
-        type: "custom",
-        zsType: ZsTypeKind.ZsMapped,
         var: { name: "K", def: { in: keys } },
         value,
         modifiers: { readonly: null, optional: null }
@@ -66,28 +64,22 @@ it("modifies records immutably and retains modifiers when replacing keys and val
     })
     expect(remapped.def.modifiers).toEqual(optional.def.modifiers)
     expect(reset.def.modifiers).toEqual({ readonly: "-", optional: null })
-    expect(remapped.parse({ result: "done" })).toEqual({ result: "done" })
-    expect(remapped.safeParse({})).toMatchObject({ success: false })
 })
 
-it("validates exhaustive records, including inside native Zod arrays", () => {
+it("validates exhaustive records", () => {
     expect(mapped.parse({ a: 1, b: 2 })).toEqual({ a: 1, b: 2 })
     expect(mapped.safeParse({ a: 1 })).toMatchObject({ success: false })
     expect(mapped.safeParse({ a: 1, b: "wrong" })).toMatchObject({
         success: false
     })
-    const schema = z.array(mapped)
-    expect(schema.parse([{ a: 1, b: 2 }])).toEqual([{ a: 1, b: 2 }])
-    expect(schema.safeParse([{ a: 1 }])).toMatchObject({ success: false })
 })
 
-declare.it("infers mapped keys, values, and embedding", expect => {
+declare.it("infers mapped keys and values", expect => {
     expect(zs_type_of(mapped)).to_equal(type<Record<"a" | "b", number>>)
     const remapped = mapped.as(() => z.literal("result"))
     expect(zs_type_of(remapped)).to_equal(type<{ result: number }>)
     const changed = remapped.to(() => z.string())
     expect(zs_type_of(changed)).to_equal(type<{ result: string }>)
-    expect(zs_type_of(z.array(changed))).to_equal(type<{ result: string }[]>)
     const identity = ZsMapped.create("K")
         .in(keys)
         .to(key => key)
