@@ -24,7 +24,7 @@ it("creates a mapped expression and supplies its key reference to callbacks", ()
     expect(identity.def.var).toBeInstanceOf(ZsMappedKeyRef)
 })
 
-it("replaces keys and values without changing the source", () => {
+it("replaces keys and values without mutating the original", () => {
     const remapped = mapped.as(() => z.literal("result"))
     const changed = remapped.to(() => z.string())
     expect(changed.def).toMatchObject({

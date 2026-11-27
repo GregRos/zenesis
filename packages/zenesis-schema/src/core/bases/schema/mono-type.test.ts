@@ -13,7 +13,7 @@ it("is a native Zod schema", () => {
     expect(aliasOf("Text", z.string())).toBeInstanceOf(z.ZodType)
 })
 
-it("parses inside native Zod 4 containers and reports nested issue paths", () => {
+it("parses inside native Zod objects and reports nested issue paths", () => {
     const alias = aliasOf("Positive", z.number().positive())
     const schema = z.object({
         values: z.array(alias),

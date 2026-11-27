@@ -64,7 +64,7 @@ it("preserves optional property validation", () => {
     expect(optional.safeParse({ exact: undefined })).toMatchObject({ success: false })
 })
 
-it("uses the ambient owner when none is given and an explicit Declare owner over the builder's", () => {
+it("prefers the Declare owner, then the builder's, then the ambient owner", () => {
     const scope = { [REGISTER]: () => "0" }
     const other = { [REGISTER]: () => "1" }
     OriginContextTracker.run(other, () => {
@@ -73,15 +73,17 @@ it("uses the ambient owner when none is given and an explicit Declare owner over
     })
 })
 
-it("returns a new builder from access and keeps optional readonly schemas optional in a class body", () => {
+it("returns a new builder from access", () => {
+    const builder = ZsProperty.create(value)
+    expect(builder.access("protected")).not.toBe(builder)
+})
+
+it("keeps optional readonly properties optional in a class body", () => {
     const schema = z.number().optional().readonly()
-    const builder = ZsProperty.create(schema)
-    const changed = builder.access("protected")
     const declaration = ZsClass.create(function* () {
-        yield changed.Declare("age")
+        yield ZsProperty.create(schema).access("protected").Declare("age")
     }, owner).Declare("Person")
     const [member] = declaration.members
-    expect(changed).not.toBe(builder)
     expect(member.def).toMatchObject({ access: "protected", type: schema })
     expect(declaration.body.resolveValidator().safeParse({})).toMatchObject({ success: true })
 })

@@ -35,7 +35,7 @@ it("gets a global ID prefixed with its kind", () => {
     expect(ZsTypeArg.create(variable).id).not.toBe(arg.id)
 })
 
-declare.it("reflects unconstrained, constrained, and literal variables", expect => {
+declare.it("infers unconstrained, constrained, and literal variables", expect => {
     expect(zs_type_of(ZsTypeArg.create(ZsTypeVar.create("U")))).to_equal(type<unknown>)
     expect(zs_type_of(arg)).to_equal(type<string>)
     const literal = ZsTypeArg.create(ZsTypeVar.create("L").extends(z.literal("ready")))

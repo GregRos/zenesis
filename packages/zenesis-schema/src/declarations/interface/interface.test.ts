@@ -42,22 +42,22 @@ declare.it("infers the full interface output and body schema", expect => {
     )
 })
 
-declare.it(
-    "exposes the interface shape and rejects type-alias instantiations as heritage",
-    expect => {
-        type Contract = {
-            name: string
-            enabled?: boolean
-            callback: (value: string) => number
-            run: (value: string) => number
-        }
-        expect(type<Flat<$Get_ClassShape<typeof declaration>>>).to_equal(type<Contract>)
-        const alias = new DeclarationFactory(owner)
-            .forall("T")
-            .typeAlias((_, { T }) => T)
-            .Declare("Value")
-        ZsInterface.create(function* () {}, owner)
-            // @ts-expect-error Type-alias instantiations are not shaped heritage types.
-            .extends(alias.make(z.string()))
+declare.it("infers the interface shape from the declaration", expect => {
+    type Contract = {
+        name: string
+        enabled?: boolean
+        callback: (value: string) => number
+        run: (value: string) => number
     }
-)
+    expect(type<Flat<$Get_ClassShape<typeof declaration>>>).to_equal(type<Contract>)
+})
+
+declare.it("rejects type-alias instantiations as heritage", () => {
+    const alias = new DeclarationFactory(owner)
+        .forall("T")
+        .typeAlias((_, { T }) => T)
+        .Declare("Value")
+    ZsInterface.create(function* () {}, owner)
+        // @ts-expect-error Type-alias instantiations are not shaped heritage types.
+        .extends(alias.make(z.string()))
+})

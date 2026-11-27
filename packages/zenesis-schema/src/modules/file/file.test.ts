@@ -60,7 +60,7 @@ describe("file bodies", () => {
     })
 })
 
-it("uses explicit, factory, and ambient owners for files", () => {
+it("prefers the explicit owner, then the factory's, then the ambient owner", () => {
     const world = ZsWorld.create("first")
     const other = ZsWorld.create("second")
     const file = world.file(() => []).Declare("override.ts", other)

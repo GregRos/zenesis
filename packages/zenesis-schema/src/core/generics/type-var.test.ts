@@ -32,7 +32,7 @@ it("creates an unconstrained type variable and its linked argument", () => {
     expect(variable.arg.declaration).toBe(variable)
 })
 
-it("builds constraints and defaults without mutating earlier variants", () => {
+it("builds constraints and defaults without mutating the original", () => {
     const original = ZsTypeVar.create("T")
     const constraint = z.string()
     const fallback = z.literal("fallback")

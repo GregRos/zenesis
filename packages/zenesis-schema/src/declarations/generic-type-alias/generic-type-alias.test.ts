@@ -18,7 +18,7 @@ it("creates a named generic alias with its type variables", () => {
     expect(alias.def).toMatchObject({ zsType: ZsDeclKind.GenericTypeAlias, owner })
 })
 
-it("resolves its definition", () => {
+it("resolves its definition to the aliased schema", () => {
     expect(alias.resolveDefinition()).toBeInstanceOf(z.ZodBoolean)
 })
 

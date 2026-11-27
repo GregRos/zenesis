@@ -39,12 +39,15 @@ it("builds and caches a strict schema with optional properties and safe field na
     expect(schema.safeParse(input)).toMatchObject({ success: true })
 })
 
-it("allows several unnamed members but rejects double yields and foreign members", () => {
+it("allows several unnamed members", () => {
     const unnamed = ZsMemberProvider.create(function* () {
         yield ZsIndexer.create(z.string(), z.number()).Declare()
         yield ZsIndexer.create(z.string(), z.string()).Declare()
     })
     expect([...unnamed.provide({ id: "parent" })]).toHaveLength(2)
+})
+
+it("rejects a member yielded more than once", () => {
     const repeated = ZsMemberProvider.create(function* () {
         const member = ZsProperty.create(z.string()).Declare("same")
         yield member
@@ -53,6 +56,9 @@ it("allows several unnamed members but rejects double yields and foreign members
     expect(() => [...repeated.provide({ id: "parent" })]).toThrow(
         'Member "parent.same" was yielded more than once'
     )
+})
+
+it("rejects members that belong to a different owner", () => {
     const foreignMember = ZsProperty.create(z.string()).Declare("foreign", outerOwner())
     const foreign = ZsMemberProvider.create(() => [foreignMember])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
@@ -86,23 +92,21 @@ describe("unnamed member IDs", () => {
             expect([...contract.members].map(member => member.id)).toEqual(["0.name", `${kind}_1`])
         }
     )
-})
 
-// Unnamed member IDs aren't prefixed with the parent, so they repeat across bodies.
-it("numbers unnamed members within their body, so their IDs repeat across bodies", () => {
-    const factory = new DeclarationFactory({ [REGISTER]: () => "0" })
-    const [first, second] = ["First", "Second"].map(name =>
-        factory
-            .class(function* () {
-                yield this.classConstructor(z.tuple([])).Declare()
-            })
-            .Declare(name)
-    )
-    const [firstConstructor] = first.members
-    const [secondConstructor] = second.members
-    expect(firstConstructor.id).toBe(`${ZsMemberKind.Constructor}_0`)
-    expect(secondConstructor.id).toBe(firstConstructor.id)
-    expect(secondConstructor).not.toBe(firstConstructor)
+    it("numbers them within their body, so they repeat across bodies", () => {
+        const [first, second] = ["First", "Second"].map(name =>
+            factory
+                .class(function* () {
+                    yield this.classConstructor(z.tuple([])).Declare()
+                })
+                .Declare(name)
+        )
+        const [firstConstructor] = first.members
+        const [secondConstructor] = second.members
+        expect(firstConstructor.id).toBe(`${ZsMemberKind.Constructor}_0`)
+        expect(secondConstructor.id).toBe(firstConstructor.id)
+        expect(secondConstructor).not.toBe(firstConstructor)
+    })
 })
 
 it("derives member IDs from the declaration that owns the body", () => {

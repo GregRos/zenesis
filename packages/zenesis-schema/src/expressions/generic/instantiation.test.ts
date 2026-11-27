@@ -31,7 +31,7 @@ it("validates using the inner schema's constraint without substituting arguments
     expect(instance.safeParse(1)).toMatchObject({ success: false })
 })
 
-it("preserves instantiation metadata and parsing in native Zod expressions", () => {
+it("preserves instantiation metadata and parsing inside native Zod objects", () => {
     const refined = instance.meta({ title: "Value" }).refine(value => value.length > 2)
     const schema = z.array(refined)
     expect(refined).toBeInstanceOf(_ZsInstantiation)

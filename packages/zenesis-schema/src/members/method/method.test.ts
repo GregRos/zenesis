@@ -58,20 +58,21 @@ it.each([
     })
 })
 
-it.each([[text], [text, number]])(
-    "applies access without replacing signatures %p",
-    (...overloads) => {
-        const builder = ZsMethod.create(overloads)
-        expect(builder.access("protected").Declare("run", owner).def).toMatchObject({
-            access: "protected",
-            overloads
-        })
-        expect(builder.access("private").Declare("run", owner).def).toMatchObject({
-            access: "private",
-            overloads
-        })
-    }
-)
+it.each([
+    ["single", [text]],
+    ["overloaded", [text, number]]
+] as const)("applies access without replacing %s signatures", (_label, signatures) => {
+    const overloads = [...signatures]
+    const builder = ZsMethod.create(overloads)
+    expect(builder.access("protected").Declare("run", owner).def).toMatchObject({
+        access: "protected",
+        overloads
+    })
+    expect(builder.access("private").Declare("run", owner).def).toMatchObject({
+        access: "private",
+        overloads
+    })
+})
 
 it("validates a single method and its invocation as the only interface member", () => {
     const parsed = contract.parse({ run: (value: string) => value.length })
@@ -81,7 +82,7 @@ it("validates a single method and its invocation as the only interface member", 
     expect(contract.safeParse({ run: 1 })).toMatchObject({ success: false })
 })
 
-it("validates optional methods and reports methods without overloads", () => {
+it("validates optional methods", () => {
     const provider = ZsMemberProvider.create(() => [
         fakeMethod("run", "optional", [ZsFunction.create().returns(z.string())])
     ])
@@ -89,6 +90,9 @@ it("validates optional methods and reports methods without overloads", () => {
     expect(schema.safeParse({})).toMatchObject({ success: true })
     expect(schema.safeParse({ run: () => "ok" })).toMatchObject({ success: true })
     expect(schema.safeParse({ run: "not callable" })).toMatchObject({ success: false })
+})
+
+it("rejects methods without overloads", () => {
     const invalid = ZsMemberProvider.create(() => [fakeMethod("empty", "required", [])])
     expect(() => invalid.provide({ id: "parent" }).resolveValidator()).toThrow(
         'Method "empty" requires at least one overload'
@@ -224,17 +228,17 @@ declare.it("infers single and overloaded method contributions", expect => {
     )
 })
 
-declare.it(
-    "keeps access out of the declared type and accepts native and Zenesis overloads",
-    expect => {
-        const privateMethod = ZsMethod.create([text]).access("private").Declare("run", owner)
-        expect(type_of(privateMethod)).to_equal(type<typeof method>)
-        const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
-        const member = ZsMethod.create([native]).Declare("run", owner)
-        expect(zs_member_shape_of(member)).to_equal(type<{ run: (value: string) => number }>)
-        const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], text)
-        ZsMethod.create([text, generic])
-        // @ts-expect-error Method overloads must be function schemas.
-        ZsMethod.create([z.string()])
-    }
-)
+declare.it("keeps access out of the declared type", expect => {
+    const privateMethod = ZsMethod.create([text]).access("private").Declare("run", owner)
+    expect(type_of(privateMethod)).to_equal(type<typeof method>)
+})
+
+declare.it("accepts native and Zenesis function schemas as overloads", expect => {
+    const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
+    const member = ZsMethod.create([native]).Declare("run", owner)
+    expect(zs_member_shape_of(member)).to_equal(type<{ run: (value: string) => number }>)
+    const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], text)
+    ZsMethod.create([text, generic])
+    // @ts-expect-error Method overloads must be function schemas.
+    ZsMethod.create([z.string()])
+})

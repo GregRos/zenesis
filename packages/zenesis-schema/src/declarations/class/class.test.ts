@@ -32,7 +32,7 @@ it("creates a class with members and default class flags", () => {
     ])
 })
 
-it("sets the abstract flag without mutating the original builder", () => {
+it("sets the abstract flag without mutating the original", () => {
     const abstract = builder.abstract(true)
     expect(abstract).not.toBe(builder)
     expect(abstract.Declare("AbstractWorker").def).toMatchObject({ abstract: true })
@@ -50,7 +50,7 @@ describe("mixin", () => {
         yield ZsProperty.create(z.boolean()).Declare("active")
     }
 
-    it("appends mixed-in members without changing the original class", () => {
+    it("appends mixed-in members without mutating the original", () => {
         const original = base.Declare("Original")
         const extended = base.mixin(active).Declare("Extended")
         expect([...extended.members].map(member => member.name)).toEqual(["name", "active"])
@@ -97,7 +97,7 @@ declare.it("infers the full class output before and after abstract", expect => {
     )
 })
 
-declare.it("exposes the class shape", expect => {
+declare.it("infers the class instance shape from the declaration and its members", expect => {
     type Worker = {
         name: string
         enabled?: boolean

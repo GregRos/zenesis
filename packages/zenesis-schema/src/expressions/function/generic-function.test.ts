@@ -23,7 +23,7 @@ it("validates arguments and returns through the constrained inner function", () 
     expect(() => Reflect.apply(parsed, undefined, [1])).toThrow()
 })
 
-it("works inside native Zod objects", () => {
+it("parses inside native Zod objects", () => {
     const schema = z.object({ identity: generic })
     const parsed = schema.parse({ identity: (value: string) => value })
     expect(parsed.identity("hello")).toBe("hello")

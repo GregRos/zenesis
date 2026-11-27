@@ -43,7 +43,7 @@ describe("type argument keys", () => {
     })
 })
 
-it("uses value declaration IDs while continuing to accept external imports", () => {
+it("uses value declaration IDs and also accepts external imports", () => {
     const factory = new DeclarationFactory(owner())
     const value = factory.const(z.number()).Declare("count")
     const clone = new ZsValue({ ...value.def })
@@ -101,29 +101,29 @@ describe("SchemaMap", () => {
         map.clear()
         expect(map.size).toBe(0)
     })
-})
 
-it("copies schema maps without sharing or exposing mutable entry storage", () => {
-    const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", owner())
-    const original = new SchemaMap([[schema, "original"]])
-    const copy = new SchemaMap(original)
-    const clone = schema.describe("Name")
+    it("copies without sharing or exposing mutable entry storage", () => {
+        const schema = ZsTypeAlias.create(() => z.string()).Declare("Name", owner())
+        const original = new SchemaMap([[schema, "original"]])
+        const copy = new SchemaMap(original)
+        const clone = schema.describe("Name")
 
-    expect(copy.set(clone, "updated")).toBe(copy)
-    expect(original.get(clone)).toBe("original")
-    expect(copy.get(schema)).toBe("updated")
-    const entry = [...copy][0]
-    entry[1] = "changed"
-    expect(copy.get(schema)).toBe("updated")
+        expect(copy.set(clone, "updated")).toBe(copy)
+        expect(original.get(clone)).toBe("original")
+        expect(copy.get(schema)).toBe("updated")
+        const entry = [...copy][0]
+        entry[1] = "changed"
+        expect(copy.get(schema)).toBe("updated")
 
-    const visited: ZsTypeAlias[] = []
-    copy.forEach((value, key, map) => {
-        visited.push(key)
-        expect(value).toBe("updated")
-        expect(map).toBe(copy)
+        const visited: ZsTypeAlias[] = []
+        copy.forEach((value, key, map) => {
+            visited.push(key)
+            expect(value).toBe("updated")
+            expect(map).toBe(copy)
+        })
+        expect(visited).toHaveLength(1)
+        expect(visited[0]).toBe(schema)
     })
-    expect(visited).toHaveLength(1)
-    expect(visited[0]).toBe(schema)
 })
 
 describe("SchemaSet", () => {
@@ -165,15 +165,21 @@ describe("SchemaSet", () => {
         expect(visited).toEqual([schema, separate])
     })
 
-    it("copies without sharing storage, then deletes by ID and clears", () => {
-        const { schema, clone, separate, set } = setup()
+    it("copies without sharing storage", () => {
+        const { schema, clone, set } = setup()
         const copy = new SchemaSet(set)
-        expect(copy.delete(clone)).toBe(true)
+        copy.delete(clone)
         expect(copy.has(schema)).toBe(false)
         expect(set.has(schema)).toBe(true)
-        expect(copy.has(separate)).toBe(true)
-        expect(copy.delete(schema)).toBe(false)
-        copy.clear()
-        expect(copy.size).toBe(0)
+    })
+
+    it("deletes by ID and clears", () => {
+        const { schema, clone, separate, set } = setup()
+        expect(set.delete(clone)).toBe(true)
+        expect(set.has(schema)).toBe(false)
+        expect(set.has(separate)).toBe(true)
+        expect(set.delete(schema)).toBe(false)
+        set.clear()
+        expect(set.size).toBe(0)
     })
 })

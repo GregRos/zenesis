@@ -22,7 +22,7 @@ it("creates a conditional with its subject, constraint, and branches", () => {
     })
 })
 
-it("replaces each builder field without changing the original", () => {
+it("replaces each builder field without mutating the original", () => {
     const changed = conditional
         .extends(() => z.number())
         .true(() => z.literal("yes"))

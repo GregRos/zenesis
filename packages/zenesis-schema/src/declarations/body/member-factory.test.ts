@@ -5,7 +5,7 @@ function owner() {
     return { [REGISTER]: jest.fn(() => "0") }
 }
 
-it("passes its owner to every member builder for declaration outside its context", () => {
+it("gives members declared outside its context the factory's owner", () => {
     const scope = owner()
     const other = owner()
     const factory = new MemberFactory({ id: "parent" }, scope)

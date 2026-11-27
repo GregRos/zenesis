@@ -61,7 +61,7 @@ it("preserves recursive definitions", () => {
     expect(tree.safeParse({ name: "root", children: [1] })).toMatchObject({ success: false })
 })
 
-it("uses its explicit owner, else the ambient owner", () => {
+it("prefers the explicit owner, then the ambient owner", () => {
     const other = { [REGISTER]: () => "1" }
     OriginContextTracker.run(other, () => {
         expect(ZsTypeAlias.create(() => shape).Declare("Ambient").def.owner).toBe(other)

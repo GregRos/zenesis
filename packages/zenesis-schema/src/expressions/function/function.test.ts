@@ -19,7 +19,7 @@ it("creates a function with argument and return schemas", () => {
     })
 })
 
-it("replaces arguments, rest, and returns without changing the source", () => {
+it("replaces arguments, rest, and returns without mutating the original", () => {
     const changed = fn.args(count).rest(text).returns(z.boolean())
     expect(changed.def).toMatchObject({
         args: { def: { items: [count], rest: text } },
@@ -66,7 +66,7 @@ it("parses rest parameters and functions inside native Zod objects", () => {
     expect(schema.safeParse({ run: null })).toMatchObject({ success: false })
 })
 
-declare.it("infers creation and transformations", expect => {
+declare.it("infers argument, rest, and return types through each builder step", expect => {
     expect(zs_type_of(fn)).to_equal(type<(value: string) => number>)
     const changedArgs = fn.args(count, text.optional())
     expect(zs_type_of(changedArgs)).to_equal(type<(value: number, label?: string) => number>)

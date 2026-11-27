@@ -46,8 +46,14 @@ describe("declaration producers", () => {
         })
     })
 
-    it("passes each parent to the producer and derives IDs from it, yielded first and local last", () => {
+    it("passes each parent to the producer", () => {
         const { parents, firstParent, secondParent, first, second } = setup()
+        ;[...first, ...second]
+        expect(parents).toEqual([firstParent, secondParent])
+    })
+
+    it("prefixes IDs with the parent, listing yielded declarations before local ones", () => {
+        const { first, second } = setup()
         expect([...first].map(node => node.id)).toEqual([
             "first:first",
             "first:second",
@@ -58,7 +64,6 @@ describe("declaration producers", () => {
             "second:second",
             "second:local"
         ])
-        expect(parents).toEqual([firstParent, secondParent])
     })
 
     it("iterates bodies independently of each other", () => {

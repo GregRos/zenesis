@@ -6,7 +6,7 @@ function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
 }
 
-it("keeps declaration lookups separate even when invoked again for the same parent", () => {
+it("provides separate declaration lookups for each body of the same parent", () => {
     const definition = jest.fn(() => z.string())
     const provider = ZsDeclarationProvider.create(() => [
         ZsTypeAlias.create(definition).Declare("Thing")
@@ -43,7 +43,7 @@ describe("name availability", () => {
         expect(produce).not.toHaveBeenCalled()
     })
 
-    it("takes names of declarations created so far, including local ones", () => {
+    it("marks names of declarations created so far as taken, including local ones", () => {
         const { body } = setup()
         const iterator = body[Symbol.iterator]()
         expect(iterator.next().value!.def.name).toBe("first")
@@ -101,7 +101,7 @@ it("tracks yielded declaration clones by ID", () => {
     )
 })
 
-it("rejects name collisions and foreign declarations", () => {
+it("rejects declarations with colliding names", () => {
     const collision = ZsDeclarationProvider.create(function* () {
         yield ZsValue.create(z.string()).Declare("same")
         yield ZsValue.create(z.number()).Declare("same")
@@ -109,6 +109,9 @@ it("rejects name collisions and foreign declarations", () => {
     expect(() => [...collision.provide({ id: "parent" })]).toThrow(
         'A declaration named "same" already exists'
     )
+})
+
+it("rejects declarations that belong to a different owner", () => {
     const foreignNode = ZsValue.create(z.string(), outerOwner()).Declare("foreign")
     const foreign = ZsDeclarationProvider.create(() => [foreignNode])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
