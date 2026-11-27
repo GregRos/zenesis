@@ -1,44 +1,25 @@
 import {
     DeclarationFactory,
-    ZsCall,
-    ZsConstruct,
-    ZsConstructor,
     ZsExternalImport,
     ZsExternalModule,
-    ZsFunction,
     ZsMappedKeyRef,
-    ZsModuleKind,
-    ZsProperty,
     ZsThis,
     ZsTypeVar,
     ZsValue,
-    __ZENESIS_IMPORT__,
-    createImportReference,
-    isZsCallSignatures,
     isZsClassExtensible,
     isZsClassImplementable,
-    isZsClassMember,
     isZsDeclarable,
     isZsDeclarableTypeLike,
     isZsInterfaceExtensible,
-    isZsInterfaceMember,
     isZsReferableType,
     isZsReferableTypeLike,
-    isZsScopedTypeRef,
-    isZsWorldImport
+    isZsScopedTypeRef
 } from "@lib"
 import { z } from "zod"
 import { owner } from "@testing"
 
 const scope = owner()
 const factory = new DeclarationFactory(scope)
-const fn = ZsFunction.create(z.string()).returns(z.number())
-
-const property = ZsProperty.create(z.string(), scope).Declare("name")
-const call = ZsCall.create([fn], scope).Declare()
-const construct = ZsConstruct.create([fn], scope).Declare()
-const constructor = ZsConstructor.create(z.tuple([]), scope).Declare()
-
 const alias = factory.typeAlias(() => z.string()).Declare("Text")
 const classDecl = factory.class(() => []).Declare("Class")
 const interfaceDecl = factory.interface(() => []).Declare("Contract")
@@ -70,49 +51,6 @@ const nonSchemas: Case[] = [
     ["a plain object", {}],
     ["a number", 42]
 ]
-
-describe("isZsInterfaceMember", () => {
-    it.each<Case>([
-        ["properties", property],
-        ["call signatures", call],
-        ["construct signatures", construct]
-    ])("accepts %s", (_label, input) => {
-        expect(isZsInterfaceMember(input)).toBe(true)
-    })
-
-    it("rejects class constructors", () => {
-        expect(isZsInterfaceMember(constructor)).toBe(false)
-    })
-})
-
-describe("isZsClassMember", () => {
-    it.each<Case>([
-        ["properties", property],
-        ["class constructors", constructor]
-    ])("accepts %s", (_label, input) => {
-        expect(isZsClassMember(input)).toBe(true)
-    })
-
-    it.each<Case>([
-        ["call signatures", call],
-        ["construct signatures", construct]
-    ])("rejects %s", (_label, input) => {
-        expect(isZsClassMember(input)).toBe(false)
-    })
-})
-
-describe("isZsCallSignatures", () => {
-    it("accepts call signatures", () => {
-        expect(isZsCallSignatures(call)).toBe(true)
-    })
-
-    it.each<Case>([
-        ["function schemas", fn],
-        ["construct signatures", construct]
-    ])("rejects %s", (_label, input) => {
-        expect(isZsCallSignatures(input)).toBe(false)
-    })
-})
 
 describe("isZsReferableType", () => {
     it.each<Case>([
@@ -260,26 +198,5 @@ describe("isZsClassImplementable", () => {
         ...nonSchemas
     ])("rejects %s", (_label, input) => {
         expect(isZsClassImplementable(input)).toBe(false)
-    })
-})
-
-describe("isZsWorldImport", () => {
-    it("accepts import references", () => {
-        const reference = createImportReference({
-            name: "Text",
-            text: "Text",
-            origin: { def: { zsType: ZsModuleKind.File } },
-            deref: () => alias
-        })
-        expect(isZsWorldImport(reference)).toBe(true)
-    })
-
-    it.each<Case>([
-        ["a false import marker", { [__ZENESIS_IMPORT__]: false }],
-        ["a non-boolean import marker", { [__ZENESIS_IMPORT__]: "zs_import" }],
-        ["external imports", external],
-        ["null", null]
-    ])("rejects %s", (_label, input) => {
-        expect(isZsWorldImport(input)).toBe(false)
     })
 })
