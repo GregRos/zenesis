@@ -1,16 +1,8 @@
 import { jest } from "@jest/globals"
-import {
-    REGISTER,
-    ZsMemberKind,
-    ZsStruct,
-    ZsTypeAlias,
-    ZsTypeArg,
-    ZsTypeVar,
-    declarationIds
-} from "@lib"
+import { ZsMemberKind, ZsStruct, ZsTypeAlias, ZsTypeArg, ZsTypeVar, declarationIds } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of, owner } from "@testing"
 
 it("creates an unconstrained type variable and its linked argument", () => {
     const variable = ZsTypeVar.create("T")
@@ -128,8 +120,6 @@ declare.it("constrains defaults using schema input rather than output", expect =
         .default
     expect(type<z.input<typeof defaultSchema>>).to_equal(type<string>)
     expect(zs_type_of(defaultSchema)).to_equal(type<number>)
-    const alias = ZsTypeAlias.create(() => z.literal("text"), { [REGISTER]: () => "0" }).Declare(
-        "Default"
-    )
+    const alias = ZsTypeAlias.create(() => z.literal("text"), owner()).Declare("Default")
     expect(zs_type_of(constrained.default(alias).def.default)).to_equal(type<"text">)
 })

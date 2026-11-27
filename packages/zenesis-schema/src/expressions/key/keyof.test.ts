@@ -1,7 +1,7 @@
-import { ZsKeyof } from "@lib"
+import { ZsKeyof, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const target = z.object({ name: z.string(), count: z.number() })
 const keys = ZsKeyof.create(target)
@@ -10,7 +10,7 @@ it("creates a keyof expression linked to its target", () => {
     expect(keys).toBeInstanceOf(ZsKeyof)
     expect(keys).toMatchObject({
         of: target,
-        def: { of: target }
+        def: { zsType: ZsTypeKind.ZsKeyof, of: target }
     })
 })
 

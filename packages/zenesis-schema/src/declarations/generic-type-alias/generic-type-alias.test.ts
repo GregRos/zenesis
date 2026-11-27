@@ -1,10 +1,10 @@
-import { DeclarationFactory, REGISTER, ZsDeclKind, ZsGenericTypeAlias, ZsTypeVar } from "@lib"
+import { DeclarationFactory, ZsDeclKind, ZsGenericTypeAlias, ZsTypeVar } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of, owner } from "@testing"
 
-const owner = { [REGISTER]: () => "0" }
-const factory = new DeclarationFactory(owner)
+const scope = owner()
+const factory = new DeclarationFactory(scope)
     .forall("T", "U")
     .where("T", variable => variable.extends(z.string()))
     .where("U", variable => variable.extends(z.number()))
@@ -15,7 +15,7 @@ it("creates a named generic alias with its type variables", () => {
     expect(alias.name).toBe("Alias")
     expect(alias.vars.map(variable => variable.name)).toEqual(["T", "U"])
     expect(alias.vars[0]).toBeInstanceOf(ZsTypeVar)
-    expect(alias.def).toMatchObject({ zsType: ZsDeclKind.GenericTypeAlias, owner })
+    expect(alias.def).toMatchObject({ zsType: ZsDeclKind.GenericTypeAlias, owner: scope })
 })
 
 it("resolves its definition to the aliased schema", () => {

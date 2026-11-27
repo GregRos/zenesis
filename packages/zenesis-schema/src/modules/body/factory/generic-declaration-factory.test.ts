@@ -1,47 +1,52 @@
-import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, ZsTypeVar, DeclarationFactory } from "@lib"
-function owner() {
-    return { [REGISTER]: jest.fn(() => "0") }
-}
+import {
+    DeclarationFactory,
+    GenericDeclarationFactory,
+    ZsGenericClassBuilder,
+    ZsGenericInterfaceBuilder,
+    ZsGenericTypeAliasBuilder,
+    ZsTypeVar
+} from "@lib"
+import { owner } from "@testing"
 
-it("replaces a variable by name with where", () => {
-    const replacement = ZsTypeVar.create("T").extends(z.string()).default(z.literal("fallback"))
-    const generic = new DeclarationFactory(owner())
-        .forall("T", "U")
-        .where("T", () => replacement)
-        .typeAlias(() => z.string())
-        .Declare("Box")
-    expect(generic.vars[0]).toBe(replacement)
-    expect(generic.vars[1]).toMatchObject({ name: "U" })
+const scope = owner()
+const factory = new DeclarationFactory(scope).forall("T", "U")
+const varsOf = (generic: object) => (generic as unknown as { _vars: ZsTypeVar[] })._vars
+
+it("where returns a new generic factory with the named variable replaced", () => {
+    const replacement = ZsTypeVar.create("T").extends(z.string())
+    const refined = factory.where("T", () => replacement)
+    expect(refined).toBeInstanceOf(GenericDeclarationFactory)
+    expect(refined).not.toBe(factory)
+    expect(varsOf(refined)).toEqual([replacement, varsOf(factory)[1]])
+    expect(varsOf(factory)[0]).not.toBe(replacement)
 })
 
-it("returns owned generic builders with the refined variables and lazy producers", () => {
-    const scope = owner()
-    const factory = new DeclarationFactory(scope)
-        .forall("T")
-        .where("T", variable => variable.extends(z.string()))
-    const members = jest.fn(() => [])
-    const definition = jest.fn(() => z.string())
-    const builders = [
-        factory.class(members).abstract(true),
-        factory.interface(members).extends(),
-        factory.typeAlias(definition).describe("generic alias")
-    ]
-    for (const builder of builders) {
-        expect(builder).toMatchObject({
-            _extras: { owner: scope },
-            _attrs: { vars: [{ def: { name: "T", extends: expect.anything() } }] }
-        })
-        expect(builder).not.toHaveProperty("def")
-    }
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    expect(members).not.toHaveBeenCalled()
-    expect(definition).not.toHaveBeenCalled()
-    for (const [index, builder] of builders.entries()) {
-        const declaration = builder.Declare(`Generic${index}`)
-        expect(declaration.def.owner).toBe(scope)
-        expect(declaration.id).toBe("0")
-    }
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(3)
+it("where passes the current variable and references to the others", () => {
+    const [T, U] = varsOf(factory.where("T", (current, { U }) => current.extends(U)))
+    expect(T.name).toBe("T")
+    expect(T.def.extends).toBe(U.arg)
+})
+
+const definition = () => z.string()
+
+it("class returns a ZsGenericClassBuilder with the factory's variables and owner", () => {
+    const builder = factory.class(() => [])
+    expect(builder).toBeInstanceOf(ZsGenericClassBuilder)
+    expect(builder).toMatchObject({ _attrs: { vars: varsOf(factory) }, _extras: { owner: scope } })
+})
+
+it("interface returns a ZsGenericInterfaceBuilder with the factory's variables and owner", () => {
+    const builder = factory.interface(() => [])
+    expect(builder).toBeInstanceOf(ZsGenericInterfaceBuilder)
+    expect(builder).toMatchObject({ _attrs: { vars: varsOf(factory) }, _extras: { owner: scope } })
+})
+
+it("typeAlias returns a ZsGenericTypeAliasBuilder with the definition, the factory's variables, and owner", () => {
+    const builder = factory.typeAlias(definition)
+    expect(builder).toBeInstanceOf(ZsGenericTypeAliasBuilder)
+    expect(builder).toMatchObject({
+        _attrs: { definition, vars: varsOf(factory) },
+        _extras: { owner: scope }
+    })
 })

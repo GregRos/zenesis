@@ -1,36 +1,61 @@
-import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, OriginContextTracker, MemberFactory, ZsFunction } from "@lib"
-function owner() {
-    return { [REGISTER]: jest.fn(() => "0") }
-}
+import {
+    MemberFactory,
+    ZsCallBuilder,
+    ZsConstructBuilder,
+    ZsConstructorBuilder,
+    ZsFunction,
+    ZsIndexerBuilder,
+    ZsMethodBuilder,
+    ZsPropertyBuilder
+} from "@lib"
+import { owner } from "@testing"
 
-it("gives members declared outside its context the factory's owner", () => {
-    const scope = owner()
-    const other = owner()
-    const factory = new MemberFactory({ id: "parent" }, scope)
-    const fn = ZsFunction.create().returns(z.number())
-    const property = factory.property(z.string()).optional()
-    const method = factory.method([fn]).access("private")
-    const indexer = factory.indexer(z.string(), z.number()).readonly()
-    const constructor = factory.classConstructor(z.tuple([])).describe("constructor")
-    const call = factory.call([fn]).add([fn]).describe("call")
-    const construct = factory.construct([fn]).describe("construct")
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    OriginContextTracker.run(other, () => {
-        const members = [
-            property.Declare("value"),
-            method.Declare("run"),
-            indexer.Declare(),
-            constructor.Declare(),
-            call.Declare(),
-            construct.Declare()
-        ]
-        for (const member of members) {
-            expect(member.def.owner).toBe(scope)
-        }
-        expect(members[0].def).toMatchObject({ access: "" })
-    })
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(6)
-    expect(other[REGISTER]).not.toHaveBeenCalled()
+const scope = owner()
+const parent = { id: "parent" }
+const factory = new MemberFactory(parent, scope)
+const fn = ZsFunction.create().returns(z.number())
+const type = z.string()
+const key = z.string()
+const value = z.number()
+const args = z.tuple([])
+
+it("exposes its parent as self", () => {
+    expect(factory.self).toBe(parent)
+})
+
+it("property returns a ZsPropertyBuilder with the type, owned by the factory", () => {
+    const builder = factory.property(type)
+    expect(builder).toBeInstanceOf(ZsPropertyBuilder)
+    expect(builder).toMatchObject({ _attrs: { type }, _extras: { owner: scope } })
+})
+
+it("method returns a ZsMethodBuilder with the overloads, owned by the factory", () => {
+    const builder = factory.method([fn])
+    expect(builder).toBeInstanceOf(ZsMethodBuilder)
+    expect(builder).toMatchObject({ _attrs: { overloads: [fn] }, _extras: { owner: scope } })
+})
+
+it("indexer returns a ZsIndexerBuilder with the key and value, owned by the factory", () => {
+    const builder = factory.indexer(key, value)
+    expect(builder).toBeInstanceOf(ZsIndexerBuilder)
+    expect(builder).toMatchObject({ _attrs: { key, value }, _extras: { owner: scope } })
+})
+
+it("call returns a ZsCallBuilder with the overloads, owned by the factory", () => {
+    const builder = factory.call([fn])
+    expect(builder).toBeInstanceOf(ZsCallBuilder)
+    expect(builder).toMatchObject({ _attrs: { overloads: [fn] }, _extras: { owner: scope } })
+})
+
+it("construct returns a ZsConstructBuilder with the overloads, owned by the factory", () => {
+    const builder = factory.construct([fn])
+    expect(builder).toBeInstanceOf(ZsConstructBuilder)
+    expect(builder).toMatchObject({ _attrs: { overloads: [fn] }, _extras: { owner: scope } })
+})
+
+it("classConstructor returns a ZsConstructorBuilder with the arguments, owned by the factory", () => {
+    const builder = factory.classConstructor(args)
+    expect(builder).toBeInstanceOf(ZsConstructorBuilder)
+    expect(builder).toMatchObject({ _attrs: { args }, _extras: { owner: scope } })
 })

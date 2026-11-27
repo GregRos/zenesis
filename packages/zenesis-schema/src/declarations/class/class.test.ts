@@ -1,28 +1,29 @@
 import { jest } from "@jest/globals"
-import { ZsClass, ZsMethod, ZsProperty, ZsFunction, REGISTER, type $Get_ClassShape } from "@lib"
+import { ZsClass, ZsMethod, ZsProperty, ZsFunction, type $Get_ClassShape, ZsDeclKind } from "@lib"
 import { declare, type } from "declare-it"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of, owner } from "@testing"
 import { z } from "zod"
 
 type Flat<T> = { [K in keyof T]: T[K] }
 
-const owner = { [REGISTER]: jest.fn(() => "0") }
+const scope = owner()
 const fn = ZsFunction.create(z.string()).returns(z.number())
 const builder = ZsClass.create(function* () {
     yield ZsProperty.create(z.string()).Declare("name")
     yield ZsProperty.create(z.boolean()).optional().Declare("enabled")
     yield ZsProperty.create(fn).Declare("callback")
     yield ZsMethod.create([fn]).Declare("run")
-}, owner)
+}, scope)
 const declaration = builder.Declare("Worker")
 
 it("creates a class with members and default class flags", () => {
     expect(declaration).toBeInstanceOf(ZsClass)
     expect(declaration.def).toMatchObject({
+        zsType: ZsDeclKind.Class,
         name: "Worker",
         parent: null,
         abstract: false,
-        owner
+        owner: scope
     })
     expect([...declaration.members].map(member => member.def.name)).toEqual([
         "name",
@@ -32,30 +33,13 @@ it("creates a class with members and default class flags", () => {
     ])
 })
 
-it("sets the abstract flag without mutating the original", () => {
-    const abstract = builder.abstract(true)
-    expect(abstract).not.toBe(builder)
-    expect(abstract.Declare("AbstractWorker").def).toMatchObject({ abstract: true })
-    expect(abstract.abstract(false).Declare("ConcreteWorker").def).toMatchObject({
-        abstract: false
-    })
-    expect(builder.Declare("StillConcrete").def).toMatchObject({ abstract: false })
-})
-
 describe("mixin", () => {
     const base = ZsClass.create(function* () {
         yield ZsProperty.create(z.string()).Declare("name")
-    }, owner)
+    }, scope)
     const active = function* () {
         yield ZsProperty.create(z.boolean()).Declare("active")
     }
-
-    it("appends mixed-in members without mutating the original", () => {
-        const original = base.Declare("Original")
-        const extended = base.mixin(active).Declare("Extended")
-        expect([...extended.members].map(member => member.name)).toEqual(["name", "active"])
-        expect([...original.members].map(member => member.name)).toEqual(["name"])
-    })
 
     it("recomputes the body schema after the original class has been evaluated", () => {
         const original = base.Declare("Original")

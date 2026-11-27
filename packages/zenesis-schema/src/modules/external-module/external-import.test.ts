@@ -1,16 +1,17 @@
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { _ZsInstantiation, ZsWorld } from "@lib"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { _ZsInstantiation, ZsWorld, ZsDeclKind } from "@lib"
+import { zs_type_of } from "@testing"
 
 function importOf() {
     return ZsWorld.create("root").external("library").import<{ value: string }>("Imported")
 }
 
-it("gives external imports a name and an ID naming their module", () => {
+it("gives external imports a name, a discriminator, and an ID naming their module", () => {
     const imported = importOf()
     expect(imported.id).toBe(`{ Imported } from "library"`)
     expect(imported.name).toBe("Imported")
+    expect(imported.def.zsType).toBe(ZsDeclKind.ExternalImport)
 })
 
 it("gives same-named imports from same-named external modules the same ID", () => {

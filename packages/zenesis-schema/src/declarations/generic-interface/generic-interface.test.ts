@@ -1,10 +1,10 @@
-import { DeclarationFactory, REGISTER, ZsDeclKind, ZsGenericInterface, ZsProperty } from "@lib"
+import { DeclarationFactory, ZsDeclKind, ZsGenericInterface, ZsProperty } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of, owner } from "@testing"
 
-const owner = { [REGISTER]: () => "0" }
-const factory = new DeclarationFactory(owner)
+const scope = owner()
+const factory = new DeclarationFactory(scope)
     .forall("T", "U")
     .where("T", variable => variable.extends(z.string()))
     .where("U", variable => variable.extends(z.number()))
@@ -18,7 +18,7 @@ it("creates a named generic interface with its type variables and members", () =
     expect(generic).toBeInstanceOf(ZsGenericInterface)
     expect(generic.name).toBe("Interface")
     expect(generic.vars.map(variable => variable.name)).toEqual(["T", "U"])
-    expect(generic.def).toMatchObject({ zsType: ZsDeclKind.GenericInterface, owner })
+    expect(generic.def).toMatchObject({ zsType: ZsDeclKind.GenericInterface, owner: scope })
     expect([...generic.members].map(member => member.name)).toEqual(["value"])
 })
 

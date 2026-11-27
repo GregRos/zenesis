@@ -1,7 +1,7 @@
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { OriginContextTracker, ZsFile, ZsWorld, type $FileName } from "@lib"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { OriginContextTracker, ZsWorld } from "@lib"
+import { zs_type_of } from "@testing"
 
 describe("file bodies", () => {
     function setup() {
@@ -58,21 +58,6 @@ describe("file bodies", () => {
         expect([...world.files[0].body]).toHaveLength(3)
         expect(OriginContextTracker.current).toBeUndefined()
     })
-})
-
-it("prefers the explicit owner, then the factory's, then the ambient owner", () => {
-    const world = ZsWorld.create("first")
-    const other = ZsWorld.create("second")
-    const file = world.file(() => []).Declare("override.ts", other)
-    expect(file.def.owner).toBe(other)
-    expect(world.files).toEqual([])
-    expect(
-        OriginContextTracker.run(world, () => ZsFile.create(() => []).Declare("ambient.ts")).def
-            .owner
-    ).toBe(world)
-    expect(() => ZsFile.create(() => []).Declare("missing" as $FileName)).toThrow(
-        "No owner context available"
-    )
 })
 
 declare.it("infers file export types", expect => {

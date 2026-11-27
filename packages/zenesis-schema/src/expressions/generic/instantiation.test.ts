@@ -1,12 +1,8 @@
 import { jest } from "@jest/globals"
-import { DeclarationFactory, REGISTER, ZsTypeKind, _ZsInstantiation } from "@lib"
+import { DeclarationFactory, ZsTypeKind, _ZsInstantiation } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
-
-function owner() {
-    return { [REGISTER]: jest.fn(() => "0") }
-}
+import { zs_type_of, owner } from "@testing"
 
 const factory = new DeclarationFactory(owner())
     .forall("T")

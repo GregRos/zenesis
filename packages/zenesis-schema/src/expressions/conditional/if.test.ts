@@ -1,7 +1,7 @@
-import { ZsIf } from "@lib"
+import { ZsIf, ZsTypeKind } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const subject = z.string()
 const constraint = z.string()
@@ -15,6 +15,7 @@ const conditional = ZsIf.create(subject)
 it("creates a conditional with its subject, constraint, and branches", () => {
     expect(conditional).toBeInstanceOf(ZsIf)
     expect(conditional.def).toMatchObject({
+        zsType: ZsTypeKind.ZsIf,
         subject,
         extends: constraint,
         true: yes,
@@ -58,4 +59,22 @@ declare.it("infers branch replacements", expect => {
     expect(zs_type_of(thenChanged)).to_equal(type<"yes" | number>)
     const elseChanged = thenChanged.false(z.literal("no"))
     expect(zs_type_of(elseChanged)).to_equal(type<"yes" | "no">)
+})
+
+declare.it("infers conditional branches and their replacements", expect => {
+    const subject = ZsIf.create(z.string())
+    const constrained = subject.extends(() => z.null())
+    const thenBranch = constrained.true(() => z.boolean())
+    const conditional = thenBranch.false(z.number())
+    expect(zs_type_of(conditional)).to_equal(type<boolean | number>)
+
+    expect(zs_type_of(conditional.false(z.string()))).to_equal(type<boolean | string>)
+
+    expect(zs_type_of(conditional.true(() => z.literal("matched")))).to_equal(
+        type<"matched" | number>
+    )
+
+    expect(zs_type_of(conditional.extends(() => z.unknown()))).to_equal(type<boolean | number>)
+
+    expect(zs_type_of(conditional)).to_equal(type<boolean | number>)
 })

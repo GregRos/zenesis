@@ -1,8 +1,8 @@
 import { jest } from "@jest/globals"
-import { ZsMapped, ZsMappedKeyRef } from "@lib"
+import { ZsMapped, ZsMappedKeyRef, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const keys = z.enum(["a", "b"])
 const value = z.number()
@@ -13,6 +13,7 @@ const mapped = ZsMapped.create("K")
 it("creates a mapped expression and supplies its key reference to callbacks", () => {
     expect(mapped).toBeInstanceOf(ZsMapped)
     expect(mapped.def).toMatchObject({
+        zsType: ZsTypeKind.ZsMapped,
         var: { name: "K", def: { in: keys } },
         value,
         modifiers: { readonly: null, optional: null }

@@ -1,11 +1,8 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
 import { declare } from "declare-it"
-import { REGISTER, type ZsOwner, ZsTypeAlias, ZsValue, ZsDeclarationProvider, ZsWorld } from "@lib"
-function outerOwner(): ZsOwner {
-    return { [REGISTER]: () => "outer" }
-}
-
+import { type ZsOwner, ZsTypeAlias, ZsValue, ZsDeclarationProvider, ZsWorld } from "@lib"
+import { owner } from "@testing"
 it("provides separate declaration lookups for each body of the same parent", () => {
     const definition = jest.fn(() => z.string())
     const provider = ZsDeclarationProvider.create(() => [
@@ -112,7 +109,7 @@ it("rejects declarations with colliding names", () => {
 })
 
 it("rejects declarations that belong to a different owner", () => {
-    const foreignNode = ZsValue.create(z.string(), outerOwner()).Declare("foreign")
+    const foreignNode = ZsValue.create(z.string(), owner()).Declare("foreign")
     const foreign = ZsDeclarationProvider.create(() => [foreignNode])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
 })

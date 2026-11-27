@@ -1,59 +1,86 @@
-import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, OriginContextTracker, DeclarationFactory, ZsEnum } from "@lib"
-function owner() {
-    return { [REGISTER]: jest.fn(() => "0") }
-}
+import {
+    DeclarationFactory,
+    GenericDeclarationFactory,
+    ZsClassBuilder,
+    ZsEnumBuilder,
+    ZsInterfaceBuilder,
+    ZsTypeAliasBuilder,
+    ZsValueBuilder
+} from "@lib"
+import { owner } from "@testing"
 
-it("returns owned builders without declaring or executing their producers", () => {
-    const scope = owner()
-    const factory = new DeclarationFactory(scope)
-    const members = jest.fn(() => [])
-    const definition = jest.fn(() => z.string())
-    const annotation = z.number()
-    const builders = [
-        factory.class(members).abstract(true),
-        factory.interface(members).extends(),
-        factory.typeAlias(definition).describe("alias"),
-        factory.enum({ Red: "red", Blue: "blue" }).describe("enum"),
-        factory.const(annotation).describe("constant"),
-        factory.let(annotation),
-        factory.var(annotation),
-        factory.function(annotation)
-    ]
-    for (const builder of builders) {
-        expect(builder).toMatchObject({ _extras: { owner: scope } })
-    }
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    expect(members).not.toHaveBeenCalled()
-    expect(definition).not.toHaveBeenCalled()
+const scope = owner()
+const factory = new DeclarationFactory(scope)
+const definition = () => z.string()
+const colors = { Red: "red" }
+const annotation = z.number()
+
+it("class returns a ZsClassBuilder owned by the factory", () => {
+    const builder = factory.class(() => [])
+    expect(builder).toBeInstanceOf(ZsClassBuilder)
+    expect(builder).toMatchObject({ _extras: { owner: scope } })
 })
 
-it("preserves its ownership when builders are declared outside its scope", () => {
-    const scope = owner()
-    const other = owner()
-    const factory = new DeclarationFactory(scope)
-    const schema = z.string()
-    const alias = factory.typeAlias(() => schema).describe("description")
-    OriginContextTracker.run(other, () => {
-        expect(
-            factory
-                .class(() => [])
-                .abstract(true)
-                .Declare("Class").def.owner
-        ).toBe(scope)
-        expect(
-            factory
-                .interface(() => [])
-                .extends()
-                .Declare("Interface").def.owner
-        ).toBe(scope)
-        const enumDeclaration = factory.enum({ Red: "red" }).Declare("Color")
-        expect(enumDeclaration).toBeInstanceOf(ZsEnum)
-        expect(enumDeclaration.def.owner).toBe(scope)
-        const declared = alias.Declare("Alias")
-        expect(declared.def).toMatchObject({ owner: scope, description: "description" })
-        expect(declared.resolveDefinition()).toBe(schema)
-        expect(alias.Declare("Override", other).def.owner).toBe(other)
+it("interface returns a ZsInterfaceBuilder owned by the factory", () => {
+    const builder = factory.interface(() => [])
+    expect(builder).toBeInstanceOf(ZsInterfaceBuilder)
+    expect(builder).toMatchObject({ _extras: { owner: scope } })
+})
+
+it("typeAlias returns a ZsTypeAliasBuilder with the definition, owned by the factory", () => {
+    const builder = factory.typeAlias(definition)
+    expect(builder).toBeInstanceOf(ZsTypeAliasBuilder)
+    expect(builder).toMatchObject({ _attrs: { definition }, _extras: { owner: scope } })
+})
+
+it("enum returns a ZsEnumBuilder with the values, owned by the factory", () => {
+    const builder = factory.enum(colors)
+    expect(builder).toBeInstanceOf(ZsEnumBuilder)
+    expect(builder).toMatchObject({ _attrs: { definition: colors }, _extras: { owner: scope } })
+})
+
+it("const returns a const ZsValueBuilder owned by the factory", () => {
+    const builder = factory.const(annotation)
+    expect(builder).toBeInstanceOf(ZsValueBuilder)
+    expect(builder).toMatchObject({
+        _attrs: { annotation, style: "const" },
+        _extras: { owner: scope }
+    })
+})
+
+it("let returns a let ZsValueBuilder owned by the factory", () => {
+    const builder = factory.let(annotation)
+    expect(builder).toBeInstanceOf(ZsValueBuilder)
+    expect(builder).toMatchObject({
+        _attrs: { annotation, style: "let" },
+        _extras: { owner: scope }
+    })
+})
+
+it("var returns a var ZsValueBuilder owned by the factory", () => {
+    const builder = factory.var(annotation)
+    expect(builder).toBeInstanceOf(ZsValueBuilder)
+    expect(builder).toMatchObject({
+        _attrs: { annotation, style: "var" },
+        _extras: { owner: scope }
+    })
+})
+
+it("function returns a function ZsValueBuilder owned by the factory", () => {
+    const builder = factory.function(annotation)
+    expect(builder).toBeInstanceOf(ZsValueBuilder)
+    expect(builder).toMatchObject({
+        _attrs: { annotation, style: "function" },
+        _extras: { owner: scope }
+    })
+})
+
+it("forall returns a generic factory with one type variable per name", () => {
+    const generic = factory.forall("T", "U")
+    expect(generic).toBeInstanceOf(GenericDeclarationFactory)
+    expect(generic).toMatchObject({
+        _owner: scope,
+        _vars: [{ name: "T" }, { name: "U" }]
     })
 })

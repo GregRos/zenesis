@@ -1,7 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
 import {
-    REGISTER,
     type ZsOwner,
     OriginContextTracker,
     ZsMemberProvider,
@@ -13,10 +12,7 @@ import {
     DeclarationFactory,
     ZsDeclarationProvider
 } from "@lib"
-function outerOwner(): ZsOwner {
-    return { [REGISTER]: () => "outer" }
-}
-
+import { owner } from "@testing"
 it("builds and caches a strict schema with optional properties and safe field names", () => {
     const produce = jest.fn(function* () {
         yield ZsProperty.create(z.string()).Declare("name")
@@ -59,13 +55,13 @@ it("rejects a member yielded more than once", () => {
 })
 
 it("rejects members that belong to a different owner", () => {
-    const foreignMember = ZsProperty.create(z.string()).Declare("foreign", outerOwner())
+    const foreignMember = ZsProperty.create(z.string()).Declare("foreign", owner())
     const foreign = ZsMemberProvider.create(() => [foreignMember])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
 })
 
 describe("unnamed member IDs", () => {
-    const factory = new DeclarationFactory({ [REGISTER]: () => "0" })
+    const factory = new DeclarationFactory(owner())
     const fn = ZsFunction.create(z.string()).returns(z.number())
     const declarations = {
         [ZsMemberKind.CallSignature]: () =>
@@ -89,7 +85,10 @@ describe("unnamed member IDs", () => {
         "gives %s members an ID from their kind and position in the body",
         kind => {
             const contract = declarations[kind]().Declare("Contract")
-            expect([...contract.members].map(member => member.id)).toEqual(["0.name", `${kind}_1`])
+            expect([...contract.members].map(member => member.id)).toEqual([
+                `${contract.id}.name`,
+                `${kind}_1`
+            ])
         }
     )
 

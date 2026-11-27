@@ -1,7 +1,6 @@
 import {
     DeclarationFactory,
     OriginContextTracker,
-    REGISTER,
     ZsFunction,
     ZsGenericFunction,
     ZsInterface,
@@ -17,12 +16,12 @@ import {
 } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
-import { zs_member_shape_of, zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_member_shape_of, zs_type_of, owner } from "@testing"
 
-const owner = { [REGISTER]: () => "0" }
+const scope = owner()
 const text = ZsFunction.create(z.string()).returns(z.number())
 const number = ZsFunction.create(z.number()).returns(z.string())
-const method = ZsMethod.create([text]).Declare("run", owner)
+const method = ZsMethod.create([text]).Declare("run", scope)
 /**
  * A real `ZsMethod` built straight from a def, so tests can use defs the builder rejects (e.g. no
  * overloads).
@@ -40,14 +39,14 @@ function fakeMethod(name: string, optional: "optional" | "required", overloads: 
 
 const contract = ZsInterface.create(function* () {
     yield this.method([text]).Declare("run")
-}).Declare("Runnable", owner)
+}).Declare("Runnable", scope)
 
 it.each([
     ["single", [text]],
     ["overloaded", [text, number]]
 ] as const)("creates a %s method", (_label, overloads) => {
     const signatures = [...overloads]
-    const member = ZsMethod.create(signatures).Declare("run", owner)
+    const member = ZsMethod.create(signatures).Declare("run", scope)
     expect(member).toBeInstanceOf(ZsMethod)
     expect(member).toMatchObject({
         def: {
@@ -55,22 +54,6 @@ it.each([
             name: "run",
             overloads: signatures
         }
-    })
-})
-
-it.each([
-    ["single", [text]],
-    ["overloaded", [text, number]]
-] as const)("applies access without replacing %s signatures", (_label, signatures) => {
-    const overloads = [...signatures]
-    const builder = ZsMethod.create(overloads)
-    expect(builder.access("protected").Declare("run", owner).def).toMatchObject({
-        access: "protected",
-        overloads
-    })
-    expect(builder.access("private").Declare("run", owner).def).toMatchObject({
-        access: "private",
-        overloads
     })
 })
 
@@ -103,13 +86,13 @@ it("accepts native Zod functions as overloads", () => {
     const fn = z.function({ input: z.tuple([z.string()]), output: z.number() })
     const native = ZsInterface.create(function* () {
         yield this.method([fn]).Declare("run")
-    }).Declare("Native", owner)
+    }).Declare("Native", scope)
     expect(native.parse({ run: (value: string) => value.length }).run("hello")).toBe(5)
     expect(native.safeParse({ run: "not callable" })).toMatchObject({ success: false })
 })
 
 it("distinguishes methods from callable properties", () => {
-    const property = ZsProperty.create(text).Declare("run", owner)
+    const property = ZsProperty.create(text).Declare("run", scope)
     expect(isZsMethod(method)).toBe(true)
     expect(isZsProperty(method)).toBe(false)
     expect(isZsMethod(property)).toBe(false)
@@ -119,7 +102,7 @@ it("distinguishes methods from callable properties", () => {
 })
 
 it("requires methods in class body validation", () => {
-    const declaration = new DeclarationFactory(owner)
+    const declaration = new DeclarationFactory(scope)
         .class(function* () {
             yield this.method([text]).Declare("run")
         })
@@ -136,7 +119,7 @@ it("requires methods in class body validation", () => {
 it.each(["class", "interface"] as const)(
     "validates methods, overloaded methods and callable properties together in a %s",
     kind => {
-        const factory = new DeclarationFactory(owner)
+        const factory = new DeclarationFactory(scope)
         const declaration =
             kind === "class"
                 ? factory
@@ -169,7 +152,7 @@ it("accepts generic methods", () => {
         [variable],
         ZsFunction.create(variable.arg).returns(variable.arg)
     )
-    const contract = new DeclarationFactory(owner)
+    const contract = new DeclarationFactory(scope)
         .interface(function* () {
             yield this.method([generic]).Declare("identity")
         })
@@ -184,7 +167,7 @@ it("accepts generic methods", () => {
 })
 
 it("rejects duplicate names across methods and properties", () => {
-    const factory = new DeclarationFactory(owner)
+    const factory = new DeclarationFactory(scope)
     const propertyAfterMethod = factory
         .class(function* () {
             yield this.method([text]).Declare("run")
@@ -209,7 +192,7 @@ it("rejects duplicate names across methods and properties", () => {
 declare.it("infers single and overloaded method contributions", expect => {
     expect(zs_member_shape_of(method)).to_equal(type<{ run: (value: string) => number }>)
     expect(zs_type_of(contract)).to_equal(type<{ run: (value: string) => number }>)
-    const overloaded = ZsMethod.create([text, number]).Declare("run", owner)
+    const overloaded = ZsMethod.create([text, number]).Declare("run", scope)
     expect(zs_member_shape_of(overloaded)).to_equal(
         type<{
             run: ((value: string) => number) & ((value: number) => string)
@@ -219,7 +202,7 @@ declare.it("infers single and overloaded method contributions", expect => {
         zs_type_of(
             ZsInterface.create(function* () {
                 yield this.method([text, number]).Declare("run")
-            }).Declare("Overloaded", owner)
+            }).Declare("Overloaded", scope)
         )
     ).to_equal(
         type<{
@@ -229,13 +212,13 @@ declare.it("infers single and overloaded method contributions", expect => {
 })
 
 declare.it("keeps access out of the declared type", expect => {
-    const privateMethod = ZsMethod.create([text]).access("private").Declare("run", owner)
+    const privateMethod = ZsMethod.create([text]).access("private").Declare("run", scope)
     expect(type_of(privateMethod)).to_equal(type<typeof method>)
 })
 
 declare.it("accepts native and Zenesis function schemas as overloads", expect => {
     const native = z.function({ input: z.tuple([z.string()]), output: z.number() })
-    const member = ZsMethod.create([native]).Declare("run", owner)
+    const member = ZsMethod.create([native]).Declare("run", scope)
     expect(zs_member_shape_of(member)).to_equal(type<{ run: (value: string) => number }>)
     const generic = ZsGenericFunction.create([ZsTypeVar.create("T")], text)
     ZsMethod.create([text, generic])

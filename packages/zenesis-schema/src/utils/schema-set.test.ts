@@ -1,11 +1,7 @@
 import { jest } from "@jest/globals"
-import { REGISTER, SchemaSet, ZsTypeAlias } from "@lib"
+import { SchemaSet, ZsTypeAlias } from "@lib"
 import { z } from "zod"
-
-function owner() {
-    let counter = 0
-    return { [REGISTER]: jest.fn(() => `${counter++}`) }
-}
+import { owner } from "@testing"
 
 function setup() {
     const scope = owner()

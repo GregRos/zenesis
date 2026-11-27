@@ -1,7 +1,7 @@
-import { ZsMappedKeyRef } from "@lib"
+import { ZsMappedKeyRef, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const source = z.enum(["name", "count"])
 const key = ZsMappedKeyRef.create("K", source)
@@ -11,6 +11,7 @@ it("creates a mapped key reference with its source schema", () => {
     expect(key).toMatchObject({
         name: "K",
         def: {
+            zsType: ZsTypeKind.ZsMappingKeyRef,
             name: "K",
             in: source
         }

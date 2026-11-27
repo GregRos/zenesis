@@ -1,6 +1,5 @@
 import { z } from "zod"
 import {
-    REGISTER,
     type ZsOwned,
     type ZsOwner,
     type ZsProducerContext,
@@ -8,10 +7,7 @@ import {
     ZsValue,
     ZsDeclarationProvider
 } from "@lib"
-function outerOwner(): ZsOwner {
-    return { [REGISTER]: () => "outer" }
-}
-
+import { owner } from "@testing"
 describe("declaration producers", () => {
     function setup() {
         const parents: ZsOwned[] = []
@@ -35,7 +31,7 @@ describe("declaration producers", () => {
     }
 
     it("restores the ambient owner between and after iterations", () => {
-        const outer = outerOwner()
+        const outer = owner()
         const { first } = setup()
         OriginContextTracker.run(outer, () => {
             const iterator = first[Symbol.iterator]()
@@ -87,7 +83,7 @@ describe("declaration producers", () => {
 })
 
 it("restores the ambient owner when a lazy producer throws", () => {
-    const outer = outerOwner()
+    const outer = owner()
     const failure = new Error("producer failed")
     const provider = ZsDeclarationProvider.create(function* () {
         yield ZsValue.create(z.string()).Declare("first")

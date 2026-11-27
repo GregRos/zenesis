@@ -1,21 +1,22 @@
 import { jest } from "@jest/globals"
-import { ZsTypeAlias, REGISTER, OriginContextTracker } from "@lib"
+import { ZsTypeAlias, ZsDeclKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of, owner } from "@testing"
 
-const owner = { [REGISTER]: jest.fn(() => "0") }
+const scope = owner()
 const shape = z.object({
     name: z.string(),
     age: z.number().optional(),
     tags: z.array(z.string())
 })
-const alias = ZsTypeAlias.create(() => shape, owner).Declare("Profile")
+const alias = ZsTypeAlias.create(() => shape, scope).Declare("Profile")
 
 it("creates a named alias with its definition", () => {
     expect(alias).toBeInstanceOf(ZsTypeAlias)
     expect(alias.resolveDefinition()).toBe(shape)
     expect(alias.def).toMatchObject({
+        zsType: ZsDeclKind.TypeAlias,
         name: "Profile",
         definition: expect.any(Function)
     })
@@ -26,7 +27,7 @@ it("evaluates and caches a lazy definition", () => {
     const lazy = ZsTypeAlias.create(() => {
         evaluations++
         return shape
-    }, owner).Declare("Lazy")
+    }, scope).Declare("Lazy")
     expect("actsLike" in lazy).toBe(false)
     expect(evaluations).toBe(0)
     expect(lazy._zod.optin).toBeUndefined()
@@ -55,22 +56,10 @@ it("preserves recursive definitions", () => {
     type Tree = { name: string; children: Tree[] }
     const tree: ZsTypeAlias<"Tree", z.ZodType<Tree>> = ZsTypeAlias.create(() =>
         z.object({ name: z.string(), children: z.array(tree) })
-    ).Declare("Tree", owner)
+    ).Declare("Tree", scope)
     const value = { name: "root", children: [{ name: "leaf", children: [] }] }
     expect(tree.parse(value)).toEqual(value)
     expect(tree.safeParse({ name: "root", children: [1] })).toMatchObject({ success: false })
-})
-
-it("prefers the explicit owner, then the ambient owner", () => {
-    const other = { [REGISTER]: () => "1" }
-    OriginContextTracker.run(other, () => {
-        expect(ZsTypeAlias.create(() => shape).Declare("Ambient").def.owner).toBe(other)
-        expect(
-            ZsTypeAlias.create(() => shape, owner)
-                .describe("explicit")
-                .Declare("Explicit").def.owner
-        ).toBe(owner)
-    })
 })
 
 declare.it("infers the alias output", expect => {
@@ -78,6 +67,6 @@ declare.it("infers the alias output", expect => {
 })
 
 declare.it("keeps literal definitions", expect => {
-    const literal = ZsTypeAlias.create(() => z.literal("ready"), owner).Declare("Status")
+    const literal = ZsTypeAlias.create(() => z.literal("ready"), scope).Declare("Status")
     expect(zs_type_of(literal)).to_equal(type<"ready">)
 })

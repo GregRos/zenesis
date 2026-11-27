@@ -1,7 +1,7 @@
-import { ZsFunction, ZsGenericFunction, ZsTypeVar } from "@lib"
+import { ZsFunction, ZsGenericFunction, ZsTypeVar, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const variable = ZsTypeVar.create("T").extends(z.string())
 const inner = ZsFunction.create(variable.arg).returns(variable.arg)
@@ -11,6 +11,7 @@ it("creates a generic function with its variables and inner function", () => {
     expect(generic).toBeInstanceOf(ZsGenericFunction)
     expect(generic).toMatchObject({
         def: {
+            zsType: ZsTypeKind.ZsGenericFunction,
             vars: [variable],
             innerType: inner
         }

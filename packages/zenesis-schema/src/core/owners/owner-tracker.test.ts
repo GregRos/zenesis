@@ -1,8 +1,9 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, type ZsOwner, bindProducer, OriginContextTracker } from "@lib"
+import { type ZsOwner, bindProducer, OriginContextTracker } from "@lib"
+import { owner } from "@testing"
 function makeOwner(): ZsOwner {
-    return { [REGISTER]: () => "outer" }
+    return owner()
 }
 
 it("preserves this, arguments and non-iterable results when binding producers", () => {

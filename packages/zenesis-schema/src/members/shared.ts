@@ -48,7 +48,7 @@ type PropertyIsOptional<
 export function fromReadonlyBoolean<NewReadonly extends boolean>(
     readonly?: NewReadonly
 ): NewReadonly extends true ? "readonly" : "mutable" {
-    return (readonly ? "readonly" : "mutable") as any
+    return (readonly !== false ? "readonly" : "mutable") as any
 }
 export function fromOptionalBoolean<NewOptional extends boolean>(
     optional?: NewOptional

@@ -21,9 +21,10 @@
     "types": ["jest", "node"],
     "paths": {
       "@lib/*": ["./*"],
-      "@lib": ["."]
+      "@lib": ["."],
+      "@testing": ["./_testing/index.ts"]
     }
   },
-  "include": ["**/*.test.ts", "**/*.types.ts", "_testing/**/*.ts"],
+  "include": ["**/*.test.ts", "_testing/**/*.ts"],
   "exclude": ["**/node_modules"]
 }

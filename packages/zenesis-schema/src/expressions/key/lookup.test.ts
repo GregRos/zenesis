@@ -1,7 +1,7 @@
-import { ZsLookup } from "@lib"
+import { ZsLookup, ZsTypeKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const target = z.object({ name: z.string(), count: z.number() })
 const key = z.literal("name")
@@ -10,6 +10,7 @@ const lookup = ZsLookup.create(target, key)
 it("creates an indexed access linked to its target and key", () => {
     expect(lookup).toBeInstanceOf(ZsLookup)
     expect(lookup.def).toMatchObject({
+        zsType: ZsTypeKind.ZsLookup,
         target,
         key
     })

@@ -1,7 +1,7 @@
 import { ZsTypeArg, ZsDeclKind, ZsTypeVar, getTypeArgObject } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const constraint = z.string().min(2)
 const variable = ZsTypeVar.create("T").extends(constraint)
@@ -13,6 +13,7 @@ it("creates an argument linked to a type variable", () => {
         name: "T",
         declaration: variable,
         def: {
+            zsType: ZsDeclKind.TypeArg,
             var: variable
         }
     })

@@ -1,5 +1,5 @@
 import { zodToZsFunction } from "@lib/utils/zod-to-zs-function"
-import { AnyTypeKind, ZsFunction } from "@zenesis/schema"
+import { ZsFunction, ZsTypeKind } from "@zenesis/schema"
 import { z } from "zod"
 
 it("retains the input tuple and output schema when converting a native function", () => {
@@ -13,7 +13,7 @@ it("retains the input tuple and output schema when converting a native function"
 
     expect(converted).toBeInstanceOf(ZsFunction)
     expect(converted.def.type).toBe("custom")
-    expect(converted.def.zsType).toBe(AnyTypeKind.ZsFunction)
+    expect(converted.def.zsType).toBe(ZsTypeKind.ZsFunction)
     expect(converted.def.args).toBe(input)
     expect(converted.def.returns).toBe(output)
 })

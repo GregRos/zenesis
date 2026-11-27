@@ -1,13 +1,13 @@
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
 import {
-    REGISTER,
     __ZENESIS_IMPORT__,
     createImportReference,
     DeclarationFactory,
     ZsDeclKind,
     ZsModuleKind
 } from "@lib"
+import { owner } from "@testing"
 it("keeps import references lazy, cached, and marked as imports", () => {
     let calls = 0
     const origin = { def: { zsType: ZsModuleKind.File } }
@@ -17,9 +17,7 @@ it("keeps import references lazy, cached, and marked as imports", () => {
         origin,
         deref: () => {
             calls++
-            return new DeclarationFactory({ [REGISTER]: () => "Text" })
-                .typeAlias(() => z.string())
-                .Declare("Text")
+            return new DeclarationFactory(owner()).typeAlias(() => z.string()).Declare("Text")
         }
     })
     // The reference is a proxy, which toMatchObject cannot inspect.
@@ -34,9 +32,7 @@ it("keeps import references lazy, cached, and marked as imports", () => {
 })
 
 function textDeclaration() {
-    return new DeclarationFactory({ [REGISTER]: () => "Text" })
-        .typeAlias(() => z.string())
-        .Declare("Text")
+    return new DeclarationFactory(owner()).typeAlias(() => z.string()).Declare("Text")
 }
 
 declare.it("infers the dereferenced type of import references", expect => {

@@ -57,12 +57,6 @@ export enum ZodTypeKind {
     ZodSuccess = "success"
 }
 
-export const AnyTypeKind = {
-    ...ZodTypeKind,
-    ...ZsTypeKind
-} as const
-export type AnyTypeKind = ZodTypeKind | ZsTypeKind
-
 export type $ZsTypeOf<ZSchema extends { def: object }> = ZSchema extends {
     def: { zsType: infer Kind extends string }
 }

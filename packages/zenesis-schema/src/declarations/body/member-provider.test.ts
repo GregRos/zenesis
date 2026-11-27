@@ -1,7 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
 import {
-    REGISTER,
     type ZsOwner,
     type ZsProducerContext,
     OriginContextTracker,
@@ -11,10 +10,7 @@ import {
     ZsConstructor,
     ZsProperty
 } from "@lib"
-function outerOwner(): ZsOwner {
-    return { [REGISTER]: () => "outer" }
-}
-
+import { owner } from "@testing"
 describe("composed member producers", () => {
     function setup() {
         const contexts: ZsProducerContext[] = []
@@ -56,7 +52,7 @@ describe("composed member producers", () => {
     })
 
     it("restores the ambient owner after providing and iterating", () => {
-        const outer = outerOwner()
+        const outer = owner()
         const { provider } = setup()
         OriginContextTracker.run(outer, () => {
             const body = provider.provide({ id: "first" })

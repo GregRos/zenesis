@@ -1,9 +1,9 @@
-import { ZsAstExpr } from "@lib"
+import { ZsAstExpr, ZsTypeKind } from "@lib"
 import { SyntaxKind } from "@typescript/native/ast"
 import { createKeywordTypeNode } from "@typescript/native/ast/factory"
 import { declare, type } from "declare-it"
 import { z } from "zod"
-import { zs_type_of } from "../../_testing/dit-helpers.js"
+import { zs_type_of } from "@testing"
 
 const node = createKeywordTypeNode(SyntaxKind.StringKeyword)
 const validator = z.string().min(2)
@@ -14,6 +14,7 @@ it("creates an AST expression with an explicit validator", () => {
     expect(expression).toMatchObject({
         ast: node,
         def: {
+            zsType: ZsTypeKind.ZsAstExpr,
             astNode: node,
             validatesLike: validator
         }
