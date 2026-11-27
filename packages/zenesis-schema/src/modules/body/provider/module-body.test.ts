@@ -1,6 +1,7 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, type ZsOwner, ZsTypeAlias, ZsValue, ZsDeclarationProvider } from "@lib"
+import { declare } from "declare-it"
+import { REGISTER, type ZsOwner, ZsTypeAlias, ZsValue, ZsDeclarationProvider, ZsWorld } from "@lib"
 function outerOwner(): ZsOwner {
     return { [REGISTER]: () => "outer" }
 }
@@ -121,4 +122,14 @@ it("rejects name collisions, double yields and foreign declarations", () => {
     const foreignNode = ZsValue.create(z.string(), outerOwner()).Declare("foreign")
     const foreign = ZsDeclarationProvider.create(() => [foreignNode])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
+})
+
+declare.it("rejects a name alone as a module reference", () => {
+    const file = ZsWorld.create("root")
+        .file(function* () {
+            yield this.typeAlias(() => z.string()).Declare("Text")
+        })
+        .Declare("types.ts")
+    // @ts-expect-error A name alone does not identify a module.
+    file.body.ref({ name: "types.ts" }, "Text")
 })
