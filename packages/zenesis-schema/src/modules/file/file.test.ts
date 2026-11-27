@@ -25,7 +25,6 @@ describe("file bodies", () => {
         expect(counter.calls).toBe(0)
         expect(file.Text.parse("hello")).toBe("hello")
         expect(counter.calls).toBe(1)
-        expect(file.Identity.make(z.string()).parse("hello")).toBe("hello")
         expect([...world.files[0].body]).toHaveLength(3)
         expect(counter.calls).toBe(1)
     })

@@ -14,7 +14,7 @@ it("passes its owner to every member builder for declaration outside its context
     const method = factory.method([fn]).access("private")
     const indexer = factory.indexer(z.string(), z.number()).readonly()
     const constructor = factory.classConstructor(z.tuple([])).describe("constructor")
-    const call = factory.call([fn]).describe("call")
+    const call = factory.call([fn]).add([fn]).describe("call")
     const construct = factory.construct([fn]).describe("construct")
     expect(scope[REGISTER]).not.toHaveBeenCalled()
     OriginContextTracker.run(other, () => {

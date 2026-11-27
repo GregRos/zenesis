@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals"
 import { z } from "zod"
-import { REGISTER, ZsMemberKind, ZsWorld } from "@lib"
+import { REGISTER, ZsWorld } from "@lib"
 
 describe("file registration", () => {
     it("registers files with world-based IDs and the world as owner", () => {
@@ -36,7 +36,6 @@ it("nests world, file, declaration, and member IDs", () => {
         .file(function* () {
             yield this.interface(function* () {
                 yield this.property(z.string()).Declare("name")
-                yield this.indexer(z.string(), z.string()).Declare()
             }).Declare("Contract")
         })
         .Declare("types.ts")
@@ -44,7 +43,6 @@ it("nests world, file, declaration, and member IDs", () => {
     expect(world.files[0].id).toBe("root:types.ts")
     expect(file.Contract.id).toBe("root:types.ts:Contract")
     expect([...file.Contract.members].map(member => member.id)).toEqual([
-        "root:types.ts:Contract.name",
-        `${ZsMemberKind.Indexer}_1`
+        "root:types.ts:Contract.name"
     ])
 })

@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals"
 import {
     OriginContextTracker,
     REGISTER,
@@ -64,18 +63,6 @@ it("preserves optional property validation", () => {
     expect(optional.safeParse({ optional: 1 })).toMatchObject({ success: false })
     expect(optional.safeParse({ optional: undefined })).toMatchObject({ success: true })
     expect(optional.safeParse({ exact: undefined })).toMatchObject({ success: false })
-})
-
-it("retains its explicit owner through modifiers when declared in another context", () => {
-    const scope = { [REGISTER]: jest.fn(() => "0") }
-    const other = { [REGISTER]: jest.fn(() => "1") }
-    const builder = ZsProperty.create(value, scope).readonly().optional()
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    OriginContextTracker.run(other, () => {
-        expect(builder.Declare("value").def.owner).toBe(scope)
-    })
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
-    expect(other[REGISTER]).not.toHaveBeenCalled()
 })
 
 it("uses the ambient owner when none is given and an explicit Declare owner over the builder's", () => {

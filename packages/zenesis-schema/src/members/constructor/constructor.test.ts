@@ -1,5 +1,4 @@
-import { jest } from "@jest/globals"
-import { OriginContextTracker, REGISTER, ZsConstructor, ZsMemberKind } from "@lib"
+import { REGISTER, ZsConstructor, ZsMemberKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of } from "../../_testing/dit-helpers.js"
@@ -28,18 +27,6 @@ it("applies access to the declared constructor while retaining its arguments", (
         access: "private"
     })
     expect(builder.Declare(owner).def).toMatchObject({ args, access: "" })
-})
-
-it("retains its explicit owner through modifiers when declared in another context", () => {
-    const scope = { [REGISTER]: jest.fn(() => "0") }
-    const other = { [REGISTER]: jest.fn(() => "1") }
-    const builder = ZsConstructor.create(args, scope).access("private")
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    OriginContextTracker.run(other, () => {
-        expect(builder.Declare().def.owner).toBe(scope)
-    })
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
-    expect(other[REGISTER]).not.toHaveBeenCalled()
 })
 
 declare.it("does not add constructor arguments to the instance shape", expect => {

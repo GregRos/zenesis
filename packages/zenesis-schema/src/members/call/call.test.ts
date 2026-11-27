@@ -1,5 +1,4 @@
-import { jest } from "@jest/globals"
-import { OriginContextTracker, REGISTER, ZsCall, ZsFunction, ZsInterface, ZsMemberKind } from "@lib"
+import { REGISTER, ZsCall, ZsFunction, ZsMemberKind } from "@lib"
 import { declare, type } from "declare-it"
 import { z } from "zod"
 import { zs_member_shape_of } from "../../_testing/dit-helpers.js"
@@ -22,34 +21,11 @@ it.each([
     })
 })
 
-it("retains its explicit owner through modifiers when declared in another context", () => {
-    const scope = { [REGISTER]: jest.fn(() => "0") }
-    const other = { [REGISTER]: jest.fn(() => "1") }
-    const builder = ZsCall.create([text], scope).add([text])
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    OriginContextTracker.run(other, () => {
-        expect(builder.Declare().def.owner).toBe(scope)
-    })
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
-    expect(other[REGISTER]).not.toHaveBeenCalled()
-})
-
 it("appends overloads with add and stays a structural member rather than a schema", () => {
     const member = ZsCall.create([text], owner).add([number]).Declare()
     expect(member.def.overloads).toEqual([text, number])
     expect(member).not.toHaveProperty("parse")
     expect(member.def).not.toHaveProperty("member")
-})
-
-it("gets an ID from its kind and its position in the body", () => {
-    const contract = ZsInterface.create(function* () {
-        yield this.property(z.string()).Declare("name")
-        yield this.call([text]).Declare()
-    }).Declare("Contract", owner)
-    expect([...contract.members].map(member => member.id)).toEqual([
-        "0.name",
-        `${ZsMemberKind.CallSignature}_1`
-    ])
 })
 
 declare.it("infers single and overloaded callable contributions", expect => {

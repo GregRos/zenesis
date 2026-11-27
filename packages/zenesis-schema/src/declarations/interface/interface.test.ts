@@ -38,27 +38,6 @@ it("creates an interface with its members", () => {
     ])
 })
 
-it("validates combined members", () => {
-    const parsed = declaration.parse({
-        name: "Ada",
-        enabled: true,
-        callback: (value: string) => value.length,
-        run: (value: string) => value.length
-    })
-    expect(parsed).toMatchObject({ name: "Ada", enabled: true })
-    expect(parsed.run("hello")).toBe(5)
-    expect(parsed.callback("hi")).toBe(2)
-    expect(declaration.safeParse({ name: "Ada", run: 1, callback: 1 })).toMatchObject({
-        success: false
-    })
-    expect(
-        declaration.safeParse({
-            run: (value: string) => value.length,
-            callback: (value: string) => value.length
-        })
-    ).toMatchObject({ success: false })
-})
-
 declare.it("infers the full interface output and body schema", expect => {
     type Contract = {
         name: string

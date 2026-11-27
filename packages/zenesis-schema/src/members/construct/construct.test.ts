@@ -1,11 +1,8 @@
-import { jest } from "@jest/globals"
 import {
-    OriginContextTracker,
     REGISTER,
     ZsConstruct,
     ZsFunction,
     ZsGenericFunction,
-    ZsInterface,
     ZsMemberKind,
     ZsTypeVar,
     type $Get_MemberShape
@@ -30,29 +27,6 @@ it.each([
         zsType: ZsMemberKind.ConstructSignature,
         overloads: signatures
     })
-})
-
-it("retains its explicit owner through modifiers when declared in another context", () => {
-    const scope = { [REGISTER]: jest.fn(() => "0") }
-    const other = { [REGISTER]: jest.fn(() => "1") }
-    const builder = ZsConstruct.create([text], scope).describe("construct")
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    OriginContextTracker.run(other, () => {
-        expect(builder.Declare().def.owner).toBe(scope)
-    })
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
-    expect(other[REGISTER]).not.toHaveBeenCalled()
-})
-
-it("gets an ID from its kind and its position in the body", () => {
-    const contract = ZsInterface.create(function* () {
-        yield this.property(z.string()).Declare("name")
-        yield this.construct([text]).Declare()
-    }).Declare("Contract", owner)
-    expect([...contract.members].map(member => member.id)).toEqual([
-        "0.name",
-        `${ZsMemberKind.ConstructSignature}_1`
-    ])
 })
 
 declare.it("infers a construct signature from a function schema", expect => {

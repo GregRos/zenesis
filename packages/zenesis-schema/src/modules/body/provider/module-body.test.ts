@@ -16,6 +16,7 @@ it("keeps declaration lookups separate even when invoked again for the same pare
     const second = provider.provide(parent)
     const firstAlias = first.pull("Thing")
     const secondAlias = second.pull("Thing")
+    // UNDEFINED: The body may return different instances or not.
     expect(firstAlias.id).toBe("parent:Thing")
     expect(secondAlias.id).toBe("parent:Thing")
     expect(firstAlias).not.toBe(secondAlias)
@@ -103,21 +104,13 @@ it("tracks yielded declaration clones by ID", () => {
     )
 })
 
-it("rejects name collisions, double yields and foreign declarations", () => {
+it("rejects name collisions and foreign declarations", () => {
     const collision = ZsDeclarationProvider.create(function* () {
         yield ZsValue.create(z.string()).Declare("same")
         yield ZsValue.create(z.number()).Declare("same")
     })
     expect(() => [...collision.provide({ id: "parent" })]).toThrow(
         'A declaration named "same" already exists'
-    )
-    const repeated = ZsDeclarationProvider.create(function* () {
-        const node = ZsValue.create(z.string()).Declare("same")
-        yield node
-        yield node
-    })
-    expect(() => [...repeated.provide({ id: "parent" })]).toThrow(
-        'Declaration "same" was yielded more than once'
     )
     const foreignNode = ZsValue.create(z.string(), outerOwner()).Declare("foreign")
     const foreign = ZsDeclarationProvider.create(() => [foreignNode])

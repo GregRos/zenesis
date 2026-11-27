@@ -1,5 +1,5 @@
-import { jest } from "@jest/globals"
 import {
+    DeclarationFactory,
     OriginContextTracker,
     REGISTER,
     ZsFunction,
@@ -7,8 +7,13 @@ import {
     ZsInterface,
     ZsMemberKind,
     ZsMethod,
+    ZsProperty,
     ZsTypeVar,
-    ZsMemberProvider
+    ZsMemberProvider,
+    isZsClassMember,
+    isZsInterfaceMember,
+    isZsMethod,
+    isZsProperty
 } from "@lib"
 import { declare, type, type_of } from "declare-it"
 import { z } from "zod"
@@ -77,18 +82,6 @@ it("validates a single method and its invocation as the only interface member", 
     expect(contract.safeParse({ run: 1 })).toMatchObject({ success: false })
 })
 
-it("retains its explicit owner through modifiers when declared in another context", () => {
-    const scope = { [REGISTER]: jest.fn(() => "0") }
-    const other = { [REGISTER]: jest.fn(() => "1") }
-    const builder = ZsMethod.create([text], scope).optional()
-    expect(scope[REGISTER]).not.toHaveBeenCalled()
-    OriginContextTracker.run(other, () => {
-        expect(builder.Declare("run").def.owner).toBe(scope)
-    })
-    expect(scope[REGISTER]).toHaveBeenCalledTimes(1)
-    expect(other[REGISTER]).not.toHaveBeenCalled()
-})
-
 it("validates optional methods and reports methods without overloads", () => {
     const provider = ZsMemberProvider.create(() => [
         fakeMethod("run", "optional", [ZsFunction.create().returns(z.string())])
@@ -110,6 +103,105 @@ it("accepts native Zod functions as overloads", () => {
     }).Declare("Native", owner)
     expect(native.parse({ run: (value: string) => value.length }).run("hello")).toBe(5)
     expect(native.safeParse({ run: "not callable" })).toMatchObject({ success: false })
+})
+
+it("distinguishes methods from callable properties", () => {
+    const property = ZsProperty.create(text).Declare("run", owner)
+    expect(isZsMethod(method)).toBe(true)
+    expect(isZsProperty(method)).toBe(false)
+    expect(isZsMethod(property)).toBe(false)
+    expect(isZsProperty(property)).toBe(true)
+    expect(isZsInterfaceMember(method)).toBe(true)
+    expect(isZsClassMember(method)).toBe(true)
+})
+
+it("requires methods in class body validation", () => {
+    const declaration = new DeclarationFactory(owner)
+        .class(function* () {
+            yield this.method([text]).Declare("run")
+        })
+        .Declare("Worker")
+    const schema = declaration.body.resolveValidator()
+
+    expect(schema.safeParse({}).success).toBe(false)
+    expect(schema.safeParse({ run: undefined }).success).toBe(false)
+    expect(schema.safeParse({ run: (value: string) => value.length }).success).toBe(true)
+    expect(schema.safeParse({ run: 42 }).success).toBe(false)
+    expect([...declaration.members][0].def.overloads[0]).toBe(text)
+})
+
+it.each(["class", "interface"] as const)(
+    "validates methods, overloaded methods and callable properties together in a %s",
+    kind => {
+        const factory = new DeclarationFactory(owner)
+        const declaration =
+            kind === "class"
+                ? factory
+                      .class(function* () {
+                          yield this.method([text]).Declare("run")
+                          yield this.method([text, text]).Declare("overloaded")
+                          yield this.property(text).Declare("callback")
+                      })
+                      .Declare("Worker")
+                : factory
+                      .interface(function* () {
+                          yield this.method([text]).Declare("run")
+                          yield this.method([text, text]).Declare("overloaded")
+                          yield this.property(text).Declare("callback")
+                      })
+                      .Declare("Contract")
+        const callback = (value: string) => value.length
+        const parsed = declaration.parse({ run: callback, overloaded: callback, callback })
+        expect(parsed.run("hello")).toBe(5)
+        expect(parsed.callback("hi")).toBe(2)
+        expect(declaration.safeParse({ callback }).success).toBe(false)
+        expect(declaration.safeParse({ run: 1, overloaded: callback, callback }).success).toBe(
+            false
+        )
+    }
+)
+
+it("accepts generic methods", () => {
+    const variable = ZsTypeVar.create("T")
+    const generic = ZsGenericFunction.create(
+        [variable],
+        ZsFunction.create(variable.arg).returns(variable.arg)
+    )
+    const contract = new DeclarationFactory(owner)
+        .interface(function* () {
+            yield this.method([generic]).Declare("identity")
+        })
+        .Declare("Contract")
+
+    expect([...contract.members][0].def).toMatchObject({ overloads: [generic] })
+    expect(
+        contract.safeParse({
+            identity: (value: unknown) => value
+        }).success
+    ).toBe(true)
+})
+
+it("rejects duplicate names across methods and properties", () => {
+    const factory = new DeclarationFactory(owner)
+    const propertyAfterMethod = factory
+        .class(function* () {
+            yield this.method([text]).Declare("run")
+            yield this.property(z.string()).Declare("run")
+        })
+        .Declare("Worker")
+    const methodAfterMethod = factory
+        .class(function* () {
+            yield this.method([text]).Declare("run")
+            yield this.method([text]).Declare("run")
+        })
+        .Declare("Other")
+
+    expect(() => propertyAfterMethod.body.resolveValidator()).toThrow(
+        'A member named "run" already exists'
+    )
+    expect(() => methodAfterMethod.body.resolveValidator()).toThrow(
+        'A member named "run" already exists'
+    )
 })
 
 declare.it("infers single and overloaded method contributions", expect => {

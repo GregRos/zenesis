@@ -52,26 +52,6 @@ it("sets the abstract flag without mutating the original builder", () => {
     expect(builder.Declare("StillConcrete").def).toMatchObject({ abstract: false })
 })
 
-it("validates combined property, method, and callable property members", () => {
-    const parsed = declaration.parse({
-        name: "Ada",
-        run: (value: string) => value.length,
-        callback: (value: string) => value.length
-    })
-    expect(parsed).toMatchObject({ name: "Ada" })
-    expect(parsed.run("hello")).toBe(5)
-    expect(parsed.callback("hi")).toBe(2)
-    expect(declaration.safeParse({ name: "Ada", run: 1, callback: 1 })).toMatchObject({
-        success: false
-    })
-    expect(
-        declaration.safeParse({
-            run: (value: string) => value.length,
-            callback: (value: string) => value.length
-        })
-    ).toMatchObject({ success: false })
-})
-
 describe("mixin", () => {
     const base = ZsClass.create(function* () {
         yield ZsProperty.create(z.string()).Declare("name")

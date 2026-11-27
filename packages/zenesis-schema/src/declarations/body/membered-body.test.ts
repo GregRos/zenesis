@@ -9,6 +9,7 @@ import {
     ZsConstructor,
     ZsIndexer,
     ZsProperty,
+    ZsFunction,
     DeclarationFactory,
     ZsDeclarationProvider
 } from "@lib"
@@ -57,6 +58,36 @@ it("allows several unnamed members but rejects double yields and foreign members
     const foreignMember = ZsProperty.create(z.string()).Declare("foreign", outerOwner())
     const foreign = ZsMemberProvider.create(() => [foreignMember])
     expect(() => [...foreign.provide({ id: "parent" })]).toThrow("belongs to a different owner")
+})
+
+describe("unnamed member IDs", () => {
+    const factory = new DeclarationFactory({ [REGISTER]: () => "0" })
+    const fn = ZsFunction.create(z.string()).returns(z.number())
+    const declarations = {
+        [ZsMemberKind.CallSignature]: () =>
+            factory.interface(function* () {
+                yield this.property(z.string()).Declare("name")
+                yield this.call([fn]).Declare()
+            }),
+        [ZsMemberKind.ConstructSignature]: () =>
+            factory.interface(function* () {
+                yield this.property(z.string()).Declare("name")
+                yield this.construct([fn]).Declare()
+            }),
+        [ZsMemberKind.Indexer]: () =>
+            factory.interface(function* () {
+                yield this.property(z.string()).Declare("name")
+                yield this.indexer(z.string(), z.string()).Declare()
+            })
+    }
+
+    it.each(Object.keys(declarations) as (keyof typeof declarations)[])(
+        "gives %s members an ID from their kind and position in the body",
+        kind => {
+            const contract = declarations[kind]().Declare("Contract")
+            expect([...contract.members].map(member => member.id)).toEqual(["0.name", `${kind}_1`])
+        }
+    )
 })
 
 // Unnamed member IDs aren't prefixed with the parent, so they repeat across bodies.
