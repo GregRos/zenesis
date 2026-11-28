@@ -21,7 +21,8 @@ import {
     ZsTypeAlias,
     ZsTypeKind,
     ZsTypeVar,
-    type ZsReferableTypeLike
+    type ZsReferableTypeLike,
+    ZsFile
 } from "@zenesis/schema"
 import { z } from "zod"
 
@@ -106,6 +107,9 @@ it("uses explicit bindings and replacement reference maps", () => {
 })
 
 it("resolves generic instantiations with scoped arguments without mutating the target reference", () => {
+    const f = ZsFile.create(function* () {
+        const x = this.forall("T", "U").typeAlias(({ vars, self }) => z.tuple([vars.T, vars.U]))
+    })
     const first = ZsTypeVar.create("T")
     const second = ZsTypeVar.create("U")
     const generic = ZsGenericTypeAlias.create([first, second], () =>
@@ -142,9 +146,7 @@ it("recursively resolves nested foreign instantiations and caches only their dec
     const generated = context.recurse(instance)
     context.recurse(instance.meta({ title: "Container" }))
 
-    expect(generated).toBeTs(
-        "ImportedContainer<ImportedContainer<Resolved>, Resolved[]>"
-    )
+    expect(generated).toBeTs("ImportedContainer<ImportedContainer<Resolved>, Resolved[]>")
     expect(generated.typeName).toBe(importedReference.typeName)
     expect(missing).toHaveBeenCalledTimes(2)
     expect(missing).toHaveBeenNthCalledWith(1, container)
@@ -154,7 +156,9 @@ it("recursively resolves nested foreign instantiations and caches only their dec
 it("propagates failures while resolving instantiation arguments", () => {
     const scoped = context.set(container, reference("Container"))
 
-    expect(() => scoped.recurse(container.make(z.custom()))).toThrow("Node type not handled: custom")
+    expect(() => scoped.recurse(container.make(z.custom()))).toThrow(
+        "Node type not handled: custom"
+    )
     expect(missing).not.toHaveBeenCalled()
 })
 

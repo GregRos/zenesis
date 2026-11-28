@@ -9,7 +9,7 @@ import {
 import { ZsGenericInterface } from "../../../declarations/generic-interface/generic-interface.js"
 import { ZsGenericTypeAlias } from "../../../declarations/generic-type-alias/generic-type-alias.js"
 import type { ZsOwner } from "../../../core/owners/owner.js"
-import type { GenericTypeProducer } from "../../../declarations/generic-type-alias/builder.js"
+import type { GenericTypeAliasProducer } from "../../../declarations/generic-type-alias/builder.js"
 
 export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
     constructor(
@@ -47,7 +47,7 @@ export class GenericDeclarationFactory<Vars extends ZsTypeVars> {
         return ZsGenericInterface.create(this._vars, producer, this._owner)
     }
 
-    typeAlias<Type extends $ZsMonoLike>(definition: GenericTypeProducer<Type, Vars>) {
+    typeAlias<Type extends $ZsMonoLike>(definition: GenericTypeAliasProducer<Type, Vars>) {
         return ZsGenericTypeAlias.create(this._vars, definition, this._owner)
     }
 }

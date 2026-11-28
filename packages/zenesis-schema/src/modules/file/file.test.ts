@@ -13,7 +13,7 @@ describe("file bodies", () => {
                 this.typeAlias(() => z.number()).Declare("Local")
                 yield this.typeAlias(() => z.string()).Declare("Text")
                 yield this.forall("T")
-                    .typeAlias((_, { T }) => T)
+                    .typeAlias(({ vars: { T } }) => T)
                     .Declare("Identity")
             })
             .Declare("types.ts")

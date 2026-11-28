@@ -1,4 +1,3 @@
-export * from "./custom/ast-expr.js"
 export * from "./function/forall-builder.js"
 export * from "./function/function.js"
 export * from "./function/generic-function.js"

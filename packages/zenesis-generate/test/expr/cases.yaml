@@ -1,0 +1,142 @@
+# Named types are synthetic ambient types
+expressions:
+  all literal types:
+    - "a"
+    - true
+    - false
+    - null
+    - ...
+  all primitive types:
+    - string
+    - number
+    - ...
+  unions:
+    - A | B
+    - B | A
+    - A | B | C | D
+    - (A | B) | (C | D)
+    - (A & B) | C
+  intersections:
+    - A & B
+    - B & A
+    - A & B & C & D
+    - (A & B) & (C & D)
+    - (A | B) & C
+  tuple:
+    - "[]"
+    - "[A]"
+    - "[A, B, C]"
+    - "[A, ...B[]]"
+    - "[...A[]]"
+  ambient:
+    - Promise<A>
+    - Record<A, B>
+    - Array<A>
+    - ...
+  functions:
+    - (A) => B
+    - (A, B) => C
+    - "(...A[]) => B"
+    - "(A, ...B[]) => C"
+    - "(this: A) => B"
+    - "(this: A, ...B[]) => C"
+    - "(() => A) => A"
+    - "(A) => (B) => B"
+    - "<T>(T) => A"
+    - "<T>(T) => T"
+    - "<T, U>(T, U) => A"
+    - "<T extends A>(T) => T"
+    - "<T, U extends T>() => A"
+    - "<T extends [A, ...B[]]>(T) => A"
+    - "<T, U extends T[]>(T, U) => A"
+    - "<T extends A extends B ? C : D>() => A"
+    - "<T>(this: A) => B"
+    - "<T, U>(this: T, ...U[]) => C"
+    - "<T>() => <U>() => T | U"
+    - "<T>() => <U extends T>(T, U) => U"
+    - "<T>(<U extends T>() => U) => T"
+    - "<T extends <U>() => U>(T) => T"
+    - "<T = A>() => T"
+    - "<T extends A = B>() => T"
+    - "<T, U = T>() => A"
+    - "<T = A, U = B>() => A"
+    - "<T = <U>() => U>() => T"
+    - "<T extends <U>() => U>() => T"
+    - "<T extends {a: }"
+
+  conditional:
+    - "A extends B ? C : D"
+    - "A extends B ? C : D extends E ? F : G"
+    - "(A extends B ? C : D) extends A ? B : C"
+    - "(A extends B ? C : D) | (B extends A ? D : C)"
+    - "(A extends B ? C : D) & (B extends A ? D : C)"
+  keyof:
+    - keyof A
+    - keyof (A & B)
+    - keyof (A | B)
+  lookup:
+    - A["a"]
+    - (A | B)["a"]
+    - (A & B)["a"]
+    - A["a"]["b"]
+    - A[keyof A]
+    - A[keyof A]["b"]
+  this:
+    - "this"
+    - "() => this"
+  mapped:
+    simple:
+      - "{ [key in Target]: A }"
+      - "{ [key in Target]: key}"
+      - "{ [key in keyof Target]: A }"
+    modifier matrix:
+      - "{ [key in Target]?: A }"
+      - "{ readonly [key in Target]: A }"
+      - "{ readonly [key in Target]?: A }"
+      - "{ +readonly [key in Target]: A }"
+      - "{ +readonly [key in Target]?: A }"
+      - "{ -readonly [key in Target]: A }"
+      - "{ -readonly [key in Target]?: A }"
+      - "{ [key in Target]-?: A }"
+      - "{ +readonly [key in Target]-?: A }"
+      - "{ -readonly [key in Target]-?: A }"
+      - "{ [key in Target]+?: A }"
+      - "{ +readonly [key in Target]+?: A }"
+      - "{ -readonly [key in Target]+?: A }"
+    as:
+      - "{ [key in Target as '']: A}"
+      - "{ [key in Target as '']: A }"
+      - "{ [X in Target as X['key']]: X }"
+      - "{ [key in Target as `_${key}`]: A }"
+    expressions:
+      - "{ [key in Target]: key | A }"
+      - "{ [key in A | B]: key}"
+      - "{ [key in A & B]: key}"
+    nested:
+      - "{ [X in Target as '']: { [X2 in X as '']: X | X2 } }"
+      - "{ [X in {Y in Target as '': A} as '']: A }"
+    object type literals:
+      simple:
+        - "{}"
+        - "{a: A}"
+        - "{readonly a: A}"
+        - "{a?: A}" # exact optional
+        - "{readonly a?: A}" # exact optional
+        - "{a?: A | undefined}" # optional
+        - "{a: A, b: B}"
+        - "{a: () => A}"
+        - "{a: <T>() => T}"
+        - "{a: A | B}"
+        - "{a: A & B}"
+      nested:
+        - "{a: {b: B}}"
+        - "{a: {b: {c: C}}}"
+        - "{a?: {b: B}}" # exact optional
+transparent zod nodes:
+  # tests for zod schema nodes that don't change the emitted source
+  # they should just test some ambient type A and check that the emitted source remains the same
+synonymous zod nodes:
+  # These should translate to TypeScript code already checked using explicit schema nodes
+  ZodOptional(A): A | undefined
+  ZodExactOptional(A): A | undefined
+  ZodNullable(A): A | null

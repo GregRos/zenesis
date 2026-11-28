@@ -8,6 +8,7 @@ import type { ZsOwner } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { ZsDeclarationDef } from "../shared.js"
 import { ZsTypeAliasBuilder } from "./builder.js"
+import { TypeAliasContext } from "./context.js"
 import type { TypeAliasProducer, ZsTypeAliasAttrs } from "./builder.js"
 
 export interface ZsTypeAliasDef<
@@ -25,7 +26,7 @@ export class ZsTypeAlias<
 > extends ZsOwnedMonoType<output<Type>, ZsTypeAliasDef<Name, Type> & { type: "custom" }> {
     @doddlify
     resolveDefinition() {
-        return bindProducer(this.def.definition, this.def.owner).call(this.def, this)
+        return bindProducer(this.def.definition, this.def.owner).call(this.def, new TypeAliasContext(this))
     }
     protected [__VALIDATES_LIKE__]() {
         return this.resolveDefinition()

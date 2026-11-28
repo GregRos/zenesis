@@ -29,7 +29,7 @@ const keyRef = ZsMappedKeyRef.create("K", z.enum(["name"]))
 const external = ZsExternalImport.create("External", ZsExternalModule.create("X"))
 const genericAlias = factory
     .forall("T")
-    .typeAlias((_, { T }) => T)
+    .typeAlias(({ vars: { T } }) => T)
     .Declare("Alias")
 const genericClass = factory
     .forall("T")

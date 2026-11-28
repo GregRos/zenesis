@@ -17,6 +17,7 @@ import { tf } from "../utils/tf.js"
 import { zodCases } from "./zod-cases.js"
 import { ZodTsTable, ZsTsTable } from "./table.js"
 import { zsCases } from "./zs-cases.js"
+import { ZsAstExpr } from "../schemas/ast-expr.js"
 type ZsTypeNodesByKind = {
     [Kind in keyof ZsTsTable as `${Kind}`]: ZsTsTable[Kind]
 }
@@ -40,6 +41,9 @@ export class TypeExprContext extends BaseContext {
     }
 
     recurse<Node extends $ZsMonoLike>(node: Node): TypeExprResult<$ZsTypeOf<Node>> {
+        if (node instanceof ZsAstExpr) {
+            return node.ast as any
+        }
         const kind = getZsType(node)
         const cases =
             node.def.type === "custom" && "zsType" in node.def && node.def.zsType

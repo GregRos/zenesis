@@ -11,9 +11,10 @@ import { ZsValue } from "../../declarations/value/value.js"
 import type { ZsInstantiation } from "../../expressions/generic/instantiation.js"
 import { ZsMappedKeyRef } from "../../expressions/mapped/map-arg.js"
 import type { ZsExternalImport } from "../../modules/external-module/external-import.js"
+import type { ZsAmbient } from "../../modules/ambient/ambient.js"
 import { isAny, isInstanceOf } from "./helpers.js"
 import { isZsInstantiationOf } from "./is-expr.js"
-import { isZsExternalImport } from "./is-reference.js"
+import { isZsAmbient, isZsExternalImport } from "./is-reference.js"
 
 export const isZsClass = isInstanceOf(ZsClass)
 
@@ -57,20 +58,27 @@ export const isZsGeneric = isAny(isZsGenericClasslike, isZsGenericTypeAlias)<ZsG
 export type ZsClassImplementable =
     | ZsClasslike
     | ZsExternalImport
+    | ZsAmbient
     | ZsInstantiation<ZsGenericClasslike>
 
 export const isZsClassImplementable = isAny(
     isZsClasslike,
     isZsExternalImport,
+    isZsAmbient,
     isZsInstantiationOf(isZsGenericClasslike)
 )<ZsClassImplementable>
 
-export type ZsClassExtensible = ZsClass | ZsInstantiation<ZsGenericClass> | ZsExternalImport
+export type ZsClassExtensible =
+    | ZsClass
+    | ZsInstantiation<ZsGenericClass>
+    | ZsExternalImport
+    | ZsAmbient
 
 export const isZsClassExtensible = isAny(
     isZsClass,
     isZsInstantiationOf(isZsGenericClass),
-    isZsExternalImport
+    isZsExternalImport,
+    isZsAmbient
 )<ZsClassExtensible>
 
 export type ZsInterfaceExtensible =
@@ -133,17 +141,22 @@ export const isZsExportable = isAny(isExportableTypeLike, isZsValue)<ZsExportabl
  * Any reference to a generic. That is, a schema node that can be instantiated using `make` to
  * produce a complete type.
  */
-export type ZsPossiblyGeneric = ZsGenericType | ZsExternalImport
+export type ZsPossiblyGeneric = ZsGenericType | ZsExternalImport | ZsAmbient
 
-export const isZsPossiblyGeneric = isAny(isZsGeneric, isZsExternalImport)<ZsPossiblyGeneric>
+export const isZsPossiblyGeneric = isAny(
+    isZsGeneric,
+    isZsExternalImport,
+    isZsAmbient
+)<ZsPossiblyGeneric>
 
 /** Any node that can be used as a reference to a type. */
-export type ZsReferableType = ZsDeclarableType | ZsScopedTypeRef | ZsExternalImport
+export type ZsReferableType = ZsDeclarableType | ZsScopedTypeRef | ZsExternalImport | ZsAmbient
 
 export const isZsReferableType = isAny(
     isZsDeclarableType,
     isZsScopedTypeRef,
-    isZsExternalImport
+    isZsExternalImport,
+    isZsAmbient
 )<ZsReferableType>
 
 export type ZsReferableTypeLike = ZsReferableType | ZsGenericType

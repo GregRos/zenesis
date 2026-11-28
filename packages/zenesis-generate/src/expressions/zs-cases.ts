@@ -32,6 +32,9 @@ export const zsCases: {
     [ZsDeclKind.ExternalImport](node) {
         return this.get(node)
     },
+    [ZsTypeKind.ZsAmbient](node) {
+        return this.get(node)
+    },
     [ZsTypeKind.ZsInstantiation](node) {
         if (!isZsPossiblyGeneric(node.def.generic)) throw new Error("Unknown generic reference")
         const generic = this.get(node.def.generic)

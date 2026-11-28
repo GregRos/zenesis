@@ -80,5 +80,6 @@ export abstract class ZsTsTable {
     [ZsTypeKind.ZsMapped]!: MappedTypeNode;
     [ZsTypeKind.ZsKeyof]!: TypeOperatorNode;
     [ZsTypeKind.ZsIf]!: ConditionalTypeNode;
-    [ZsTypeKind.ZsLookup]!: IndexedAccessTypeNode
+    [ZsTypeKind.ZsLookup]!: IndexedAccessTypeNode;
+    [ZsTypeKind.ZsAmbient]!: TypeReferenceNode
 }

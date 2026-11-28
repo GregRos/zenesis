@@ -1,5 +1,5 @@
 export * from "./bases/index.js"
-export { __INTERNAL__, __ZENESIS_IMPORT__ } from "./symbols.js"
+export { __INTERNAL__, __ZENESIS_IMPORT__, __VALIDATES_LIKE__ } from "./symbols.js"
 export * from "./bases/constraints.js"
 export * from "./errors/errors.js"
 export * from "./generics/type-var.js"

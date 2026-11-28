@@ -3,17 +3,17 @@ import { doddlify } from "doddle"
 import { ZsDeclKind } from "../kinds.js"
 import type { $ZsMonoLike } from "../../core/bases/constraints.js"
 import type { ZsTypeVars } from "../../core/generics/type-var.js"
-import { getTypeArgObject } from "../../core/generics/type-arg.js"
 import { ZsOwnedStruct } from "../../core/bases/struct/struct.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { bindProducer } from "../../core/owners/owner-tracker.js"
 import type { ZsDeclarationDef } from "../shared.js"
 import {
     ZsGenericTypeAliasBuilder,
-    type GenericTypeProducer,
+    type GenericTypeAliasProducer,
     type ZsGenericTypeAliasAttrs
 } from "./builder.js"
 import type { z } from "zod"
+import { GenericTypeAliasContext } from "./context.js"
 import { _ZsInstantiation, type $MakeFunction } from "../../expressions/generic/instantiation.js"
 
 export interface ZsGenericTypeAliasDef<
@@ -41,8 +41,7 @@ export class ZsGenericTypeAlias<
     resolveDefinition() {
         return bindProducer(this.def.definition, this.def.owner).call(
             this.def,
-            this as ZsGenericTypeAlias,
-            getTypeArgObject(this.def.vars)
+            new GenericTypeAliasContext<Vars>(this as ZsGenericTypeAlias)
         )
     }
     protected [__VALIDATES_LIKE__]() {
@@ -58,7 +57,7 @@ export class ZsGenericTypeAlias<
 
     static create<Type extends $ZsMonoLike, Vars extends ZsTypeVars>(
         vars: Vars,
-        definition: GenericTypeProducer<Type, Vars>,
+        definition: GenericTypeAliasProducer<Type, Vars>,
         owner?: ZsOwner
     ) {
         return new ZsGenericTypeAliasBuilder<Type, Vars>(

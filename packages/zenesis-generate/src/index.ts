@@ -1,6 +1,5 @@
 import {
     ForallFunctionBuilder,
-    ZsAstExpr,
     ZsFunction,
     ZsIf,
     ZsKeyof,
@@ -9,8 +8,10 @@ import {
     ZsWorld
 } from "@zenesis/schema"
 import { z } from "zod"
+import { ZsAstExpr } from "./schemas/ast-expr.js"
 
 export * from "@zenesis/schema"
+export * from "./schemas/index.js"
 export { TsEmitter, type TsEmitterOptions } from "./modules/ts-emitter.js"
 export { TsSourceBuilder, type TsSourceBuilderOptions } from "./modules/ts-source-builder.js"
 export { TsSourcePrinter } from "./modules/ts-source-printer.js"

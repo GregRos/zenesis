@@ -1,21 +1,20 @@
 import { ZsDeclKind } from "../kinds.js"
 import type { $ZsMonoLike } from "../../core/bases/constraints.js"
-import type { $TypeVarRefsByName } from "../../core/generics/type-arg.js"
 import type { ZsTypeVars } from "../../core/generics/type-var.js"
 import { ZsBuilder } from "../../core/bases/struct/builder.js"
 import type { ZsOwner } from "../../core/owners/owner.js"
 import { ZsGenericTypeAlias } from "./generic-type-alias.js"
+import type { GenericTypeAliasContext } from "./context.js"
 
-export type GenericTypeProducer<Type extends $ZsMonoLike, Vars extends ZsTypeVars> = (
-    self: ZsGenericTypeAlias,
-    vars: $TypeVarRefsByName<Vars>
+export type GenericTypeAliasProducer<Type extends $ZsMonoLike, Vars extends ZsTypeVars> = (
+    context: GenericTypeAliasContext<Vars>
 ) => Type
 
 export interface ZsGenericTypeAliasAttrs<
     Type extends $ZsMonoLike = $ZsMonoLike,
     Vars extends ZsTypeVars = ZsTypeVars
 > {
-    definition: GenericTypeProducer<Type, Vars>
+    definition: GenericTypeAliasProducer<Type, Vars>
     vars: Vars
 }
 

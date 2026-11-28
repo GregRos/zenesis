@@ -57,7 +57,7 @@ declare.it("infers the interface shape from the declaration", expect => {
 declare.it("rejects type-alias instantiations as heritage", () => {
     const alias = new DeclarationFactory(scope)
         .forall("T")
-        .typeAlias((_, { T }) => T)
+        .typeAlias(({ vars: { T } }) => T)
         .Declare("Value")
     ZsInterface.create(function* () {}, scope)
         // @ts-expect-error Type-alias instantiations are not shaped heritage types.

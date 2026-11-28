@@ -1,0 +1,80 @@
+property:
+  explicit:
+    - "a: A"
+    - "readonly a: A"
+    - "a?: A"
+    - "readonly a?: A"
+    - "protected a: A"
+    - "private a: A"
+    - "public a: A"
+    - "private readonly a: A"
+    - "private readonly a?: A"
+  ZodOptional etc:
+    - "a?: A | undefined" # ZodOptional
+    - "a?: A" # ZodExactOptional
+method:
+  single:
+    - "a(): A"
+    - "a?(): A"
+    - "a<T>(): T"
+    - "a<T extends A>(): T"
+    - "a<T = A>(): T"
+    - "a<T extends A = A>(): T"
+    - "a<T extends A, U extends T>(): T"
+    - "a<T, U = T>(): A"
+    - "a<T>(): <U>() => U"
+    - "a<T extends <U>() => U & T>(): T"
+    - "a<T>(): <U extends T>() => T | U"
+    - "a(...args: A[]): A"
+    - "a(): this"
+    - "a(this: A): void"
+    - "public a(): A"
+    - "protected a(): A"
+    - "private a(): A"
+    - "private a?(): A"
+  overloads:
+    - ["a(): A", "a(): B"]
+    - ["b(): B", "a(): A"]
+    - ["a(): A", "a<T>(): T"]
+    - ["a?(): A", "a?(): B"]
+    - ["a(A): A", "a(B): B"]
+    - ["public a(): A", "public a(): B"]
+    - ["protected a(): A", "protected a(): B"]
+    - ["private a(): A", "private a(): B"]
+    - ["private a?(): A", "private a?(): B"]
+    - ["a<T>(): T", "a<U>(): U"]
+    - ["a<T extends A>(): T", "a<U extends B>(): U"]
+    - ["a<T, U extends T>(): T", "a<T, U extends T>(): U"]
+indexer:
+  - "[key: string]: A"
+  - "[key: number]: A"
+  - "[key: symbol]: A"
+  - "[key: string]: A | undefined" # ZodOptional
+  - "[key: `_${string}`]: A"
+construct:
+  single:
+    - "new(): A"
+    - "new(A): A"
+    - "new(A, B): A"
+    - "new(...args: A[]): A"
+    - "new<T>(): T"
+    - "new<T extends A>(T): T"
+    - "new<T, U extends T>(T): T"
+    - "new<T extends A, U extends T = T>(T): T | U"
+    - "new<T>(): <U>(T) => U | T"
+    - "new<T extends <U>() => U & T>(): T"
+    - "new<T = A>(): T"
+    - "new<T extends A = A>(): T"
+    - "abstract new(): A"
+    - "new(): {a: A}"
+  overloads:
+    - ["new(): A", "new(): B"]
+    - ["new(A): A", "new(B): B"]
+    - ["new(...args: A[]): A", "new(...args: B[]): B"]
+    - ["new<T>(): T", "new<T>(): U"]
+    - ["new<T extends A>(T): T", "new<T extends B>(T): U"]
+    - ["new<T, U extends T>(T): T", "new<T, U extends T>(T): U"]
+constructor:
+  # same as method but without the return type, optional, this arg, or generics
+call:
+  # same patterns as construct, without abstract

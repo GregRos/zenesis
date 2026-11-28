@@ -7,7 +7,7 @@ import { zs_type_of, owner } from "@testing"
 const factory = new DeclarationFactory(owner())
     .forall("T")
     .where("T", variable => variable.extends(z.string()))
-const generic = factory.typeAlias((_, { T }) => T).Declare("Value")
+const generic = factory.typeAlias(({ vars: { T } }) => T).Declare("Value")
 const argument = z.literal("hello")
 const instance = generic.make(argument)
 

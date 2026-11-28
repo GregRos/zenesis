@@ -8,7 +8,7 @@ export enum ZsTypeKind {
     ZsMapped = "zs_mapped",
     ZsMappingKeyRef = "zs_mapping_key_ref",
     ZsKeyof = "zs_keyof",
-    ZsAstExpr = "zs_ast_expr",
+    ZsAmbient = "zs_ambient",
     ZsGenericFunction = "zs_generic_function",
     ZsThis = "zs_this",
     ZsInferredTypeRef = "zs_inferred_type_ref"

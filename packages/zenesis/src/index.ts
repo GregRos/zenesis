@@ -2,7 +2,6 @@ export { zs }
 import {
     ForallFunctionBuilder,
     ZsTypeVar,
-    ZsAstExpr,
     ZsFunction,
     ZsIf,
     ZsKeyof,
@@ -11,6 +10,7 @@ import {
     ZsWorld
 } from "@zenesis/schema"
 import { z } from "zod"
+import { ZsAstExpr } from "@zenesis/generate"
 function pick<T, K extends keyof T>(obj: T, ...keys: K[]): Pick<T, K> {
     const result: any = {}
     for (const key of keys) {

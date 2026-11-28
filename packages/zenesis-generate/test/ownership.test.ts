@@ -50,7 +50,7 @@ it("emits scoped local declarations without exporting them", () => {
             const alias = this.typeAlias(() => z.string()).Declare("LocalAlias")
             this.forall("T")
                 .where("T", variable => variable.extends(z.string()))
-                .typeAlias((_, args) => args.T)
+                .typeAlias(({ vars }) => vars.T)
                 .Declare("LocalGeneric")
             yield this.interface(function* () {
                 yield this.property(local).Declare("local")

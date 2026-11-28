@@ -13,7 +13,7 @@ import type { ZsValue } from "../declarations/value/value.js"
 import type { ZsGenericClass } from "../declarations/generic-class/generic-class.js"
 import type { ZsGenericInterface } from "../declarations/generic-interface/generic-interface.js"
 import type { ZsGenericTypeAlias } from "../declarations/generic-type-alias/generic-type-alias.js"
-import { ZsAstExpr } from "./custom/ast-expr.js"
+import type { ZsAmbient } from "../modules/ambient/ambient.js"
 import { ZsFunction } from "./function/function.js"
 import { ZsGenericFunction } from "./function/generic-function.js"
 import { ZsIf } from "./conditional/if.js"
@@ -84,7 +84,7 @@ export abstract class ZsTypeNodeTable {
     [ZsTypeKind.ZsThis]!: ZsThis;
     [ZsTypeKind.ZsGenericFunction]!: ZsGenericFunction;
     [ZsTypeKind.ZsMappingKeyRef]!: ZsMappedKeyRef;
-    [ZsTypeKind.ZsAstExpr]!: ZsAstExpr;
+    [ZsTypeKind.ZsAmbient]!: ZsAmbient;
 
     [ZsTypeKind.ZsFunction]!: ZsFunction;
     [ZsTypeKind.ZsMapped]!: ZsMapped;

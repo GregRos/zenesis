@@ -3,11 +3,12 @@ import {
     isZsDeclarableTypeLike,
     ZsReferableTypeLike,
     isZsWorldImport,
-    isZsExternalImport,
+    isZsAmbient,
     isZsReferableTypeLike
 } from "@zenesis/schema"
 import { Doddle, doddle } from "doddle"
 import { Declaration, TypeReferenceNode } from "@typescript/native/ast"
+import { _createAmbientTypeNode } from "./create-ambient-type.js"
 
 export interface TypeDeclRef {
     declaration: Declaration
@@ -36,6 +37,8 @@ export class NodeMap {
     get(node: ZsReferableTypeLike): TypeReferenceNode {
         // Imports carry origin information that a declaration ID alone cannot distinguish.
         if (isZsWorldImport(node)) return this._missingNode(node)
+        // Ambient types are global: referenced by name, never declared or imported.
+        if (isZsAmbient(node)) return _createAmbientTypeNode(node.name)
         const entry = this._map.get(node)
         if (
             entry &&
