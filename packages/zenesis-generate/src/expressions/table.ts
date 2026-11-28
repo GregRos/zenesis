@@ -8,6 +8,7 @@ import {
     KeywordTypeNode,
     LiteralTypeNode,
     MappedTypeNode,
+    TemplateLiteralTypeNode,
     ThisTypeNode,
     TupleTypeNode,
     TypeLiteralNode,
@@ -32,6 +33,7 @@ export abstract class ZodTsTable {
     [ZodTypeKind.ZodSet]!: TypeReferenceNode;
     [ZodTypeKind.ZodRecord]!: TypeReferenceNode;
     [ZodTypeKind.ZodLiteral]!: TypeNode;
+    [ZodTypeKind.ZodTemplateLiteral]!: TemplateLiteralTypeNode | LiteralTypeNode;
     [ZodTypeKind.ZodNull]!: LiteralTypeNode;
     [ZodTypeKind.ZodNaN]!: LiteralTypeNode;
     [ZodTypeKind.ZodUndefined]!: KeywordTypeNode;
