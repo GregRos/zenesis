@@ -12,7 +12,7 @@ import {
     ZsProperty,
     ZsTypeVar
 } from "@zenesis/schema"
-import { SyntaxKind, isIdentifier, type Node } from "@typescript/native/ast"
+import { SyntaxKind, isIdentifier, isTypeLiteralNode, type Node } from "@typescript/native/ast"
 import { z } from "zod"
 
 const refs = NodeMap.create(() => {
@@ -51,6 +51,7 @@ it("always emits callable properties as properties", () => {
     expect(generatedType?.kind).toBe(SyntaxKind.IntersectionType)
 
     const object = expressions.recurse(z.object({ callback: callable }))
+    if (!isTypeLiteralNode(object)) throw new Error("expected a type literal")
     expect(object.members).toHaveLength(1)
     expect(object.members[0].kind).toBe(SyntaxKind.PropertySignature)
 })

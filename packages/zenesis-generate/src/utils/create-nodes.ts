@@ -1,4 +1,5 @@
 import {
+    IndexSignatureDeclaration,
     MappedTypeNode,
     ParameterDeclaration,
     QuestionToken,
@@ -51,6 +52,22 @@ export function _createMappedTypeNode({
         getOptional(modifiers.optional),
         valueType,
         undefined
+    )
+}
+
+export function _createStringIndexSignature(valueType: TypeNode): IndexSignatureDeclaration {
+    return tf.createIndexSignatureDeclaration(
+        undefined,
+        [
+            tf.createParameterDeclaration(
+                undefined,
+                undefined,
+                tf.createIdentifier("key"),
+                undefined,
+                tf.createKeywordTypeNode(SyntaxKind.StringKeyword)
+            )
+        ],
+        valueType
     )
 }
 

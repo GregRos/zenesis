@@ -7,6 +7,7 @@ import {
     ZsTypeKind,
     ZodTypeNodeTable,
     ZsTypeNodeTable,
+    getZsType,
     zenesisError
 } from "@zenesis/schema"
 import {
@@ -24,6 +25,7 @@ import {
     _createKeyOfNode,
     _createMappedTypeNode,
     _createNullable,
+    _createStringIndexSignature,
     _createTemplateLiteral,
     _TemplatePart,
     _createTupleItem,
@@ -199,9 +201,28 @@ export const zodCases: {
         return this.recurse(zodToZsFunction(zodFunctionNode.def))
     },
     [ZodTypeKind.ZodObject](node) {
-        const members = node.shape
-        const properties = this.convertZodShape(members)
-        return tf.createTypeLiteralNode(properties)
+        const properties = this.convertZodShape(node.shape)
+        const catchall = node.def.catchall as $ZsMonoLike | undefined
+        // strict objects set catchall to never: no extra keys, so no index signature
+        if (!catchall || getZsType(catchall) === ZodTypeKind.ZodNever) {
+            return tf.createTypeLiteralNode(properties)
+        }
+        const indexSignature = _createStringIndexSignature(this.recurse(catchall))
+        const catchallKind = getZsType(catchall)
+        // Every property type is assignable to unknown/any, so one literal is valid.
+        // Otherwise `{ a: number; [key: string]: string }` is a TS2411 error, so
+        // keep the properties and the index signature in separate literals.
+        if (
+            properties.length === 0 ||
+            catchallKind === ZodTypeKind.ZodUnknown ||
+            catchallKind === ZodTypeKind.ZodAny
+        ) {
+            return tf.createTypeLiteralNode([...properties, indexSignature])
+        }
+        return tf.createIntersectionTypeNode([
+            tf.createTypeLiteralNode(properties),
+            tf.createTypeLiteralNode([indexSignature])
+        ])
     },
     [ZodTypeKind.ZodOptional](node) {
         // convert to T | undefined

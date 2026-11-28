@@ -56,7 +56,7 @@ export abstract class ZodTsTable {
     [ZodTypeKind.ZodUnion]!: UnionTypeNode;
     [ZodTypeKind.ZodNullable]!: UnionTypeNode;
     [ZodTypeKind.ZodFunction]!: FunctionTypeNode;
-    [ZodTypeKind.ZodObject]!: TypeLiteralNode;
+    [ZodTypeKind.ZodObject]!: TypeLiteralNode | IntersectionTypeNode;
     [ZodTypeKind.ZodTuple]!: TupleTypeNode;
     [ZodTypeKind.ZodIntersection]!: IntersectionTypeNode;
     [ZodTypeKind.ZodArray]!: ArrayTypeNode

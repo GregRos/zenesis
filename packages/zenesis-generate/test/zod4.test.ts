@@ -1,8 +1,14 @@
 import { testOwner } from "./test-owner.js"
+import "./ts-text.js"
 import { TypeExprContext } from "@lib/expressions/type-expr-context"
 import { MemberContext } from "@lib/members/member-context"
 import { NodeMap } from "@lib/utils/node-map"
-import { SyntaxKind, isRestTypeNode, isPropertySignatureDeclaration } from "@typescript/native/ast"
+import {
+    SyntaxKind,
+    isRestTypeNode,
+    isPropertySignatureDeclaration,
+    isTypeLiteralNode
+} from "@typescript/native/ast"
 import { z } from "zod"
 import {
     ZsConstructor,
@@ -116,6 +122,7 @@ it("preserves optional and readonly object property modifiers", () => {
             maybe: z.number().optional().readonly()
         })
     )
+    if (!isTypeLiteralNode(generated)) throw new Error("expected a type literal")
     expect(generated.members).toHaveLength(2)
     expect(generated.members[0]).toMatchObject({
         kind: SyntaxKind.PropertySignature,
@@ -130,6 +137,66 @@ it("preserves optional and readonly object property modifiers", () => {
         ])
         expect(property.type?.kind).toBe(SyntaxKind.NumberKeyword)
     }
+})
+
+it.each([
+    {
+        name: "plain object",
+        schema: z.object({ a: z.string() }),
+        expected: "{ a: string }"
+    },
+    {
+        name: "strict object",
+        schema: z.strictObject({ a: z.string() }),
+        expected: "{ a: string }"
+    },
+    {
+        name: "catchall never",
+        schema: z.object({ a: z.string() }).catchall(z.never()),
+        expected: "{ a: string }"
+    },
+    {
+        name: "loose object",
+        schema: z.looseObject({ a: z.string() }),
+        expected: "{ a: string; [key: string]: unknown }"
+    },
+    {
+        name: "passthrough object",
+        schema: z.object({ a: z.string() }).passthrough(),
+        expected: "{ a: string; [key: string]: unknown }"
+    },
+    {
+        name: "catchall any",
+        schema: z.object({ a: z.string() }).catchall(z.any()),
+        expected: "{ a: string; [key: string]: any }"
+    },
+    {
+        name: "catchall without properties",
+        schema: z.object({}).catchall(z.number()),
+        expected: "{ [key: string]: number }"
+    },
+    {
+        name: "catchall with properties",
+        schema: z.object({ a: z.string() }).catchall(z.number()),
+        expected: "{ a: string } & { [key: string]: number }"
+    },
+    {
+        name: "catchall with optional properties",
+        schema: z.object({ a: z.string().optional() }).catchall(z.number()),
+        expected: "{ a?: string } & { [key: string]: number }"
+    },
+    {
+        name: "composite catchall",
+        schema: z.object({ a: z.string() }).catchall(z.union([z.number(), z.boolean()])),
+        expected: "{ a: string } & { [key: string]: number | boolean }"
+    },
+    {
+        name: "nested catchall",
+        schema: z.object({ inner: z.looseObject({}) }),
+        expected: "{ inner: { [key: string]: unknown } }"
+    }
+])("emits catchall index signatures: $name", ({ schema, expected }) => {
+    expect(context.recurse(schema)).toBeTs(expected)
 })
 
 it("emits generic function constraints and defaults", () => {
