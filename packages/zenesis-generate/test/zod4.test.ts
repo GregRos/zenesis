@@ -173,11 +173,33 @@ it("dispatches structural members through their public definitions", () => {
     expect(construct[0].kind).toBe(SyntaxKind.ConstructSignature)
 })
 
-it("rejects transforms and pipelines explicitly", () => {
+it("rejects transforms with an informative error", () => {
     expect(() => context.recurse(z.transform(value => value))).toThrow(
-        "Transforms are not supported"
+        expect.objectContaining({
+            code: "zenesis/expression/unsupported-transform",
+            message: expect.stringContaining("Cannot generate a type for a Zod transform")
+        })
     )
-    expect(() => context.recurse(z.string().transform(value => value.length))).toThrow(
-        "Pipelines are not supported"
+})
+
+it.each([
+    [".transform()", z.string().transform(value => value.length)],
+    ["z.preprocess()", z.preprocess(value => String(value), z.string())],
+    [".pipe()", z.string().pipe(z.string().min(1))],
+    [
+        "z.codec()",
+        z.codec(z.string(), z.number(), {
+            decode: value => Number(value),
+            encode: value => String(value)
+        })
+    ]
+] as const)("rejects pipelines created by %s and names their source", (source, schema) => {
+    expect(() => context.recurse(schema)).toThrow(
+        expect.objectContaining({
+            code: "zenesis/expression/unsupported-pipeline",
+            message: expect.stringContaining(
+                `Cannot generate a type for a Zod pipeline (created by ${source})`
+            )
+        })
     )
 })

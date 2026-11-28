@@ -6,7 +6,8 @@ import {
     ZodTypeKind,
     ZsTypeKind,
     ZodTypeNodeTable,
-    ZsTypeNodeTable
+    ZsTypeNodeTable,
+    zenesisError
 } from "@zenesis/schema"
 import {
     _createAmbientTypeNode,
@@ -43,10 +44,32 @@ export const zodCases: {
         return tf.createUnionTypeNode(node.options.map(value => _createLiteralNode(value)))
     },
     [ZodTypeKind.ZodPipeline](node) {
-        throw new Error("Pipelines are not supported")
+        const isTransform = (schema: unknown) =>
+            (schema as $ZsMonoLike).def.type === ZodTypeKind.ZodTransform
+        const kind = node.def.transform
+            ? "z.codec()"
+            : isTransform(node.def.out)
+              ? ".transform()"
+              : isTransform(node.def.in)
+                ? "z.preprocess()"
+                : ".pipe()"
+        return zenesisError({
+            code: "expression/unsupported-pipeline",
+            message:
+                `Cannot generate a type for a Zod pipeline (created by ${kind}). ` +
+                "A pipeline has separate input and output types, and zenesis emits one type per schema. " +
+                "Use a schema without .pipe(), .transform(), z.preprocess() or z.codec() " +
+                "that describes the type you want to emit."
+        })
     },
     [ZodTypeKind.ZodTransform](node) {
-        throw new Error("Transforms are not supported")
+        return zenesisError({
+            code: "expression/unsupported-transform",
+            message:
+                "Cannot generate a type for a Zod transform (z.transform()). " +
+                "Its output type exists only in TypeScript, not at runtime, so zenesis cannot read it. " +
+                "Use a schema that describes the transformed value instead."
+        })
     },
     [ZodTypeKind.ZodLiteral](node) {
         const members = node.def.values.map(value => _createLiteralNode(value))
