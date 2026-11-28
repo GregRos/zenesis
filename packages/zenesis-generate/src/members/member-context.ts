@@ -50,7 +50,8 @@ export class MemberContext extends BaseContext {
     convert<Node extends ZsMemberNodeTable[keyof ZsMemberNodeTable]>(
         member: Node
     ): ZsToTsMemberTable[Node["def"]["zsType"]] {
-        return (cases as any)[member.def.zsType].call(this, member)
+        const entered = this.create(this._refs.enter(member, member.def.zsType))
+        return (cases as any)[member.def.zsType].call(entered, member)
     }
     createExpressionContext() {
         return new TypeExprContext(this._refs)

@@ -50,7 +50,8 @@ export class TypeExprContext extends BaseContext {
                 ? zsCases
                 : zodCases
         if (kind in cases) {
-            return (cases as any)[kind].call(this, node) as any
+            const entered = this.create(this._refs.enter(node, kind))
+            return (cases as any)[kind].call(entered, node) as any
         }
         throw new Error(`Node type not handled: ${kind}`)
     }
