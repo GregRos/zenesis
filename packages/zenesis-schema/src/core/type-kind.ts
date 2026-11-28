@@ -10,8 +10,7 @@ export enum ZsTypeKind {
     ZsKeyof = "zs_keyof",
     ZsAmbient = "zs_ambient",
     ZsGenericFunction = "zs_generic_function",
-    ZsThis = "zs_this",
-    ZsInferredTypeRef = "zs_inferred_type_ref"
+    ZsThis = "zs_this"
 }
 
 export enum ZodTypeKind {

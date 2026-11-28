@@ -291,20 +291,6 @@ it("resolves declaration targets in keyof and indexed access expressions", () =>
     expect(missing).not.toHaveBeenCalled()
 })
 
-it.each([
-    { schema: z.custom(), kind: "custom" },
-    {
-        schema: {
-            def: { type: "custom", zsType: ZsTypeKind.ZsInferredTypeRef }
-        },
-        kind: ZsTypeKind.ZsInferredTypeRef
-    },
-    { schema: { def: { type: "unhandled" } }, kind: "unhandled" }
-])("rejects unhandled schema kind $kind", ({ schema, kind }) => {
-    // @ts-expect-error: intentionally passing an unhandled schema kind to test error handling
-    expect(() => context.recurse(schema)).toThrow(`Node type not handled: ${kind}`)
-})
-
 it("rejects nonoptional wrappers rather than dropping the wrapper", () => {
     expect(() => context.recurse(z.string().optional().nonoptional())).toThrow(
         "Nonoptional wrappers are not supported in type generation"
