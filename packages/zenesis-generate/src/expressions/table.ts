@@ -50,7 +50,7 @@ export abstract class ZodTsTable {
     [ZodTypeKind.ZodCatch]!: TypeNode;
     [ZodTypeKind.ZodDefault]!: TypeNode;
     [ZodTypeKind.ZodPrefault]!: TypeNode;
-    [ZodTypeKind.ZodNonOptional]!: TypeNode;
+    [ZodTypeKind.ZodNonOptional]!: TypeReferenceNode;
     [ZodTypeKind.ZodExactOptional]!: UnionTypeNode;
     [ZodTypeKind.ZodOptional]!: UnionTypeNode;
     [ZodTypeKind.ZodUnion]!: UnionTypeNode;

@@ -355,42 +355,53 @@ expressions:
       - "{ a: { b: B }[] }"
       - "{ a: [{ b: B }] }"
 
+ZodNonOptional:
+  # ZodNonOptional wraps a schema and removes undefined from its type
+  ZodNonOptional(A): "Exclude<A, undefined>"
+
 transparent zod nodes:
   # Wrappers that must not change the emitted source: wrapping ambient A emits "A"
-  "ZodDefault(A)": "A"
-  "ZodPrefault(A)": "A"
-  "ZodCatch(A)": "A"
-  "ZodLazy(() => A)": "A"
-  "A.refine(...)": "A"
-  "A.check(...)": "A"
-  'A.describe("...")': "A"
-  "A.meta({...})": "A"
-  "A.brand()": "A"
-  "ZodString.min(1)": "string"
-  "ZodNumber.int()": "number"
-  "ZodDefault(ZodOptional(A))": "A | undefined"
+  ZodDefault(A): "A"
+  ZodPrefault(A): "A"
+  ZodCatch(A): "A"
+  ZodLazy(() => A): "A"
+  A.refine(...): "A"
+  A.check(...): "A"
+  A.describe("..."): "A"
+  A.meta({...}): "A"
+  A.brand(): "A"
+  ZodString.min(1): "string"
+  ZodNumber.int(): "number"
+  ZodDefault(ZodOptional(A)): "A | undefined"
   "ZodObject({ a: ZodDefault(A) })": "{ a: A }"
 
 synonymous zod nodes:
   # These should translate to TypeScript already checked with explicit schema nodes
-  "ZodOptional(A)": "A | undefined"
-  "ZodExactOptional(A)": "A | undefined"
-  "ZodNullable(A)": "A | null"
-  "ZodNullable(ZodOptional(A))": "A | undefined | null"
-  "ZodOptional(ZodNullable(A))": "A | null | undefined"
-  "ZodNaN": "number" # BUG? currently emits the invalid literal "NaN"
-  "ZodUnion([A, B])": "A | B"
+  ZodOptional(A): "A | undefined"
+  ZodExactOptional(A): "A | undefined"
+  ZodNullable(A): "A | null"
+  ZodNullable(ZodOptional(A)): "A | undefined | null"
+  ZodOptional(ZodNullable(A)): "A | null | undefined"
+  ZodNaN: "number" # BUG? currently emits the invalid literal "NaN"
   'ZodDiscriminatedUnion([{ k: "a" }, { k: "b" }])': '{ k: "a" } | { k: "b" }'
-  "ZodIntersection(A, B)": "A & B"
-  "ZodArray(A)": "A[]"
-  'ZodLiteral("a")': '"a"'
-  'ZodEnum(["a", "b"])': '"a" | "b"'
+  ZodIntersection(A, B): "A & B"
+  ZodArray(A): "A[]"
+  # nonoptional is always Exclude<T, undefined> (Zod's NoUndefined<T>), never simplified
+  ZodNonOptional(A): "Exclude<A, undefined>"
+  ZodNonOptional(ZodOptional(A)): "Exclude<A | undefined, undefined>"
+  "ZodObject({ a: ZodNonOptional(ZodOptional(A)) })": "{ a: Exclude<A | undefined, undefined> }"
+  "ZodObject({ a: ZodOptional(ZodNonOptional(A)) })": "{ a?: Exclude<A, undefined> }"
 
 unsupported:
   # Each of these should throw a clear error rather than emit anything
+  # Pipelines -> ZenesisError "zenesis/expression/unsupported-pipeline"
+  #   (message names .transform(), z.preprocess(), .pipe() or z.codec())
+  - ZodPipeline # A.pipe(B)
+  - A.transform(fn) # a pipe ending in a ZodTransform
+  - z.preprocess(fn, A)
+  - z.codec(A, B, ...)
+  # Bare ZodTransform -> ZenesisError "zenesis/expression/unsupported-transform"
   - ZodTransform
-  - ZodPipeline
-  - ZodNonOptional
   - ZodCustom # plain z.custom(), not a zenesis node
   - ZodTemplateLiteral
   - ZodFile

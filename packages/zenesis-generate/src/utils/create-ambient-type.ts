@@ -1,4 +1,4 @@
-import { TypeNode, TypeReferenceNode } from "@typescript/native/ast"
+import { SyntaxKind, TypeNode, TypeReferenceNode } from "@typescript/native/ast"
 import { tf } from "./tf.js"
 
 export function _createAmbientTypeNode(
@@ -22,6 +22,18 @@ export function _createPromiseNode(type: TypeNode): TypeReferenceNode {
 
 export function _createReadonlyNode(type: TypeNode): TypeReferenceNode {
     return _createAmbientTypeNode("Readonly", [type])
+}
+
+/**
+ * `Exclude<T, undefined>`, matching Zod's `NoUndefined<T>` output for `.nonoptional()`. Always
+ * emitted as-is: `undefined` can come from unions, aliases or generic instantiations, so removing
+ * it structurally is unsound and is left to the compiler.
+ */
+export function _createNonOptionalNode(type: TypeNode): TypeReferenceNode {
+    return _createAmbientTypeNode("Exclude", [
+        type,
+        tf.createKeywordTypeNode(SyntaxKind.UndefinedKeyword)
+    ])
 }
 
 export function _createRecord(

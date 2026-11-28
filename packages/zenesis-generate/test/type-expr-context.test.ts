@@ -291,11 +291,45 @@ it("resolves declaration targets in keyof and indexed access expressions", () =>
     expect(missing).not.toHaveBeenCalled()
 })
 
-it("rejects nonoptional wrappers rather than dropping the wrapper", () => {
-    expect(() => context.recurse(z.string().optional().nonoptional())).toThrow(
-        "Nonoptional wrappers are not supported in type generation"
-    )
+it.each([
+    ["a plain schema", z.string().nonoptional(), "Exclude<string, undefined>"],
+    [
+        "an optional schema",
+        z.string().optional().nonoptional(),
+        "Exclude<string | undefined, undefined>"
+    ],
+    [
+        "an optional union containing undefined",
+        z.union([z.string(), z.undefined()]).optional().nonoptional(),
+        "Exclude<(string | undefined) | undefined, undefined>"
+    ],
+    ["a declaration reference", model.nonoptional(), "Exclude<ResolvedModel, undefined>"]
+] as const)("wraps nonoptional %s in Exclude without simplifying", (_, schema, expected) => {
+    expect(context.set(model, resolvedModel).recurse(schema)).toBeTs(expected)
 })
+
+it.each([
+    [
+        "nonoptional(optional(T))",
+        z.string().optional().nonoptional(),
+        "{ a: Exclude<string | undefined, undefined> }"
+    ],
+    [
+        "optional(nonoptional(T))",
+        z.string().nonoptional().optional(),
+        "{ a?: Exclude<string, undefined> }"
+    ],
+    [
+        "readonly(nonoptional(optional(T)))",
+        z.string().optional().nonoptional().readonly(),
+        "{ readonly a: Exclude<string | undefined, undefined> }"
+    ]
+] as const)(
+    "emits %s object properties with the matching optional modifier",
+    (_, schema, expected) => {
+        expect(context.recurse(z.object({ a: schema }))).toBeTs(expected)
+    }
+)
 
 it("propagates reference resolution failures from nested expressions", () => {
     const error = new Error("Cannot resolve Value")

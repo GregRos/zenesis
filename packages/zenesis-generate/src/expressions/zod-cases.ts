@@ -12,6 +12,7 @@ import {
 import {
     _createAmbientTypeNode,
     _createMapNode,
+    _createNonOptionalNode,
     _createPromiseNode,
     _createReadonlyNode,
     _createRecord,
@@ -178,7 +179,7 @@ export const zodCases: {
         return this.recurse(node.def.innerType)
     },
     [ZodTypeKind.ZodNonOptional](node) {
-        throw new Error("Nonoptional wrappers are not supported in type generation")
+        return _createNonOptionalNode(this.recurse(node.def.innerType))
     },
     [ZodTypeKind.ZodExactOptional](node) {
         return _createExactOptional(this.recurse(node.def.innerType))
