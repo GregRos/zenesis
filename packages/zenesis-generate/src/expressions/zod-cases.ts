@@ -1,6 +1,13 @@
 import { SyntaxKind, TypeNode } from "@typescript/native/ast"
+import { z } from "zod"
 
-import { ZodTypeKind, ZsTypeKind, ZodTypeNodeTable, ZsTypeNodeTable } from "@zenesis/schema"
+import {
+    $ZsMonoLike,
+    ZodTypeKind,
+    ZsTypeKind,
+    ZodTypeNodeTable,
+    ZsTypeNodeTable
+} from "@zenesis/schema"
 import {
     _createAmbientTypeNode,
     _createMapNode,
@@ -15,6 +22,8 @@ import {
     _createKeyOfNode,
     _createMappedTypeNode,
     _createNullable,
+    _createTemplateLiteral,
+    _TemplatePart,
     _createTupleItem,
     _createTupleRest
 } from "../utils/create-nodes.js"
@@ -42,6 +51,24 @@ export const zodCases: {
     [ZodTypeKind.ZodLiteral](node) {
         const members = node.def.values.map(value => _createLiteralNode(value))
         return members.length === 1 ? members[0] : tf.createUnionTypeNode(members)
+    },
+    [ZodTypeKind.ZodTemplateLiteral](node) {
+        const parts = node.def.parts.map((part): _TemplatePart => {
+            if (typeof part !== "object" || part === null) {
+                // Zod interpolates `undefined` as an empty string
+                return part === undefined ? "" : `${part}`
+            }
+            const schema = part as unknown as $ZsMonoLike
+            if (schema instanceof z.ZodOptional) {
+                // Same for optional schema parts
+                return tf.createUnionTypeNode([
+                    this.recurse(schema.def.innerType as $ZsMonoLike),
+                    _createLiteralNode("")
+                ])
+            }
+            return this.recurse(schema)
+        })
+        return _createTemplateLiteral(parts)
     },
     [ZodTypeKind.ZodNull](node) {
         return _createLiteralNode(null)

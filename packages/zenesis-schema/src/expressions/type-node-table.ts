@@ -40,6 +40,7 @@ export abstract class ZodTypeNodeTable {
     [ZodTypeKind.ZodSet]!: z.ZodSet<$ZsMonoLike>;
     [ZodTypeKind.ZodRecord]!: z.ZodRecord<z.ZodType<PropertyKey>, $ZsMonoLike>;
     [ZodTypeKind.ZodLiteral]!: z.ZodLiteral;
+    [ZodTypeKind.ZodTemplateLiteral]!: z.ZodTemplateLiteral;
     [ZodTypeKind.ZodNull]!: z.ZodNull;
     [ZodTypeKind.ZodNaN]!: z.ZodNaN;
     [ZodTypeKind.ZodUndefined]!: z.ZodUndefined;

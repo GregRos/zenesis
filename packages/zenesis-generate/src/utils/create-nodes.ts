@@ -4,9 +4,13 @@ import {
     QuestionToken,
     RestTypeNode,
     SyntaxKind,
+    TemplateLiteralTypeSpan,
+    TokenFlags,
     TypeNode,
     TypeOperatorNode,
     TypeParameterDeclaration,
+    LiteralTypeNode,
+    TemplateLiteralTypeNode,
     UnionTypeNode
 } from "@typescript/native/ast"
 import { ZsMapped, ZsTypeVar } from "@zenesis/schema"
@@ -99,4 +103,46 @@ export function _createTupleItem(type: TypeNode, optional?: QuestionToken): Type
 
 export function _createTupleRest(type: TypeNode): RestTypeNode {
     return tf.createRestTypeNode(tf.createArrayTypeNode(type))
+}
+
+export type _TemplatePart = string | TypeNode
+
+function escapeTemplateText(text: string): string {
+    return text.replace(/\\|`|\$\{/g, match => `\\${match}`)
+}
+
+/**
+ * Creates a template literal type from a sequence of literal text and type parts. Adjacent text
+ * parts are merged. Without any type parts, this produces a plain string literal type.
+ */
+export function _createTemplateLiteral(
+    parts: readonly _TemplatePart[]
+): TemplateLiteralTypeNode | LiteralTypeNode {
+    const texts = [""]
+    const types: TypeNode[] = []
+    for (const part of parts) {
+        if (typeof part === "string") {
+            texts[texts.length - 1] += part
+        } else {
+            types.push(part)
+            texts.push("")
+        }
+    }
+    if (types.length === 0) {
+        return _createLiteralNode(texts[0])
+    }
+    const [head, ...rest] = texts
+    const spans = types.map((type, i): TemplateLiteralTypeSpan => {
+        const text = rest[i]
+        const raw = escapeTemplateText(text)
+        const literal =
+            i === types.length - 1
+                ? tf.createTemplateTail(text, raw, TokenFlags.None)
+                : tf.createTemplateMiddle(text, raw, TokenFlags.None)
+        return tf.createTemplateLiteralTypeSpan(type, literal)
+    })
+    return tf.createTemplateLiteralTypeNode(
+        tf.createTemplateHead(head, escapeTemplateText(head), TokenFlags.None),
+        spans
+    )
 }
