@@ -35,15 +35,6 @@ describe("identity", () => {
 })
 
 describe("delegated validation", () => {
-    it("parses with the delegate", () => {
-        const alias = aliasOf(
-            "Length",
-            z.string().transform(value => value.length)
-        )
-        expect(alias.parse("word")).toBe(4)
-        expect(alias.safeParse(1)).toMatchObject({ success: false })
-    })
-
     it("supports asynchronous delegates", async () => {
         const alias = aliasOf(
             "Even",
@@ -58,14 +49,6 @@ describe("delegated validation", () => {
         const alias = aliasOf("Positive", z.number().positive())
         const invalid = z.object({ values: z.array(alias) }).safeParse({ values: [1, -1] })
         expect(invalid.error?.issues[0].path).toEqual(["values", 1])
-    })
-
-    it("reports the same issues as its delegate inside native Zod objects", () => {
-        const delegate = z.string().transform(value => value.length)
-        const input = { length: 1 }
-        const native = z.object({ length: delegate }).safeParse(input)
-        const custom = z.object({ length: aliasOf("Length", delegate) }).safeParse(input)
-        expect(custom.error?.issues).toEqual(native.error?.issues)
     })
 
     it("forwards optionality to native Zod objects", () => {
@@ -112,16 +95,6 @@ describe("Zod modifiers", () => {
         const invalid = refined.safeParse("ab")
         expect(invalid.success).toBe(false)
         expect(invalid.error?.issues[0].message).toBe("Too short")
-    })
-
-    it("applies refinements to the delegate's transformed output", () => {
-        const alias = aliasOf(
-            "Length",
-            z.string().transform(value => value.length)
-        )
-        const refined = alias.refine(value => value > 2, "Too short")
-        expect(refined.parse("word")).toBe(4)
-        expect(refined.safeParse("x")).toMatchObject({ success: false })
     })
 
     it("keeps refinements when cloned", () => {

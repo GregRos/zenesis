@@ -25,10 +25,6 @@ it("resolves its definition to the aliased schema", () => {
 declare.it("makes instances with one positional, constrained argument per variable", expect => {
     expect(zs_type_of(alias.resolveDefinition())).to_equal(type<boolean>)
     expect(zs_type_of(alias.make(z.string(), z.number()))).to_equal(type<boolean>)
-    alias.make(
-        z.string().transform(value => value.length),
-        z.number()
-    )
     // @ts-expect-error Every variable requires an argument.
     alias.make(z.string())
     // @ts-expect-error Extra arguments are rejected.

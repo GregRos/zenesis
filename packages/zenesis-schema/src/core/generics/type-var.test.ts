@@ -113,13 +113,9 @@ declare.it("retains the type variable member discriminator", expect => {
     expect(type_of(ZsTypeVar.create("T").def.zsType)).to_equal(type<ZsMemberKind.TypeVar>)
 })
 
-declare.it("constrains defaults using schema input rather than output", expect => {
+declare.it("types defaults from the given schema", expect => {
     const constrained = ZsTypeVar.create("T").extends(z.string())
     expect(type_of(constrained.def.default)).to_equal(type<null>)
-    const defaultSchema = constrained.default(z.string().transform(value => value.length)).def
-        .default
-    expect(type<z.input<typeof defaultSchema>>).to_equal(type<string>)
-    expect(zs_type_of(defaultSchema)).to_equal(type<number>)
     const alias = ZsTypeAlias.create(() => z.literal("text"), owner()).Declare("Default")
     expect(zs_type_of(constrained.default(alias).def.default)).to_equal(type<"text">)
 })

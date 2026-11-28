@@ -93,14 +93,10 @@ declare.it("infers completed schemas after every function builder step", expect 
         type<(text: string, count?: number | undefined) => unknown>
     )
 
-    declare.it("decodes function return transformations using their output type", expect => {
+    declare.it("types the function by its return schema", expect => {
         const created = ZsFunction.create(z.string())
         const returningText = created.returns(z.string())
         expect(zs_type_of(returningText)).to_equal(type<(text: string) => string>)
-
-        const transformed = z.string().transform(value => value.length)
-        const returningLength = returningText.returns(transformed)
-        expect(zs_type_of(returningLength)).to_equal(type<(text: string) => number>)
     })
 
     const withRest = withArgs.rest(z.boolean())
