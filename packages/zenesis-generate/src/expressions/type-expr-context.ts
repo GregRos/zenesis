@@ -14,6 +14,7 @@ import { MemberContext } from "../members/member-context.js"
 import { NodeMap } from "../utils/node-map.js"
 import { extractModifiers } from "../utils/extract-modifiers.js"
 import { tf } from "../utils/tf.js"
+import { _createPropertyName } from "../utils/create-property-name.js"
 import { zodCases } from "./zod-cases.js"
 import { ZodTsTable, ZsTsTable } from "./table.js"
 import { zsCases } from "./zs-cases.js"
@@ -69,7 +70,7 @@ export class TypeExprContext extends BaseContext {
             )
             return tf.createPropertySignatureDeclaration(
                 readonly && [readonly],
-                tf.createIdentifier(name),
+                _createPropertyName(name),
                 optional,
                 this.recurse(innerType),
                 tf.createOmittedExpression()

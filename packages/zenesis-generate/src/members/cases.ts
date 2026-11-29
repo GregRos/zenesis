@@ -2,6 +2,7 @@ import { ZsMemberKind, ZsMemberNodeTable } from "@zenesis/schema"
 import { Modifier } from "@typescript/native/ast"
 import { extractModifiers } from "../utils/extract-modifiers.js"
 import { tf } from "../utils/tf.js"
+import { _createPropertyName } from "../utils/create-property-name.js"
 import { getAccess, getPropertyModifiers } from "../utils/tokens.js"
 import { MemberContext } from "./member-context.js"
 import { ZsToTsMemberTable } from "./table.js"
@@ -21,13 +22,13 @@ export const cases: {
     },
     [ZsMemberKind.Property](member) {
         const ctx = this.createExpressionContext()
-        const name = member.def.name
+        const name = member.name
         const type = member.def.type
         const { optional, readonly, innerType } = extractModifiers(type, "optional", "readonly")
         return [
             tf.createPropertySignatureDeclaration(
                 getPropertyModifiers(member, readonly),
-                tf.createIdentifier(name),
+                _createPropertyName(name),
                 optional,
                 ctx.recurse(innerType),
                 tf.createOmittedExpression()
@@ -44,7 +45,7 @@ export const cases: {
             (typeVars, args, returns) =>
                 tf.createMethodSignatureDeclaration(
                     modifiers,
-                    tf.createIdentifier(member.name),
+                    _createPropertyName(member.name),
                     undefined,
                     typeVars,
                     args,
