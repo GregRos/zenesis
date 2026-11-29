@@ -22,13 +22,26 @@ function emit(build: (world: ZsWorld) => void) {
     return readFileSync(join(directory, "models.ts"), "utf8")
 }
 
-const names = ["plain", "$dollar_", "default", "foo-bar", "1x", "has space", "", 'q"uote']
+const names = [
+    "plain",
+    "$dollar_",
+    "default",
+    "foo-bar",
+    "1x",
+    "01",
+    "1",
+    "has space",
+    "",
+    'q"uote'
+]
 const expected = [
     "plain",
     "$dollar_",
     "default",
     '"foo-bar"',
     '"1x"',
+    '"01"',
+    "1",
     '"has space"',
     '""',
     '"q\\"uote"'

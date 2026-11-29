@@ -26,12 +26,11 @@ cases("object property modifier order", [
     bug(ts(z.object({ a: A.readonly().optional() }), "{ readonly a?: A | undefined }"))
 ])
 
-// names that aren't identifiers currently print unquoted, which is invalid TypeScript
 cases("object property names", [
-    bug(ts(z.object({ "a-b": A }), '{ "a-b": A }')),
-    bug(ts(z.object({ "": A }), '{ "": A }')),
+    ts(z.object({ "a-b": A }), '{ "a-b": A }'),
+    ts(z.object({ "": A }), '{ "": A }'),
     ts(z.object({ "1": A }), "{ 1: A }"),
-    bug(ts(z.object({ "has space": A }), '{ "has space": A }')),
+    ts(z.object({ "has space": A }), '{ "has space": A }'),
     // reserved words are valid property names
     ts(z.object({ class: A }), "{ class: A }"),
     ts(z.object({ $a: A, _b: B }), "{ $a: A; _b: B }")
