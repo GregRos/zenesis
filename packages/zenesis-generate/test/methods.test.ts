@@ -12,7 +12,13 @@ import {
     ZsProperty,
     ZsTypeVar
 } from "@zenesis/schema"
-import { SyntaxKind, isIdentifier, isTypeLiteralNode, type Node } from "@typescript/native/ast"
+import {
+    SyntaxKind,
+    isIdentifier,
+    isTypeLiteralNode,
+    isUnionTypeNode,
+    type Node
+} from "@typescript/native/ast"
 import { z, ZodNumber } from "zod"
 const refs = NodeMap.create(() => {
     throw new Error("Unexpected declaration reference")
@@ -47,7 +53,12 @@ it("always emits callable properties as properties", () => {
         SyntaxKind.ReadonlyKeyword
     ])
     const generatedType = generated[0].type
-    expect(generatedType?.kind).toBe(SyntaxKind.IntersectionType)
+    // an optional property's type is `T | undefined`
+    if (!generatedType || !isUnionTypeNode(generatedType)) throw new Error("expected a union")
+    expect(generatedType.types.map(type => type.kind)).toEqual([
+        SyntaxKind.IntersectionType,
+        SyntaxKind.UndefinedKeyword
+    ])
 
     const object = expressions.recurse(z.object({ callback: callable }))
     if (!isTypeLiteralNode(object)) throw new Error("expected a type literal")

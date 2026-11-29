@@ -24,13 +24,13 @@ export const cases: {
         const ctx = this.createExpressionContext()
         const name = member.name
         const type = member.def.type
-        const { optional, readonly, innerType } = extractModifiers(type, "optional", "readonly")
+        const extracted = extractModifiers(type, "optional", "readonly")
         return [
             tf.createPropertySignatureDeclaration(
-                getPropertyModifiers(member, readonly),
+                getPropertyModifiers(member, extracted.readonly),
                 _createPropertyName(name),
-                optional,
-                ctx.recurse(innerType),
+                extracted.optional,
+                ctx.convertPropertyType(extracted),
                 tf.createOmittedExpression()
             )
         ]

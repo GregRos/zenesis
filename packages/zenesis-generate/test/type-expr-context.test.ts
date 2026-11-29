@@ -186,7 +186,7 @@ it("converts shapes in order and shares references with function properties", ()
     expect(properties).toBeTss(
         [
             "required: Resolved",
-            "readonly optional?: Resolved",
+            "readonly optional?: Resolved | undefined",
             "callback: (arg0: Resolved) => Resolved"
         ],
         "member"
@@ -317,7 +317,7 @@ it.each([
     [
         "optional(nonoptional(T))",
         z.string().nonoptional().optional(),
-        "{ a?: Exclude<string, undefined> }"
+        "{ a?: Exclude<string, undefined> | undefined }"
     ],
     [
         "readonly(nonoptional(optional(T)))",

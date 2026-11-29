@@ -1,4 +1,5 @@
 import { testOwner, testWorld } from "./test-owner.js"
+import "./ts-text.js"
 import { TsSourceBuilder } from "@lib"
 import {
     SyntaxKind,
@@ -174,13 +175,8 @@ it("builds local, imported, and recursive generic instantiations with their type
     expect(recursive).toMatchObject({ kind: SyntaxKind.InterfaceDeclaration })
     if (recursive && isInterfaceDeclaration(recursive)) {
         const [property] = recursive.members.filter(isPropertySignatureDeclaration)
-        expect(property.type).toMatchObject({ typeName: { text: "Recursive" } })
+        expect(property.type).toBeTs("Recursive<T> | undefined")
         expect(property.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
-        if (property.type && isTypeReferenceNode(property.type)) {
-            expect(property.type.typeArguments?.[0]).toMatchObject({
-                typeName: { text: "T" }
-            })
-        }
     }
     expect(blueprint.declarations.get("Extended")).toMatchObject({
         kind: SyntaxKind.InterfaceDeclaration,
@@ -784,7 +780,7 @@ it.each([
                 : [accessKind, SyntaxKind.ReadonlyKeyword]
         )
         expect(property.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
-        expect(property.type?.kind).toBe(SyntaxKind.StringKeyword)
+        expect(property.type).toBeTs("string | undefined")
         expect(plain.modifiers).toHaveLength(0)
         expect(plain.postfixToken).toBeUndefined()
     }

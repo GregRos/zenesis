@@ -1,4 +1,8 @@
-import { TypeReferenceNode, type PropertySignatureDeclaration } from "@typescript/native/ast"
+import {
+    TypeReferenceNode,
+    type PropertySignatureDeclaration,
+    type TypeNode
+} from "@typescript/native/ast"
 
 import {
     getZsType,
@@ -12,7 +16,8 @@ import {
 import { BaseContext } from "../common/context-base.js"
 import { MemberContext } from "../members/member-context.js"
 import { NodeMap } from "../utils/node-map.js"
-import { extractModifiers } from "../utils/extract-modifiers.js"
+import { extractModifiers, type ExtractedType } from "../utils/extract-modifiers.js"
+import { _createExactOptional } from "../utils/create-nodes.js"
 import { tf } from "../utils/tf.js"
 import { _createPropertyName } from "../utils/create-property-name.js"
 import { zodCases } from "./zod-cases.js"
@@ -63,19 +68,24 @@ export class TypeExprContext extends BaseContext {
 
     convertZodShape(shape: Record<string, $ZsMonoLike>) {
         return Object.entries(shape).map(([name, schema]) => {
-            const { optional, readonly, innerType } = extractModifiers(
-                schema,
-                "optional",
-                "readonly"
-            )
+            const extracted = extractModifiers(schema, "optional", "readonly")
             return tf.createPropertySignatureDeclaration(
-                readonly && [readonly],
+                extracted.readonly && [extracted.readonly],
                 _createPropertyName(name),
-                optional,
-                this.recurse(innerType),
+                extracted.optional,
+                this.convertPropertyType(extracted),
                 tf.createOmittedExpression()
             )
         })
+    }
+
+    /**
+     * A property's type once its modifiers are extracted: `T`, or `T | undefined` for
+     * `.optional()`.
+     */
+    convertPropertyType({ innerType, addsUndefined }: ExtractedType): TypeNode {
+        const type = this.recurse(innerType)
+        return addsUndefined ? _createExactOptional(type) : type
     }
 
     set(node: ZsReferableTypeLike, type: TypeReferenceNode): TypeExprContext {

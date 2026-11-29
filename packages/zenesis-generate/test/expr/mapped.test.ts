@@ -1,6 +1,6 @@
 import { zs, type ZsModifierState } from "@lib"
 import { z } from "zod"
-import { A, B, C, D, cases, decls, mapped, ts } from "./helpers.js"
+import { A, B, C, D, cases, decls, mapped, notImplemented, ts } from "./helpers.js"
 
 const key = (value: string) => z.literal(value)
 const lookup = zs.lookup as (target: unknown, key: unknown) => ReturnType<typeof zs.lookup>
@@ -87,9 +87,10 @@ cases("mapped type `as` clauses", [
                     .false(z.never())
         }),
         "{ [Key in B as Key extends A ? Key : never]: Key }"
-    )
-    // `{ [Key in B as `_${Key}`]: A }` can't be built: z.templateLiteral rejects the key
-    // variable when the schema is created ("Invalid template literal part, no pattern found")
+    ),
+    // template literals with zenesis parts aren't supported: z.templateLiteral rejects them
+    // when the schema is created ("Invalid template literal part, no pattern found")
+    notImplemented("{ [Key in B as `_${Key}`]: A }")
 ])
 
 cases("mapped type values", [

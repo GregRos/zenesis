@@ -127,7 +127,7 @@ it("preserves optional and readonly object property modifiers", () => {
         expect(property.modifiers?.map(modifier => modifier.kind)).toEqual([
             SyntaxKind.ReadonlyKeyword
         ])
-        expect(property.type?.kind).toBe(SyntaxKind.NumberKeyword)
+        expect(property.type).toBeTs("number | undefined")
     }
 })
 
@@ -175,7 +175,7 @@ it.each([
     {
         name: "catchall with optional properties",
         schema: z.object({ a: z.string().optional() }).catchall(z.number()),
-        expected: "{ a?: string } & { [key: string]: number }"
+        expected: "{ a?: string | undefined } & { [key: string]: number }"
     },
     {
         name: "composite catchall",

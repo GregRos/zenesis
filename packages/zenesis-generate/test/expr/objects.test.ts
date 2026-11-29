@@ -1,6 +1,6 @@
 import { zs } from "@lib"
 import { z } from "zod"
-import { A, B, C, bug, cases, ts } from "./helpers.js"
+import { A, B, C, cases, ts } from "./helpers.js"
 
 cases("object types", [
     ts(z.object({}), "{}"),
@@ -8,9 +8,8 @@ cases("object types", [
     ts(z.object({ a: A.readonly() }), "{ readonly a: A }"),
     ts(z.object({ a: A.exactOptional() }), "{ a?: A }"),
     ts(z.object({ a: A.exactOptional().readonly() }), "{ readonly a?: A }"),
-    // .optional() properties currently drop `| undefined`, printing `a?: A`
-    bug(ts(z.object({ a: A.optional() }), "{ a?: A | undefined }")),
-    bug(ts(z.object({ a: A.optional().readonly() }), "{ readonly a?: A | undefined }")),
+    ts(z.object({ a: A.optional() }), "{ a?: A | undefined }"),
+    ts(z.object({ a: A.optional().readonly() }), "{ readonly a?: A | undefined }"),
     ts(z.object({ a: A, b: B }), "{ a: A; b: B }"),
     ts(z.object({ a: zs.fun().returns(A) }), "{ a: () => A }"),
     ts(z.object({ a: zs.forall("T").define(({ T }) => zs.fun().returns(T)) }), "{ a: <T>() => T }"),
@@ -20,10 +19,14 @@ cases("object types", [
     ts(z.object({ a: z.tuple([A, B]) }), "{ a: [A, B] }")
 ])
 
-// .optional() properties currently drop `| undefined`, printing `a?: A`
 cases("object property modifier order", [
-    bug(ts(z.object({ a: A.optional().readonly() }), "{ readonly a?: A | undefined }")),
-    bug(ts(z.object({ a: A.readonly().optional() }), "{ readonly a?: A | undefined }"))
+    ts(z.object({ a: A.optional().readonly() }), "{ readonly a?: A | undefined }"),
+    ts(z.object({ a: A.readonly().optional() }), "{ readonly a?: A | undefined }"),
+    // mixed wrappers: any non-exact optional adds `| undefined`
+    ts(z.object({ a: A.exactOptional().optional() }), "{ a?: A | undefined }"),
+    ts(z.object({ a: A.optional().exactOptional() }), "{ a?: A | undefined }"),
+    ts(z.object({ a: A.exactOptional().exactOptional() }), "{ a?: A }"),
+    ts(z.object({ a: A.exactOptional().readonly().optional() }), "{ readonly a?: A | undefined }")
 ])
 
 cases("object property names", [

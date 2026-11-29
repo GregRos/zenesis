@@ -103,8 +103,12 @@ export interface Case {
     readonly title: string
     readonly check: () => void
     readonly at: Error
-    /** A known bug: the row describes correct behavior that the generator doesn't have yet. */
-    readonly bug: boolean
+    /**
+     * - `test`: runs normally
+     * - `bug`: describes correct behavior the generator doesn't have yet; runs as `it.failing`
+     * - `todo`: describes something deliberately not supported; never runs
+     */
+    readonly kind: "test" | "bug" | "todo"
 }
 
 /** A row expecting `schema` to generate `expected`. Titled with the expected TypeScript. */
@@ -113,7 +117,7 @@ export function ts(schema: $ZsMonoLike, expected: string): Case {
         title: expected,
         check: () => expect(generate(schema)).toBeTs(expected),
         at: new Error(),
-        bug: false
+        kind: "test"
     }
 }
 
@@ -126,7 +130,7 @@ export function throws(label: string, schema: $ZsMonoLike, message?: string | Re
         title: `${label} throws`,
         check: () => expect(() => generate(schema)).toThrow(message),
         at: new Error(),
-        bug: false
+        kind: "test"
     }
 }
 
@@ -135,7 +139,21 @@ export function throws(label: string, schema: $ZsMonoLike, message?: string | Re
  * and fails once it's fixed, prompting you to drop the `bug()`.
  */
 export function bug(row: Case): Case {
-    return { ...row, bug: true }
+    return { ...row, kind: "bug" }
+}
+
+/**
+ * A row for TypeScript zenesis deliberately doesn't support. It takes only the TypeScript, since
+ * there may be no way to build the schema, and is reported as a todo, so it neither passes nor
+ * fails.
+ */
+export function notImplemented(expected: string): Case {
+    return {
+        title: expected,
+        check: () => {},
+        at: new Error(),
+        kind: "todo"
+    }
 }
 
 /** Swaps the error's stack for the row's, keeping the message, so the code frame shows the row. */
@@ -156,14 +174,23 @@ function run({ check, at }: Case) {
     }
 }
 
-/** One test per row. Known-bug rows run as `it.failing`, titled with a "BUG:" prefix. */
+/**
+ * One test per row. Known-bug rows run as `it.failing` with a "BUG:" prefix; not-implemented rows
+ * are `it.todo` with a "NOT IMPLEMENTED:" prefix.
+ */
 export function cases(title: string, rows: readonly Case[]) {
     describe(title, () => {
         for (const row of rows) {
-            if (row.bug) {
-                it.failing(`BUG: ${row.title}`, () => run(row))
-            } else {
-                it(row.title, () => run(row))
+            switch (row.kind) {
+                case "test":
+                    it(row.title, () => run(row))
+                    break
+                case "bug":
+                    it.failing(`BUG: ${row.title}`, () => run(row))
+                    break
+                case "todo":
+                    it.todo(`NOT IMPLEMENTED: ${row.title}`)
+                    break
             }
         }
     })

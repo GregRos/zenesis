@@ -281,7 +281,7 @@ expressions:
       - "{ [Key in A as Key['key']]: Key }"
       - "{ [Key in A as keyof Key]: Key }"
       - "{ [Key in B as Key extends A ? Key : never]: Key }"
-      # Not buildable: z.templateLiteral rejects the key variable when the schema is created
+      # NOT IMPLEMENTED: template literals with zenesis parts (z.templateLiteral rejects them)
       # "{ [Key in B as `_${Key}`]: A }"
     value expressions:
       - "{ [Key in B]: Key | A }"
@@ -305,7 +305,7 @@ expressions:
       - "{ readonly a: A }"
       - "{ a?: A }" # ZodExactOptional
       - "{ readonly a?: A }" # ZodExactOptional + readonly
-      - "{ a?: A | undefined }" # ZodOptional. BUG? currently emits "a?: A"
+      - "{ a?: A | undefined }" # ZodOptional
       - "{ readonly a?: A | undefined }" # ZodOptional + readonly
       - "{ a: A; b: B }"
       - "{ a: () => A }"

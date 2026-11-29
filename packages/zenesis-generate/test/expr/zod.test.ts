@@ -9,7 +9,7 @@ cases("nonoptional", [
     ts(A.nonoptional(), "Exclude<A, undefined>"),
     ts(A.optional().nonoptional(), "Exclude<A | undefined, undefined>"),
     ts(z.object({ a: A.optional().nonoptional() }), "{ a: Exclude<A | undefined, undefined> }"),
-    ts(z.object({ a: A.nonoptional().optional() }), "{ a?: Exclude<A, undefined> }")
+    ts(z.object({ a: A.nonoptional().optional() }), "{ a?: Exclude<A, undefined> | undefined }")
 ])
 
 cases("wrappers that don't change the type", [

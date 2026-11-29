@@ -85,7 +85,7 @@ it("emits template literals nested in containers and declarations", () => {
     })
     expect(text).toContain("export declare type UserId = `user_${number}`;")
     expect(text).toContain("ids: UserId[];")
-    expect(text).toContain('raw?: `user_${number}` | "anonymous";')
+    expect(text).toContain('raw?: (`user_${number}` | "anonymous") | undefined;')
     expect(text).toContain("id: `user_${number}`;")
     expect(text).toContain("format: (")
     expect(text).toContain("=> `#${`user_${number}`}`;")

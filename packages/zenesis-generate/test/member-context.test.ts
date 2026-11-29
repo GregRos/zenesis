@@ -1,4 +1,5 @@
 import { testOwner } from "./test-owner.js"
+import "./ts-text.js"
 import { jest } from "@jest/globals"
 import { MemberContext } from "@lib/members/member-context"
 import { NodeMap } from "@lib/utils/node-map"
@@ -275,7 +276,8 @@ it("converts property signatures to empty declarations without losing flags", ()
     expect(declaration.name).toBe(signature.name)
     expect(declaration.postfixToken).toBe(signature.postfixToken)
     expect(declaration.postfixToken?.kind).toBe(SyntaxKind.QuestionToken)
-    expect(declaration.type).toBe(resolved)
+    expect(declaration.type).toBe(signature.type)
+    expect(declaration.type).toBeTs("Resolved | undefined")
     expect(declaration.modifiers?.map(modifier => modifier.kind)).toEqual([
         SyntaxKind.PrivateKeyword,
         SyntaxKind.ReadonlyKeyword
