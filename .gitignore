@@ -76,3 +76,4 @@ jspm_packages
 .node_repl_history
 .tmp
 .obsidian/workspace.json
+.claude/worktrees/
