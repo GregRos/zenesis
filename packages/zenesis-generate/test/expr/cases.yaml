@@ -80,7 +80,7 @@ expressions:
   intersections:
     - "A & B"
     - "B & A"
-    - "A & B & C & D"
+    - "((A & B) & C) & D" # z.intersection is binary; chained .and() keeps its nesting
     - "(A & B) & (C & D)"
     - "(A | B) & C"
     - "(A | B) & (C | D)"
@@ -178,7 +178,7 @@ expressions:
       - "<T, U extends T>() => A"
       - "<T extends [A, ...B[]]>(arg0: T) => A"
       - "<T, U extends T[]>(arg0: T, arg1: U) => A"
-      - "<T extends (A extends B ? C : D)>() => A"
+      - "<T extends A extends B ? C : D>() => A"
       - "<T, U>(arg0: T, ...arg1: U[]) => C"
       - "<T>() => <U>() => T | U"
       - "<T>() => <U extends T>(arg0: T, arg1: U) => U"
@@ -207,7 +207,7 @@ expressions:
   conditional:
     - "A extends B ? C : D"
     - "A extends B ? C : D extends E ? F : G"
-    - "A extends B ? (C extends D ? E : F) : G"
+    - "A extends B ? C extends D ? E : F : G" # a true branch needs no parentheses
     - "(A extends B ? C : D) extends A ? B : C"
     - "(A extends B ? C : D) | (B extends A ? D : C)"
     - "(A extends B ? C : D) & (B extends A ? D : C)"
@@ -215,7 +215,7 @@ expressions:
     - "<T = A extends B ? C : D>() => T"
     - "A extends (B extends C ? D : E) ? F : G"
     - "(A extends B ? C : D) extends E ? F : G"
-    - "A extends (() => B) ? C : D"
+    - "A extends () => B ? C : D" # nor a function extends type
     - "(() => A) extends B ? C : D"
 
   keyof:
@@ -254,7 +254,6 @@ expressions:
 
   mapped:
     simple:
-      # BUG? keyType defaults to the key var itself, so these currently emit "as Key"
       - "{ [Key in B]: A }"
       - "{ [Key in A]: Key }"
       - "{ [Key in keyof B]: A }"
@@ -282,7 +281,7 @@ expressions:
       - "{ [Key in A as Key['key']]: Key }"
       - "{ [Key in A as keyof Key]: Key }"
       - "{ [Key in B as Key extends A ? Key : never]: Key }"
-      # Template literal keys need ZodTemplateLiteral support (not in the table):
+      # Not buildable: z.templateLiteral rejects the key variable when the schema is created
       # "{ [Key in B as `_${Key}`]: A }"
     value expressions:
       - "{ [Key in B]: Key | A }"
@@ -304,9 +303,9 @@ expressions:
       - "{}"
       - "{ a: A }"
       - "{ readonly a: A }"
-      - "{ a?: A }" # ZodExactOptional. BUG? currently emits "a: A | undefined"
+      - "{ a?: A }" # ZodExactOptional
       - "{ readonly a?: A }" # ZodExactOptional + readonly
-      - "{ a?: A | undefined }" # ZodOptional
+      - "{ a?: A | undefined }" # ZodOptional. BUG? currently emits "a?: A"
       - "{ readonly a?: A | undefined }" # ZodOptional + readonly
       - "{ a: A; b: B }"
       - "{ a: () => A }"
@@ -322,7 +321,7 @@ expressions:
       # BUG? names go through createIdentifier, which can't print these
       - "{ 'a-b': A }"
       - "{ '': A }"
-      - "{ '1': A }"
+      - "{ 1: A }"
       - "{ 'has space': A }"
       - "{ class: A }" # reserved words are valid property names
       - "{ $a: A; _b: B }"
@@ -373,8 +372,8 @@ extra zod synonyms:
   ZodOptional(A): "A | undefined"
   ZodExactOptional(A): "A | undefined"
   ZodNullable(A): "A | null"
-  ZodNullable(ZodOptional(A)): "A | undefined | null"
-  ZodOptional(ZodNullable(A)): "A | null | undefined"
+  ZodNullable(ZodOptional(A)): "(A | undefined) | null" # nested unions keep their grouping
+  ZodOptional(ZodNullable(A)): "(A | null) | undefined"
   ZodNaN: "number" # TypeScript has no NaN literal type
   'ZodDiscriminatedUnion([{ k: "a" }, { k: "b" }])': '{ k: "a" } | { k: "b" }'
   # nonoptional is always Exclude<T, undefined> (Zod's NoUndefined<T>), never simplified

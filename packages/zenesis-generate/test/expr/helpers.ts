@@ -1,6 +1,13 @@
 import "../ts-text.js"
 import { describe, expect, it } from "@jest/globals"
-import { TsSourceBuilder, ZsWorld, type $ZsMonoLike } from "@lib"
+import {
+    TsSourceBuilder,
+    ZsMapped,
+    ZsWorld,
+    type $ZsMonoLike,
+    type ZsMappedKeyRef,
+    type ZsModifierState
+} from "@lib"
 import type { TypeAliasDeclaration, TypeNode } from "@typescript/native/ast"
 
 /**
@@ -16,6 +23,69 @@ export const A = world.ambient("A")
 export const B = world.ambient("B")
 export const C = world.ambient("C")
 export const D = world.ambient("D")
+export const E = world.ambient("E")
+export const F = world.ambient("F")
+export const G = world.ambient("G")
+
+/**
+ * Declarations to reference, in a file of their own. Referencing them from a test's file prints
+ * their names (and adds an import, which these tests ignore).
+ */
+export const decls = world
+    .file(function* () {
+        yield this.class(function* () {}).Declare("SomeClass")
+        yield this.interface(function* () {}).Declare("SomeInterface")
+        yield this.typeAlias(() => A).Declare("SomeTypeAlias")
+        yield this.enum({ First: "first" }).Declare("SomeEnum")
+        yield this.forall("T")
+            .class(function* () {})
+            .Declare("SomeGenericClass")
+        yield this.forall("T")
+            .interface(function* () {})
+            .Declare("SomeGenericInterface")
+        yield this.forall("T")
+            .typeAlias(({ vars }) => vars.T)
+            .Declare("SomeGenericTypeAlias")
+        /** Generic aliases with one and two parameters, for instantiation tests. */
+        yield this.forall("T")
+            .typeAlias(({ vars }) => vars.T)
+            .Declare("G1")
+        yield this.forall("T", "U")
+            .typeAlias(({ vars }) => vars.T)
+            .Declare("G2")
+    })
+    .Declare("decls.ts")
+
+export const SomeImport = world.external("some-library").import("SomeImport")
+
+export interface MappedOptions {
+    /** The `as` clause, given the key variable. */
+    readonly as?: (key: ZsMappedKeyRef) => $ZsMonoLike
+    readonly readonly?: ZsModifierState
+    readonly optional?: ZsModifierState
+}
+
+/** `{ [name in in_ as options.as(name)]: value(name) }`, with optional modifiers. */
+export function mapped(
+    name: string,
+    in_: $ZsMonoLike,
+    value: (key: ZsMappedKeyRef) => $ZsMonoLike,
+    options: MappedOptions = {}
+): ZsMapped {
+    // the builder's types depend on whether `in_` is statically a key type, which it never is here
+    let builder = ZsMapped.create(name).in(in_ as never) as unknown as ZsMapped
+    if (options.as) {
+        builder = builder.as(options.as as never)
+    }
+    let result = builder.to(value as never) as ZsMapped
+    if (options.readonly !== undefined) {
+        result = result.modify("readonly", options.readonly)
+    }
+    if (options.optional !== undefined) {
+        result = result.modify("optional", options.optional)
+    }
+    return result
+}
 
 /** Generates the type expression for `schema`. */
 export function generate(schema: $ZsMonoLike): TypeNode {

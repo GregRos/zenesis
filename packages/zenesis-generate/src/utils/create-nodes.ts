@@ -35,7 +35,8 @@ export function _createMappedTypeNode({
     modifiers
 }: {
     constraintType: TypeNode
-    nameType: TypeNode
+    /** The `as` clause; omitted when undefined. */
+    nameType: TypeNode | undefined
     valueType: TypeNode
     typeVar: ZsMapped["def"]["var"]
     modifiers: ZsMapped["def"]["modifiers"]

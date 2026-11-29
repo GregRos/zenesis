@@ -76,7 +76,9 @@ export const zsCases: {
         const nested = this.set(typeVar, typeParamRef)
 
         const constraintType = nested.recurse(typeVar.def.in)
-        const nameType = nested.recurse(node.def.keyType)
+        // without an `as` clause the key type is the key variable itself, and
+        // `[K in X as K]` says nothing `[K in X]` doesn't, so leave the clause out
+        const nameType = node.def.keyType === typeVar ? undefined : nested.recurse(node.def.keyType)
         const valueType = nested.recurse(node.def.value)
 
         return _createMappedTypeNode({

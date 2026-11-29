@@ -260,8 +260,8 @@ it("keeps outer mapped keys available in nested mapped values", () => {
     const generated = context.recurse(schema)
 
     expect(generated).toBeTs(`{
-        [Outer in "a" | "b" as Outer]: {
-            [Inner in "x" | "y" as Inner]: [Outer, Inner]
+        [Outer in "a" | "b"]: {
+            [Inner in "x" | "y"]: [Outer, Inner]
         }
     }`)
     expect(missing).not.toHaveBeenCalled()
