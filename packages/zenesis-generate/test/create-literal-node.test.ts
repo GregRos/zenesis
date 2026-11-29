@@ -25,10 +25,6 @@ it.each([
             operator: SyntaxKind.MinusToken,
             operand: { kind: SyntaxKind.NumericLiteral, text: "12.5" }
         }
-    },
-    {
-        value: NaN,
-        literal: { kind: SyntaxKind.NumericLiteral, text: "NaN" }
     }
 ])("creates number literal types for $value", ({ value, literal }) => {
     for (const node of [_createNumberLiteralNode(value), _createLiteralNode(value)]) {
@@ -108,4 +104,10 @@ it.each([
         // @ts-expect-error Unsupported values must also be rejected at runtime.
         return _createLiteralNode(value)
     }).toThrow("Unsupported literal value")
+})
+
+it.each([NaN, Infinity, -Infinity])("rejects the non-finite number %p", value => {
+    for (const create of [_createNumberLiteralNode, _createLiteralNode]) {
+        expect(() => create(value)).toThrow(`Unsupported literal value: ${value}`)
+    }
 })

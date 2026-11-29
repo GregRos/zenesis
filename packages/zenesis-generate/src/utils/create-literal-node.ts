@@ -1,6 +1,23 @@
-import { KeywordTypeNode, LiteralTypeNode, SyntaxKind, TokenFlags } from "@typescript/native/ast"
+import {
+    KeywordTypeNode,
+    LiteralTypeNode,
+    SyntaxKind,
+    TokenFlags,
+    TypeNode
+} from "@typescript/native/ast"
+import { zenesisError } from "@zenesis/schema"
 import { z } from "zod"
 import { tf } from "./tf.js"
+
+function unsupportedLiteral(description: string, reason: string): never {
+    return zenesisError({
+        code: "expression/unsupported-literal",
+        message: `Unsupported literal value: ${description}. ${reason}`
+    })
+}
+
+const literalKinds =
+    "Literal types can only be strings, numbers, bigints, booleans, null or undefined."
 
 export function _createLiteralNode(value: undefined): KeywordTypeNode
 export function _createLiteralNode(value: Exclude<z.core.util.Literal, undefined>): LiteralTypeNode
@@ -21,9 +38,25 @@ export function _createLiteralNode(value: unknown): KeywordTypeNode | LiteralTyp
             if (value === null) {
                 return _createNullLiteralNode()
             }
-            throw new Error("Unsupported literal value")
+            return unsupportedLiteral(Array.isArray(value) ? "an array" : "an object", literalKinds)
         default:
-            throw new Error(`Unsupported literal value: ${String(value)}`)
+            return unsupportedLiteral(String(value), literalKinds)
+    }
+}
+
+/**
+ * The union of a literal schema's values. A single value is emitted on its own, and no values at
+ * all is `never`, since such a schema accepts nothing.
+ */
+export function _createLiteralUnionNode(values: readonly z.core.util.Literal[]): TypeNode {
+    const members = values.map(value => _createLiteralNode(value))
+    switch (members.length) {
+        case 0:
+            return tf.createKeywordTypeNode(SyntaxKind.NeverKeyword)
+        case 1:
+            return members[0]
+        default:
+            return tf.createUnionTypeNode(members)
     }
 }
 
@@ -32,6 +65,12 @@ export function _createStringLiteralNode(value: string): LiteralTypeNode {
 }
 
 export function _createNumberLiteralNode(value: number): LiteralTypeNode {
+    if (!Number.isFinite(value)) {
+        unsupportedLiteral(
+            String(value),
+            "TypeScript has no literal types for NaN or Infinity; use z.number() instead."
+        )
+    }
     const literal =
         value < 0
             ? tf.createPrefixUnaryExpression(

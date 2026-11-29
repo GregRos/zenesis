@@ -13,8 +13,7 @@ import {
     ZsTypeVar
 } from "@zenesis/schema"
 import { SyntaxKind, isIdentifier, isTypeLiteralNode, type Node } from "@typescript/native/ast"
-import { z } from "zod"
-
+import { z, ZodNumber } from "zod"
 const refs = NodeMap.create(() => {
     throw new Error("Unexpected declaration reference")
 })

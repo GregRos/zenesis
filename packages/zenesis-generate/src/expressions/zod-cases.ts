@@ -19,7 +19,7 @@ import {
     _createRecord,
     _createSetNode
 } from "../utils/create-ambient-type.js"
-import { _createLiteralNode } from "../utils/create-literal-node.js"
+import { _createLiteralNode, _createLiteralUnionNode } from "../utils/create-literal-node.js"
 import {
     _createExactOptional,
     _createKeyOfNode,
@@ -44,7 +44,7 @@ export const zodCases: {
     ) => ZodTsTable[Kind]
 } = {
     [ZodTypeKind.ZodEnum](node) {
-        return tf.createUnionTypeNode(node.options.map(value => _createLiteralNode(value)))
+        return _createLiteralUnionNode(node.options)
     },
     [ZodTypeKind.ZodPipeline](node) {
         const isTransform = (schema: unknown) =>
@@ -75,8 +75,7 @@ export const zodCases: {
         })
     },
     [ZodTypeKind.ZodLiteral](node) {
-        const members = node.def.values.map(value => _createLiteralNode(value))
-        return members.length === 1 ? members[0] : tf.createUnionTypeNode(members)
+        return _createLiteralUnionNode(node.def.values)
     },
     [ZodTypeKind.ZodTemplateLiteral](node) {
         const parts = node.def.parts.map((part): _TemplatePart => {
@@ -100,7 +99,8 @@ export const zodCases: {
         return _createLiteralNode(null)
     },
     [ZodTypeKind.ZodNaN](node) {
-        return _createLiteralNode(NaN)
+        // TypeScript has no NaN literal type; NaN is a number
+        return tf.createKeywordTypeNode(SyntaxKind.NumberKeyword)
     },
     [ZodTypeKind.ZodUndefined](node) {
         return _createLiteralNode(undefined)

@@ -1,4 +1,4 @@
-# Named types (A, B, C, ..., Target) are synthetic ambient types.
+# Named types (A, B, C, ...) are synthetic ambient types.
 # T, U are type variables declared by the enclosing generic function.
 # G1<_>, G2<_, _> are generic declarations used for instantiation.
 # Every entry is the exact expected TypeScript; all entries are quoted so YAML
@@ -33,9 +33,11 @@ expressions:
     multi-value literal: # z.literal([...])
       - '"a" | "b"'
       - '1 | "a" | true'
+      - "never" # z.literal([]): no values
     enum: # z.enum([...])
       - '"a"'
       - '"a" | "b" | "c"'
+      - "never" # z.enum([]): no values
 
   primitives:
     - "string"
@@ -55,6 +57,13 @@ expressions:
     - "[A][]"
     - "{ a: A }[]"
     - "this[]"
+    # composite element types need parentheses
+    - "(A | B)[]"
+    - "(A & B)[]"
+    - "(keyof A)[]"
+    - "(() => A)[]"
+    - "(A extends B ? C : D)[]"
+    - "(A | B)[][]"
 
   unions:
     - "A | B"
@@ -65,6 +74,8 @@ expressions:
     - "A | (B & C)"
     - "A | null"
     - "A | undefined"
+    - "(() => A) | B"
+    - "(A extends B ? C : D) | E"
 
   intersections:
     - "A & B"
@@ -73,42 +84,7 @@ expressions:
     - "(A & B) & (C & D)"
     - "(A | B) & C"
     - "(A | B) & (C | D)"
-
-  precedence:
-    # Composite types in positions that require parentheses
-    array element:
-      - "(A | B)[]"
-      - "(A & B)[]"
-      - "(keyof A)[]"
-      - "(() => A)[]"
-      - "(A extends B ? C : D)[]"
-      - "(A | B)[][]"
-    union and intersection operands:
-      - "(() => A) | B"
-      - "(() => A) & B"
-      - "(A extends B ? C : D) | E"
-    function return type:
-      - "() => A | B"
-      - "() => A & B"
-      - "() => () => A"
-      - "() => A extends B ? C : D"
-    keyof operand:
-      - "keyof A[]"
-      - "keyof (A | B)"
-      - "keyof (() => A)"
-    lookup target:
-      - "(A | B)['a']"
-      - "(() => A)['a']"
-      - "(keyof A)['a']"
-      - "A[]['a']"
-    conditional operands:
-      - "A extends (B extends C ? D : E) ? F : G"
-      - "(A extends B ? C : D) extends E ? F : G"
-      - "A extends (() => B) ? C : D"
-      - "(() => A) extends B ? C : D"
-    rest elements:
-      - "[...(A | B)[]]"
-      - "(...args: (A | B)[]) => C"
+    - "(() => A) & B"
 
   tuples:
     simple:
@@ -117,6 +93,7 @@ expressions:
       - "[A, B, C]"
       - "[A, ...B[]]"
       - "[...A[]]"
+      - "[...(A | B)[]]"
     optional elements:
       - "[A?]"
       - "[A, B?]"
@@ -127,14 +104,6 @@ expressions:
       - "[A[], B]"
       - "[{ a: A }]"
       - "[() => A]"
-
-  ambient:
-    - "A"
-    - "Promise<A>"
-    - "Record<A, B>"
-    - "Array<A>"
-    - "Promise<Promise<A>>"
-    - "Promise<A | B>"
 
   zod ambient wrappers:
     # Zod nodes emitted as references to built-in generic types
@@ -179,6 +148,12 @@ expressions:
       - "(arg0: A, ...arg1: B[]) => C"
       - "(arg0: () => A) => A"
       - "(arg0: A) => (arg0: B) => B"
+      - "(...arg0: (A | B)[]) => C"
+    return type:
+      - "() => A | B"
+      - "() => A & B"
+      - "() => () => A"
+      - "() => A extends B ? C : D"
     optional params:
       - "(arg0?: A) => B"
       - "(arg0: A, arg1?: B) => C"
@@ -238,6 +213,10 @@ expressions:
     - "(A extends B ? C : D) & (B extends A ? D : C)"
     - "<T>(arg0: T) => T extends A ? B : C"
     - "<T = A extends B ? C : D>() => T"
+    - "A extends (B extends C ? D : E) ? F : G"
+    - "(A extends B ? C : D) extends E ? F : G"
+    - "A extends (() => B) ? C : D"
+    - "(() => A) extends B ? C : D"
 
   keyof:
     - "keyof A"
@@ -245,8 +224,10 @@ expressions:
     - "keyof (A | B)"
     - "keyof { a: A }"
     - "keyof this"
-    - "keyof { [key in Target]: A }"
+    - "keyof { [Key in B]: A }"
     - "keyof keyof A"
+    - "keyof A[]"
+    - "keyof (() => A)"
 
   lookup:
     - "A['a']"
@@ -260,6 +241,9 @@ expressions:
     - "A[0]"
     - "A[B]"
     - "this['a']"
+    - "(() => A)['a']"
+    - "(keyof A)['a']"
+    - "A[]['a']"
 
   this:
     - "this"
@@ -270,50 +254,50 @@ expressions:
 
   mapped:
     simple:
-      # BUG? keyType defaults to the key var itself, so these currently emit "as key"
-      - "{ [key in Target]: A }"
-      - "{ [key in Target]: key }"
-      - "{ [key in keyof Target]: A }"
-      - "{ [key in keyof Target]: Target[key] }" # homomorphic
-      - "{ [key in 'a' | 'b']: A }"
+      # BUG? keyType defaults to the key var itself, so these currently emit "as Key"
+      - "{ [Key in B]: A }"
+      - "{ [Key in A]: Key }"
+      - "{ [Key in keyof B]: A }"
+      - "{ [Key in keyof A]: A[Key] }" # homomorphic
+      - "{ [Key in 'a' | 'b']: A }"
     modifier matrix:
-      - "{ [key in Target]?: A }"
-      - "{ [key in Target]+?: A }"
-      - "{ [key in Target]-?: A }"
-      - "{ readonly [key in Target]: A }"
-      - "{ readonly [key in Target]?: A }"
-      - "{ readonly [key in Target]+?: A }"
-      - "{ readonly [key in Target]-?: A }"
-      - "{ +readonly [key in Target]: A }"
-      - "{ +readonly [key in Target]?: A }"
-      - "{ +readonly [key in Target]+?: A }"
-      - "{ +readonly [key in Target]-?: A }"
-      - "{ -readonly [key in Target]: A }"
-      - "{ -readonly [key in Target]?: A }"
-      - "{ -readonly [key in Target]+?: A }"
-      - "{ -readonly [key in Target]-?: A }"
+      - "{ [Key in B]?: A }"
+      - "{ [Key in B]+?: A }"
+      - "{ [Key in B]-?: A }"
+      - "{ readonly [Key in B]: A }"
+      - "{ readonly [Key in B]?: A }"
+      - "{ readonly [Key in B]+?: A }"
+      - "{ readonly [Key in B]-?: A }"
+      - "{ +readonly [Key in B]: A }"
+      - "{ +readonly [Key in B]?: A }"
+      - "{ +readonly [Key in B]+?: A }"
+      - "{ +readonly [Key in B]-?: A }"
+      - "{ -readonly [Key in B]: A }"
+      - "{ -readonly [Key in B]?: A }"
+      - "{ -readonly [Key in B]+?: A }"
+      - "{ -readonly [Key in B]-?: A }"
     as:
-      - "{ [key in Target as '']: A }"
-      - "{ [key in Target as 'a' | 'b']: A }"
-      - "{ [X in Target as X['key']]: X }"
-      - "{ [X in Target as keyof X]: X }"
-      - "{ [X in Target as X extends A ? X : never]: X }"
+      - "{ [Key in B as '']: A }"
+      - "{ [Key in B as 'a' | 'b']: A }"
+      - "{ [Key in A as Key['key']]: Key }"
+      - "{ [Key in A as keyof Key]: Key }"
+      - "{ [Key in B as Key extends A ? Key : never]: Key }"
       # Template literal keys need ZodTemplateLiteral support (not in the table):
-      # "{ [key in Target as `_${key}`]: A }"
+      # "{ [Key in B as `_${Key}`]: A }"
     value expressions:
-      - "{ [key in Target]: key | A }"
-      - "{ [key in Target]: key[] }"
-      - "{ [key in Target]: () => key }"
-      - "{ [key in Target]: key extends A ? B : C }"
-      - "{ [key in A | B]: key }"
-      - "{ [key in A & B]: key }"
+      - "{ [Key in B]: Key | A }"
+      - "{ [Key in A]: Key[] }"
+      - "{ [Key in A]: () => Key }"
+      - "{ [Key in D]: Key extends A ? B : C }"
+      - "{ [Key in A | B]: Key }"
+      - "{ [Key in A & B]: Key }"
     nested:
-      - "{ [X in Target as '']: { [X2 in X as '']: X | X2 } }"
-      - "{ [X in { [Y in Target as '']: A } as '']: A }"
+      - "{ [Key in A as '']: { [Key2 in Key as '']: Key | Key2 } }"
+      - "{ [Key in { [Key2 in B as '']: A } as '']: A }"
     in other positions:
-      - "{ [key in Target]: A }[]"
-      - "{ [key in Target]: A } | B"
-      - "G1<{ [key in Target]: A }>"
+      - "{ [Key in B]: A }[]"
+      - "{ [Key in C]: A } | B"
+      - "G1<{ [Key in B]: A }>"
 
   object type literals:
     simple:
@@ -343,11 +327,17 @@ expressions:
       - "{ class: A }" # reserved words are valid property names
       - "{ $a: A; _b: B }"
     catchall:
-      # BUG? catchall is currently dropped
-      - "{ a: A; [key: string]: B }"
-    strictness:
-      # strict / loose / passthrough objects all emit the same type
-      - "{ a: A }"
+      # strict objects (catchall never) and plain objects emit no index signature
+      - "{ a: A }" # z.object / z.strictObject / .catchall(z.never())
+      # unknown / any accept every property type, so one literal is valid
+      - "{ a: A; [key: string]: unknown }" # z.looseObject / .passthrough()
+      - "{ a: A; [key: string]: any }" # .catchall(z.any())
+      - "{ [key: string]: B }" # z.object({}).catchall(B)
+      # any other catchall is split off: `{ a: A; [key: string]: B }` is TS2411 unless A extends B
+      - "{ a: A } & { [key: string]: B }" # .catchall(B)
+      - "{ a?: A } & { [key: string]: B }"
+      - "{ a: A } & { [key: string]: B | C }"
+      - "{ a: { [key: string]: unknown } }" # nested loose object
     nested:
       - "{ a: { b: B } }"
       - "{ a: { b: { c: C } } }"
@@ -358,6 +348,9 @@ expressions:
 ZodNonOptional:
   # ZodNonOptional wraps a schema and removes undefined from its type
   ZodNonOptional(A): "Exclude<A, undefined>"
+  ZodNonOptional(ZodOptional(A)): "Exclude<A | undefined, undefined>"
+  "ZodObject({ a: ZodNonOptional(ZodOptional(A)) })": "{ a: Exclude<A | undefined, undefined> }"
+  "ZodObject({ a: ZodOptional(ZodNonOptional(A)) })": "{ a?: Exclude<A, undefined> }"
 
 transparent zod nodes:
   # Wrappers that must not change the emitted source: wrapping ambient A emits "A"
@@ -375,22 +368,16 @@ transparent zod nodes:
   ZodDefault(ZodOptional(A)): "A | undefined"
   "ZodObject({ a: ZodDefault(A) })": "{ a: A }"
 
-synonymous zod nodes:
+extra zod synonyms:
   # These should translate to TypeScript already checked with explicit schema nodes
   ZodOptional(A): "A | undefined"
   ZodExactOptional(A): "A | undefined"
   ZodNullable(A): "A | null"
   ZodNullable(ZodOptional(A)): "A | undefined | null"
   ZodOptional(ZodNullable(A)): "A | null | undefined"
-  ZodNaN: "number" # BUG? currently emits the invalid literal "NaN"
+  ZodNaN: "number" # TypeScript has no NaN literal type
   'ZodDiscriminatedUnion([{ k: "a" }, { k: "b" }])': '{ k: "a" } | { k: "b" }'
-  ZodIntersection(A, B): "A & B"
-  ZodArray(A): "A[]"
   # nonoptional is always Exclude<T, undefined> (Zod's NoUndefined<T>), never simplified
-  ZodNonOptional(A): "Exclude<A, undefined>"
-  ZodNonOptional(ZodOptional(A)): "Exclude<A | undefined, undefined>"
-  "ZodObject({ a: ZodNonOptional(ZodOptional(A)) })": "{ a: Exclude<A | undefined, undefined> }"
-  "ZodObject({ a: ZodOptional(ZodNonOptional(A)) })": "{ a?: Exclude<A, undefined> }"
 
 unsupported:
   # Each of these should throw a clear error rather than emit anything
@@ -402,8 +389,10 @@ unsupported:
   - z.codec(A, B, ...)
   # Bare ZodTransform -> ZenesisError "zenesis/expression/unsupported-transform"
   - ZodTransform
+  # Invalid literal values -> ZenesisError "zenesis/expression/unsupported-literal"
+  - z.literal(NaN / Infinity / -Infinity)
+  - z.literal() of a symbol, object, array or function
   - ZodCustom # plain z.custom(), not a zenesis node
-  - ZodTemplateLiteral
   - ZodFile
   - ZodSuccess
   - ZsValue # currently throws "???"

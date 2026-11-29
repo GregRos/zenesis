@@ -435,10 +435,7 @@ it.each([
     {
         name: "NaN",
         schema: z.nan(),
-        type: {
-            kind: SyntaxKind.LiteralType,
-            literal: { kind: SyntaxKind.NumericLiteral, text: "NaN" }
-        }
+        type: { kind: SyntaxKind.NumberKeyword }
     },
     {
         name: "undefined",

@@ -104,15 +104,7 @@ it("emits numeric enum values without reverse mapping names", () => {
         Up,
         Down
     }
-    const generated = context.recurse(z.enum(Direction))
-
-    expect(generated.types).toHaveLength(2)
-    for (const member of generated.types) {
-        expect(member).toMatchObject({
-            kind: SyntaxKind.LiteralType,
-            literal: { kind: SyntaxKind.NumericLiteral }
-        })
-    }
+    expect(context.recurse(z.enum(Direction))).toBeTs("0 | 1")
 })
 
 it("preserves optional and readonly object property modifiers", () => {

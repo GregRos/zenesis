@@ -25,7 +25,7 @@ export type MissingDeclHandler = (node: $ZsMonoLike) => TypeReferenceNode
 export abstract class ZodTsTable {
     [ZodTypeKind.ZodTransform]!: never;
     [ZodTypeKind.ZodPipeline]!: never;
-    [ZodTypeKind.ZodEnum]!: UnionTypeNode;
+    [ZodTypeKind.ZodEnum]!: TypeNode;
     [ZodTypeKind.ZodDate]!: TypeReferenceNode;
     [ZodTypeKind.ZodPromise]!: TypeReferenceNode;
     [ZodTypeKind.ZodReadonly]!: TypeReferenceNode;
@@ -35,7 +35,7 @@ export abstract class ZodTsTable {
     [ZodTypeKind.ZodLiteral]!: TypeNode;
     [ZodTypeKind.ZodTemplateLiteral]!: TemplateLiteralTypeNode | LiteralTypeNode;
     [ZodTypeKind.ZodNull]!: LiteralTypeNode;
-    [ZodTypeKind.ZodNaN]!: LiteralTypeNode;
+    [ZodTypeKind.ZodNaN]!: KeywordTypeNode;
     [ZodTypeKind.ZodUndefined]!: KeywordTypeNode;
     [ZodTypeKind.ZodBoolean]!: KeywordTypeNode;
     [ZodTypeKind.ZodString]!: KeywordTypeNode;
