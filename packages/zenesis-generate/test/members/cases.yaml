@@ -9,14 +9,52 @@ property:
     - "public a: A"
     - "private readonly a: A"
     - "private readonly a?: A"
+    - "protected readonly a: A"
+    - "public readonly a: A"
+    - "protected a?: A"
+    - "public a?: A"
+    - "protected readonly a?: A"
   ZodOptional etc:
     - "a?: A | undefined" # ZodOptional
     - "a?: A" # ZodExactOptional
+    - "a?: A | undefined" # .optional() on a ZodOptional type: no double `| undefined`
+    - "a?: A" # .optional() on a ZodExactOptional type
+    - "a: A | null" # ZodNullable: not optional
+    - "a?: A | null | undefined" # ZodOptional(ZodNullable)
+    - "a: A" # ZodDefault: output is not optional
+    - "a: A" # ZodPrefault: output is not optional
+  ZodReadonly etc:
+    - "readonly a: A" # ZodReadonly
+    - "readonly a: A" # .readonly() on a ZodReadonly type: no double `readonly`
+    - "readonly a?: A | undefined" # ZodReadonly(ZodOptional)
+    - "readonly a?: A | undefined" # ZodOptional(ZodReadonly)
+    - "private readonly a: A" # ZodReadonly + access
+  names:
+    - "$a: A"
+    - "_a: A"
+    - "ä: A" # unicode identifier
+    - "class: A" # reserved word stays bare
+    - "new: A" # `new` is fine as a property name
+    - "constructor: A"
+    - "0: A" # canonical numeric
+    - "1.5: A"
+    - '"01": A' # non-canonical numeric stays quoted
+    - '"-1": A' # negative is not a numeric property name
+    - '"1x": A'
+    - '"a-b": A'
+    - '"a b": A'
+    - '"": A'
+    - '"a\"b": A' # quote inside name is escaped
+  types:
+    - "a: () => A" # function-typed property, not a method
+    - "a?: () => A"
+    - "readonly a: { b: A }"
 method:
   single:
     - "a(): A"
     - "a?(): A"
     - "a<T>(): T"
+    - "a?<T>(): T"
     - "a<T extends A>(): T"
     - "a<T = A>(): T"
     - "a<T extends A = A>(): T"
@@ -25,19 +63,47 @@ method:
     - "a<T>(): <U>() => U"
     - "a<T extends <U>() => U & T>(): T"
     - "a<T>(): <U extends T>() => T | U"
+    - "a<T>(T): T"
     - "a(...args: A[]): A"
+    - "a(A, ...args: B[]): A"
+    - "a(A, B): A"
     - "a(): this"
     - "a(this: A): void"
+    - "a(this: A, B): void"
     - "public a(): A"
     - "protected a(): A"
     - "private a(): A"
     - "private a?(): A"
+    - "protected a?<T>(): T"
+  params:
+    - "a(x: A): A" # name from meta.name
+    - "a(x: A): A" # name from description "x - blah"
+    - "a(arg0: A): A" # description that doesn't match the param regex
+    - "a(arg0?: A): A" # ZodOptional param
+    - "a(A, arg1?: B): A"
+    - "a(arg0?: A, ...args: B[]): A"
+    - "a(x?: A): A" # ZodOptional param with meta.name
+    - "a(...xs: A[]): A" # rest name from meta
+  names:
+    - "$a(): A"
+    - "class(): A" # reserved word stays bare
+    - '"new"(): A' # bare `new()` would be a construct signature
+    - '"new"?(): A'
+    - "constructor(): A" # bare in interfaces; must be quoted in class declarations
+    - "0(): A"
+    - '"a-b"(): A'
+    - '""(): A'
   overloads:
     - ["a(): A", "a(): B"]
     - ["b(): B", "a(): A"]
     - ["a(): A", "a<T>(): T"]
     - ["a?(): A", "a?(): B"]
     - ["a(A): A", "a(B): B"]
+    - ["a(): A", "a(A): A"] # different arity
+    - ["a(A): A", "a(A, B): A", "a(A, B, C): A"] # 3+ overloads keep order
+    - ["a(A): A", "a(...args: A[]): A"]
+    - ["a(arg0?: A): A", "a(A, B): B"]
+    - ["a(): this", "a(A): A"]
     - ["public a(): A", "public a(): B"]
     - ["protected a(): A", "protected a(): B"]
     - ["private a(): A", "private a(): B"]
@@ -45,18 +111,30 @@ method:
     - ["a<T>(): T", "a<U>(): U"]
     - ["a<T extends A>(): T", "a<U extends B>(): U"]
     - ["a<T, U extends T>(): T", "a<T, U extends T>(): U"]
+    - ['"a-b"(): A', '"a-b"(): B']
 indexer:
   - "[key: string]: A"
   - "[key: number]: A"
   - "[key: symbol]: A"
   - "[key: string]: A | undefined" # ZodOptional
+  - "[key: string]: A" # ZodExactOptional value
   - "[key: `_${string}`]: A"
+  - "[key: `${number}px`]: A"
+  - "[key: string | number]: A" # union key (or explicitly rejected)
+  - "[k: string]: A" # key name from meta.name
+  - "[k: string]: A" # key name from description "k - blah"
+  - "[key: string]: () => A"
+  - "readonly [key: string]: A"
+  - "readonly [key: number]: A | undefined"
 construct:
   single:
     - "new(): A"
     - "new(A): A"
     - "new(A, B): A"
     - "new(...args: A[]): A"
+    - "new(A, ...args: B[]): A"
+    - "new(arg0?: A): A"
+    - "new(x: A): A" # name from meta
     - "new<T>(): T"
     - "new<T extends A>(T): T"
     - "new<T, U extends T>(T): T"
@@ -70,11 +148,56 @@ construct:
   overloads:
     - ["new(): A", "new(): B"]
     - ["new(A): A", "new(B): B"]
+    - ["new(): A", "new(A): A"]
+    - ["new(A): A", "new(A, B): A", "new(A, B, C): A"]
     - ["new(...args: A[]): A", "new(...args: B[]): B"]
-    - ["new<T>(): T", "new<T>(): U"]
-    - ["new<T extends A>(T): T", "new<T extends B>(T): U"]
+    - ["new<T>(): T", "new<U>(): U"]
+    - ["new<T extends A>(T): T", "new<U extends B>(U): U"]
     - ["new<T, U extends T>(T): T", "new<T, U extends T>(T): U"]
 constructor:
-  # same as method but without the return type, optional, this arg, or generics
+  # like method, but no return type, optional, this param, or generics
+  - "constructor()"
+  - "constructor(A)"
+  - "constructor(A, B)"
+  - "constructor(...args: A[])"
+  - "constructor(A, ...args: B[])"
+  - "constructor(arg0?: A)"
+  - "constructor(A, arg1?: B)"
+  - "constructor(x: A)" # name from meta
+  - "public constructor()"
+  - "protected constructor()"
+  - "private constructor()"
+  - "private constructor(A)"
 call:
   # same patterns as construct, without abstract
+  single:
+    - "(): A"
+    - "(A): A"
+    - "(A, B): A"
+    - "(...args: A[]): A"
+    - "(A, ...args: B[]): A"
+    - "(arg0?: A): A"
+    - "(x: A): A" # name from meta
+    - "(this: A): void" # allowed on call, not construct
+    - "(this: A, B): void"
+    - "(): this"
+    - "<T>(): T"
+    - "<T extends A>(T): T"
+    - "<T, U extends T>(T): T"
+    - "<T extends A, U extends T = T>(T): T | U"
+    - "<T>(): <U>(T) => U | T"
+    - "<T extends <U>() => U & T>(): T"
+    - "<T = A>(): T"
+    - "<T extends A = A>(): T"
+    - "(): {a: A}"
+    - "(): new () => A"
+  overloads:
+    - ["(): A", "(): B"]
+    - ["(A): A", "(B): B"]
+    - ["(): A", "(A): A"]
+    - ["(A): A", "(A, B): A", "(A, B, C): A"]
+    - ["(...args: A[]): A", "(...args: B[]): B"]
+    - ["<T>(): T", "<U>(): U"]
+    - ["<T extends A>(T): T", "<U extends B>(U): U"]
+    - ["<T, U extends T>(T): T", "<T, U extends T>(T): U"]
+    - ["(this: A): void", "(this: B): void"]
