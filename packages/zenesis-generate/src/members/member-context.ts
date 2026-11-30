@@ -7,7 +7,8 @@ import {
     type ZsOverloads,
     type $ZsFunctionLike,
     isZsFunction,
-    isZsGenericFunction
+    isZsGenericFunction,
+    zenesisError
 } from "@zenesis/schema"
 import { $ZodTuple, $ZsMonoLike } from "@zenesis/schema"
 import {
@@ -112,6 +113,16 @@ export class MemberContext extends BaseContext {
                 break
             default:
                 throw new Error(`Unknown function signature: ${signature}`)
+        }
+        for (const typeVar of typeVars) {
+            // TypeScript only allows variance annotations on type parameters of
+            // type aliases, classes and interfaces, never on a function's
+            if (typeVar.def.variance) {
+                throw zenesisError({
+                    code: "expression/function-type-var-variance",
+                    message: `Type parameter ${typeVar.name} of a function can't have a variance annotation (${typeVar.def.variance}). Variance is only allowed on type parameters of type aliases, classes and interfaces.`
+                })
+            }
         }
         const nested = this.withTypeVars(typeVars)
         const typeArgs = nested.convertTypeVarsToDeclarations(typeVars)

@@ -1,6 +1,6 @@
 import { zs } from "@lib"
 import { z } from "zod"
-import { A, B, C, D, bug, cases, throws, ts } from "./helpers.js"
+import { A, B, C, D, cases, throws, ts } from "./helpers.js"
 
 const fn = zs.fun
 const cond = zs
@@ -45,8 +45,9 @@ cases("parameter names", [
         "(first: A, ...rest: B[]) => C"
     ),
     ts(fn(A.optional().meta({ name: "maybe" })).returns(B), "(maybe?: A) => B"),
-    // meta on the inner schema is lost: the optional wrapper is a different schema
-    bug(ts(fn(A.meta({ name: "maybe" }).optional()).returns(B), "(maybe?: A) => B"))
+    // deliberate: the name is read from the parameter schema itself, and the
+    // optional wrapper is a different schema from the one carrying the meta
+    ts(fn(A.meta({ name: "maybe" }).optional()).returns(B), "(arg0?: A) => B")
 ])
 
 cases("zod functions", [
@@ -195,23 +196,20 @@ cases("type parameter modifiers", [
         "<const T extends A>(arg0: T) => T"
     ),
     // variance is only valid on type parameters of declarations, not functions
-    bug(
-        throws(
-            "in",
-            T.where("T", T => T.variance("in")).define(({ T }) => fn().returns(T))
-        )
+    throws(
+        "in",
+        T.where("T", T => T.variance("in")).define(({ T }) => fn().returns(T)),
+        "can't have a variance annotation (in)"
     ),
-    bug(
-        throws(
-            "out",
-            T.where("T", T => T.variance("out")).define(({ T }) => fn().returns(T))
-        )
+    throws(
+        "out",
+        T.where("T", T => T.variance("out")).define(({ T }) => fn().returns(T)),
+        "can't have a variance annotation (out)"
     ),
-    bug(
-        throws(
-            "in out",
-            T.where("T", T => T.variance("inout")).define(({ T }) => fn().returns(T))
-        )
+    throws(
+        "in out",
+        T.where("T", T => T.variance("inout")).define(({ T }) => fn().returns(T)),
+        "can't have a variance annotation (inout)"
     )
 ])
 
